@@ -18,13 +18,14 @@ import type { CoursePlace } from './generate';
 import { RING_MIN_DRONE_DIAMETERS, SMALLEST_DRONE_RADIUS_M, freeAtMargin, scaledParams } from './fit';
 import { FREE_DEFAULTS, clearanceM, cellCentre } from './freespace';
 import type { FreeSpace } from './freespace';
-import { flownStart } from './check';
+import { checkTrack, flownStart, marginOf, sweeperOf } from './check';
+import { craftScaleOf, levelLimits, routeGates, startPose } from './route';
 import { MAX_LEG_M } from './server';
 import { analyzeScan, scanTile } from './scan';
 import type { ScanAnalysis } from './scan';
 import { LEVELS, VOXEL_VIEW_GATES, courseLinkId } from './request';
 import type { CourseLevel, CourseRequest, LevelRules, PlanAnswer, PlanHooks, PlanInput, PlanStats } from './request';
-import type { SceneTransform, TrackFile, TrackGate, Vec3 } from './types';
+import type { SceneTransform, TrackFile, TrackGate, Vec3, VoxelCollision } from './types';
 
 /** a tile is well scanned from this share of the scan's best tenth (ESTIMATE, design section 3) */
 export const GOOD_Q = 0.5;
@@ -462,7 +463,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
         ladder(asksOf(best.ask.req, HARDER[best.ask.walk]), rules.level.gatesMin, (t) => t === own || t === 0 || own === LOOSEST_TIER);
     }
     if (!best) return { ok: false, reason: 'no-room', kind: a.kind, fitSize: fitSizeFor(transform[0], ratio) };
-    const track: TrackFile = { ...best.track, id: courseLinkId(request), title: courseTitle(request.seed) };
+    const track: TrackFile = startOnStraight({ ...best.track, id: courseLinkId(request), title: courseTitle(request.seed) }, walls, transform, request.level, craftR);
     const start = flownStart(track, transform) ?? { pos: a.core, yawDeg: 0 };
     // eased: laid nearer the core than asked or by a sharper walk than the level's (fallbackAsks, the short course's walk)
     const b = best.ask;
@@ -514,4 +515,24 @@ export function placementStats(track: TrackFile, scan: ScanAnalysis, transform: 
         // the smallest opening of the course (a square's side is 1.25 x the ring's diameter of its step)
         openingM: n ? Math.min(...gs.map((g) => g.opening)) : 0
     };
+}
+
+/**
+ * Lane n-route S2 (t7 Decision 6): a generated course's start is the level's straight before gate 1, facing it (route.ts
+ * startPose, the straight swept on the flown `walls` at the course's margin), written in the course frame. It is kept only
+ * when the proof's own checks hold for it (inside the walls' grid, the start sphere free, the leg to gate 1 clear); else the
+ * walk's start stays.
+ */
+export function startOnStraight(track: TrackFile, walls: VoxelCollision, transform: SceneTransform, level: CourseLevel, craftRadiusM: number): TrackFile {
+    const marginM = marginOf(track);
+    const sw = sweeperOf(walls);
+    const pose = startPose(routeGates(track, transform), levelLimits(level, craftScaleOf(craftRadiusM), track.laps > 1), (p, q) => sw.free(p, q, marginM));
+    if (!pose) return track;
+    const [s, tx, ty, tz] = transform;
+    const r3 = (x: number): number => Math.round(x * 1000) / 1000;
+    const pos: Vec3 = [r3((pose.pos[0] - tx) / s), r3((pose.pos[1] - ty) / s), r3((pose.pos[2] - tz) / s)];
+    const cand: TrackFile = { ...track, start: { pos, yawDeg: Math.round(pose.yawDeg * 10) / 10 } };
+    const rep = checkTrack(cand, walls, transform, marginM, false);
+    const leg = rep.legs.find((l) => l.from === 'start');
+    return rep.outside.length === 0 && rep.startClear && !!leg && leg.clear ? cand : track;
 }

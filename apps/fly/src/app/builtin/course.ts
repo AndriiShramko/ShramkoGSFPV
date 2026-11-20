@@ -38,7 +38,7 @@ import { sayVia } from '../say-via';
 import type { CueEvent } from '@shramko/sonic-fpv';
 import { soundCourseSeed } from './sonic-flight';
 import { S } from '@gsfpv/sim-core';
-import { MAX_GATES_EDIT, REQUEST_DEFAULTS, canSave, courseLinkId, checkTrack, edit, flownCollision, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
+import { MAX_GATES_EDIT, REQUEST_DEFAULTS, canSave, courseLinkId, courseStartPose, checkTrack, edit, flownCollision, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
 import type { CourseRequest } from '@gsfpv/tracks';
 import { COURSE_LEVELS, COURSE_SPREADS, GenerateDialog, pressAction, type GenerateFrom } from '../../course/generate-dialog';
 import { dialogOpen } from '../../devices/keyboard';
@@ -324,6 +324,10 @@ export const course: Feature = {
             // lane course4 (S1): the START / FINISH gate checkered with its banner, a checkered line on the ground under it
             const col = ctx.session.collision;
             stage.show(run.gates, gateRoles(run.gates.length, run.track.laps > 1), (role) => t(`course.gate.${role}`), (x, y, z) => col?.queryRay(x, y, z, 0, -1, 0, 80)?.y ?? null);
+            // lane n-route (t7 Decision 6): the craft starts the level's straight before gate 1, facing it
+            const tr = ctx.session.transform;
+            const start = courseStartPose(run.track, [tr.s, tr.t[0] ?? 0, tr.t[1] ?? 0, tr.t[2] ?? 0], ctx.prefs.get('course.level'), ctx.session.params?.boundRadius, col);
+            if (start) ctx.session.placeAtStart(start);
             shownNext = -2;
             frame();
         };

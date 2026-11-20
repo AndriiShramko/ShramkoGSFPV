@@ -8,7 +8,9 @@
 // by the flown craft's size. The measured table lives in docs/course-levels.md.
 import { quatRotate } from '@shramko/sonic-fpv';
 import type { SceneTransform, TrackFile, Vec3, VoxelCollision } from './types';
+import { parseCourseLink } from './request';
 import type { CourseLevel } from './request';
+import { sweeperOf } from './check';
 
 /** A gate as the route sees it: its centre, the direction a pilot crosses it (unit), its opening (flown m). */
 export interface RouteGate { readonly pos: Vec3; readonly normal: Vec3; readonly openingM: number }
@@ -213,11 +215,61 @@ export function route(gates: readonly RouteGate[], limits: RouteLimits, walls?: 
     return { points, legs, lengthM: s };
 }
 
-/** The craft's start: max(limits.straightM, START_MIN_M) before gate 0 against its normal, facing it; null without gates. The caller pushes it off the walls. */
-export function startPose(gates: readonly RouteGate[], limits: RouteLimits): StartPose | null {
+/** Is the straight from `a` to `b` free for the craft (flown m)? The start's sweep toward gate 0 (courseStartPose: the scan's sweeper). */
+export type SegmentClear = (a: Vec3, b: Vec3) => boolean;
+
+/** The parts of the wanted straight tried in turn when the scan blocks it (then START_MIN_M). */
+const START_TRIES = [1, 0.75, 0.5, 0.25] as const;
+
+/**
+ * The craft's start: max(limits.straightM, START_MIN_M) before gate 0 against its normal, facing it; null without gates.
+ * With `clear` the straight is shortened (START_TRIES, then START_MIN_M) until the way to the gate's centre is free; when
+ * none is, the shortest pose is returned. The caller pushes it off the walls (Session.placeAtStart).
+ */
+export function startPose(gates: readonly RouteGate[], limits: RouteLimits, clear?: SegmentClear | null): StartPose | null {
     const g = gates[0];
     if (!g) return null;
-    const back = Math.max(limits.straightM, START_MIN_M);
+    const want = Math.max(limits.straightM, START_MIN_M);
     const n = unit(g.normal) ?? [0, 0, -1];
-    return { pos: sub(g.pos, mul(n, back)), yawDeg: yawOfDir(n) };
+    const yawDeg = yawOfDir(n);
+    const at = (back: number): StartPose => ({ pos: sub(g.pos, mul(n, back)), yawDeg });
+    if (!clear) return at(want);
+    for (const f of START_TRIES) {
+        const back = Math.max(START_MIN_M, want * f);
+        const p = at(back);
+        if (clear(p.pos, g.pos)) return p;
+        if (back <= START_MIN_M) break;
+    }
+    return at(START_MIN_M);
+}
+
+/** The bound radius of the 5 inch craft the level table is written for (machr5sport 0.165 m, nazgulf5v3 0.186 m; estimate). */
+export const FIVE_INCH_RADIUS_M = 0.18;
+
+/** levelLimits' craftScale of a craft of bound radius `craftRadiusM` (1 when unknown). */
+export function craftScaleOf(craftRadiusM: number | null | undefined): number {
+    return craftRadiusM && craftRadiusM > 0 && Number.isFinite(craftRadiusM) ? craftRadiusM / FIVE_INCH_RADIUS_M : 1;
+}
+
+const LEVELS_KNOWN: readonly CourseLevel[] = ['beginner', 'medium', 'pro'];
+
+/** The level a course is flown at: a generated course's own (the level its link id names), else `fallback` (the pilot's course.level). */
+export function courseLevelOf(track: Pick<TrackFile, 'id'>, fallback: unknown): CourseLevel {
+    const link = parseCourseLink(track.id);
+    if (link && link.kind === 'request') return link.request.level;
+    return LEVELS_KNOWN.includes(fallback as CourseLevel) ? (fallback as CourseLevel) : 'beginner';
+}
+
+/** The clearance the start's straight is swept with: the craft and a hand's breadth (flown m). */
+export const START_SWEEP_EXTRA_M = 0.1;
+
+/**
+ * Where the craft starts `track` in the flight (t7 plan Decision 6): the level's straight before gate 0, facing it, the
+ * straight swept free on `col` (the flown walls) at the craft's radius. One call for generated and hand-built courses.
+ */
+export function courseStartPose(track: TrackFile, transform: SceneTransform, fallbackLevel: unknown, craftRadiusM: number | null | undefined, col?: VoxelCollision | null): StartPose | null {
+    const limits = levelLimits(courseLevelOf(track, fallbackLevel), craftScaleOf(craftRadiusM), track.laps > 1);
+    const r = (craftRadiusM && craftRadiusM > 0 ? craftRadiusM : FIVE_INCH_RADIUS_M) + START_SWEEP_EXTRA_M;
+    const sw = col ? sweeperOf(col) : null;
+    return startPose(routeGates(track, transform), limits, sw ? (a, b) => sw.free(a, b, r) : null);
 }
