@@ -26,7 +26,17 @@ Base: t7-base sha=03624451 (U:/Temp/gsfpv-train4/t7-base.txt; merge-base checked
   - course.ts line 139: `new CourseStage(ctx.renderer, ctx.prefs)` (one line, see For the lead)
   - tools/bench/test/light-path-draw.test.ts: 4 tests (NullGraphicsDevice, the real stage) pass; NEG OK against 8e37dec8;
     tracks-review, editor3-fixes3, editor3-j1, light-path-geom still pass
-  - Left: the frame cost on a local build (GPU lock, one run; tools/bench/scripts/n-path-cost.mjs), its number here
+  - STOPPED by the limit hook (subscription window 98 %) in the middle of S2. State at the stop:
+    - commits 17eb03ea (the draw), bc25aa84 (cost probe). UNCOMMITTED, to commit first next run: n-path-cost.mjs (Shift+G
+      now opens the gen dialog: the probe clicks [data-action=gen-build]; RENDER_OFF=1 dry run), light-path-geom.test.ts
+      (alpha 0 on an unlit leg; passes, NEG OK against 54c40289), evidence/2026-11-20/n-path/frame-cost.json (if written)
+    - a release of bc25aa84 is in dist/ (walls copied); a server may still run on port 6980 (serve-csp.mjs): kill it
+    - first drawn run failed (the probe waited for the course without pressing the dialog's Build: 10 min); a RENDER_OFF dry
+      run passed (off: hidden; lap: drawn, 1 draw call, 8 of 8 legs lit; U:/Temp/gsfpv-train4/n-path/cost-dry.json)
+    - the measured run (BENCH_UNCAPPED=1, GPU lock) was started in the background; read
+      evidence/2026-11-20/n-path/frame-cost.json: costPct is the number for this Status (< 3 % passes). If the file still
+      shows the old timeout error, the run did not finish: run it once more under the GPU lock.
+  - Left: commit the above, the frame-cost number here, Cost notes line, then LANE-STAGE-DONE S2
 - [ ] S3 every gate's number: a small number on the path (pointBefore) where numberSpots drops a big label; 31 gates: 31 numbers + NEG.
 - [ ] S4 acceptance and pictures (merge n-route first when it is done; n-path-accept.mjs by mouse; live NEG; gates once; delete dist).
 

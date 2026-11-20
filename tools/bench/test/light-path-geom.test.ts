@@ -121,6 +121,13 @@ describe('light path geometry (n-path S1)', () => {
         const warm = p.warm.findIndex((w) => w === 1);
         expect(c1[calm * 16 + 2]!).toBeGreaterThan(c1[calm * 16]!); // calm: blue over red
         expect(c1[warm * 16]!).toBeGreaterThan(c1[warm * 16 + 2]!); // warm: red over blue
+        // S2: an unlit leg (mode 'next') has alpha 0, so the material's alpha test drops it in the same draw call
+        const lights = legLights(p.legCount, 4, 1, true, 'next');
+        const c3 = ribbonColours(p, lights);
+        const dark = p.leg.findIndex((l) => lights[l] === 0);
+        const lit = p.leg.findIndex((l) => lights[l]! > 0);
+        expect(c3[dark * 16 + 3]).toBe(0);
+        expect(c3[lit * 16 + 3]).toBe(1);
     });
 
     it('runs the lamps forward along the flight at 8 m/s on a straight, a bright head with a short tail behind it', () => {

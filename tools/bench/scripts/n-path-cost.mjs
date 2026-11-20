@@ -19,12 +19,18 @@ const browser = await chromium.launch({ ...pick.launch, headless: true });
 const out = { scene, base, browser: pick.kind, uncapped: process.env.BENCH_UNCAPPED === '1', rounds: [] };
 try {
     const page = await browser.newPage({ viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25 });
-    await page.goto(`${base}/fly/?scene=${scene}&nowarn=1&set.input.howToFly=false&simradio=scenario`, { waitUntil: 'load', timeout: 120000 });
+    const off = process.env.RENDER_OFF === '1' ? '&render=off' : '';
+    out.renderOff = !!off;
+    await page.goto(`${base}/fly/?scene=${scene}&nowarn=1&set.input.howToFly=false&simradio=scenario${off}`, { waitUntil: 'load', timeout: 120000 });
     await page.waitForFunction(() => ['ready', 'error'].includes(window.__gsfpv && window.__gsfpv.status), null, { timeout: 300000 });
     out.status = await page.evaluate(() => window.__gsfpv.status);
     await page.waitForFunction(() => { const w = window.__gsfpv.walls; return w && w.state !== 'checking'; }, null, { timeout: 60000 }).catch(() => 0);
+    // Shift+G opens the generate dialog (lane gen4b); its Build button makes the course at the remembered level
     await page.keyboard.press('Shift+KeyG');
-    await page.waitForFunction(() => { const c = window.__gsfpv.course; return c && c.gates > 0 && c.drawn > 0; }, null, { timeout: 600000, polling: 500 });
+    const dialog = await page.waitForSelector('[data-testid=gen-dialog] [data-action="gen-build"]', { timeout: 8000 }).then(() => true, () => false);
+    if (dialog) await page.locator('[data-testid=gen-dialog] [data-action="gen-build"]').first().click();
+    out.dialog = dialog;
+    await page.waitForFunction(() => { const c = window.__gsfpv.course; return c && c.gates > 0 && c.drawn > 0; }, null, { timeout: 240000, polling: 500 });
     out.gates = await page.evaluate(() => window.__gsfpv.course.gates);
     const measure = (ms) => page.evaluate((ms) => new Promise((done) => {
         const d = [];
@@ -48,7 +54,8 @@ try {
     out.costPct = +((100 * (out.lapMs - out.offMs)) / out.offMs).toFixed(2);
     out.drawnOn = out.rounds.filter((r) => r.mode === 'lap').every((r) => r.path && r.path.drawn && r.path.drawCalls === 1);
     out.hiddenOff = out.rounds.filter((r) => r.mode === 'off').every((r) => r.path && !r.path.drawn);
-    out.pass = out.drawnOn && out.hiddenOff && out.costPct < LIMIT_PCT;
+    // RENDER_OFF=1: a dry run of the flow (no picture, no GPU lock): the draw state only, the cost is not judged
+    out.pass = out.drawnOn && out.hiddenOff && (out.renderOff || out.costPct < LIMIT_PCT);
 } catch (e) {
     out.pass = false;
     out.error = String(e && e.message ? e.message : e).slice(0, 400);
