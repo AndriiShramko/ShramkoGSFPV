@@ -15,9 +15,18 @@ Base: t7-base sha=03624451 (U:/Temp/gsfpv-train4/t7-base.txt; merge-base checked
     ribbonMesh (flat strip + thin fin, 4 vertices a point, one index buffer), ribbonColours (rewrites one buffer),
     lampProfile (thread 0.22, head, tail 0.35 of a period), lampOffset / lampHeadU (8 m/s on a straight, by time only)
   - tools/bench/test/light-path-geom.test.ts: 7 tests pass; NEG OK against 8e37dec8
-- [ ] S2 the draw: light-path.ts (one mesh, one draw call a lap, additive emissive, lamp texture from lampProfile,
-  emissiveMap offset = lampOffset(t) per frame; vertex colours rewritten by setNext only); view.ts show/setNext/hide call it;
-  chevrons only when `course.arrows` or lightPath off; settings Off / Next gates / Whole lap live; frame cost < 3 %.
+- [ ] S2 the draw (in progress). Done (commit "n-path S2: the draw"):
+  - apps/fly/src/course/light-path.ts (new): LightPath.build (route(stageRouteGates(gates), levelLimits(level, 1, closed)) ->
+    ribbonPath -> one Mesh, one MeshInstance, entity 'course-light-path'), light() rewrites the vertex colours only,
+    tick(dt) moves only emissiveMapOffset (lampOffset of the stage's clock); unlit opaque StandardMaterial with an alpha test
+    (an unlit leg has alpha 0), the lamp texture 64x4 RGBA8 from lampProfile, cull none
+  - view.ts: CourseStage(renderer, prefs?) reads course.lightPath / course.arrows / course.level live (onChange redraws the
+    path and the chevrons, not the gates' paint); setNext -> drawPath (built once a show, again on a lap or level change; the
+    editor, plate false, lights every leg) + drawArrows (only when chevronsOn); app 'update' ticks the lamps; hide drops all
+  - course.ts line 139: `new CourseStage(ctx.renderer, ctx.prefs)` (one line, see For the lead)
+  - tools/bench/test/light-path-draw.test.ts: 4 tests (NullGraphicsDevice, the real stage) pass; NEG OK against 8e37dec8;
+    tracks-review, editor3-fixes3, editor3-j1, light-path-geom still pass
+  - Left: the frame cost on a local build (GPU lock, one run; tools/bench/scripts/n-path-cost.mjs), its number here
 - [ ] S3 every gate's number: a small number on the path (pointBefore) where numberSpots drops a big label; 31 gates: 31 numbers + NEG.
 - [ ] S4 acceptance and pictures (merge n-route first when it is done; n-path-accept.mjs by mouse; live NEG; gates once; delete dist).
 
@@ -42,7 +51,12 @@ No person, phone or real controller took part. Until n-route's route() lands, th
 
 ## For the lead
 
-(none yet)
+- apps/fly/src/app/builtin/course.ts line 139 (not this lane's file, one line): the stage gets `ctx.prefs` so it follows
+  `course.lightPath`, `course.arrows`, `course.level` live.
+- apps/fly/src/rooms/race-page.ts makes its own CourseStage without prefs and calls only show(): the race page draws no
+  light path (as it draws no chevrons or next gate). Not changed here.
+- The ribbon's route is route(gates, levelLimits(level, 1, closed)) without walls and at craft scale 1 (the stage knows
+  neither): when n-route's route() bends round walls, the stage should be given the same walls (a later lane).
 
 ## Cost notes
 

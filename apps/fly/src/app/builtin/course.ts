@@ -136,7 +136,7 @@ export const course: Feature = {
             generate(c.seed >>> 0, 'legacy');
         };
         hook.clockText = () => document.querySelector('[data-testid=course-hud]')?.textContent?.trim() ?? null;
-        const stage = new CourseStage(ctx.renderer);
+        const stage = new CourseStage(ctx.renderer, ctx.prefs);
         const hud = new CourseHud(ctx.ui);
         hud.setCloseLabel(t('course.hide'));
         // lane gen4b B1 (G7-G9): the level and the spread the pilot picked last (store course.level, course.spread); the

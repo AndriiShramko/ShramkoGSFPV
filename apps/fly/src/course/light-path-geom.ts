@@ -279,7 +279,8 @@ export function ribbonMesh(path: RibbonPath, widthM = RIBBON_WIDTH_M): RibbonMes
     return { positions, uvs, indices: new Uint32Array(idx), vertexCount: n * 4 };
 }
 
-/** The vertex colours (RGBA, linear 0..1): calm to warm by the point's warmth, times its leg's light; alpha 1. */
+/** The vertex colours (RGBA, linear 0..1): calm to warm by the point's warmth, times its leg's light; alpha 1 on a lit leg, 0
+ *  on an unlit one (the material's alpha test drops it: mode 'next' draws only its two legs, in the same one draw call). */
 export function ribbonColours(path: RibbonPath, lights: readonly number[], out?: Float32Array): Float32Array {
     const n = path.pos.length;
     const c = out && out.length === n * 16 ? out : new Float32Array(n * 16);
@@ -289,7 +290,8 @@ export function ribbonColours(path: RibbonPath, lights: readonly number[], out?:
         const r = (CALM_RGB[0] + (WARM_RGB[0] - CALM_RGB[0]) * w) * l;
         const g = (CALM_RGB[1] + (WARM_RGB[1] - CALM_RGB[1]) * w) * l;
         const b = (CALM_RGB[2] + (WARM_RGB[2] - CALM_RGB[2]) * w) * l;
-        for (let k = 0; k < 4; k++) c.set([r, g, b, 1], (i * 4 + k) * 4);
+        const a = l > 0 ? 1 : 0;
+        for (let k = 0; k < 4; k++) c.set([r, g, b, a], (i * 4 + k) * 4);
     }
     return c;
 }

@@ -18,6 +18,11 @@ import { shapePrims } from '../sonic/primitives';
 import type { Prim, StageRenderer } from '../sonic/primitives';
 import type { EditPaint } from './editor/rules';
 import type { GateRole } from './finish';
+import { LEVEL_TABLE } from '@gsfpv/tracks';
+import type { CourseLevel } from '@gsfpv/tracks';
+import { LightPath } from './light-path';
+import type { LightPathLook } from './light-path';
+import type { LightPathMode } from './light-path-geom';
 
 type Paint = 'next' | 'later' | 'passed' | 'arrow' | 'checkNext' | 'checkLater' | 'checkPassed' | 'checkDark' | 'flash' | EditPaint;
 /** sRGB colours (design choice, not measured): next lime, later dim teal, passed dark grey (S2: darker than later; the old
@@ -62,6 +67,31 @@ const GROUND_NEAR_WIDTHS = 6;
 export type RoleText = (role: Exclude<GateRole, null>) => string;
 /** the ground's height under (x, y, z), or null (course.ts reads the scan's collision) */
 export type GroundAt = (x: number, y: number, z: number) => number | null;
+
+/** The settings the stage reads (the app's PrefsStore): `course.lightPath`, `course.arrows`, `course.level`, live. */
+export interface CoursePrefs {
+    get<T = unknown>(id: string): T;
+    onChange(cb: (c: { id: string }) => void): () => void;
+}
+
+/** lane n-path S2: the ids whose change redraws the light path and the chevrons */
+const PATH_PREFS = new Set(['course.lightPath', 'course.arrows', 'course.level']);
+
+/** `course.lightPath` as the stage reads it (default `lap`: the setting's default, also without a store) */
+export function lightPathMode(prefs: CoursePrefs | null): LightPathMode {
+    const v = prefs?.get<string>('course.lightPath');
+    return v === 'off' || v === 'next' ? v : 'lap';
+}
+
+/** The chevrons draw when `course.arrows` is on or the light path is off (t7 plan Part C 2). */
+export function chevronsOn(prefs: CoursePrefs | null): boolean {
+    return prefs?.get<boolean>('course.arrows') === true || lightPathMode(prefs) === 'off';
+}
+
+function courseLevel(prefs: CoursePrefs | null): CourseLevel {
+    const v = prefs?.get<string>('course.level');
+    return typeof v === 'string' && v in LEVEL_TABLE ? (v as CourseLevel) : 'beginner';
+}
 
 interface GateParts {
     readonly id: string;
@@ -204,12 +234,33 @@ export class CourseStage {
     private drawnCount = 0;
     private arrowCount = 0;
     /** S1 and S2 as the page drew them (the page hook course.look; probes read it) */
-    readonly look = { banners: 0, groundLines: 0, plate: -1, roles: [] as GateRole[], flash: -1 };
+    readonly look = { banners: 0, groundLines: 0, plate: -1, roles: [] as GateRole[], flash: -1, path: null as LightPathLook | null };
     /** the editor's last paint per gate (paintEdit), restored after a flash */
     private editPaints: readonly EditPaint[] = [];
+    /** lane n-path S2: the light path, the gates and ground it is built from, the last setNext, the frame clock's handle */
+    private readonly light: LightPath;
+    private readonly prefs: CoursePrefs | null;
+    private readonly offPrefs: (() => void) | null;
+    private shownGates: readonly SonicObject[] = [];
+    private ground: GroundAt | null = null;
+    private builtFor: string | null = null;
+    private last: { next: number; path: readonly WorldCheckpoint[]; closed: boolean; plate: boolean } | null = null;
+    private frame: { off(): void } | null = null;
+    /** the light path as drawn (the page hook course.look.path) */
+    readonly pathLook: LightPathLook;
 
-    constructor(renderer: StageRenderer) {
+    constructor(renderer: StageRenderer, prefs?: CoursePrefs | null) {
         this.r = renderer;
+        this.light = new LightPath(renderer);
+        this.pathLook = this.light.look;
+        this.look.path = this.light.look;
+        this.prefs = prefs ?? null;
+        this.offPrefs = this.prefs?.onChange((c) => {
+            if (!PATH_PREFS.has(c.id) || !this.root || !this.last) return;
+            const l = this.last;
+            this.drawPath(l.next, l.closed, l.plate);
+            this.drawArrows(l.next, l.path, l.closed);
+        }) ?? null;
     }
 
     /** gates' parts and chevron arms on the stage now; 0 when hidden */
@@ -297,6 +348,8 @@ export class CourseStage {
         this.r.app.root.addChild(root);
         this.root = root;
         this.look.roles = gates.map((_, i) => roles[i] ?? null);
+        this.shownGates = gates;
+        this.ground = ground ?? null;
         let n = 0;
         gates.forEach((g, i) => {
             const role = roles[i] ?? null;
@@ -361,10 +414,33 @@ export class CourseStage {
             this.plate = this.sign(this.root, 'course-plate', this.picture(`plate:${next + 1}`, () => plateCanvas(next + 1)), [g.pos[0], g.top + over + 0.1 * g.width + side / 2, g.pos[2]], g.yaw, side, side, Math.max(0.02, side * 0.04));
             this.look.plate = next;
         }
+        this.last = { next, path, closed, plate };
+        this.drawPath(next, closed, plate);
+        this.drawArrows(next, path, closed);
+    }
+
+    /** lane n-path S2: the light path for `next` by `course.lightPath`; built once a show (again when the lap or the level
+     *  changes), its colours rewritten here only; the editor (`plate` false) lights every leg. */
+    private drawPath(next: number, closed: boolean, plate: boolean): void {
+        if (!this.root) return;
+        const mode = lightPathMode(this.prefs);
+        const level = courseLevel(this.prefs);
+        const key = `${closed}:${level}`;
+        if (mode !== 'off' && (!this.light.built || this.builtFor !== key)) {
+            this.light.build(this.root, this.shownGates, closed, level, this.ground);
+            this.builtFor = key;
+            this.frame ??= this.r.app.on('update', (dt: number) => this.light.tick(dt));
+        }
+        this.light.light(plate ? next : -1, this.shownGates.length, closed, mode);
+    }
+
+    /** The chevrons from the gate before `next` to two ahead, when `course.arrows` is on or the light path is off. */
+    private drawArrows(next: number, path: readonly WorldCheckpoint[], closed: boolean): void {
+        if (!this.root) return;
         this.arrows?.destroy();
         this.arrows = null;
         this.arrowCount = 0;
-        if (next < 0) return;
+        if (next < 0 || !chevronsOn(this.prefs)) return;
         const pts = chevronPoints(path, next, this.gates.length, closed);
         const arrows = new Entity('course-arrows', this.r.app);
         this.root.addChild(arrows);
@@ -421,10 +497,19 @@ export class CourseStage {
         this.look.groundLines = 0;
         this.look.plate = -1;
         this.editPaints = [];
+        this.light.destroy();
+        this.frame?.off();
+        this.frame = null;
+        this.builtFor = null;
+        this.last = null;
+        this.shownGates = [];
+        this.ground = null;
     }
 
     dispose(): void {
         this.hide();
+        this.offPrefs?.();
+        this.light.dispose();
         for (const m of this.materials.values()) m.destroy();
         this.materials.clear();
         for (const p of this.pictures.values()) {
