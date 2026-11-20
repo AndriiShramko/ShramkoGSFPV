@@ -20,7 +20,19 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
   - run 2: generated diffs hold only the two new rows (78 -> 80 settings); packages/prefs/test/levels.test.ts counts moved
     to 13 / 37 / 80 (the two new rows are level first); `npx vitest run packages/prefs/test packages/tracks/test
     tools/bench/test/generate-dialog.test.ts packages/i18n` all green after that; gates `catalog` PASS.
-- [ ] S2 the craft at the start (high priority)
+- [x] S2 the craft at the start (commits 0d2e9e60 code and tests, then the probe and this Status). Done:
+  - route.ts: startPose(gates, limits, clear?) shortens the straight (1, 0.75, 0.5, 0.25 of it, then START_MIN_M) until
+    the way to gate 1 is free; courseStartPose(track, transform, pilot level, craft radius, flown walls): the level of a
+    generated course is its link's, a hand-built one flies at the pilot's course.level; lengths scale with the craft
+    (craftScaleOf: radius / FIVE_INCH_RADIUS_M 0.18).
+  - course.ts `draw`: one call courseStartPose -> Session.placeAtStart for every course (generated and hand-built).
+  - plan.ts startOnStraight: a generated course stores the same start (course frame) when checkTrack proves it (inside
+    the grid, start sphere free, start leg clear); else the walk's start stays.
+  - tests: packages/tracks/test/route-start.test.ts (8), tools/bench/test/n-route-start.test.ts (3, fake session);
+    NEG OK against the base 03624451 (route.ts, plan.ts, index.ts, session/index.ts swapped). All 27 tracks test files green.
+  - probe tools/bench/scripts/n-route-start.mjs on the local build (port 6880, render=off, link g2.1.bc): 6/6 PASS,
+    the craft 2.56 m before gate 1 facing it (0 deg) on Lublin, Wroclaw, Winter Garden (the default craft is smaller
+    than a 5 inch: the 6 m beginner straight scales to 2.56 m). Evidence evidence/2026-11-20/n-route/start-local.json.
 - [ ] S3 route()
 - [ ] S4 path-first generation (S4a rules, S4b structure and spread if past 40 calls)
 - [ ] S5 the audit and the pictures
@@ -39,16 +51,36 @@ Code differs from the prompt: the `set.course.*` labels live in packages/i18n/lo
 2. The three course settings (course.level default beginner, course.lightPath off|next|lap default lap, course.arrows
    default off) exist with labels in four locales. Proof: `npx vitest run packages/prefs/test`; last result: 251 passed.
 
+3. The craft starts a course the level's straight before gate 1, facing it, for generated and hand-built courses; a
+   generated course stores the same start. Proof: `npx vitest run packages/tracks/test/route-start.test.ts
+   tools/bench/test/n-route-start.test.ts`; last result: 11 passed, NEG OK against the base. Page proof:
+   `node tools/bench/scripts/n-route-start.mjs http://localhost:6880/en <out.json>` on the local build; last result 6/6 PASS
+   (Lublin, Wroclaw, Winter Garden: 2.56 m, 0 deg).
+
 ## Not verified
 
 No person, phone or real controller took part.
+- The start probe's live negative: the same probe on https://gsfpv.flyreelstudio.eu FAILs 0/3, but because no course comes
+  there (the live site has no published walls for Lublin and Wroclaw and only offers the shipped ones for Winter Garden;
+  taking that offer could publish, so the probe does not). The distance itself is not measured on live; the unit NEG against
+  the base stands for it (evidence/2026-11-20/n-route/start-live.json).
+- The push out of a pose deep inside a solid (more than about 0.3 m in) finds no free spot (pushOut returns null) and keeps
+  the pose; the swept straight makes this rare (only when no straight before gate 1 is free at all).
 
 ## For the lead
 
+- apps/fly/src/app/builtin/course.ts: besides the call in `draw` (3 lines: a comment, `courseStartPose(...)`, `placeAtStart`),
+  `courseStartPose` joins the `@gsfpv/tracks` import line. draw runs on a new course, on the course key turning it on, and
+  when the edit mode closes: each puts the craft back at the start.
+- tools/bench/test/n-route-start.test.ts (new, beside wind-session.test.ts, which builds a FlightSession the same way):
+  placeAtStart on a fake session.
+- packages/tracks/src/route.ts imports `sweeperOf` from check.ts (read only, check.ts unchanged).
 - packages/prefs/test/levels.test.ts: the level-first list and the counts (11/35/78 -> 13/37/80) follow the two new settings.
 - apps/fly/src/session/index.ts: one import line (type StartPose from @gsfpv/tracks) besides the owned method placeAtStart.
 
 ## Cost notes
 
 - S1 run 1: reading the existing level rules, settings and label files took most calls; stopped by the limit-reserve hook before the commit.
+- S2: about 45 calls; finding the right types (two SceneTransform shapes, the flown walls) and the live negative (no walls
+  live: 20 min of waiting for nothing) cost most; next time check `walls` state on live with one scene first.
 - S1 run 2: 10 calls; the menu-level count test was missed in run 1 (grep tests for a new setting's id AND for the level counts first).
