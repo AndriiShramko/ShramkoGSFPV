@@ -33,7 +33,18 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
   - probe tools/bench/scripts/n-route-start.mjs on the local build (port 6880, render=off, link g2.1.bc): 6/6 PASS,
     the craft 2.56 m before gate 1 facing it (0 deg) on Lublin, Wroclaw, Winter Garden (the default craft is smaller
     than a 5 inch: the 6 m beginner straight scales to 2.56 m). Evidence evidence/2026-11-20/n-route/start-local.json.
-- [ ] S3 route()
+- [x] S3 route() (the commit titled "n-route S3"). Done:
+  - route.ts route(): each leg = straight out of gate A along its normal (straightM, cut to a third of the gates' distance
+    when closer), a cubic join whose two handle lengths are searched on a fixed 14 x 14 grid for the widest smallest
+    radius (capped at 2 x minRadiusM, then the shortest), straight into gate B along its normal. Leg minRadiusM from the
+    dense samples; feasible = radius, turn (angle of the gate normals), climb inside the limits and free of the scan.
+    With `walls` (flownCollision of col, transform) the join is pushed off the scan to clearanceM: across the route only,
+    a smooth biweight field (width 2 x minRadiusM) faded to nothing at the join's ends, one gain, up to 6 rounds, on a
+    0.25 m work polyline whose vertices give tangent and curvature. Gates never move. Only + - x / sqrt in route.ts.
+  - tests packages/tracks/test/route-curve.test.ts (7): centres along normals with the straight piece, the square lap
+    at medium (radius >= 8 m, all feasible; beginner's 35 deg marks them infeasible), the radius property on scattered
+    gates at three levels, the hairpin pair (2 m: infeasible, 12 m: feasible), the climb, determinism, the push off a
+    pillar. NEG OK against the S1/S2 stub (ref 57109079, route.ts swapped: 3 failed). All 29 tracks test files green.
 - [ ] S4 path-first generation (S4a rules, S4b structure and spread if past 40 calls)
 - [ ] S5 the audit and the pictures
 
@@ -56,6 +67,11 @@ Code differs from the prompt: the `set.course.*` labels live in packages/i18n/lo
    tools/bench/test/n-route-start.test.ts`; last result: 11 passed, NEG OK against the base. Page proof:
    `node tools/bench/scripts/n-route-start.mjs http://localhost:6880/en <out.json>` on the local build; last result 6/6 PASS
    (Lublin, Wroclaw, Winter Garden: 2.56 m, 0 deg).
+
+4. route() passes every gate centre along its normal with the level's straight piece, never turns tighter than the
+   level's radius on a leg it calls feasible, marks a too-close hairpin infeasible, and keeps clearanceM off the scan
+   when the walls are given; pure and deterministic. Proof: `npx vitest run packages/tracks/test/route-curve.test.ts`;
+   last result: 7 passed, NEG OK against the stub (ref 57109079).
 
 ## Not verified
 
@@ -84,3 +100,5 @@ No person, phone or real controller took part.
 - S2: about 45 calls; finding the right types (two SceneTransform shapes, the flown walls) and the live negative (no walls
   live: 20 min of waiting for nothing) cost most; next time check `walls` state on live with one scene first.
 - S1 run 2: 10 calls; the menu-level count test was missed in run 1 (grep tests for a new setting's id AND for the level counts first).
+- S3: about 25 calls; the push off the scan took two tries (a max-normalised bump and linear subdivision after the push
+  both made kinks); push on a fixed-step polyline with one scalar gain from the start. neg_control needs `npx.cmd` on Windows.
