@@ -35,6 +35,7 @@ import { measureTwr, dropTest, tunnelSelfTest } from './selftest';
 import { IDENTITY, f32, filteredWalls, isIdentity, packed, pointMap, pushOut, sameTransform, scaledCollision, sceneWalls } from './world';
 import type { SceneTransform } from './world';
 import type { WindSpec } from './wind-source';
+import type { StartPose } from '@gsfpv/tracks';
 
 export type { LoadStage, LoadPart, LoadProgress, LoadView } from './loader';
 export { FlyNow } from './reveal';
@@ -753,6 +754,18 @@ export class FlightSession {
             return;
         }
         this.director.request('start');
+    }
+
+    /**
+     * Lane n-route (t7 plan Part C 7): the craft starts a course a short straight before its first gate, facing it
+     * (@gsfpv/tracks startPose). The pose becomes the spawn, pushed out of the walls when it touches one, then the 'start'
+     * respawn puts the craft there; R and the automatic respawn go back to it too.
+     */
+    placeAtStart(pose: StartPose): void {
+        const at: [number, number, number, number] = [pose.pos[0], pose.pos[1], pose.pos[2], pose.yawDeg];
+        const out = this.wallsOn ? pushOut(this.collision, at, this.params.boundRadius + 0.03) : null;
+        this.spawn = out ?? at;
+        this.respawnStart();
     }
 
     /** Y: back rewindS along the path now (or from the crash when crashed), at the next tick. */

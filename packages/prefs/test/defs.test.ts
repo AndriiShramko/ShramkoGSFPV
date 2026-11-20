@@ -45,7 +45,9 @@ const V03_SHIPPED = [
     // lane center-throttle (docs/wip/center-throttle.md): a radio's or gamepad's left stick, in the centre or from zero
     'input.throttleStyle',
     // lane course4 (lead decision S4): the lap's time shown large when a lap ends, Settings -> Display
-    'course.lapSplash'
+    'course.lapSplash',
+    // lane n-route (t7 plan Part C 2): the light path of the route and the arrows, Settings -> Display
+    'course.lightPath', 'course.arrows'
 ];
 
 /**
@@ -85,8 +87,10 @@ const A8: [string, string, string, string, unknown, string][] = [
     ['display.frameStats', 'display', 'global', 'bool', false, 'live'],
     ['stats.onDisarm', 'display', 'global', 'bool', true, 'live'],
     ['course.lapSplash', 'display', 'global', 'enum', 'large', 'live'],
-    ['course.level', 'display', 'global', 'enum', 'medium', 'live'],
+    ['course.level', 'display', 'global', 'enum', 'beginner', 'live'],
     ['course.spread', 'display', 'global', 'enum', 'compact', 'live'],
+    ['course.lightPath', 'display', 'global', 'enum', 'lap', 'live'],
+    ['course.arrows', 'display', 'global', 'bool', false, 'live'],
     ['ui.language', 'display', 'global', 'enum', 'browser', 'reload'],
     // train 4 lane menu4 (docs/wip/menu-plan.md 2.1): how much of the menus a pilot sees, first row of Display
     ['ui.menuLevel', 'display', 'global', 'enum', 'expert', 'live'],
@@ -187,8 +191,8 @@ const WAVE2_SETTINGS = [
 ];
 
 describe('SCHEMA is the A.8 table', () => {
-    it('has the 87 settings (with the menu level of lane menu4; the course level and spread of lane gen4b; the lap time on screen of lane course4; the throttle style of lane center-throttle; train 3 lane loadq more detail at rest;the A.8 table of 53, the voxel opacity with the scan hidden, the walls switch, the latency guard, the v0.7 drawing, wind and ceiling, the v0.7 D1 seven, the v0.8 prop wash and lane A three, the v0.9 lane R splat budget, lane B three and lane D camera load, the v0.10 lane R device class and lane K How to fly card), each with its group, scope, type, default and apply', () => {
-        expect(SCHEMA.defs).toHaveLength(87);
+    it('has the 89 settings (with the light path and arrows of lane n-route; the menu level of lane menu4; the course level and spread of lane gen4b; the lap time on screen of lane course4; the throttle style of lane center-throttle; train 3 lane loadq more detail at rest;the A.8 table of 53, the voxel opacity with the scan hidden, the walls switch, the latency guard, the v0.7 drawing, wind and ceiling, the v0.7 D1 seven, the v0.8 prop wash and lane A three, the v0.9 lane R splat budget, lane B three and lane D camera load, the v0.10 lane R device class and lane K How to fly card), each with its group, scope, type, default and apply', () => {
+        expect(SCHEMA.defs).toHaveLength(89);
         const got = SCHEMA.defs.map((d) => [d.id, d.group, d.scope, d.type, isPresetRef(d.default) ? `preset:${d.default.preset}` : isCuratedRef(d.default) ? `curated:${d.default.curated}|${String(d.default.fallback)}` : d.default, d.apply]);
         // order inside a group follows the def files, not the table's rows
         const byId = (a: unknown[], b: unknown[]) => String(a[0]).localeCompare(String(b[0]));
