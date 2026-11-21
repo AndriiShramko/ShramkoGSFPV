@@ -65,6 +65,10 @@ Base: t7-base sha=03624451 (U:/Temp/gsfpv-train4/t7-base.txt; merge-base checked
       from the left through a gate toward the next one and bends down to the gate below; reads as a path, not a wall.
     - n-path-2f1ddf5f-pro.png (24 gates): the craft stands 454 m from the start gate; grass and a building, no path in view.
   - dist deleted, server stopped
+  - gates once (typecheck, vitest, architecture, i18n, b18, leaks) on c4b8dfa1: PASS typecheck, vitest, i18n, b18, leaks;
+    **FAIL architecture**: "tracks reads a clock or Math.random (packages/tracks/src/route.ts)". The cause is the word
+    "Date" in the comment on line 5 of n-route's route.ts (rule 186 of scripts/check-architecture.mjs matches \bDate\b);
+    it came with n-route's contract 048629d4 and is still on n-route's tip. Not this lane's file: see For the lead.
 
 Design difference: the plan names no number for "the level's usual turn"; this lane takes min(maxTurnDeg, hardTurnDeg) of
 @gsfpv/tracks LEVEL_TABLE (and any radius under the level's minRadiusM). Lamps bunch before a turn at the same lamp rate, so
@@ -122,6 +126,9 @@ accepted course), not in a picture.
   neither): when n-route's route() bends round walls, the stage should be given the same walls (a later lane).
 - This branch merged n-route at a52783bf (its S3), not its tip: merge n-route itself before n-path, or after; the only shared
   file is packages/tracks (no conflict expected, n-path changes none of it).
+- The architecture gate FAILs on packages/tracks/src/route.ts line 5 (n-route's file): its comment names "Date", which the
+  tracks rule (scripts/check-architecture.mjs line 186, \bDate\b) reads as a clock. Lane n-route should reword the comment
+  (e.g. "the clock") before the train merges; no code reads a clock there.
 - Deploy order: page only (apps/fly). No API, rooms, nginx or sound package change.
 - Live checks after the deploy: `node tools/bench/scripts/n-path-accept.mjs https://gsfpv.flyreelstudio.eu/en 70b50d42 out.json`
   must then PASS 9 of 9 (read only).
