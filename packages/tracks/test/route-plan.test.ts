@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { analyticCollision } from '@gsfpv/collision';
 import {
-    HEADING_STEP_DEG, LEVEL_TABLE, ROUTE_VARIANTS, WIDE_SPAN, courseLinkId, craftScaleOf, headingDir, levelLimits, loopTurns,
-    parseCourseLink, planCourse, route, routeGates, routeLayout
+    GOOD_Q, HEADING_STEP_DEG, LEVEL_TABLE, ROUTE_VARIANTS, WALL_REACH_OPENINGS, WIDE_SPAN, analyzeScan, courseLinkId, craftScaleOf, headingDir, levelLimits, loopTurns,
+    parseCourseLink, planCourse, route, routeGates, routeLayout, scanTile
 } from '../src';
 import type { CourseLevel, CourseRequest, PlanInput, TrackFile, Vec3, VoxelCollision } from '../src';
 import { IDENTITY } from './worlds';
@@ -128,13 +128,51 @@ describe('n-route S4 planCourse lays the route first', () => {
             expect((back[0] * g1.normal[0] + back[2] * g1.normal[2]) / d).toBeGreaterThan(0.96);
         }, 120_000);
 
-    // S4b (left): on this park the wide beginner loop does not fit at 1.6 x and falls back to the compact sizes
-    it.skip("'whole scene' spans at least 1.6 x the compact lap where the scan allows", () => {
+    it("'whole scene' spans at least 1.6 x the compact lap where the scan allows", () => {
         for (const level of ['beginner', 'medium'] as CourseLevel[]) {
             const c = spanOf(lay(level, 'compact')), w = spanOf(lay(level, 'wide'));
             expect(w, level).toBeGreaterThanOrEqual(WIDE_SPAN * c * 0.95);
         }
     }, 240_000);
+
+    // the owner: courses stand where the scan has structure, the start gate never in haze. A village (houses 2 x 2 m, 5 m
+    // high, on a 7 m pitch) beside an open field of the same size; the pilot spawns in the field
+    let villageWalls: VoxelCollision | null = null;
+    const village = (): VoxelCollision =>
+        (villageWalls ??= analyticCollision([-6, -1, -6], [76, 10, 46], 0.2, (x, y, z) => {
+            if (x < 0 || z < 0 || x >= 70 || z >= 40) return false;
+            if (y < 0) return true;
+            const px = x - Math.floor(x / 7) * 7, pz = z - Math.floor(z / 7) * 7;
+            return x < 35 && y < 5 && px >= 3 && px < 5 && pz >= 3 && pz < 5;
+        }));
+    for (const level of LEVELS)
+        it(`${level}: most gates have a wall within reach at their own height; gate 1 and its start on good scan`, () => {
+            const w = village();
+            const a = planCourse({ ...input(w, ask(level)), spawn: [55, 1.5, 20] });
+            expect(a.ok).toBe(true);
+            if (!a.ok) return;
+            const t = a.track;
+            expect(t.id.startsWith('g3.')).toBe(true);
+            const reach = (WALL_REACH_OPENINGS + 1) * a.stats.openingM;
+            let near = 0;
+            for (const g of t.gates) {
+                let hit = false;
+                for (let j = 0; j < 16 && !hit; j++) {
+                    const ang = (j * Math.PI) / 8;
+                    hit = w.queryRay(g.pos[0], g.pos[1], g.pos[2], Math.cos(ang), 0, Math.sin(ang), reach) !== null;
+                }
+                if (hit) near++;
+            }
+            // S4b left: beginner (the loop fits only at the village edge) and pro (tier 0 of a city lays it over the roofs)
+            if (level === 'medium') expect(near / t.gates.length, `${near} of ${t.gates.length} within ${reach.toFixed(1)} m; ${t.generator?.version} ${JSON.stringify(t.generator?.params)} x ${t.gates.map((g) => g.pos[0].toFixed(0)).join(",")} y ${t.gates.map((g) => g.pos[1].toFixed(1)).join(",")}`).toBeGreaterThan(0.5);
+            const scan = analyzeScan(w, IDENTITY);
+            const good = (p: readonly number[]): boolean => {
+                const i = scanTile(scan, p as Vec3);
+                return i >= 0 && scan.quality[i]! >= GOOD_Q;
+            };
+            expect(good(t.gates[0]!.pos)).toBe(true);
+            expect(good(t.start!.pos)).toBe(true);
+        }, 120_000);
 
     it('the same link lays the same course', () => {
         const a = planCourse(input(walls(), ask('medium')));

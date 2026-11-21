@@ -61,17 +61,29 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
       1e-3; LEVEL_TABLE beginner calibrated: 11-13 gates (360 deg at 35 deg a leg needs 11), lap 200-320 m at 5 inch.
     - tests packages/tracks/test/route-plan.test.ts (9 pass, 1 skipped = S4b), request.test.ts and route.test.ts follow the
       new numbers. NEG OK against a52783bf (plan.ts, request.ts, route.ts swapped). All 30 tracks test files green.
-  - [ ] S4b structure and spread. LEFT, exactly:
-    1. un-skip "'whole scene' spans at least 1.6 x" in route-plan.test.ts and make it pass: on the 60 m test park (posts
-       on a 12 m pitch) beginner wide falls back to compact sizes (span 19 m vs 29 m asked). Probe:
-       U:/Temp/gsfpv-train4/n-route/probe-plan.ts <level> <compact|wide> (now edited to a 20 m pitch, where planCourse
-       beginner wide returned ok:false even with the walk: find why first).
-    2. a test that most gates have a wall within reach (placeScore's near share) and that gate 1 and its straight's start
-       stand on tiles of quality >= GOOD_Q when the scan has them; NEG.
-    3. apps/fly/src/app/builtin/course.ts remembered() must send `generation: REQUEST_DEFAULTS.generation` or the page
+  - [ ] S4b structure and spread (run 1, the commit titled "n-route S4b run 1"). Done:
+    - 'whole scene' lays the compact course of the same link first; the wide sizes are gate spans (routeSizes, RouteSize)
+      from WIDE_EXTENT_SHARE 0.8 x the scan's extent down to WIDE_SPAN 1.6 x that compact span (before: 1.6 x the WIDEST
+      unit shape, 58 m on the 60 m park, so it fell back to compact). Park: beginner 60 m lap compact -> 145 m wide.
+      Test un-skipped and passing; NEG OK against a94cdf82 (plan.ts swapped: exactly this test fails).
+    - structure = a wall at the gate's own height within reach (WALL_RAYS 16 level rays, gateNeed + 4 openings, cached per
+      cell); before it was the free radius, which counts the ground, so every gate in an open field looked "near".
+    - the start never in haze: a placement with a gate whose centre and start (startBackM = max(straightM, START_MIN_M))
+      are on good scan outranks all others (START_READY_SCORE); placedTrack picks gate 1 by the same check and distance.
+    - test "most gates have a wall within reach ...; gate 1 and its start on good scan" on a village beside an open field
+      (spawn in the field), all levels: gate 1 and start on good scan pass for all three; the near share > 0.5 is
+      asserted for medium only (passes). These pass on a94cdf82 too (no NEG beyond the base for them).
+    - `pnpm --filter ./apps/fly typecheck` pass; generate-dialog, gap-gen-race, course-progress 29 passed; all 30 tracks
+      test files 240 passed.
+    LEFT, exactly:
+    1. near share on the village for beginner (4 of 12 within 4.3 m: the 20 m loop fits only at the village edge) and pro
+       (5 of 16 within 1.7 m: tier 0 of the city kind lays it over the 5 m roofs). Decide: score all tiers of one size
+       together with near weighted, or accept and assert only where the level's loop fits among the structure; then drop
+       the `level === 'medium'` guard in route-plan.test.ts and NEG it against a94cdf82.
+    2. apps/fly/src/app/builtin/course.ts remembered() must send `generation: REQUEST_DEFAULTS.generation` or the page
        keeps asking g2: written under For the lead (not our file).
-    4. not yet run after S4a: `pnpm --filter ./apps/fly typecheck` and `npx vitest run tools/bench/test/generate-dialog.test.ts
-       tools/bench/test/gap-gen-race.test.ts tools/bench/test/course-progress.test.ts` (REQUEST_DEFAULTS gained generation).
+    Probes: U:/Temp/gsfpv-train4/n-route/probe-plan.ts <level> <compact|wide> [pitch] [generation], probe-wide.ts <level>.
+    A park with posts on a 20 m pitch refuses (no-room, kind cityAbove) with generation 2 as well: the base's walk, not S4.
 - [ ] S5 the audit and the pictures
 
 Code differs from the prompt: the `set.course.*` labels live in packages/i18n/locales/fly/course/{en,es,pl,ru}.json, not fly/*.json.
@@ -134,3 +146,4 @@ No person, phone or real controller took part.
 - S4a: about 40 calls; the layout probes (U:/Temp/gsfpv-train4/n-route/probe-*.ts) found four causes in a row (straights
   pinned at the minimum, pro slaloms drifting, climbs on short legs, quaternion rounding); a probe script from the start
   of a stage, printing the reason of every rejected shape, would have saved half of them.
+- S4b run 1: about 40 calls; finding that the free radius counts the ground (every open-field gate looked near a wall) and choosing a test world took most; a world with structure only on one side, spawn on the other, should be the first probe of any placement rule.

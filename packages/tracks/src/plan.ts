@@ -19,7 +19,7 @@ import { RING_MIN_DRONE_DIAMETERS, SMALLEST_DRONE_RADIUS_M, freeAtMargin, scaled
 import { FREE_DEFAULTS, clearanceM, cellCentre, cellOf } from './freespace';
 import type { FreeSpace } from './freespace';
 import { checkTrack, flownStart, marginOf, sweeperOf } from './check';
-import { LEVEL_TABLE, TURN_TOL_DEG, craftScaleOf, levelLimits, route, routeGates, startPose } from './route';
+import { LEVEL_TABLE, START_MIN_M, TURN_TOL_DEG, craftScaleOf, levelLimits, route, routeGates, startPose } from './route';
 import type { Route, RouteGate, RouteLimits } from './route';
 import { createRng } from './rng';
 import { MAX_LEG_M } from './server';
@@ -596,10 +596,14 @@ export const SCALE_STEP = 0.85;
 export const SCALE_STEPS = 10;
 /** 'whole scene': the loop is at least this many times the compact one's size where the scan allows */
 export const WIDE_SPAN = 1.6;
+/** 'whole scene': the widest gate span tried is this share of the scan's extent */
+export const WIDE_EXTENT_SHARE = 0.8;
 /** centres tried for a loop, nearest the core first */
 export const PLACE_CENTRES = 48;
 /** a gate has the scan's structure within reach when its free radius is under its need plus this many openings */
 export const WALL_REACH_OPENINGS = 4;
+/** level rays (evenly round) a gate looks for a wall within reach with */
+export const WALL_RAYS = 16;
 /** generator.version of a path-first course: '6.<b|m|p><c|w|v>' */
 export const GENERATOR_VERSION_ROUTE = '6';
 
@@ -814,17 +818,21 @@ export function routeLayout(level: CourseLevel, seed: number, variant: number, l
     return { scale, variant, heads: loop.heads, gates, pts, before: loop.before.map((b) => b * scale), reachM: reach, lapM: r.lengthM };
 }
 
-/** the sizes tried, largest first: compact from the level's lap down; wide from the scan's size (at least WIDE_SPAN x the
- *  compact lap, its legs within the server's MAX_LEG_M) down to WIDE_SPAN, then the compact ones */
-export function routeScales(wide: boolean, extentM: number, unitReachM: number, unitLegMaxM: number): number[] {
-    const out: number[] = [];
-    if (wide && unitReachM > 0) {
-        const cap = unitLegMaxM > 0 ? (0.95 * MAX_LEG_M) / unitLegMaxM : Infinity;
-        const top = Math.min(cap, Math.max(WIDE_SPAN, (0.4 * extentM) / unitReachM));
-        for (let s = top; s > WIDE_SPAN + 1e-9 && out.length < SCALE_STEPS; s *= SCALE_STEP) out.push(s);
-        if (cap >= WIDE_SPAN) out.push(WIDE_SPAN);
+/** a size tried by layByRoute: a scale of every unit loop (compact, 1 and down), or a gate span every loop is stretched
+ *  to ('whole scene', flown m) */
+export type RouteSize = { readonly kind: 'scale'; readonly s: number } | { readonly kind: 'span'; readonly m: number };
+
+/** the sizes tried, largest first: 'whole scene' first spans from WIDE_EXTENT_SHARE x the scan's extent down to `floorM`
+ *  (WIDE_SPAN x the span of the compact course of the same link), then the compact scales from the level's lap down (the
+ *  scan has no room for a wider one: never a refusal) */
+export function routeSizes(wide: boolean, extentM: number, floorM: number): RouteSize[] {
+    const out: RouteSize[] = [];
+    if (wide && floorM > 0) {
+        const top = Math.max(floorM, WIDE_EXTENT_SHARE * extentM);
+        for (let m = top; m > floorM + 1e-9 && out.length < SCALE_STEPS; m *= SCALE_STEP) out.push({ kind: 'span', m });
+        out.push({ kind: 'span', m: floorM });
     }
-    for (let j = 0, s = 1; j <= SCALE_STEPS; j++, s *= SCALE_STEP) out.push(s);
+    for (let j = 0, s = 1; j <= SCALE_STEPS; j++, s *= SCALE_STEP) out.push({ kind: 'scale', s });
     return out;
 }
 
@@ -851,8 +859,9 @@ interface Placed {
  * The path-first course of `input.request` (generation 3) on the walls, or null when no loop fits anywhere at any opening
  * (planCourse then walks the old way). Per opening of the level's ladder and per zone tier (strictest first), the sizes
  * largest first: the first size with a placement wins, the placement with the best score; checkTrack proves its gates.
+ * 'Whole scene' lays the compact course of the same link first: its gate span x WIDE_SPAN is the smallest wide span.
  */
-export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, late: () => boolean): { track: TrackFile; opening: number } | null {
+export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, late: () => boolean): { track: TrackFile; opening: number; spanM: number } | null {
     const { walls, transform, request } = input;
     const level = request.level;
     const craftScale = craftScaleOf(craftR);
@@ -861,28 +870,41 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
     const wideReq: CourseRequest = { ...request, spread: 'wide' };
     const R = planRules(wideReq, craftR, a);
     const units = Array.from({ length: ROUTE_VARIANTS }, (_, v) => routeLayout(level, request.seed, v, limits, craftScale, 1));
-    let unitReach = 0, unitLeg = 0, spanMax = 0;
     const spans = units.map((u) => (u ? gateSpanM(u.gates) : 0));
-    for (const u of units) {
-        if (!u) continue;
-        unitReach = Math.max(unitReach, u.reachM);
-        spanMax = Math.max(spanMax, gateSpanM(u.gates));
-        for (let i = 0; i < u.gates.length; i++) {
+    const unitLegs = units.map((u) => {
+        let m = 0;
+        for (let i = 0; u && i < u.gates.length; i++) {
             const p = u.gates[i]!.pos, q = u.gates[(i + 1) % u.gates.length]!.pos;
-            unitLeg = Math.max(unitLeg, Math.sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[2] - q[2]) * (p[2] - q[2])));
+            m = Math.max(m, Math.sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[2] - q[2]) * (p[2] - q[2])));
         }
+        return m;
+    });
+    let floorM = 0;
+    if (wide) {
+        const compact = layByRoute({ ...input, request: { ...request, spread: 'compact', anyQuality: false } }, a, craftR, late);
+        const least = Math.min(...spans.filter((x) => x > 0));
+        floorM = WIDE_SPAN * (compact ? compact.spanM : Number.isFinite(least) ? least : 0);
     }
-    const scales = routeScales(wide, a.extentM, unitReach, unitLeg);
+    const sizes = routeSizes(wide, a.extentM, floorM);
+    /** the scale of variant v at a size, or null when the size would shrink it under the level's lap (a span) or stretch a
+     *  leg over the server's MAX_LEG_M */
+    const scaleOf = (v: number, z: RouteSize): number | null => {
+        if (z.kind === 'scale') return z.s;
+        if (!(spans[v]! > 0)) return null;
+        const s = z.m / spans[v]!;
+        return s < 1 || s * unitLegs[v]! > 0.95 * MAX_LEG_M ? null : s;
+    };
     const cache = new Map<string, RouteLayout | null>();
-    const layoutAt = (v: number, s0: number): RouteLayout | null => {
-        if (s0 === 1) return units[v]!;
-        // a wide size (over 1) is a gate span: every shape spans s0 x the widest compact one, so 'whole scene' is at least
-        // WIDE_SPAN x any compact lap of the same link
-        const s = s0 > 1 && spans[v]! > 0 ? (s0 * spanMax) / spans[v]! : s0;
+    const layoutAt = (v: number, z: RouteSize): RouteLayout | null => {
+        const s = scaleOf(v, z);
+        if (s === null) return null;
+        if (s === 1) return units[v]!;
         const key = `${v}:${s}`;
         if (!cache.has(key)) cache.set(key, routeLayout(level, request.seed, v, limits, craftScale, s));
         return cache.get(key)!;
     };
+    let unitReach = 0;
+    for (let v = 0; v < ROUTE_VARIANTS; v++) if (units[v]) unitReach = Math.max(unitReach, units[v]!.reachM * (scaleOf(v, sizes[0]!) ?? 1));
     const tiers = a.kind === 'room' || a.kind === 'object' || a.kind === 'cityAbove' || a.kind === 'plants' ? [0, 1, 2, LOOSEST_TIER] : [0, 2, 1, LOOSEST_TIER];
     const need = Math.max(limits.clearanceM, 0);
     for (const opening of R.openings) {
@@ -894,11 +916,28 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         if (!box) continue;
         const start = startsOf(a, opening)[0]!;
         // the box stands round the start and a loop's centre may be one loop reach from it
-        const reach = 2 * unitReach * (scales[0] ?? 1) + need + 2 * opening;
+        const reach = 2 * unitReach + need + 2 * opening;
         const free = freeAtMargin(walls, { spawn: start, bounds: clipBox(box, start, reach, opening, walls.voxelResolution), unitM: a.unitM, kind: a.kind === 'room' ? 'indoor' : 'auto', goodAt: zoneAt(a, wideReq, R, opening, LOOSEST_TIER), enclosureMin: 0 }, p.marginM);
         const clearAt = (q: Vec3, min: number): number => {
             const i = cellOf(free, q);
             return i < 0 || free.solid[i] !== 0 ? -1 : clearanceM(free, i) >= min ? i : -1;
+        };
+        // structure within reach is a wall at the gate's own height (WALL_RAYS level rays): the ground under a gate in
+        // an open field is no structure (the free radius counts the ground, so it cannot tell); one answer per cell
+        const reachM = gateNeed + WALL_REACH_OPENINGS * opening;
+        const nearCells = new Map<number, boolean>();
+        const wallNear = (i: number): boolean => {
+            let hit = nearCells.get(i);
+            if (hit === undefined) {
+                const q = cellCentre(free, i);
+                hit = false;
+                for (let h = 0; h < FULL_TURN && !hit; h += FULL_TURN / WALL_RAYS) {
+                    const d = headingDir(h);
+                    hit = walls.queryRay(q[0], q[1], q[2], d[0], 0, d[2], reachM) !== null;
+                }
+                nearCells.set(i, hit);
+            }
+            return hit;
         };
         // the zone of each tier and its centres, nearest the core first (computed once per opening)
         const zones = tiers.map((tier) => {
@@ -915,7 +954,7 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         });
         // the size is the level (a lap shrunk to a fifth is no longer the course he asked for): every tier at one size is
         // tried before the lap shrinks; at one size the strictest tier that holds the loop wins
-        for (const s of scales)
+        for (const s of sizes)
             for (const { zone, centres } of zones) {
                 if (late()) return null;
                 if (!centres.length) continue;
@@ -925,7 +964,7 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
                     if (!L) continue;
                     for (const c of centres)
                         for (let r = 0; r < 16; r++) {
-                            const score = placeScore(L, c, r, zone, clearAt, need, gateNeed, gateNeed + WALL_REACH_OPENINGS * opening, a, free);
+                            const score = placeScore(L, c, r, zone, clearAt, need, gateNeed, wallNear, startBackM(limits), a, free);
                             if (score !== null) found.push({ L, c, r, score });
                         }
                 }
@@ -934,7 +973,7 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
                     const track = placedTrack(f, input, a, p, k, free, limits, gateNeed);
                     if (!legsWithinServer(track)) continue;
                     const rep = checkTrack(track, walls, transform, p.marginM, false);
-                    if (rep.outside.length === 0 && rep.gates.every((g) => g.clear)) return { track, opening };
+                    if (rep.outside.length === 0 && rep.gates.every((g) => g.clear)) return { track, opening, spanM: gateSpanM(f.L.gates) };
                 }
             }
     }
@@ -947,20 +986,43 @@ function placeAt(q: Vec3, c: Vec3, r: number): Vec3 {
     return [c[0] + q[0] * ca - q[2] * sa, c[1] + q[1], c[2] + q[2] * ca + q[0] * sa];
 }
 
-/** the score of a placement (share of gates on good scan + share with structure within reach), or null when a gate leaves
- *  the zone or lacks its free radius or a route point lacks the level's free air */
-function placeScore(L: RouteLayout, c: Vec3, r: number, zone: (p: Vec3) => boolean, clearAt: (q: Vec3, min: number) => number, need: number, gateNeed: number, reachM: number, a: ScanAnalysis, free: FreeSpace): number | null {
-    let good = 0, near = 0;
-    for (const g of L.gates) {
-        const q = placeAt(g.pos, c, r);
+/** the start gate never in haze: a placement with a gate whose centre and start (backM before it) stand on good scan
+ *  outranks every placement without one */
+const START_READY_SCORE = 10;
+
+/** the start of a course: the level's straight (at least START_MIN_M) before gate 1 */
+const startBackM = (limits: RouteLimits): number => Math.max(limits.straightM, START_MIN_M);
+
+/** a point on a tile of good scan */
+function goodScanAt(a: ScanAnalysis, q: Vec3): boolean {
+    const t = scanTile(a, q);
+    return t >= 0 && a.quality[t]! >= GOOD_Q;
+}
+
+/** a gate of placement (c, r) whose centre and the start backM before it stand on good scan */
+function startReady(L: RouteLayout, i: number, c: Vec3, r: number, backM: number, a: ScanAnalysis): boolean {
+    const q = placeAt(L.gates[i]!.pos, c, r);
+    const d = headingDir(L.heads[i]! + 2 * r);
+    return goodScanAt(a, q) && goodScanAt(a, [q[0] - d[0] * backM, q[1], q[2] - d[2] * backM]);
+}
+
+/** the score of a placement (START_READY_SCORE when a gate can start on good scan, + share of gates on good scan + share
+ *  with a wall within reach at their height), or null when a gate leaves the zone or lacks its free radius or a route
+ *  point lacks the level's free air */
+function placeScore(L: RouteLayout, c: Vec3, r: number, zone: (p: Vec3) => boolean, clearAt: (q: Vec3, min: number) => number, need: number, gateNeed: number, wallNear: (i: number) => boolean, backM: number, a: ScanAnalysis, free: FreeSpace): number | null {
+    let good = 0, near = 0, ready = 0;
+    for (let k = 0; k < L.gates.length; k++) {
+        const q = placeAt(L.gates[k]!.pos, c, r);
         const i = clearAt(q, gateNeed);
         if (i < 0 || free.room[i]! < 0 || !zone(q)) return null;
-        const t = scanTile(a, q);
-        if (t >= 0 && a.quality[t]! >= GOOD_Q) good++;
-        if (clearanceM(free, i) <= reachM) near++;
+        if (goodScanAt(a, q)) {
+            good++;
+            if (!ready && startReady(L, k, c, r, backM, a)) ready = START_READY_SCORE;
+        }
+        if (wallNear(i)) near++;
     }
     for (const pt of L.pts) if (clearAt(placeAt(pt, c, r), need) < 0) return null;
-    return (good + near) / L.gates.length;
+    return ready + (good + near) / L.gates.length;
 }
 
 /** the course of a placement, gate 1 the gate on good scan (its straight's start too) with the longest straight before it */
@@ -969,15 +1031,9 @@ function placedTrack(f: Placed, input: PlanInput, a: ScanAnalysis, p: CoursePara
     const L = f.L, n = L.gates.length;
     const world = L.gates.map((g) => placeAt(g.pos, f.c, f.r));
     const heads = L.heads.map((h) => h + 2 * f.r);
-    const goodAt = (q: Vec3): boolean => {
-        const t = scanTile(a, q);
-        return t >= 0 && a.quality[t]! >= GOOD_Q;
-    };
     let first = 0, bestKey = -Infinity;
     for (let i = 0; i < n; i++) {
-        const d = headingDir(heads[i]!), b = Math.max(limits.straightM, 1);
-        const back: Vec3 = [world[i]![0] - d[0] * b, world[i]![1], world[i]![2] - d[2] * b];
-        const key = (goodAt(world[i]!) && goodAt(back) ? 1e6 : 0) + L.before[i]!;
+        const key = (startReady(L, i, f.c, f.r, startBackM(limits), a) ? 1e6 : 0) + L.before[i]!;
         if (key > bestKey + 1e-9) {
             bestKey = key;
             first = i;
@@ -994,7 +1050,7 @@ function placedTrack(f: Placed, input: PlanInput, a: ScanAnalysis, p: CoursePara
         const shape: TrackGate['shape'] = freeM >= SQUARE_MIN_FREE_M * k ? { kind: 'square', side: r3((SQUARE_SIDE_M * k) / s), bar: r3((SQUARE_BAR_M * k) / s) } : { kind: 'ring', diameter: r3((RING_DIAMETER_M * k) / s), tube: r3((RING_TUBE_M * k) / s) };
         gates.push({ id: `g${j + 1}`, shape, pos: toScan(q), quat: headingQuat(heads[i]!), direction: 'forward' });
     }
-    const d0 = headingDir(heads[first]!), back = Math.max(limits.straightM, 1.5);
+    const d0 = headingDir(heads[first]!), back = startBackM(limits);
     const g0 = world[first]!;
     return {
         format: 'shramko-sonic-track/1',
