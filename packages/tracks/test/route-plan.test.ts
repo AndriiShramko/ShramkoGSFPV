@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { analyticCollision } from '@gsfpv/collision';
 import {
     GOOD_Q, HEADING_STEP_DEG, LEVEL_TABLE, ROUTE_VARIANTS, WALL_REACH_OPENINGS, WIDE_SPAN, analyzeScan, courseLinkId, craftScaleOf, headingDir, levelLimits, loopTurns,
-    parseCourseLink, planCourse, route, routeGates, routeLayout, scanTile
+    parseCourseLink, planCourse, route, routeGates, routeLayout, scanTile, validateServerTrack
 } from '../src';
 import type { CourseLevel, CourseRequest, PlanInput, TrackFile, Vec3, VoxelCollision } from '../src';
 import { IDENTITY } from './worlds';
@@ -33,7 +33,7 @@ const input = (w: VoxelCollision, request: CourseRequest, craftRadiusM = WHOOP_R
 /** the route a pilot flies on a course (the page's own call) and whether every leg keeps the level */
 function flown(track: TrackFile, level: CourseLevel, craftR: number): { ok: boolean; worst: string } {
     const limits = levelLimits(level, craftScaleOf(craftR), true);
-    const full = ((track.generator?.params as { routeScale?: number }).routeScale ?? 0) >= 1;
+    const full = ((track.generator?.params as { scale?: number }).scale ?? 0) >= 1;
     const r = route(routeGates(track, IDENTITY), limits);
     const bad = r.legs.filter((l) => (full ? !l.feasible : l.turnDeg > limits.maxTurnDeg + 0.01 || Math.abs(l.climbM) > limits.maxClimbM + 1e-3));
     return { ok: bad.length === 0, worst: bad.map((l) => `${l.from}: r ${l.minRadiusM.toFixed(2)} turn ${l.turnDeg.toFixed(0)} climb ${l.climbM.toFixed(2)}`).join('; ') };
@@ -115,6 +115,9 @@ describe('n-route S4 planCourse lays the route first', () => {
             expect(t.id.startsWith('g3.')).toBe(true);
             expect(t.generator?.version.startsWith('6.')).toBe(true);
             expect(t.laps).toBeGreaterThan(1);
+            // the stored format does not change: the server takes a g3 course as it is (generator.params known keys only)
+            const served = validateServerTrack({ ...t, scene: { ...t.scene, id: '0a0b0c0d' } }); // the test park's id is no hex
+            expect(served.ok, JSON.stringify(served)).toBe(true);
             const f = flown(t, level, WHOOP_R);
             expect(f.ok, f.worst).toBe(true);
             const limits = levelLimits(level, craftScaleOf(WHOOP_R), true);

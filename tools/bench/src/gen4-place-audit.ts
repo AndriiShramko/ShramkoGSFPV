@@ -7,8 +7,8 @@ import { dirname, join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { openVoxelCollision } from '@gsfpv/collision';
 import type { VoxelCollision, VoxelMetadata } from '@gsfpv/collision';
-import { FIT_BUDGET_MS, LEVELS, RING_MIN_DRONE_DIAMETERS, SMALLEST_DRONE_RADIUS_M, analyzeScan, flownCollision, planCourse, planRules, validateServerTrack } from '@gsfpv/tracks';
-import type { CourseLevel, CourseRequest, CourseSpread, SceneTransform } from '@gsfpv/tracks';
+import { FIT_BUDGET_MS, FIVE_INCH_RADIUS_M, GENERATOR_VERSION_ROUTE, LEVELS, LEVEL_TABLE, RING_DIAMETER_M, RING_MIN_DRONE_DIAMETERS, RING_MIN_FREE_M, SMALLEST_DRONE_RADIUS_M, TURN_TOL_DEG, WALL_REACH_OPENINGS, WIDE_EXTENT_SHARE, WIDE_SPAN, analyzeScan, craftScaleOf, flownCollision, gateSpanM, levelLimits, planCourse, planRules, route, routeGates, validateServerTrack, wallWithinReach, yawOfDir } from '@gsfpv/tracks';
+import type { CourseLevel, CourseRequest, CourseSpread, SceneTransform, TrackFile, Vec3 } from '@gsfpv/tracks';
 import { loadScene } from './scenes';
 
 function arg(name: string): string | null {
@@ -26,8 +26,98 @@ const LUBLIN = '2f1ddf5f', WINTER_GARDEN = '7a475d38', SKULL = '5dfeb49b';
 const GOOD_COMPACT = 0.8, GOOD_WIDE = 0.6, CITY_NEAR_MAX = 0.2;
 /** gap-gen S3 (G6): plants flown at the owner's size keep this share of gates under the leaves' top */
 const PLANTS_UNDER_TOP = 0.8;
-const LEVEL_NAMES: CourseLevel[] = (arg('--levels')?.split(',') as CourseLevel[] | undefined) ?? ['beginner', 'medium', 'pro'];
+/** lane n-route S5: `--levels` (alone or with a list) plans generation 3 (the route first) at the 5 inch scale and judges
+ *  every course by its level's route limits (docs/course-levels.md); without it the audit is gen4a's, unchanged */
+const ROUTE_MODE = process.argv.includes('--levels');
+const levelList = arg('--levels');
+const LEVEL_NAMES: CourseLevel[] = (levelList && !levelList.startsWith('--') ? (levelList.split(',') as CourseLevel[]) : null) ?? ['beginner', 'medium', 'pro'];
 const SPREADS: CourseSpread[] = ['compact', 'wide'];
+const r2 = (n: number): number => Math.round(n * 100) / 100;
+
+/** what the route audit measures of one course (flown m, degrees) */
+export interface RouteMeasure {
+    readonly generation: 'route' | 'walk';
+    readonly routeScale: number;
+    readonly gates: number;
+    readonly minRadiusM: number;
+    readonly maxTurnDeg: number;
+    readonly maxClimbM: number;
+    readonly minAirM: number;
+    readonly lapM: number;
+    readonly startM: number;
+    readonly startFacingDeg: number;
+    readonly nearShare: number;
+    readonly spanM: number;
+    readonly infeasibleLegs: number;
+}
+
+/** the largest free sphere at p up to `cap` (bisection, 1 cm) */
+function airAt(col: VoxelCollision, p: readonly number[], cap: number): number {
+    const o = { x: 0, y: 0, z: 0 };
+    if (!col.querySphere(p[0]!, p[1]!, p[2]!, cap, o)) return cap;
+    let lo = 0, hi = cap;
+    while (hi - lo > 0.01) {
+        const m = (lo + hi) / 2;
+        if (col.querySphere(p[0]!, p[1]!, p[2]!, m, o)) hi = m;
+        else lo = m;
+    }
+    return lo;
+}
+
+/** the route of a planned course and its numbers; `walls` flown (scale 1 here) */
+export function measureRoute(track: TrackFile, start: { pos: Vec3; yawDeg: number }, walls: VoxelCollision, T: SceneTransform, level: CourseLevel, craftR: number, closed: boolean): RouteMeasure {
+    const limits = levelLimits(level, craftScaleOf(craftR), closed);
+    const gates = routeGates(track, T);
+    const rt = route(gates, limits, { col: walls, transform: T });
+    const legs = rt.legs;
+    const cap = 2 * limits.clearanceM;
+    let minAir = cap;
+    for (const p of rt.points) minAir = Math.min(minAir, airAt(walls, p.pos, cap));
+    let near = 0;
+    for (const g of gates) {
+        const k = g.openingM / RING_DIAMETER_M;
+        if (wallWithinReach(walls, g.pos, Math.max(RING_MIN_FREE_M * k, limits.clearanceM) + WALL_REACH_OPENINGS * g.openingM)) near++;
+    }
+    const g0 = gates[0]!;
+    const d: Vec3 = [g0.pos[0] - start.pos[0], g0.pos[1] - start.pos[1], g0.pos[2] - start.pos[2]];
+    const startM = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+    const facing = Math.abs(((yawOfDir(d) - start.yawDeg + 540) % 360) - 180);
+    const params = (track.generator?.params ?? {}) as { scale?: number };
+    const version = String(track.generator?.version ?? '');
+    return {
+        generation: version.startsWith(`${GENERATOR_VERSION_ROUTE}.`) ? 'route' : 'walk',
+        routeScale: params.scale ?? 0,
+        gates: gates.length,
+        minRadiusM: r2(Math.min(...legs.map((l) => l.minRadiusM))),
+        maxTurnDeg: r2(Math.max(...legs.map((l) => l.turnDeg))),
+        maxClimbM: r2(Math.max(...legs.map((l) => Math.abs(l.climbM)))),
+        minAirM: r2(minAir),
+        lapM: r2(rt.lengthM),
+        startM: r2(startM),
+        startFacingDeg: r2(facing),
+        nearShare: r2(near / gates.length),
+        spanM: r2(gateSpanM(gates)),
+        infeasibleLegs: legs.filter((l) => !l.feasible).length
+    };
+}
+
+/** the level rules a course is judged by (route mode); a lap laid smaller than the level's (routeScale < 1, a small scan)
+ *  keeps its turns and heights, its radius and lap shrink with it */
+export function routeRules(m: RouteMeasure, level: CourseLevel, craftR: number): Record<string, boolean> {
+    const t = LEVEL_TABLE[level];
+    const k = craftScaleOf(craftR);
+    const lim = levelLimits(level, k, true);
+    const s = m.routeScale > 0 ? Math.min(1, m.routeScale) : 1;
+    return {
+        route: m.generation === 'route',
+        gatesN: m.gates >= t.gatesMin && m.gates <= t.gatesMax,
+        radius: m.minRadiusM >= lim.minRadiusM * s - 0.05,
+        turn: m.maxTurnDeg <= lim.maxTurnDeg + TURN_TOL_DEG,
+        climb: m.maxClimbM <= lim.maxClimbM + 0.01,
+        lap: m.lapM <= t.lapMaxM * k * Math.max(1, m.routeScale) + 1 && (s < 1 || m.lapM >= t.lapMinM * k - 1),
+        startAt: m.startM <= lim.straightM + 2 && m.startFacingDeg <= 15
+    };
+}
 
 function wallsFromDir(dir: string): VoxelCollision {
     const meta = JSON.parse(readFileSync(join(dir, 'scene.voxel.json'), 'utf8')) as VoxelMetadata;
@@ -41,7 +131,10 @@ async function main(): Promise<void> {
     const out = arg('--out') ?? join(import.meta.dirname, '../../../evidence/2026-11-19/gen4/place.json');
     const only = arg('--scenes')?.split(',') ?? null;
     const seeds = (arg('--seeds') ?? '1,2,3').split(',').map(Number);
-    const craftR = SMALLEST_DRONE_RADIUS_M; // a 65 mm whoop: the owner's smallest craft, the hardest fit (G1)
+    // a 65 mm whoop: the owner's smallest craft, the hardest fit (G1); the route audit flies the level table's 5 inch
+    const craftR = ROUTE_MODE ? Number(arg('--craft') ?? FIVE_INCH_RADIUS_M) : SMALLEST_DRONE_RADIUS_M;
+    /** route mode: the compact span of each scene x level x seed, for the wide course's ratio */
+    const compactSpan = new Map<string, number>();
     const D = 2 * craftR;
     const baked = existsSync(root) ? readdirSync(root).filter((d) => /^[0-9a-f]{8}$/.test(d)) : [];
     const newest = (id: string): { dir: string; version: number } => {
@@ -74,7 +167,7 @@ async function main(): Promise<void> {
             for (const level of LEVEL_NAMES)
                 for (const spread of SPREADS)
                     for (const seed of seeds) {
-                        const request: CourseRequest = { seed, level, spread, anyQuality: false };
+                        const request: CourseRequest = { seed, level, spread, anyQuality: false, ...(ROUTE_MODE ? { generation: 3 as const } : {}) };
                         const t0 = performance.now();
                         const r = planCourse({ walls, transform: T, spawn: a.core, scene: { id: s.id, version: s.version }, created: '2026-11-19T00:00:00.000Z', craftRadiusM: craftR, request, elements: true });
                         const ms = Math.round(performance.now() - t0);
@@ -87,6 +180,24 @@ async function main(): Promise<void> {
                             continue;
                         }
                         const st = r.stats;
+                        if (ROUTE_MODE) {
+                            const m = measureRoute(r.track, r.start, walls, T, level, craftR, st.closed);
+                            const rules: Record<string, boolean> = { ...routeRules(m, level, craftR), inside: st.outside === 0, ground: st.underGround === 0, server: validateServerTrack(r.track).ok, time: ms <= FIT_BUDGET_MS };
+                            const key = `${s.id}.${scale}.${level}.${seed}`;
+                            let ratio: number | null = null;
+                            if (spread === 'compact') compactSpan.set(key, m.spanM);
+                            else if (compactSpan.has(key)) {
+                                const c = compactSpan.get(key)!;
+                                ratio = c > 0 ? r2(m.spanM / c) : null;
+                                // the scan allows a 1.6 x span when 1.6 x the compact span is within 0.8 of its extent (plan.ts)
+                                if (ratio !== null && WIDE_SPAN * c <= WIDE_EXTENT_SHARE * a.extentM) rules.wide = ratio >= WIDE_SPAN - 0.02;
+                            }
+                            judge(rules);
+                            const failed = Object.entries(rules).filter(([, v]) => !v).map(([k]) => k);
+                            rows.push({ ...head, ok: true, shrunk: r.shrunk, extentM: r2(a.extentM), measure: m, wideRatio: ratio, rules, failed });
+                            console.log(`${s.id} ${level[0]}${spread[0]} s${seed} ${a.kind} ${m.generation} x${m.routeScale} g${m.gates} R${m.minRadiusM} T${m.maxTurnDeg} C${m.maxClimbM} air${m.minAirM} lap${m.lapM} st${m.startM}/${m.startFacingDeg} near${m.nearShare} span${m.spanM}${ratio !== null ? ' ratio' + ratio : ''} inf${m.infeasibleLegs} ${ms}ms ${failed.length ? 'FAIL ' + failed.join(',') : 'PASS'}`);
+                            continue;
+                        }
                         const L = LEVELS[level];
                         const pr = planRules(request, craftR, a);
                         // a size is stored to the mm in scene units (generate.ts r3): flown at Scene size s it is off by up to
@@ -138,7 +249,10 @@ async function main(): Promise<void> {
     const plans = rows.filter((r) => !('error' in r)).length;
     const failedPlans = rows.filter((r) => Array.isArray(r.failed) ? (r.failed as string[]).length > 0 : r.ok === false).length;
     mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, JSON.stringify({ what: 'gen4a A3 gen4-place-audit: planCourse over the catalogue scans, rules of design gen4.md section 6', craftRadiusM: craftR, seeds, plans, failedPlans, tally, rows }, null, 1));
+    const what = ROUTE_MODE
+        ? 'n-route S5 gen4-place-audit --levels: generation 3 (route first) over the catalogue scans at the 5 inch scale, each course judged by its level (LEVEL_TABLE, docs/course-levels.md)'
+        : 'gen4a A3 gen4-place-audit: planCourse over the catalogue scans, rules of design gen4.md section 6';
+    writeFileSync(out, JSON.stringify({ what, craftRadiusM: craftR, seeds, ...(ROUTE_MODE ? { levelTable: LEVEL_TABLE } : {}), plans, failedPlans, tally, rows }, null, 1));
     console.log(`PLANS ${plans} FAILED ${failedPlans} ${JSON.stringify(tally)} -> ${out}`);
     process.exitCode = failedPlans ? 1 : 0;
 }

@@ -604,7 +604,7 @@ export const PLACE_CENTRES = 48;
 export const WALL_REACH_OPENINGS = 4;
 /** level rays (evenly round) a gate looks for a wall within reach with */
 export const WALL_RAYS = 16;
-/** generator.version of a path-first course: '6.<b|m|p><c|w|v>' */
+/** generator.version of a path-first course: '6.<b|m|p><c|w|v>.v<variant>'; generator.params { marginM, scale: the loop's size against the level's own (under 1: a scan too small) }, the server's known keys only */
 export const GENERATOR_VERSION_ROUTE = '6';
 
 /**
@@ -865,6 +865,16 @@ interface Placed {
  * largest first: the first size with a placement wins, the placement with the best score; checkTrack proves its gates.
  * 'Whole scene' lays the compact course of the same link first: its gate span x WIDE_SPAN is the smallest wide span.
  */
+/** Structure within reach: one of WALL_RAYS level rays from `q` (the walls' own frame) meets the scan within `reachM`.
+ *  Level rays only: the ground under a gate in an open field is no structure. The audit judges courses by the same test. */
+export function wallWithinReach(walls: VoxelCollision, q: Vec3, reachM: number): boolean {
+    for (let h = 0; h < FULL_TURN; h += FULL_TURN / WALL_RAYS) {
+        const d = headingDir(h);
+        if (walls.queryRay(q[0], q[1], q[2], d[0], 0, d[2], reachM) !== null) return true;
+    }
+    return false;
+}
+
 export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, late: () => boolean): { track: TrackFile; opening: number; spanM: number } | null {
     const { walls, transform, request } = input;
     const level = request.level;
@@ -933,12 +943,7 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         const wallNear = (i: number): boolean => {
             let hit = nearCells.get(i);
             if (hit === undefined) {
-                const q = cellCentre(free, i);
-                hit = false;
-                for (let h = 0; h < FULL_TURN && !hit; h += FULL_TURN / WALL_RAYS) {
-                    const d = headingDir(h);
-                    hit = walls.queryRay(q[0], q[1], q[2], d[0], 0, d[2], reachM) !== null;
-                }
+                hit = wallWithinReach(walls, cellCentre(free, i), reachM);
                 nearCells.set(i, hit);
             }
             return hit;
@@ -1101,7 +1106,7 @@ function placedTrack(f: Placed, input: PlanInput, a: ScanAnalysis, p: CoursePara
         laps: COURSE_DEFAULTS.laps,
         start: { pos: toScan([g0[0] - d0[0] * back, g0[1], g0[2] - d0[2] * back]), yawDeg: wrapH(heads[first]!) * HEADING_STEP_DEG },
         author: { kind: 'generator', name: GENERATOR_NAME },
-        generator: { name: GENERATOR_NAME, version: `${GENERATOR_VERSION_ROUTE}.${letters(request)}`, seed: request.seed, params: { marginM: p.marginM, routeScale: r3(L.scale), variant: L.variant } },
+        generator: { name: GENERATOR_NAME, version: `${GENERATOR_VERSION_ROUTE}.${letters(request)}.v${L.variant}`, seed: request.seed, params: { marginM: p.marginM, scale: r3(L.scale) } },
         created: input.created
     };
 }
