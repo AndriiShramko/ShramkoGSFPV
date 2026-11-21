@@ -153,18 +153,25 @@ describe('n-route S4 planCourse lays the route first', () => {
             if (!a.ok) return;
             const t = a.track;
             expect(t.id.startsWith('g3.')).toBe(true);
-            const reach = (WALL_REACH_OPENINGS + 1) * a.stats.openingM;
-            let near = 0;
-            for (const g of t.gates) {
-                let hit = false;
-                for (let j = 0; j < 16 && !hit; j++) {
-                    const ang = (j * Math.PI) / 8;
-                    hit = w.queryRay(g.pos[0], g.pos[1], g.pos[2], Math.cos(ang), 0, Math.sin(ang), reach) !== null;
+            const nearShare = (reach: number): number => {
+                let near = 0;
+                for (const g of t.gates) {
+                    let hit = false;
+                    for (let j = 0; j < 16 && !hit; j++) {
+                        const ang = (j * Math.PI) / 8;
+                        hit = w.queryRay(g.pos[0], g.pos[1], g.pos[2], Math.cos(ang), 0, Math.sin(ang), reach) !== null;
+                    }
+                    if (hit) near++;
                 }
-                if (hit) near++;
-            }
-            // S4b left: beginner (the loop fits only at the village edge) and pro (tier 0 of a city lays it over the roofs)
-            if (level === 'medium') expect(near / t.gates.length, `${near} of ${t.gates.length} within ${reach.toFixed(1)} m; ${t.generator?.version} ${JSON.stringify(t.generator?.params)} x ${t.gates.map((g) => g.pos[0].toFixed(0)).join(",")} y ${t.gates.map((g) => g.pos[1].toFixed(1)).join(",")}`).toBeGreaterThan(0.5);
+                return near / t.gates.length;
+            };
+            const where = `${t.generator?.version} ${JSON.stringify(t.generator?.params)} x ${t.gates.map((g) => g.pos[0].toFixed(0)).join(',')} y ${t.gates.map((g) => g.pos[1].toFixed(1)).join(',')}`;
+            // among the houses, not over the roofs (5 m) nor in the field: most gates within half a street (2.6 m) of a wall
+            for (const g of t.gates) expect(g.pos[1], where).toBeLessThan(5);
+            expect(nearShare(2.6), where).toBeGreaterThan(0.5);
+            // the level's own reach (WALL_REACH_OPENINGS openings past the gate): a beginner's 0.85 x lap among the houses
+            // beats the full lap beside them in the field. A pro whoop gate's reach (1.7 m) is under half a street here.
+            if (level !== 'pro') expect(nearShare((WALL_REACH_OPENINGS + 1) * a.stats.openingM), where).toBeGreaterThan(0.5);
             const scan = analyzeScan(w, IDENTITY);
             const good = (p: readonly number[]): boolean => {
                 const i = scanTile(scan, p as Vec3);

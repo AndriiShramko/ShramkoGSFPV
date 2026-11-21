@@ -853,6 +853,10 @@ interface Placed {
     readonly c: Vec3;
     readonly r: number;
     readonly score: number;
+    /** a gate of it can start on good scan (START_READY_SCORE) */
+    readonly ready: boolean;
+    /** its share of gates with a wall within reach at their height */
+    readonly nearShare: number;
 }
 
 /**
@@ -954,7 +958,7 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         });
         // the size is the level (a lap shrunk to a fifth is no longer the course he asked for): every tier at one size is
         // tried before the lap shrinks; at one size the strictest tier that holds the loop wins
-        for (const s of sizes)
+        const atSize = (s: RouteSize): SizedCourse | null => {
             for (const { zone, centres } of zones) {
                 if (late()) return null;
                 if (!centres.length) continue;
@@ -964,8 +968,8 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
                     if (!L) continue;
                     for (const c of centres)
                         for (let r = 0; r < 16; r++) {
-                            const score = placeScore(L, c, r, zone, clearAt, need, gateNeed, wallNear, startBackM(limits), a, free);
-                            if (score !== null) found.push({ L, c, r, score });
+                            const sc = placeScore(L, c, r, zone, clearAt, need, gateNeed, wallNear, startBackM(limits), a, free);
+                            if (sc !== null) found.push({ L, c, r, ...sc });
                         }
                 }
                 found.sort((x, y) => y.score - x.score);
@@ -973,12 +977,45 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
                     const track = placedTrack(f, input, a, p, k, free, limits, gateNeed);
                     if (!legsWithinServer(track)) continue;
                     const rep = checkTrack(track, walls, transform, p.marginM, false);
-                    if (rep.outside.length === 0 && rep.gates.every((g) => g.clear)) return { track, opening, spanM: gateSpanM(f.L.gates) };
+                    if (rep.outside.length === 0 && rep.gates.every((g) => g.clear)) return { track, opening, spanM: gateSpanM(f.L.gates), ready: f.ready, nearShare: f.nearShare };
                 }
             }
+            return null;
+        };
+        // courses stand where the scan has structure: the largest size that fits wins only when most of its gates have a
+        // wall within reach; else the next STRUCTURE_SIZE_STEPS smaller sizes of the same kind are tried (a lap 0.85 x the
+        // level's among the houses beats the full lap beside them in the open) and the first with that share wins, or the
+        // best share (a start on good scan first, the larger size on a tie)
+        for (let i = 0; i < sizes.length; i++) {
+            const first = atSize(sizes[i]!);
+            if (!first) continue;
+            if (first.nearShare >= NEAR_SHARE) return first;
+            let best = first;
+            for (let j = i + 1; j < sizes.length && j <= i + STRUCTURE_SIZE_STEPS && sizes[j]!.kind === sizes[i]!.kind; j++) {
+                const c = atSize(sizes[j]!);
+                if (!c || (best.ready && !c.ready)) continue;
+                if (c.nearShare >= NEAR_SHARE && (c.ready || !best.ready)) return c;
+                if ((c.ready && !best.ready) || c.nearShare > best.nearShare) best = c;
+            }
+            return best;
+        }
     }
     return null;
 }
+
+/** a course of one size of layByRoute: whether its gate 1 starts on good scan, its share of gates with a wall in reach */
+interface SizedCourse {
+    readonly track: TrackFile;
+    readonly opening: number;
+    readonly spanM: number;
+    readonly ready: boolean;
+    readonly nearShare: number;
+}
+
+/** the share of gates with a wall within reach at their own height a course should have ('most gates') */
+export const NEAR_SHARE = 0.5;
+/** how many sizes smaller than the largest that fits layByRoute tries for more structure (0.85 and 0.72 x the lap) */
+export const STRUCTURE_SIZE_STEPS = 2;
 
 /** a point of a layout placed at centre c, yaw r x 22.5 deg */
 function placeAt(q: Vec3, c: Vec3, r: number): Vec3 {
@@ -1009,7 +1046,7 @@ function startReady(L: RouteLayout, i: number, c: Vec3, r: number, backM: number
 /** the score of a placement (START_READY_SCORE when a gate can start on good scan, + share of gates on good scan + share
  *  with a wall within reach at their height), or null when a gate leaves the zone or lacks its free radius or a route
  *  point lacks the level's free air */
-function placeScore(L: RouteLayout, c: Vec3, r: number, zone: (p: Vec3) => boolean, clearAt: (q: Vec3, min: number) => number, need: number, gateNeed: number, wallNear: (i: number) => boolean, backM: number, a: ScanAnalysis, free: FreeSpace): number | null {
+function placeScore(L: RouteLayout, c: Vec3, r: number, zone: (p: Vec3) => boolean, clearAt: (q: Vec3, min: number) => number, need: number, gateNeed: number, wallNear: (i: number) => boolean, backM: number, a: ScanAnalysis, free: FreeSpace): { score: number; ready: boolean; nearShare: number } | null {
     let good = 0, near = 0, ready = 0;
     for (let k = 0; k < L.gates.length; k++) {
         const q = placeAt(L.gates[k]!.pos, c, r);
@@ -1022,7 +1059,7 @@ function placeScore(L: RouteLayout, c: Vec3, r: number, zone: (p: Vec3) => boole
         if (wallNear(i)) near++;
     }
     for (const pt of L.pts) if (clearAt(placeAt(pt, c, r), need) < 0) return null;
-    return ready + (good + near) / L.gates.length;
+    return { score: ready + (good + near) / L.gates.length, ready: ready > 0, nearShare: near / L.gates.length };
 }
 
 /** the course of a placement, gate 1 the gate on good scan (its straight's start too) with the longest straight before it */

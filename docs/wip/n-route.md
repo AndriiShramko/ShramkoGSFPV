@@ -45,7 +45,7 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
     at medium (radius >= 8 m, all feasible; beginner's 35 deg marks them infeasible), the radius property on scattered
     gates at three levels, the hairpin pair (2 m: infeasible, 12 m: feasible), the climb, determinism, the push off a
     pillar. NEG OK against the S1/S2 stub (ref 57109079, route.ts swapped: 3 failed). All 29 tracks test files green.
-- [ ] S4 path-first generation, split at 40 calls:
+- [x] S4 path-first generation, split at 40 calls:
   - [x] S4a rules (the commit titled "n-route S4a"). Done:
     - request.ts: CourseRequest.generation? (2 | 3; absent = 2, the walk), ROUTE_GENERATION 3, REQUEST_DEFAULTS.generation 3,
       link 'g3.<seed36>.<b|m|p><c|w|v>' parsed and named; g2 links unchanged (no generation field).
@@ -61,7 +61,8 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
       1e-3; LEVEL_TABLE beginner calibrated: 11-13 gates (360 deg at 35 deg a leg needs 11), lap 200-320 m at 5 inch.
     - tests packages/tracks/test/route-plan.test.ts (9 pass, 1 skipped = S4b), request.test.ts and route.test.ts follow the
       new numbers. NEG OK against a52783bf (plan.ts, request.ts, route.ts swapped). All 30 tracks test files green.
-  - [ ] S4b structure and spread (run 1, the commit titled "n-route S4b run 1"). Done:
+  - [x] S4b structure and spread (run 1, the commit titled "n-route S4b run 1"; run 2, the commit titled "n-route S4b
+    run 2"). Done:
     - 'whole scene' lays the compact course of the same link first; the wide sizes are gate spans (routeSizes, RouteSize)
       from WIDE_EXTENT_SHARE 0.8 x the scan's extent down to WIDE_SPAN 1.6 x that compact span (before: 1.6 x the WIDEST
       unit shape, 58 m on the 60 m park, so it fell back to compact). Park: beginner 60 m lap compact -> 145 m wide.
@@ -75,14 +76,21 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
       asserted for medium only (passes). These pass on a94cdf82 too (no NEG beyond the base for them).
     - `pnpm --filter ./apps/fly typecheck` pass; generate-dialog, gap-gen-race, course-progress 29 passed; all 30 tracks
       test files 240 passed.
-    LEFT, exactly:
-    1. near share on the village for beginner (4 of 12 within 4.3 m: the 20 m loop fits only at the village edge) and pro
-       (5 of 16 within 1.7 m: tier 0 of the city kind lays it over the 5 m roofs). Decide: score all tiers of one size
-       together with near weighted, or accept and assert only where the level's loop fits among the structure; then drop
-       the `level === 'medium'` guard in route-plan.test.ts and NEG it against a94cdf82.
-    2. apps/fly/src/app/builtin/course.ts remembered() must send `generation: REQUEST_DEFAULTS.generation` or the page
-       keeps asking g2: written under For the lead (not our file).
-    Probes: U:/Temp/gsfpv-train4/n-route/probe-plan.ts <level> <compact|wide> [pitch] [generation], probe-wide.ts <level>.
+    - run 2: the cause of both left cases was one rule: the largest size that fit anywhere won (beginner seed 3: the full
+      lap only fit in the field, 4 of 12 near; pro seeds 2-3: over the 5 m roofs, 0-5 of 16). Now layByRoute takes the
+      largest size only when its share of gates with a wall within reach is at least NEAR_SHARE 0.5; else it also tries
+      the next STRUCTURE_SIZE_STEPS 2 smaller sizes of the same kind (0.85, 0.72 x) and takes the first with that share,
+      or the best share (a start on good scan first, the larger size on a tie). Village, seeds 2-5: beginner 11-12 of
+      11-12 near, medium 7-10 of 9-11, pro in the streets at 1.2-2.4 m (was 5.8-6 m).
+    - test: the `medium` guard is gone; every level: all gates under the roofs and most within half a street (2.6 m) of a
+      wall; beginner and medium also within their own reach (5 openings). Pro's whoop reach (1.7 m) is under half a 5 m
+      street, so it is not asserted at that reach: S5 measures the share at 5 inch on the 12 scenes.
+      NEG OK against e240d31d (plan.ts swapped: beginner and pro fail). 30 tracks files 240 passed; generate-dialog,
+      gap-gen-race, course-progress, n-route-start 32 passed; tracks typecheck pass.
+    - apps/fly/src/app/builtin/course.ts remembered() must send `generation: REQUEST_DEFAULTS.generation` or the page
+      keeps asking g2: under For the lead (not our file).
+    Probes: U:/Temp/gsfpv-train4/n-route/probe-plan.ts <level> <compact|wide> [pitch] [generation], probe-wide.ts <level>,
+    probe-village.ts [levels] [pitch] [height] (SEED=n).
     A park with posts on a 20 m pitch refuses (no-room, kind cityAbove) with generation 2 as well: the base's walk, not S4.
 - [ ] S5 the audit and the pictures
 
@@ -147,3 +155,4 @@ No person, phone or real controller took part.
   pinned at the minimum, pro slaloms drifting, climbs on short legs, quaternion rounding); a probe script from the start
   of a stage, printing the reason of every rejected shape, would have saved half of them.
 - S4b run 1: about 40 calls; finding that the free radius counts the ground (every open-field gate looked near a wall) and choosing a test world took most; a world with structure only on one side, spawn on the other, should be the first probe of any placement rule.
+- S4b run 2: 13 calls; the village probe over 4 seeds found the one cause (size before structure) at once; a seed sweep in the first probe of any placement rule is the cheap start.
