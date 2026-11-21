@@ -121,13 +121,23 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
       moved to route.ts (still exported).
     - tests packages/tracks/test/route-shrink.test.ts (7), NEG OK against 0095496a (plan.ts, route.ts swapped: 5 failed);
       33 files 257 passed (tracks + n-route-start + generate-dialog); tracks and bench typecheck pass.
-  - [ ] S5b run 2 LEFT (exact list):
-    1. the audit per scene in the background, 5 inch, seed 1: `npx tsx tools/bench/src/gen4-place-audit.ts --levels
-       --seeds 1 --scenes <id> --out U:/Temp/gsfpv-train4/n-route/aud-<id>.json > U:/Temp/gsfpv-train4/n-route/aud-<id>.log`
-       (the run-1 log of the first scenes, U:/Temp/gsfpv-train4/n-route/aud-run1.log, if it exists); read the FAILs.
-    2. 9baef54b (street, 294 m): beginner placements fail on gate clearance at every size (probe
-       U:/Temp/gsfpv-train4/n-route/probe-dbg.ts needs the counter lines put back to show reasons); fix or explain.
-    3. docs/course-levels.md with the measured table (note: at 5 inch a closed beginner lap is >= 183 m, the page's
+  - [ ] S5b run 2 LEFT (exact list). The audit after run 1 (5 inch, seed 1, per scene: logs and JSON
+    U:/Temp/gsfpv-train4/n-route/aud-<id>.log/.json, runner aud-all.sh, `IDS="a b" sh aud-all.sh` for a subset; about
+    1-2 min a scene): 2f1ddf5f, 70b50d42, 0230d903, 1994c65c: every course a route course, every rule PASS (radius, turn,
+    climb, lap, start at, inside, server, time) EXCEPT `wide` on 9 of 12 wide asks. 9baef54b: bc walk; ab5efa0e (plant
+    tray, a few m): all walk at x1. Not read yet: ba7aa29d, d10c5638, eb5f51dc, 5dfeb49b, 7a475d38, 39e63ce9 (the
+    background run may have finished them; else run them).
+    1. wide never smaller than compact: when no wide span places, layByRoute falls to the compact scales in the wide
+       zone/free box and can lay SMALLER (ratio 0.58-0.99: 1994c65c pw 0.65, 9baef54b bw 0.58, Lublin pw 0.75). Return the
+       compact course it already laid (`compact` in layByRoute) in that case.
+    2. then why the wide spans (1.6 x compact) do not place on 2f1ddf5f b/p, 70b50d42 all, 0230d903 b/p, 1994c65c all:
+       suspect the loop's fixed height against roofs that differ by 10+ m over 100 m (beginner climbs 0.5 m a leg) or
+       the coarser free grid of the wider box; put the placement-reason counter back into placeScore (temporary,
+       globalThis.__nr, see probe-dbg.ts; it printed gOut/gSolid/gClear/gRoom/gZone per size) and fix the main reason.
+    3. 9baef54b beginner compact: the walk although the wide ask placed a route at x0.232: try the wide zone at the same
+       sizes before the walk (planCourse's asksOf does compact->wide for the walk).
+    4. ab5efa0e at x1 is a plant tray for a 5 inch: judge it with `--enlarged` (x15) or state the gen4a x1 exception.
+    5. docs/course-levels.md with the measured table (note: at 5 inch a closed beginner lap is >= 183 m, the page's
        default craft is 0.43 x that); evidence evidence/2026-11-20/n-route/levels.json; three top views; the gates once;
        "What the owner should try"; For the lead: n-path should draw a course's route with courseRouteLimits.
 
@@ -195,3 +205,4 @@ No person, phone or real controller took part.
 - S5a: about 40 calls; the audit is slow (10-20 s a plan, the wide ask lays the compact one again), so one full run
   filled most of the stage; next time start the full audit in the background in the first call and probe one scene meanwhile.
 - S4b run 2: 13 calls; the village probe over 4 seeds found the one cause (size before structure) at once; a seed sweep in the first probe of any placement rule is the cheap start.
+- S5b run 1: about 40 calls; a temporary reason counter in placeScore (globalThis.__nr) found three causes in four probes; the audit per scene in the background (aud-all.sh) while fixing is the cheap loop: start it right after the first commit.
