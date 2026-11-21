@@ -1,0 +1,84 @@
+{
+  "address": "http://localhost:6982/en",
+  "scan": "70b50d42",
+  "steps": {
+    "backend": {
+      "ok": true,
+      "webgpu": true
+    },
+    "ribbonDrawn": {
+      "ok": true,
+      "on": {
+        "webgpu": true,
+        "entity": true,
+        "enabled": true,
+        "visible": true,
+        "drawCalls": 31,
+        "next": 0,
+        "gates": 7,
+        "colours": {
+          "full": 80,
+          "far": 212,
+          "flown": 0,
+          "dark": 0
+        }
+      },
+      "offDrawCalls": 35,
+      "drawCallsOn": 31
+    },
+    "flownDims": {
+      "ok": false,
+      "nextBefore": 0,
+      "nextAfter": 3,
+      "after": 3,
+      "before": {
+        "full": 80,
+        "far": 212,
+        "flown": 0,
+        "dark": 0
+      },
+      "afterColours": {
+        "full": 68,
+        "far": 168,
+        "flown": 56,
+        "dark": 0
+      }
+    }
+  },
+  "log": [],
+  "on": {
+    "webgpu": true,
+    "entity": true,
+    "enabled": true,
+    "visible": true,
+    "drawCalls": 31,
+    "next": 0,
+    "gates": 7,
+    "colours": {
+      "full": 80,
+      "far": 212,
+      "flown": 0,
+      "dark": 0
+    }
+  },
+  "offDrawCalls": 35,
+  "on2": {
+    "webgpu": true,
+    "entity": true,
+    "enabled": true,
+    "visible": true,
+    "drawCalls": 31,
+    "next": 0,
+    "gates": 7,
+    "colours": {
+      "full": 80,
+      "far": 212,
+      "flown": 0,
+      "dark": 0
+    }
+  },
+  "pass": false,
+  "fails": [
+    "flownDims"
+  ]
+}

@@ -145,6 +145,8 @@ accepted course), not in a picture.
 - S4: about 45 calls; the acceptance probe took 8 local runs: the gear click went to the scene while the pointer was locked
   (Esc first), scrollIntoView moved the settings' cross off screen. A shared "open settings row by id" helper in
   tools/bench/src would have saved 6 runs; the pictures should start the craft on the course (a key to the start gate).
+- Review: about 30 calls; finding how to put the craft through a gate and read the renderer (no hook for either) cost 5
+  greps. A documented probe helper "craft to gate i" and "renderer stats" in tools/bench/src would make it 2.
 
 ## What the owner should try
 
@@ -152,3 +154,15 @@ accepted course), not in a picture.
 2. Settings (gear), Display, "Light path": try Next gates on a busy course, Whole lap on a new one; Off brings the arrows back.
 3. Shift+B, drag a gate: the line follows; key Home: every gate has a number (small ones sit on the line before their gate).
 4. Tell us if the line is too thin or too bright on a sunny scan; its width and brightness are one number each.
+
+## Review
+
+Verdict: SHIP (independent check of 2026-11-21; full text U:/Temp/gsfpv-train4/reviews/n-path.md).
+- Re-run: light-path-geom, light-path-draw, light-path-numbers 18 passed; NEG OK for geometry and numberSpots against 8e37dec8.
+- Own drawn run (tools/bench/scripts/n-path-review.mjs, local release of b6ca25fe, GPU lock): WebGPU, the ribbon mesh
+  instance visible this frame; Off 35 draw calls, Lap 31 (chevrons off); through gates 1 and 2 the flown legs drop to a
+  fifth (56 vertices, 0 before). Its JSON shows flownDims FAIL only for expecting next == 2 (the course read 3); fixed to >= 2.
+- Holds the train, not this lane: the architecture gate FAILs on n-route's route.ts line 5 comment ("Date"), still on n-route's tip.
+- DOUBT: the line reads dark gold rather than bright on Beginner; the WebGL2 fallback was not drawn (no switch on the page);
+  the editor drag rebuilds the route each move (not measured at 31 gates).
+- Nothing repaired. No person, phone or real controller took part.
