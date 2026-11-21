@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { openVoxelCollision } from '@gsfpv/collision';
 import type { VoxelCollision, VoxelMetadata } from '@gsfpv/collision';
-import { FIT_BUDGET_MS, FIVE_INCH_RADIUS_M, GENERATOR_VERSION_ROUTE, LEVELS, LEVEL_TABLE, RING_DIAMETER_M, RING_MIN_DRONE_DIAMETERS, RING_MIN_FREE_M, SMALLEST_DRONE_RADIUS_M, TURN_TOL_DEG, WALL_REACH_OPENINGS, WIDE_EXTENT_SHARE, WIDE_SPAN, analyzeScan, craftScaleOf, flownCollision, gateSpanM, levelLimits, planCourse, planRules, route, routeGates, validateServerTrack, wallWithinReach, yawOfDir } from '@gsfpv/tracks';
+import { FIT_BUDGET_MS, FIVE_INCH_RADIUS_M, GENERATOR_VERSION_ROUTE, LEVELS, LEVEL_TABLE, RING_DIAMETER_M, RING_MIN_DRONE_DIAMETERS, RING_MIN_FREE_M, SMALLEST_DRONE_RADIUS_M, TURN_TOL_DEG, WALL_REACH_OPENINGS, WIDE_EXTENT_SHARE, WIDE_SPAN, analyzeScan, courseRouteLimits, craftScaleOf, flownCollision, gateSpanM, levelLimits, planCourse, planRules, route, routeGates, validateServerTrack, wallWithinReach, yawOfDir } from '@gsfpv/tracks';
 import type { CourseLevel, CourseRequest, CourseSpread, SceneTransform, TrackFile, Vec3 } from '@gsfpv/tracks';
 import { loadScene } from './scenes';
 
@@ -66,7 +66,8 @@ function airAt(col: VoxelCollision, p: readonly number[], cap: number): number {
 
 /** the route of a planned course and its numbers; `walls` flown (scale 1 here) */
 export function measureRoute(track: TrackFile, start: { pos: Vec3; yawDeg: number }, walls: VoxelCollision, T: SceneTransform, level: CourseLevel, craftR: number, closed: boolean): RouteMeasure {
-    const limits = levelLimits(level, craftScaleOf(craftR), closed);
+    // the course's own limits: a lap shrunk for a small scan is judged by the radius and straight it was laid by
+    const limits = courseRouteLimits(track, level, craftScaleOf(craftR), closed);
     const gates = routeGates(track, T);
     const rt = route(gates, limits, { col: walls, transform: T });
     const legs = rt.legs;
@@ -169,7 +170,10 @@ async function main(): Promise<void> {
                     for (const seed of seeds) {
                         const request: CourseRequest = { seed, level, spread, anyQuality: false, ...(ROUTE_MODE ? { generation: 3 as const } : {}) };
                         const t0 = performance.now();
-                        const r = planCourse({ walls, transform: T, spawn: a.core, scene: { id: s.id, version: s.version }, created: '2026-11-19T00:00:00.000Z', craftRadiusM: craftR, request, elements: true });
+                        // the route mode plans as the page's worker does (apps/fly/src/course/worker.ts): with its deadline (one
+                        // walk fallback on 9baef54b ran past 40 min without it)
+                        const hooks = ROUTE_MODE ? { deadline: { at: t0 + FIT_BUDGET_MS, now: () => performance.now() } } : {};
+                        const r = planCourse({ walls, transform: T, spawn: a.core, scene: { id: s.id, version: s.version }, created: '2026-11-19T00:00:00.000Z', craftRadiusM: craftR, request, elements: true }, hooks);
                         const ms = Math.round(performance.now() - t0);
                         const head = { id: s.id, scale, level, spread, seed, kind: a.kind, ms };
                         if (!r.ok) {

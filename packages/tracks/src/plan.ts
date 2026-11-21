@@ -19,7 +19,7 @@ import { RING_MIN_DRONE_DIAMETERS, SMALLEST_DRONE_RADIUS_M, freeAtMargin, scaled
 import { FREE_DEFAULTS, clearanceM, cellCentre, cellOf } from './freespace';
 import type { FreeSpace } from './freespace';
 import { checkTrack, flownStart, marginOf, sweeperOf } from './check';
-import { LEVEL_TABLE, START_MIN_M, TURN_TOL_DEG, craftScaleOf, levelLimits, route, routeGates, startPose } from './route';
+import { GENERATOR_VERSION_ROUTE, LEVEL_TABLE, START_MIN_M, craftScaleOf, levelLimits, route, routeGates, shrunkLimits, startPose } from './route';
 import type { Route, RouteGate, RouteLimits } from './route';
 import { createRng } from './rng';
 import { MAX_LEG_M } from './server';
@@ -594,18 +594,20 @@ export const ROUTE_VARIANTS = 4;
 /** the lap shrinks by this at each step when the scan has no room for it (the level's turns and climbs stay) */
 export const SCALE_STEP = 0.85;
 export const SCALE_STEPS = 10;
+/** 'whole scene' spans tried at most (0.85 steps: 0.8 x an 820 m scan down to a 20 m floor is 28) */
+export const WIDE_STEPS_MAX = 32;
 /** 'whole scene': the loop is at least this many times the compact one's size where the scan allows */
 export const WIDE_SPAN = 1.6;
 /** 'whole scene': the widest gate span tried is this share of the scan's extent */
 export const WIDE_EXTENT_SHARE = 0.8;
 /** centres tried for a loop, nearest the core first */
 export const PLACE_CENTRES = 48;
+/** the free space of the first start is kept when it holds this many gate cells a centre; else the other starts are tried */
+const ROOM_CELLS_PER_CENTRE = 20;
 /** a gate has the scan's structure within reach when its free radius is under its need plus this many openings */
 export const WALL_REACH_OPENINGS = 4;
 /** level rays (evenly round) a gate looks for a wall within reach with */
 export const WALL_RAYS = 16;
-/** generator.version of a path-first course: '6.<b|m|p><c|w|v>.v<variant>'; generator.params { marginM, scale: the loop's size against the level's own (under 1: a scan too small) }, the server's known keys only */
-export const GENERATOR_VERSION_ROUTE = '6';
 
 /**
  * The turns of a lap, in heading steps (left positive), summing to one full turn: beginner every turn within 35 deg (so a
@@ -788,8 +790,8 @@ export interface RouteLayout {
     readonly lapM: number;
 }
 
-/** the layout of `variant` at `scale`, or null when its route breaks the level (every leg feasible at full size; only the
- *  turns and climbs when shrunk) or crosses itself */
+/** the layout of `variant` at `scale`, or null when its route breaks the level's limits at that scale (shrunkLimits: every
+ *  leg feasible) or crosses itself */
 export function routeLayout(level: CourseLevel, seed: number, variant: number, limits: RouteLimits, craftScale: number, scale: number): RouteLayout | null {
     const T = LEVEL_TABLE[level];
     const turns = loopTurns(level, seed, variant);
@@ -798,13 +800,16 @@ export function routeLayout(level: CourseLevel, seed: number, variant: number, l
     const y = loopClimbs(turns.length, limits, seed, variant);
     // a climb on a short leg bends the route up and down tighter than the level's radius: the climbs are halved, then
     // dropped, before the shape is given up
+    // a lap shrunk for a small scan is the same lap smaller: its straights, arcs and climbs shrink with it, its turns stay
+    // (with the level's full straights a shrunk lap's joins got tight: Lublin medium x0.377 turned at 0.37 m)
+    const lim = shrunkLimits(limits, scale);
+    const h = Math.min(1, scale);
     let gates: RouteGate[] = [];
     let r: Route | null = null;
     for (const lift of CLIMB_TRIES) {
-        gates = loop.xz.map(([x, z], i) => ({ pos: [x * scale, y[i]! * lift, z * scale], normal: headingDir(loop.heads[i]!), openingM: 0 }));
-        const rr = route(gates, limits);
-        const ok = rr.legs.every((l) => (scale >= 1 - 1e-9 ? l.feasible : l.turnDeg <= limits.maxTurnDeg + TURN_TOL_DEG && Math.abs(l.climbM) <= limits.maxClimbM + 1e-3));
-        if (ok) {
+        gates = loop.xz.map(([x, z], i) => ({ pos: [x * scale, y[i]! * lift * h, z * scale], normal: headingDir(loop.heads[i]!), openingM: 0 }));
+        const rr = route(gates, lim);
+        if (rr.legs.every((l) => l.feasible)) {
             r = rr;
             break;
         }
@@ -829,7 +834,8 @@ export function routeSizes(wide: boolean, extentM: number, floorM: number): Rout
     const out: RouteSize[] = [];
     if (wide && floorM > 0) {
         const top = Math.max(floorM, WIDE_EXTENT_SHARE * extentM);
-        for (let m = top; m > floorM + 1e-9 && out.length < SCALE_STEPS; m *= SCALE_STEP) out.push({ kind: 'span', m });
+        // every step down to the floor (a cap of 10 jumped from 152 m straight to the 33 m floor on Lublin)
+        for (let m = top; m > floorM + 1e-9 && out.length < WIDE_STEPS_MAX; m *= SCALE_STEP) out.push({ kind: 'span', m });
         out.push({ kind: 'span', m: floorM });
     }
     for (let j = 0, s = 1; j <= SCALE_STEPS; j++, s *= SCALE_STEP) out.push({ kind: 'scale', s });
@@ -900,13 +906,13 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         floorM = WIDE_SPAN * (compact ? compact.spanM : Number.isFinite(least) ? least : 0);
     }
     const sizes = routeSizes(wide, a.extentM, floorM);
-    /** the scale of variant v at a size, or null when the size would shrink it under the level's lap (a span) or stretch a
-     *  leg over the server's MAX_LEG_M */
+    /** the scale of variant v at a size, or null when it would stretch a leg over the server's MAX_LEG_M; a span under the
+     *  unit loop's shrinks it (shrunkLimits: a small scan's wide course is still WIDE_SPAN x its compact one) */
     const scaleOf = (v: number, z: RouteSize): number | null => {
         if (z.kind === 'scale') return z.s;
         if (!(spans[v]! > 0)) return null;
         const s = z.m / spans[v]!;
-        return s < 1 || s * unitLegs[v]! > 0.95 * MAX_LEG_M ? null : s;
+        return s * unitLegs[v]! > 0.95 * MAX_LEG_M ? null : s;
     };
     const cache = new Map<string, RouteLayout | null>();
     const layoutAt = (v: number, z: RouteSize): RouteLayout | null => {
@@ -918,7 +924,13 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         return cache.get(key)!;
     };
     let unitReach = 0;
-    for (let v = 0; v < ROUTE_VARIANTS; v++) if (units[v]) unitReach = Math.max(unitReach, units[v]!.reachM * (scaleOf(v, sizes[0]!) ?? 1));
+    // the free space must hold the largest size any variant is laid at (the first size may stretch a leg over the server's)
+    for (let v = 0; v < ROUTE_VARIANTS; v++) {
+        if (!units[v]) continue;
+        let s = 1;
+        for (const z of sizes) s = Math.max(s, scaleOf(v, z) ?? 0);
+        unitReach = Math.max(unitReach, units[v]!.reachM * s);
+    }
     const tiers = a.kind === 'room' || a.kind === 'object' || a.kind === 'cityAbove' || a.kind === 'plants' ? [0, 1, 2, LOOSEST_TIER] : [0, 2, 1, LOOSEST_TIER];
     const need = Math.max(limits.clearanceM, 0);
     for (const opening of R.openings) {
@@ -928,10 +940,27 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         const gateNeed = Math.max(RING_MIN_FREE_M * k, need);
         const box = zoneBox(a, wideReq, R, opening);
         if (!box) continue;
-        const start = startsOf(a, opening)[0]!;
         // the box stands round the start and a loop's centre may be one loop reach from it
         const reach = 2 * unitReach + need + 2 * opening;
-        const free = freeAtMargin(walls, { spawn: start, bounds: clipBox(box, start, reach, opening, walls.voxelResolution), unitM: a.unitM, kind: a.kind === 'room' ? 'indoor' : 'auto', goodAt: zoneAt(a, wideReq, R, opening, LOOSEST_TIER), enclosureMin: 0 }, p.marginM);
+        const zone2 = zoneAt(a, wideReq, R, opening, LOOSEST_TIER);
+        const freeFrom = (start: Vec3): FreeSpace => freeAtMargin(walls, { spawn: start, bounds: clipBox(box, start, reach, opening, walls.voxelResolution), unitM: a.unitM, kind: a.kind === 'room' ? 'indoor' : 'auto', goodAt: zone2, enclosureMin: 0 }, p.marginM);
+        // a start in a pocket (a street scan's first start reached no cell with a gate's room on 1994c65c) floods little:
+        // the other starts are tried as the walk does, and the free space with the most gate cells in the zone is kept
+        const gateCells = (f: FreeSpace): number => {
+            let n = 0;
+            for (let i = 0; i < f.room.length; i++) if (f.room[i]! >= 0 && clearanceM(f, i) >= gateNeed && zone2(cellCentre(f, i))) n++;
+            return n;
+        };
+        const starts = startsOf(a, opening);
+        let free = freeFrom(starts[0]!);
+        let cellsN = gateCells(free);
+        for (let si = 1; si < starts.length && cellsN < PLACE_CENTRES * ROOM_CELLS_PER_CENTRE && !late(); si++) {
+            const f2 = freeFrom(starts[si]!), n2 = gateCells(f2);
+            if (n2 > cellsN) {
+                free = f2;
+                cellsN = n2;
+            }
+        }
         const clearAt = (q: Vec3, min: number): number => {
             const i = cellOf(free, q);
             return i < 0 || free.solid[i] !== 0 ? -1 : clearanceM(free, i) >= min ? i : -1;

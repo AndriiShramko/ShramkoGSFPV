@@ -104,23 +104,32 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
       smallest free air (bisected sphere, cap 2 x clearance), lap, start distance and facing, near share, span, wide/compact
       ratio, infeasible legs; rules route, gatesN, radius (x routeScale when shrunk), turn, climb, lap, startAt, inside,
       ground, server, time, wide (only where 1.6 x compact span <= 0.8 x extent). Without `--levels`: gen4a's audit unchanged.
-  - [ ] S5b LEFT (exact list), from the first audit at 5 inch, seed 1 (U:/Temp/gsfpv-train4/n-route/aud-5in.log, may be
-    partial; re-run `npx tsx tools/bench/src/gen4-place-audit.ts --levels --seeds 1 --out U:/Temp/gsfpv-train4/n-route/aud-5in.json`
-    in the background; it was KILLED at the 1 h limit after 25 plans: the first 24 took about 4 min, then one plan
-    (9baef54b beginner wide, the walk fallback after a failed route) ran for more than 40 min. Run it per scene
-    (`--scenes <id>`), and look at why that plan hangs first: the audit's `time` rule (FIT_BUDGET_MS 120 s) never
-    got to judge it):
-    1. pro NEVER lays a route course (walk fallback on 0230d903, 1994c65c, 2f1ddf5f, 70b50d42): the layouts exist down to
-       a 22 m span (probe-pro.ts), so the placement refuses them; print the reason per placement (zone, gate clearance,
-       route clearance) on Lublin with probe-s5.ts and fix.
-    2. 'whole scene' = compact on every scene so far (ratio 1): the wide spans never place; find why (zone of the wide
-       ask, the box clipBox reach, or the clearance of the long legs) and fix; the audit's `wide` rule is the proof.
-    3. street scans 1994c65c and 9baef54b: no route course for beginner/medium either (walk).
-    4. shrunk laps (routeScale < 1) keep the full straights in route(), so the joins get tight (Lublin medium x0.377:
-       R 0.37 m against 1.5 m): in routeLayout, when scale < 1 require every leg's radius >= minRadiusM x scale.
-    5. then: the full audit (12 scenes, seeds 1-2) PASS or each FAIL explained; docs/course-levels.md with the measured
-       table (note: at 5 inch a closed beginner lap is >= 183 m, the page's default craft is 0.43 x that); evidence
-       evidence/2026-11-20/n-route/levels.json; three top views; the gates once; "What the owner should try".
+  - [x] S5b run 1 (the commit titled "n-route S5b run 1"). Done (causes found with a placement-reason counter, removed):
+    - the hang: the audit planned without the page's deadline (worker.ts passes one); the route mode now passes it.
+    - pro never laid a route: a shrunk lap kept its full climbs (pro +-2.7 m a leg), so its gates hit roofs or left the
+      free space; now a shrunk lap is the same lap smaller: shrunkLimits (route.ts) shrinks radius and straight, the
+      climbs shrink with the scale, turns stay. Lublin pro: route at x0.61, span 78 m (was the walk). Item 4 is the same fix.
+    - 'whole scene' = compact: the span ladder stopped after 10 steps (656 m down to 152 m, then the 33 m floor), a span
+      under the unit loop's was refused (s < 1), and the free box's reach came from the first (refused) size. Now
+      WIDE_STEPS_MAX 32 steps to the floor, spans under the unit loop shrink it, the reach is the largest valid size.
+      Lublin medium wide: span 48.7 m against compact 20.4 m (ratio 2.4).
+    - street scan 1994c65c had zone boxes but no centre: the free space was flooded from the first start only; now the
+      other starts are tried (as the walk does) while the free space holds under 20 gate cells a centre. 1994c65c
+      beginner: route at x0.44, span 54 m.
+    - courseRouteLimits(track, level, craftScale, closed) (route.ts, exported): a path-first course's route is drawn and
+      judged by the limits it was laid by (shrunk by generator.params.scale); the audit uses it. GENERATOR_VERSION_ROUTE
+      moved to route.ts (still exported).
+    - tests packages/tracks/test/route-shrink.test.ts (7), NEG OK against 0095496a (plan.ts, route.ts swapped: 5 failed);
+      33 files 257 passed (tracks + n-route-start + generate-dialog); tracks and bench typecheck pass.
+  - [ ] S5b run 2 LEFT (exact list):
+    1. the audit per scene in the background, 5 inch, seed 1: `npx tsx tools/bench/src/gen4-place-audit.ts --levels
+       --seeds 1 --scenes <id> --out U:/Temp/gsfpv-train4/n-route/aud-<id>.json > U:/Temp/gsfpv-train4/n-route/aud-<id>.log`
+       (the run-1 log of the first scenes, U:/Temp/gsfpv-train4/n-route/aud-run1.log, if it exists); read the FAILs.
+    2. 9baef54b (street, 294 m): beginner placements fail on gate clearance at every size (probe
+       U:/Temp/gsfpv-train4/n-route/probe-dbg.ts needs the counter lines put back to show reasons); fix or explain.
+    3. docs/course-levels.md with the measured table (note: at 5 inch a closed beginner lap is >= 183 m, the page's
+       default craft is 0.43 x that); evidence evidence/2026-11-20/n-route/levels.json; three top views; the gates once;
+       "What the owner should try"; For the lead: n-path should draw a course's route with courseRouteLimits.
 
 Code differs from the prompt: the `set.course.*` labels live in packages/i18n/locales/fly/course/{en,es,pl,ru}.json, not fly/*.json.
 

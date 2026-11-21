@@ -112,6 +112,27 @@ export function levelLimits(level: CourseLevel, craftScale: number, closed: bool
     return { minRadiusM: t.minRadiusM * k, straightM: t.straightM * k, clearanceM: t.clearanceM * k, maxTurnDeg: t.maxTurnDeg, maxClimbM: t.maxClimbM * k, closed };
 }
 
+/** generator.version of a path-first course: '6.<b|m|p><c|w|v>.v<variant>'; generator.params { marginM, scale: the loop's
+ *  size against the level's own (under 1: a scan too small) }, the server's known keys only */
+export const GENERATOR_VERSION_ROUTE = '6';
+
+/** The level's limits for a lap shrunk to `scale` (under 1: a scan too small): the smallest radius and the straight shrink
+ *  with the lap; turns, climb and clearance stay. */
+export function shrunkLimits(limits: RouteLimits, scale: number): RouteLimits {
+    if (!(scale > 0 && scale < 1)) return limits;
+    return { ...limits, minRadiusM: limits.minRadiusM * scale, straightM: limits.straightM * scale };
+}
+
+/** The limits a course's route is laid by: the level's for the craft, shrunk by a path-first course's
+ *  generator.params.scale when it is under 1 (any other course: the level's own). Draw and judge a course's route by these. */
+export function courseRouteLimits(track: TrackFile, level: CourseLevel, craftScale: number, closed: boolean): RouteLimits {
+    const limits = levelLimits(level, craftScale, closed);
+    const g = track.generator;
+    if (!g || !String(g.version).startsWith(`${GENERATOR_VERSION_ROUTE}.`)) return limits;
+    const s = (g.params as { scale?: unknown } | undefined)?.scale;
+    return typeof s === 'number' ? shrunkLimits(limits, s) : limits;
+}
+
 // ------------------------------------------------------------------ vectors (local: tracks has no vector module)
 
 const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
