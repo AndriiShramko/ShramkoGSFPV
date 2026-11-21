@@ -8,7 +8,9 @@
 // by the flown craft's size. The measured table lives in docs/course-levels.md.
 import { quatRotate } from '@shramko/sonic-fpv';
 import type { SceneTransform, TrackFile, Vec3, VoxelCollision } from './types';
+import { parseCourseLink } from './request';
 import type { CourseLevel } from './request';
+import { flownCollision, sweeperOf } from './check';
 
 /** A gate as the route sees it: its centre, the direction a pilot crosses it (unit), its opening (flown m). */
 export interface RouteGate { readonly pos: Vec3; readonly normal: Vec3; readonly openingM: number }
@@ -179,45 +181,318 @@ export function routeGates(track: TrackFile, transform: SceneTransform = track.t
     return out;
 }
 
-// ------------------------------------------------------------------ the route (S1 stub: straight legs)
+// ------------------------------------------------------------------ the route (S3)
+//
+// A leg from gate A to gate B: a straight piece out of A along its normal, a cubic join, a straight piece into B along its
+// normal. Each straight is limits.straightM, shortened to a third of the gates' distance when they stand closer. The
+// join's two handle lengths are searched on a fixed grid for the widest smallest radius (capped at twice the limit, then
+// the shortest join wins): the route never turns tighter than the gates force. A leg whose tightest radius is still under
+// minRadiusM (a hairpin of gates too close), whose turn or climb is over the limits, or that stays inside the scan's
+// clearance after the push, is marked feasible: false; the route is drawn all the same.
+
+/** One sample of the route before its length is known. */
+interface Pt { readonly pos: Vec3; readonly tangent: Vec3; readonly curvature: number }
+
+const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+/** The handle lengths tried, as parts of the join's chord (both ends, every pair). */
+const HANDLE_K = [0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 0.9, 1.1, 1.3, 1.6, 2] as const;
+/** Samples of a join while its handles are searched. */
+const SEARCH_N = 24;
+/** The dense step a join is sampled at before the route's points are picked from it (m). */
+const DENSE_M = 0.02;
+/** A straight piece is at most this part of its gates' distance. */
+const STRAIGHT_SHARE = 1 / 3;
+/** Rounds of the push off the scan. */
+const PUSH_ROUNDS = 6;
+/** The push overshoots a little so the next round finds the point free. */
+const PUSH_OVER = 1.1;
+/** The step of the polyline a join is pushed on (m): its curvature is read on these vertices. */
+const PUSH_STEP_M = 0.25;
+
+function bez(p: readonly [Vec3, Vec3, Vec3, Vec3], t: number): { pos: Vec3; d1: Vec3; d2: Vec3 } {
+    const u = 1 - t;
+    const pos = add(add(mul(p[0], u * u * u), mul(p[1], 3 * u * u * t)), add(mul(p[2], 3 * u * t * t), mul(p[3], t * t * t)));
+    const d1 = mul(add(add(mul(sub(p[1], p[0]), u * u), mul(sub(p[2], p[1]), 2 * u * t)), mul(sub(p[3], p[2]), t * t)), 3);
+    const d2 = mul(add(mul(add(sub(p[2], mul(p[1], 2)), p[0]), u), mul(add(sub(p[3], mul(p[2], 2)), p[1]), t)), 6);
+    return { pos, d1, d2 };
+}
+
+/** Curvature 1/m of a curve with first and second derivative d1, d2 (Infinity at a cusp). */
+function curvatureOf(d1: Vec3, d2: Vec3): number {
+    const sp = len(d1);
+    return sp < 1e-9 ? Infinity : len(cross(d1, d2)) / (sp * sp * sp);
+}
+
+/** The cubic join from p0 (leaving along ta) to p3 (arriving along tb) with the widest smallest radius, capped at `cap`. */
+function bestJoin(p0: Vec3, ta: Vec3, p3: Vec3, tb: Vec3, cap: number): [Vec3, Vec3, Vec3, Vec3] {
+    const c = len(sub(p3, p0));
+    let best: [Vec3, Vec3, Vec3, Vec3] = [p0, p0, p3, p3];
+    let bestR = -1;
+    let bestL = Infinity;
+    for (const ka of HANDLE_K) {
+        for (const kb of HANDLE_K) {
+            const p: [Vec3, Vec3, Vec3, Vec3] = [p0, add(p0, mul(ta, ka * c)), sub(p3, mul(tb, kb * c)), p3];
+            let maxK = 0;
+            let l = 0;
+            let prev = p0;
+            for (let i = 0; i <= SEARCH_N; i++) {
+                const b = bez(p, i / SEARCH_N);
+                const k = curvatureOf(b.d1, b.d2);
+                if (k > maxK) maxK = k;
+                l += len(sub(b.pos, prev));
+                prev = b.pos;
+            }
+            const r = Math.min(maxK > 0 ? 1 / maxK : Infinity, cap);
+            if (r > bestR + 1e-9 || (r > bestR - 1e-9 && l < bestL - 1e-9)) {
+                best = p;
+                bestR = r;
+                bestL = l;
+            }
+        }
+    }
+    return best;
+}
+
+/** Points from `a` along `t` for `l` metres, the far end left out (it starts the next piece). */
+function straightPts(a: Vec3, t: Vec3, l: number): Pt[] {
+    const steps = Math.ceil(l / ROUTE_STEP_M - 1e-9);
+    const out: Pt[] = [];
+    for (let k = 0; k < steps; k++) out.push({ pos: add(a, mul(t, (l * k) / steps)), tangent: t, curvature: 0 });
+    return out;
+}
+
+/** The join's points every `step` m at most, its end left out; and its largest curvature on the dense samples. */
+function joinPts(p: [Vec3, Vec3, Vec3, Vec3], step = ROUTE_STEP_M): { pts: Pt[]; maxK: number } {
+    let est = 0;
+    for (let i = 1; i < 4; i++) est += len(sub(p[i]!, p[i - 1]!));
+    const m = Math.max(16, Math.ceil(est / DENSE_M));
+    const dense: Pt[] = [];
+    let maxK = 0;
+    for (let i = 0; i <= m; i++) {
+        const b = bez(p, i / m);
+        const k = curvatureOf(b.d1, b.d2);
+        if (k > maxK) maxK = k;
+        dense.push({ pos: b.pos, tangent: unit(b.d1) ?? unit(sub(p[3], p[0])) ?? [0, 0, -1], curvature: k });
+    }
+    if (len(sub(p[3], p[0])) < 1e-9) return { pts: [], maxK: 0 };
+    const pts: Pt[] = [dense[0]!];
+    let last = dense[0]!.pos;
+    for (let j = 1; j < m; j++) {
+        if (len(sub(dense[j + 1]!.pos, last)) > step) {
+            pts.push(dense[j]!);
+            last = dense[j]!.pos;
+        }
+    }
+    return { pts, maxK };
+}
+
+/** The scan's free-air test of a point at a radius, with the way out when it is not free (flown m). */
+interface AirTest { (p: Vec3, r: number): Vec3 | null }
+
+function airTestOf(walls: { col: VoxelCollision; transform: SceneTransform }): AirTest {
+    const col = flownCollision(walls.col, walls.transform);
+    const o = { x: 0, y: 0, z: 0 };
+    return (p, r) => (col.querySphere(p[0], p[1], p[2], r, o) ? [o.x, o.y, o.z] : null);
+}
 
 /**
- * The route through `gates` by `limits`: from gate 0 through every gate in order (back to gate 0 when `limits.closed`).
- * S1 contract stub: straight legs from centre to centre, sampled every ROUTE_STEP_M at most, curvature 0. `walls` is the
- * scan (flown through `transform`) the route keeps `limits.clearanceM` from (not read by the stub).
+ * Moves the join's points (all but its first, `pts[0]`, which is fixed, and the fixed `end`) off the scan to `clearance`,
+ * across the route only, with a smooth bump `width` m wide that fades to nothing at both ends of the join. Returns the
+ * new positions (the same count) and whether every point is free at the end.
+ */
+function pushOff(pts: readonly Pt[], end: Vec3, air: AirTest, clearance: number, width: number): { pos: Vec3[]; clear: boolean } {
+    const pos = pts.map((p) => p.pos);
+    const tan = pts.map((p) => p.tangent);
+    const n = pos.length;
+    const along = (): { u: number[]; total: number } => {
+        const u = [0];
+        for (let i = 1; i < n; i++) u.push(u[i - 1]! + len(sub(pos[i]!, pos[i - 1]!)));
+        return { u, total: u[n - 1]! + len(sub(end, pos[n - 1]!)) };
+    };
+    for (let round = 0; round < PUSH_ROUNDS; round++) {
+        const raw: (Vec3 | null)[] = pos.map((p, i) => {
+            if (i === 0) return null;
+            const o = air(p, clearance);
+            if (!o) return null;
+            const t = tan[i]!;
+            return mul(sub(o, mul(t, dot(o, t))), PUSH_OVER);
+        });
+        if (raw.every((d) => d === null)) return { pos, clear: true };
+        // a smooth field: the raw pushes convolved with a biweight bump and faded to nothing at both ends, then one gain
+        // so that the least covered pushed point moves its whole push (a scalar times a smooth field stays smooth)
+        const { u, total } = along();
+        const field: Vec3[] = pos.map(() => [0, 0, 0]);
+        for (let i = 1; i < n; i++) {
+            let sum: Vec3 = [0, 0, 0];
+            for (let j = 1; j < n; j++) {
+                const d = raw[j];
+                if (!d) continue;
+                const x = (u[i]! - u[j]!) / width;
+                if (x <= -1 || x >= 1) continue;
+                sum = add(sum, mul(d, (1 - x * x) * (1 - x * x)));
+            }
+            const f = u[i]! / total;
+            const g = 4 * f * (1 - f);
+            field[i] = mul(sum, g * g);
+        }
+        let gain = 0;
+        for (let j = 1; j < n; j++) {
+            const d = raw[j];
+            if (!d) continue;
+            const along_ = dot(field[j]!, d);
+            if (along_ > 1e-12) gain = Math.max(gain, dot(d, d) / along_);
+        }
+        if (gain === 0) break;
+        for (let i = 1; i < n; i++) pos[i] = add(pos[i]!, mul(field[i]!, gain));
+        for (let i = 1; i < n; i++) tan[i] = unit(sub(i + 1 < n ? pos[i + 1]! : end, pos[i - 1]!)) ?? tan[i]!;
+    }
+    return { pos, clear: pos.every((p, i) => i === 0 || air(p, clearance) === null) };
+}
+
+/**
+ * The route's points of a pushed polyline (its end left out): tangent and curvature read on its own vertices (the circle
+ * through each vertex and its neighbours; `ta`, `tb` the ends' directions), then picked every ROUTE_STEP_M at most (a
+ * longer gap is cut in even pieces that keep the vertex's curvature).
+ */
+function polyPts(pos: readonly Vec3[], end: Vec3, ta: Vec3, tb: Vec3): { pts: Pt[]; maxK: number } {
+    const h = PUSH_STEP_M;
+    const ext = [sub(pos[0]!, mul(ta, h)), ...pos, end, add(end, mul(tb, h))];
+    const verts: Pt[] = [];
+    let maxK = 0;
+    for (let i = 1; i <= pos.length; i++) {
+        const a = ext[i - 1]!;
+        const b = ext[i]!;
+        const c = ext[i + 1]!;
+        const ab = len(sub(b, a));
+        const bc = len(sub(c, b));
+        const ac = len(sub(c, a));
+        const k = ab * bc * ac > 1e-12 ? (2 * len(cross(sub(b, a), sub(c, b)))) / (ab * bc * ac) : 0;
+        if (k > maxK) maxK = k;
+        verts.push({ pos: b, tangent: i === 1 ? ta : (unit(sub(c, a)) ?? ta), curvature: k });
+    }
+    const all = [...verts, { pos: end, tangent: tb, curvature: 0 }];
+    const pts: Pt[] = [verts[0]!];
+    let last = verts[0]!;
+    for (let j = 1; j < all.length; j++) {
+        const next = all[j]!;
+        if (j < all.length - 1 && len(sub(all[j + 1]!.pos, last.pos)) <= ROUTE_STEP_M) continue;
+        const d = sub(next.pos, last.pos);
+        const pieces = Math.ceil(len(d) / ROUTE_STEP_M - 1e-9);
+        for (let q = 1; q < pieces; q++) pts.push({ pos: add(last.pos, mul(d, q / pieces)), tangent: last.tangent, curvature: last.curvature });
+        if (j === all.length - 1) break;
+        pts.push(next);
+        last = next;
+    }
+    return { pts, maxK };
+}
+
+/**
+ * The route through `gates` by `limits`: from gate 0 through every gate in order (back to gate 0 when `limits.closed`),
+ * every gate crossed at its centre along its normal; points every ROUTE_STEP_M at most, `s` the length from gate 0. With
+ * `walls` (the scan, flown through `transform`) the joins are pushed `limits.clearanceM` off it. Pure and deterministic.
  */
 export function route(gates: readonly RouteGate[], limits: RouteLimits, walls?: { col: VoxelCollision; transform: SceneTransform } | null): Route {
-    void walls;
     const n = gates.length;
     if (n === 0) return { points: [], legs: [], lengthM: 0 };
     const legCount = n < 2 ? 0 : limits.closed ? n : n - 1;
+    const air = walls ? airTestOf(walls) : null;
+    const cap = Math.max(2 * limits.minRadiusM, 1);
+    const width = Math.max(2, 2 * limits.minRadiusM);
     const points: RoutePoint[] = [];
     const legs: RouteLeg[] = [];
     let s = 0;
+    let prev: Vec3 | null = null;
     for (let i = 0; i < legCount; i++) {
         const a = gates[i]!;
         const b = gates[(i + 1) % n]!;
-        const d = sub(b.pos, a.pos);
-        const l = len(d);
-        const t = unit(d) ?? a.normal;
-        const steps = Math.max(1, Math.ceil(l / ROUTE_STEP_M));
-        for (let k = 0; k < steps; k++) points.push({ pos: add(a.pos, mul(d, k / steps)), tangent: t, curvature: 0, s: s + (l * k) / steps, leg: i });
-        s += l;
-        const turnDeg = angleDeg(a.normal, b.normal);
+        const ta = unit(a.normal) ?? [0, 0, -1];
+        const tb = unit(b.normal) ?? [0, 0, -1];
+        const straight = Math.max(0, Math.min(limits.straightM, len(sub(b.pos, a.pos)) * STRAIGHT_SHARE));
+        const p0 = add(a.pos, mul(ta, straight));
+        const p3 = sub(b.pos, mul(tb, straight));
+        const curve = bestJoin(p0, ta, p3, tb, cap);
+        let join = joinPts(curve);
+        let clear = true;
+        if (air && join.pts.length > 1) {
+            const work = joinPts(curve, PUSH_STEP_M).pts;
+            const pushed = pushOff(work, p3, air, limits.clearanceM, width);
+            clear = pushed.clear;
+            if (pushed.pos.some((p, k) => p !== work[k]!.pos)) join = polyPts(pushed.pos, p3, ta, tb);
+        }
+        const leg = [...straightPts(a.pos, ta, straight), ...join.pts, ...straightPts(p3, tb, straight)];
+        for (const p of leg) {
+            if (prev) s += len(sub(p.pos, prev));
+            points.push({ ...p, s, leg: i });
+            prev = p.pos;
+        }
+        const turnDeg = angleDeg(ta, tb);
         const climbM = b.pos[1] - a.pos[1];
-        legs.push({ from: i, to: (i + 1) % n, minRadiusM: Infinity, turnDeg, climbM, feasible: turnDeg <= limits.maxTurnDeg && Math.abs(climbM) <= limits.maxClimbM });
+        const minRadiusM = join.maxK > 0 ? 1 / join.maxK : Infinity;
+        const feasible = clear && minRadiusM >= limits.minRadiusM * (1 - 1e-6) && turnDeg <= limits.maxTurnDeg + 1e-6 && Math.abs(climbM) <= limits.maxClimbM + 1e-6;
+        legs.push({ from: i, to: (i + 1) % n, minRadiusM, turnDeg, climbM, feasible });
     }
     const last = limits.closed || n < 2 ? gates[0]! : gates[n - 1]!;
-    const lastT = points.length > 0 ? points[points.length - 1]!.tangent : last.normal;
-    points.push({ pos: last.pos, tangent: lastT, curvature: 0, s, leg: Math.max(0, legCount - 1) });
+    if (prev) s += len(sub(last.pos, prev));
+    points.push({ pos: last.pos, tangent: unit(last.normal) ?? [0, 0, -1], curvature: 0, s, leg: Math.max(0, legCount - 1) });
     return { points, legs, lengthM: s };
 }
 
-/** The craft's start: max(limits.straightM, START_MIN_M) before gate 0 against its normal, facing it; null without gates. The caller pushes it off the walls. */
-export function startPose(gates: readonly RouteGate[], limits: RouteLimits): StartPose | null {
+/** Is the straight from `a` to `b` free for the craft (flown m)? The start's sweep toward gate 0 (courseStartPose: the scan's sweeper). */
+export type SegmentClear = (a: Vec3, b: Vec3) => boolean;
+
+/** The parts of the wanted straight tried in turn when the scan blocks it (then START_MIN_M). */
+const START_TRIES = [1, 0.75, 0.5, 0.25] as const;
+
+/**
+ * The craft's start: max(limits.straightM, START_MIN_M) before gate 0 against its normal, facing it; null without gates.
+ * With `clear` the straight is shortened (START_TRIES, then START_MIN_M) until the way to the gate's centre is free; when
+ * none is, the shortest pose is returned. The caller pushes it off the walls (Session.placeAtStart).
+ */
+export function startPose(gates: readonly RouteGate[], limits: RouteLimits, clear?: SegmentClear | null): StartPose | null {
     const g = gates[0];
     if (!g) return null;
-    const back = Math.max(limits.straightM, START_MIN_M);
+    const want = Math.max(limits.straightM, START_MIN_M);
     const n = unit(g.normal) ?? [0, 0, -1];
-    return { pos: sub(g.pos, mul(n, back)), yawDeg: yawOfDir(n) };
+    const yawDeg = yawOfDir(n);
+    const at = (back: number): StartPose => ({ pos: sub(g.pos, mul(n, back)), yawDeg });
+    if (!clear) return at(want);
+    for (const f of START_TRIES) {
+        const back = Math.max(START_MIN_M, want * f);
+        const p = at(back);
+        if (clear(p.pos, g.pos)) return p;
+        if (back <= START_MIN_M) break;
+    }
+    return at(START_MIN_M);
+}
+
+/** The bound radius of the 5 inch craft the level table is written for (machr5sport 0.165 m, nazgulf5v3 0.186 m; estimate). */
+export const FIVE_INCH_RADIUS_M = 0.18;
+
+/** levelLimits' craftScale of a craft of bound radius `craftRadiusM` (1 when unknown). */
+export function craftScaleOf(craftRadiusM: number | null | undefined): number {
+    return craftRadiusM && craftRadiusM > 0 && Number.isFinite(craftRadiusM) ? craftRadiusM / FIVE_INCH_RADIUS_M : 1;
+}
+
+const LEVELS_KNOWN: readonly CourseLevel[] = ['beginner', 'medium', 'pro'];
+
+/** The level a course is flown at: a generated course's own (the level its link id names), else `fallback` (the pilot's course.level). */
+export function courseLevelOf(track: Pick<TrackFile, 'id'>, fallback: unknown): CourseLevel {
+    const link = parseCourseLink(track.id);
+    if (link && link.kind === 'request') return link.request.level;
+    return LEVELS_KNOWN.includes(fallback as CourseLevel) ? (fallback as CourseLevel) : 'beginner';
+}
+
+/** The clearance the start's straight is swept with: the craft and a hand's breadth (flown m). */
+export const START_SWEEP_EXTRA_M = 0.1;
+
+/**
+ * Where the craft starts `track` in the flight (t7 plan Decision 6): the level's straight before gate 0, facing it, the
+ * straight swept free on `col` (the flown walls) at the craft's radius. One call for generated and hand-built courses.
+ */
+export function courseStartPose(track: TrackFile, transform: SceneTransform, fallbackLevel: unknown, craftRadiusM: number | null | undefined, col?: VoxelCollision | null): StartPose | null {
+    const limits = levelLimits(courseLevelOf(track, fallbackLevel), craftScaleOf(craftRadiusM), track.laps > 1);
+    const r = (craftRadiusM && craftRadiusM > 0 ? craftRadiusM : FIVE_INCH_RADIUS_M) + START_SWEEP_EXTRA_M;
+    const sw = col ? sweeperOf(col) : null;
+    return startPose(routeGates(track, transform), limits, sw ? (a, b) => sw.free(a, b, r) : null);
 }
