@@ -13,19 +13,21 @@
 //             zoneR and home; always closed (generate.ts closeAt).
 //   relax     when the zone holds too few candidates, the quality rule and then the kind rule are dropped (never a
 //             refusal while a gate fits anywhere in the territory).
-import { COURSE_DEFAULTS, EYE_HI_M, EYE_LO_M, LOW_EDGE_M, RING_DIAMETER_M, RING_MIN_FREE_M, RING_TUBE_M, SQUARE_BAR_M, SQUARE_SIDE_M, courseTitle, generateCourse } from './generate';
-import type { CoursePlace } from './generate';
+import { COURSE_DEFAULTS, EYE_HI_M, EYE_LO_M, GENERATOR_NAME, LOW_EDGE_M, RING_DIAMETER_M, RING_MIN_FREE_M, RING_TUBE_M, SQUARE_BAR_M, SQUARE_MIN_FREE_M, SQUARE_SIDE_M, courseTitle, generateCourse } from './generate';
+import type { CourseParams, CoursePlace } from './generate';
 import { RING_MIN_DRONE_DIAMETERS, SMALLEST_DRONE_RADIUS_M, freeAtMargin, scaledParams } from './fit';
-import { FREE_DEFAULTS, clearanceM, cellCentre } from './freespace';
+import { FREE_DEFAULTS, clearanceM, cellCentre, cellOf } from './freespace';
 import type { FreeSpace } from './freespace';
 import { checkTrack, flownStart, marginOf, sweeperOf } from './check';
-import { craftScaleOf, levelLimits, routeGates, startPose } from './route';
+import { LEVEL_TABLE, TURN_TOL_DEG, craftScaleOf, levelLimits, route, routeGates, startPose } from './route';
+import type { Route, RouteGate, RouteLimits } from './route';
+import { createRng } from './rng';
 import { MAX_LEG_M } from './server';
 import { analyzeScan, scanTile } from './scan';
 import type { ScanAnalysis } from './scan';
 import { LEVELS, VOXEL_VIEW_GATES, courseLinkId } from './request';
 import type { CourseLevel, CourseRequest, LevelRules, PlanAnswer, PlanHooks, PlanInput, PlanStats } from './request';
-import type { SceneTransform, TrackFile, TrackGate, Vec3, VoxelCollision } from './types';
+import type { Quat, SceneTransform, TrackFile, TrackGate, Vec3, VoxelCollision } from './types';
 
 /** a tile is well scanned from this share of the scan's best tenth (ESTIMATE, design section 3) */
 export const GOOD_Q = 0.5;
@@ -446,6 +448,16 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
             }
         }
     };
+    // lane n-route S4: generation 3 lays the route first (layByRoute); the walk below is its fallback, so a scan where no
+    // loop fits still gets a course (never a refusal)
+    if (request.generation === 3) {
+        const laid = layByRoute(input, a, craftR, late);
+        if (laid) {
+            const track = startOnStraight({ ...laid.track, id: courseLinkId(request), title: courseTitle(request.seed) }, walls, transform, request.level, craftR);
+            const start = flownStart(track, transform) ?? { pos: a.core, yawDeg: 0 };
+            return { ok: true, track, stats: placementStats(track, a, transform), start, shrunk: laid.opening < rules.openings[0]! - 1e-9, eased: false };
+        }
+    }
     const chain = fallbackAsks(request);
     // an ask already walked (a compact fallback's own whole-scan ask is the asked wide one) is not walked again
     const walked = new Set<string>();
@@ -535,4 +547,468 @@ export function startOnStraight(track: TrackFile, walls: VoxelCollision, transfo
     const rep = checkTrack(cand, walls, transform, marginM, false);
     const leg = rep.legs.find((l) => l.from === 'start');
     return rep.outside.length === 0 && rep.startClear && !!leg && leg.clear ? cand : track;
+}
+
+// ------------------------------------------------------------------------------------------------------------------------
+// Lane n-route S4 (t7 Decisions 3 and 4): path first. The level's lap is laid as a closed loop of legs (a straight out of
+// a gate, an arc of the level's radius, a straight into the next gate), its turns whole steps of HEADING_STEP_DEG chosen by
+// the level (loopTurns), the straights solved so the loop closes (loopLayout). route() of those gates is the route the
+// pilot flies: a layout is used only when every leg of it is feasible (or, shrunk below the level's size, keeps the
+// level's turns and climbs). The loop is then placed in the free space (a centre and one of 16 yaws) where the route has
+// the level's free air, every gate stands in the zone, and most gates have the scan's structure within reach; gate 1 is
+// the gate on good scan with the longest straight before it. Only + - x / sqrt and literal cosines: the same link lays
+// the same course in every browser.
+// ------------------------------------------------------------------------------------------------------------------------
+
+/** cos of m x 11.25 degrees, m = 0..8 (literals: no trigonometry in the generator) */
+const COS_STEP: readonly number[] = [1, 0.9807852804032304, 0.9238795325112867, 0.8314696123025452, 0.7071067811865476, 0.5555702330196022, 0.3826834323650898, 0.19509032201612825, 0];
+/** a heading of a path-first loop is a whole number of these (32 to a full turn) */
+export const HEADING_STEP_DEG = 11.25;
+const FULL_TURN = 32;
+const STEP_RAD = 0.19634954084936207;
+const wrapH = (h: number): number => ((h % FULL_TURN) + FULL_TURN) % FULL_TURN;
+function cosH(h: number): number {
+    const m = wrapH(h);
+    const q = m <= 16 ? m : FULL_TURN - m;
+    return q <= 8 ? COS_STEP[q]! : -COS_STEP[16 - q]!;
+}
+const sinH = (h: number): number => cosH(h - 8);
+/** the flight direction of heading h (heading 0 flies to -z, generate.ts yawForward) */
+export function headingDir(h: number): Vec3 {
+    return [sinH(h), 0, -cosH(h)];
+}
+/** a gate's quaternion for heading h: yaw h x 11.25 deg, the half angle by sqrt (generate.ts yawQuatStep's form) */
+export function headingQuat(h: number): Quat {
+    const m = wrapH(h);
+    const c = cosH(m);
+    const r6 = (x: number): number => Math.round(x * 1e6) / 1e6;
+    const ch = Math.sqrt(Math.max(0, (1 + c) / 2)), sh = Math.sqrt(Math.max(0, (1 - c) / 2));
+    return [r6(m <= 16 ? ch : -ch), 0, r6(-sh), 0];
+}
+
+/** a leg's arc is laid this much wider than the level's smallest radius: route()'s cubic join is a little tighter than
+ *  the arc (MEASURED, route-plan.test.ts: every leg of every level feasible at full size) */
+export const RADIUS_SLACK = 1.3;
+/** loop shapes tried at each size (turns, gate count, stretch and climbs differ) */
+export const ROUTE_VARIANTS = 4;
+/** the lap shrinks by this at each step when the scan has no room for it (the level's turns and climbs stay) */
+export const SCALE_STEP = 0.85;
+export const SCALE_STEPS = 10;
+/** 'whole scene': the loop is at least this many times the compact one's size where the scan allows */
+export const WIDE_SPAN = 1.6;
+/** centres tried for a loop, nearest the core first */
+export const PLACE_CENTRES = 48;
+/** a gate has the scan's structure within reach when its free radius is under its need plus this many openings */
+export const WALL_REACH_OPENINGS = 4;
+/** generator.version of a path-first course: '6.<b|m|p><c|w|v>' */
+export const GENERATOR_VERSION_ROUTE = '6';
+
+/**
+ * The turns of a lap, in heading steps (left positive), summing to one full turn: beginner every turn within 35 deg (so a
+ * closed lap needs at least 11 gates), medium corners up to 90 deg and a chicane, pro two hairpins with a slalom between.
+ */
+export function loopTurns(level: CourseLevel, seed: number, variant: number): number[] {
+    const rng = createRng(walkSeed(seed ^ 0x5a17c3e1, variant + 1));
+    const T = LEVEL_TABLE[level];
+    const maxStep = Math.floor(T.maxTurnDeg / HEADING_STEP_DEG + 1e-9);
+    const least = Math.ceil(FULL_TURN / maxStep);
+    if (level === 'pro') {
+        const n = Math.max(least, T.gatesMin + rng.int(0, Math.min(4, T.gatesMax - T.gatesMin)));
+        const t = new Array<number>(n).fill(0);
+        const h2 = n >> 1;
+        t[0] = t[h2] = FULL_TURN / 2;
+        // each straight between the hairpins is a slalom about its own line: +s, -2s, +2s, ..., +-s (the headings swing
+        // s either side and the line keeps its direction, so the two lines stay apart)
+        for (const [from, to] of [[1, h2], [h2 + 1, n]] as const) {
+            const m = to - from;
+            if (m < 2) continue;
+            const s = rng.int(1, 3);
+            let sum = 0;
+            for (let j = 0; j < m; j++) {
+                const v = j === 0 ? s : j === m - 1 ? -sum : j % 2 === 1 ? -2 * s : 2 * s;
+                t[from + j] = v;
+                sum += v;
+            }
+        }
+        return t;
+    }
+    const n = Math.max(least, T.gatesMin + rng.int(0, T.gatesMax - T.gatesMin));
+    const t = new Array<number>(n).fill(0);
+    let left = FULL_TURN;
+    for (let guard = 0; left > 0 && guard < 10000; guard++) {
+        const i = rng.int(0, n - 1);
+        const add = Math.min(left, maxStep - t[i]!, level === 'beginner' ? 1 : rng.int(2, 4));
+        if (add <= 0) continue;
+        t[i]! += add;
+        left -= add;
+    }
+    // a chicane (medium) or a soft S (beginner, when a turn has room): one turn sharper, the next as much the other way
+    const c = level === 'beginner' ? 1 : rng.int(2, 3);
+    const i = rng.int(0, n - 1), j = (i + 1) % n;
+    if (t[i]! + c <= maxStep && t[j]! - c >= -maxStep) {
+        t[i]! += c;
+        t[j]! -= c;
+    }
+    return t;
+}
+
+/** the gate-to-gate height changes of a lap, flown m: within 0.45 x the level's climb each, summing to nothing */
+export function loopClimbs(n: number, limits: RouteLimits, seed: number, variant: number): number[] {
+    const rng = createRng(walkSeed(seed ^ 0x2c1b3c6d, variant + 1));
+    const c = 0.45 * limits.maxClimbM;
+    const d = Array.from({ length: n }, () => (2 * rng.next() - 1) * c);
+    const mean = d.reduce((x, y) => x + y, 0) / n;
+    const y: number[] = [];
+    let at = 0;
+    for (let i = 0; i < n; i++) {
+        y.push(at);
+        at += d[i]! - mean;
+    }
+    return y;
+}
+
+/** A closed loop at full size (scale 1), flown m: gate i at xz[i] (centred on the loop's box) flying heading heads[i]; the
+ *  straight into gate i is before[i] long. */
+export interface LoopLayout {
+    readonly heads: readonly number[];
+    readonly xz: readonly (readonly [number, number])[];
+    readonly before: readonly number[];
+}
+
+/**
+ * Solve the straights of a lap whose turns and arcs are given so that it closes: each leg is a straight a_i, the arc of
+ * its turn at RADIUS_SLACK x the level's radius, the same straight a_i into the next gate; the a_i nearest to the asked
+ * straight (the lap's length shared out, never under the level's straight; `stretch` lengthens legs along x) that close
+ * the loop (two linear conditions: a 2 x 2 system). Null when that needs a straight under the level's or over 6 times
+ * the asked one.
+ */
+export function loopLayout(turns: readonly number[], limits: RouteLimits, lapM: number, stretch: number): LoopLayout | null {
+    for (const more of A0_TRIES) {
+        const out = loopLayoutAt(turns, limits, lapM, stretch, more);
+        if (out) return out;
+    }
+    return null;
+}
+/** the asked straight is tried this many times the least one (a loop's closure moves each straight a little either way) */
+const A0_TRIES = [1.15, 1.4, 1.8] as const;
+/** a hairpin (a turn of at least HAIRPIN_STEPS) is laid this many times wider than the other arcs: the two straights it
+ *  joins stay apart (MEASURED, route-plan.test.ts: pro layouts without crossings) */
+export const HAIRPIN_WIDE = 2.5;
+const HAIRPIN_STEPS = 12;
+/** the odd variants lengthen the legs along x by up to this share (a long loop fits a street) */
+export const LOOP_STRETCH = 0.75;
+/** the climbs of a shape: as drawn, halved, none */
+const CLIMB_TRIES = [1, 0.5, 0] as const;
+
+function loopLayoutAt(turns: readonly number[], limits: RouteLimits, lapM: number, stretch: number, more: number): LoopLayout | null {
+    const n = turns.length;
+    if (n < 3) return null;
+    const R0 = limits.minRadiusM * RADIUS_SLACK;
+    const heads: number[] = [0];
+    for (let i = 0; i + 1 < n; i++) heads.push(heads[i]! + turns[i]!);
+    const arcs: [number, number][] = [];
+    let arcLen = 0;
+    for (let i = 0; i < n; i++) {
+        const th = turns[i]!;
+        if (th === 0) {
+            arcs.push([0, 0]);
+            continue;
+        }
+        const sg = th > 0 ? 1 : -1, h0 = heads[i]!, h1 = h0 + th;
+        const R = Math.abs(th) >= HAIRPIN_STEPS ? R0 * HAIRPIN_WIDE : R0;
+        arcs.push([R * sg * (cosH(h0) - cosH(h1)), R * sg * (sinH(h0) - sinH(h1))]);
+        arcLen += R * Math.abs(th) * STEP_RAD;
+    }
+    const amin = Math.max(limits.straightM, 0.25 * R0);
+    const a0 = Math.max(more * amin, (lapM - arcLen) / (2 * n));
+    const u: [number, number][] = [], want: number[] = [];
+    let m00 = 0, m01 = 0, m11 = 0, cx = 0, cz = 0;
+    for (let i = 0; i < n; i++) {
+        const d0 = headingDir(heads[i]!), d1 = headingDir(heads[(i + 1) % n]! + (i + 1 === n ? FULL_TURN : 0));
+        const ux = d0[0] + d1[0], uz = d0[2] + d1[2];
+        u.push([ux, uz]);
+        // a hairpin's two straights are short (its arc does the turning); stretch lengthens legs along x
+        const w = Math.abs(turns[i]!) >= HAIRPIN_STEPS ? more * amin : a0 * (1 + stretch * Math.abs(ux) * 0.5);
+        want.push(w);
+        m00 += ux * ux;
+        m01 += ux * uz;
+        m11 += uz * uz;
+        cx += arcs[i]![0] + w * ux;
+        cz += arcs[i]![1] + w * uz;
+    }
+    const det = m00 * m11 - m01 * m01;
+    if (!(Math.abs(det) > 1e-9)) return null;
+    const lx = -(m11 * cx - m01 * cz) / det, lz = -(m00 * cz - m01 * cx) / det;
+    const a = want.map((w, i) => w + u[i]![0] * lx + u[i]![1] * lz);
+    if (a.some((x) => x < amin - 1e-9 || x > 6 * a0)) return null;
+    const pts: [number, number][] = [[0, 0]];
+    for (let i = 0; i + 1 < n; i++) {
+        const d0 = headingDir(heads[i]!), d1 = headingDir(heads[i + 1]!), p = pts[i]!;
+        pts.push([p[0] + a[i]! * (d0[0] + d1[0]) + arcs[i]![0], p[1] + a[i]! * (d0[2] + d1[2]) + arcs[i]![1]]);
+    }
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, z] of pts) {
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        z0 = Math.min(z0, z);
+        z1 = Math.max(z1, z);
+    }
+    const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+    return { heads, xz: pts.map(([x, z]) => [x - mx, z - mz] as const), before: a.map((_, i) => a[(i + n - 1) % n]!) };
+}
+
+/** does the polyline cross itself in plan (segments further apart than two)? */
+function crossesItself(pts: readonly Vec3[]): boolean {
+    const n = pts.length;
+    const side = (a: Vec3, b: Vec3, c: Vec3): number => (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]);
+    for (let i = 0; i + 1 < n; i++)
+        for (let j = i + 3; j + 1 < n; j++) {
+            if (i === 0 && j + 2 >= n) continue;
+            const a = pts[i]!, b = pts[i + 1]!, c = pts[j]!, d = pts[j + 1]!;
+            if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) return true;
+        }
+    return false;
+}
+
+/** One size of one loop shape: its gates and its route at scale `scale`, centred on the origin, flown m. */
+export interface RouteLayout {
+    readonly scale: number;
+    readonly variant: number;
+    readonly heads: readonly number[];
+    readonly gates: readonly RouteGate[];
+    /** the route's points */
+    readonly pts: readonly Vec3[];
+    readonly before: readonly number[];
+    /** the largest distance of a route point from the origin in plan */
+    readonly reachM: number;
+    readonly lapM: number;
+}
+
+/** the layout of `variant` at `scale`, or null when its route breaks the level (every leg feasible at full size; only the
+ *  turns and climbs when shrunk) or crosses itself */
+export function routeLayout(level: CourseLevel, seed: number, variant: number, limits: RouteLimits, craftScale: number, scale: number): RouteLayout | null {
+    const T = LEVEL_TABLE[level];
+    const turns = loopTurns(level, seed, variant);
+    const loop = loopLayout(turns, limits, ((T.lapMinM + T.lapMaxM) / 2) * craftScale, variant % 2 === 1 ? LOOP_STRETCH : 0);
+    if (!loop) return null;
+    const y = loopClimbs(turns.length, limits, seed, variant);
+    // a climb on a short leg bends the route up and down tighter than the level's radius: the climbs are halved, then
+    // dropped, before the shape is given up
+    let gates: RouteGate[] = [];
+    let r: Route | null = null;
+    for (const lift of CLIMB_TRIES) {
+        gates = loop.xz.map(([x, z], i) => ({ pos: [x * scale, y[i]! * lift, z * scale], normal: headingDir(loop.heads[i]!), openingM: 0 }));
+        const rr = route(gates, limits);
+        const ok = rr.legs.every((l) => (scale >= 1 - 1e-9 ? l.feasible : l.turnDeg <= limits.maxTurnDeg + TURN_TOL_DEG && Math.abs(l.climbM) <= limits.maxClimbM + 1e-3));
+        if (ok) {
+            r = rr;
+            break;
+        }
+    }
+    if (!r) return null;
+    const pts = r.points.map((p) => p.pos);
+    const coarse = pts.filter((_, i) => i % 4 === 0);
+    if (crossesItself([...coarse, pts[0]!])) return null;
+    let reach = 0;
+    for (const p of pts) reach = Math.max(reach, Math.sqrt(p[0] * p[0] + p[2] * p[2]));
+    return { scale, variant, heads: loop.heads, gates, pts, before: loop.before.map((b) => b * scale), reachM: reach, lapM: r.lengthM };
+}
+
+/** the sizes tried, largest first: compact from the level's lap down; wide from the scan's size (at least WIDE_SPAN x the
+ *  compact lap, its legs within the server's MAX_LEG_M) down to WIDE_SPAN, then the compact ones */
+export function routeScales(wide: boolean, extentM: number, unitReachM: number, unitLegMaxM: number): number[] {
+    const out: number[] = [];
+    if (wide && unitReachM > 0) {
+        const cap = unitLegMaxM > 0 ? (0.95 * MAX_LEG_M) / unitLegMaxM : Infinity;
+        const top = Math.min(cap, Math.max(WIDE_SPAN, (0.4 * extentM) / unitReachM));
+        for (let s = top; s > WIDE_SPAN + 1e-9 && out.length < SCALE_STEPS; s *= SCALE_STEP) out.push(s);
+        if (cap >= WIDE_SPAN) out.push(WIDE_SPAN);
+    }
+    for (let j = 0, s = 1; j <= SCALE_STEPS; j++, s *= SCALE_STEP) out.push(s);
+    return out;
+}
+
+/** the largest plan distance of two gates, flown m (the extent 'compact' and 'whole scene' are compared by) */
+export function gateSpanM(gates: readonly { readonly pos: readonly number[] }[]): number {
+    let best = 0;
+    for (const a of gates)
+        for (const b of gates) {
+            const dx = a.pos[0]! - b.pos[0]!, dz = a.pos[2]! - b.pos[2]!;
+            best = Math.max(best, Math.sqrt(dx * dx + dz * dz));
+        }
+    return best;
+}
+
+/** a placed loop: layout, centre, yaw (in 22.5 deg steps), its score (good scan share + structure share) */
+interface Placed {
+    readonly L: RouteLayout;
+    readonly c: Vec3;
+    readonly r: number;
+    readonly score: number;
+}
+
+/**
+ * The path-first course of `input.request` (generation 3) on the walls, or null when no loop fits anywhere at any opening
+ * (planCourse then walks the old way). Per opening of the level's ladder and per zone tier (strictest first), the sizes
+ * largest first: the first size with a placement wins, the placement with the best score; checkTrack proves its gates.
+ */
+export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, late: () => boolean): { track: TrackFile; opening: number } | null {
+    const { walls, transform, request } = input;
+    const level = request.level;
+    const craftScale = craftScaleOf(craftR);
+    const limits = levelLimits(level, craftScale, true);
+    const wide = request.spread === 'wide' || request.anyQuality;
+    const wideReq: CourseRequest = { ...request, spread: 'wide' };
+    const R = planRules(wideReq, craftR, a);
+    const units = Array.from({ length: ROUTE_VARIANTS }, (_, v) => routeLayout(level, request.seed, v, limits, craftScale, 1));
+    let unitReach = 0, unitLeg = 0, spanMax = 0;
+    const spans = units.map((u) => (u ? gateSpanM(u.gates) : 0));
+    for (const u of units) {
+        if (!u) continue;
+        unitReach = Math.max(unitReach, u.reachM);
+        spanMax = Math.max(spanMax, gateSpanM(u.gates));
+        for (let i = 0; i < u.gates.length; i++) {
+            const p = u.gates[i]!.pos, q = u.gates[(i + 1) % u.gates.length]!.pos;
+            unitLeg = Math.max(unitLeg, Math.sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[2] - q[2]) * (p[2] - q[2])));
+        }
+    }
+    const scales = routeScales(wide, a.extentM, unitReach, unitLeg);
+    const cache = new Map<string, RouteLayout | null>();
+    const layoutAt = (v: number, s0: number): RouteLayout | null => {
+        if (s0 === 1) return units[v]!;
+        // a wide size (over 1) is a gate span: every shape spans s0 x the widest compact one, so 'whole scene' is at least
+        // WIDE_SPAN x any compact lap of the same link
+        const s = s0 > 1 && spans[v]! > 0 ? (s0 * spanMax) / spans[v]! : s0;
+        const key = `${v}:${s}`;
+        if (!cache.has(key)) cache.set(key, routeLayout(level, request.seed, v, limits, craftScale, s));
+        return cache.get(key)!;
+    };
+    const tiers = a.kind === 'room' || a.kind === 'object' || a.kind === 'cityAbove' || a.kind === 'plants' ? [0, 1, 2, LOOSEST_TIER] : [0, 2, 1, LOOSEST_TIER];
+    const need = Math.max(limits.clearanceM, 0);
+    for (const opening of R.openings) {
+        if (late()) return null;
+        const k = opening / RING_DIAMETER_M;
+        const p = scaledParams(k, COURSE_DEFAULTS);
+        const gateNeed = Math.max(RING_MIN_FREE_M * k, need);
+        const box = zoneBox(a, wideReq, R, opening);
+        if (!box) continue;
+        const start = startsOf(a, opening)[0]!;
+        // the box stands round the start and a loop's centre may be one loop reach from it
+        const reach = 2 * unitReach * (scales[0] ?? 1) + need + 2 * opening;
+        const free = freeAtMargin(walls, { spawn: start, bounds: clipBox(box, start, reach, opening, walls.voxelResolution), unitM: a.unitM, kind: a.kind === 'room' ? 'indoor' : 'auto', goodAt: zoneAt(a, wideReq, R, opening, LOOSEST_TIER), enclosureMin: 0 }, p.marginM);
+        const clearAt = (q: Vec3, min: number): number => {
+            const i = cellOf(free, q);
+            return i < 0 || free.solid[i] !== 0 ? -1 : clearanceM(free, i) >= min ? i : -1;
+        };
+        // the zone of each tier and its centres, nearest the core first (computed once per opening)
+        const zones = tiers.map((tier) => {
+            const zone = zoneAt(a, wideReq, R, opening, tier);
+            const cells: { c: Vec3; d: number }[] = [];
+            for (let i = 0; i < free.room.length; i++) {
+                if (free.room[i]! < 0 || clearanceM(free, i) < gateNeed) continue;
+                const c = cellCentre(free, i);
+                if (zone(c)) cells.push({ c, d: flat2(c, a.core) });
+            }
+            cells.sort((x, y) => x.d - y.d);
+            const stride = Math.max(1, Math.ceil(cells.length / PLACE_CENTRES));
+            return { zone, centres: cells.filter((_, i) => i % stride === 0).map((x) => x.c) };
+        });
+        // the size is the level (a lap shrunk to a fifth is no longer the course he asked for): every tier at one size is
+        // tried before the lap shrinks; at one size the strictest tier that holds the loop wins
+        for (const s of scales)
+            for (const { zone, centres } of zones) {
+                if (late()) return null;
+                if (!centres.length) continue;
+                const found: Placed[] = [];
+                for (let v = 0; v < ROUTE_VARIANTS; v++) {
+                    const L = layoutAt(v, s);
+                    if (!L) continue;
+                    for (const c of centres)
+                        for (let r = 0; r < 16; r++) {
+                            const score = placeScore(L, c, r, zone, clearAt, need, gateNeed, gateNeed + WALL_REACH_OPENINGS * opening, a, free);
+                            if (score !== null) found.push({ L, c, r, score });
+                        }
+                }
+                found.sort((x, y) => y.score - x.score);
+                for (const f of found.slice(0, 3)) {
+                    const track = placedTrack(f, input, a, p, k, free, limits, gateNeed);
+                    if (!legsWithinServer(track)) continue;
+                    const rep = checkTrack(track, walls, transform, p.marginM, false);
+                    if (rep.outside.length === 0 && rep.gates.every((g) => g.clear)) return { track, opening };
+                }
+            }
+    }
+    return null;
+}
+
+/** a point of a layout placed at centre c, yaw r x 22.5 deg */
+function placeAt(q: Vec3, c: Vec3, r: number): Vec3 {
+    const ca = cosH(2 * r), sa = sinH(2 * r);
+    return [c[0] + q[0] * ca - q[2] * sa, c[1] + q[1], c[2] + q[2] * ca + q[0] * sa];
+}
+
+/** the score of a placement (share of gates on good scan + share with structure within reach), or null when a gate leaves
+ *  the zone or lacks its free radius or a route point lacks the level's free air */
+function placeScore(L: RouteLayout, c: Vec3, r: number, zone: (p: Vec3) => boolean, clearAt: (q: Vec3, min: number) => number, need: number, gateNeed: number, reachM: number, a: ScanAnalysis, free: FreeSpace): number | null {
+    let good = 0, near = 0;
+    for (const g of L.gates) {
+        const q = placeAt(g.pos, c, r);
+        const i = clearAt(q, gateNeed);
+        if (i < 0 || free.room[i]! < 0 || !zone(q)) return null;
+        const t = scanTile(a, q);
+        if (t >= 0 && a.quality[t]! >= GOOD_Q) good++;
+        if (clearanceM(free, i) <= reachM) near++;
+    }
+    for (const pt of L.pts) if (clearAt(placeAt(pt, c, r), need) < 0) return null;
+    return (good + near) / L.gates.length;
+}
+
+/** the course of a placement, gate 1 the gate on good scan (its straight's start too) with the longest straight before it */
+function placedTrack(f: Placed, input: PlanInput, a: ScanAnalysis, p: CourseParams, k: number, free: FreeSpace, limits: RouteLimits, gateNeed: number): TrackFile {
+    const { transform, request } = input;
+    const L = f.L, n = L.gates.length;
+    const world = L.gates.map((g) => placeAt(g.pos, f.c, f.r));
+    const heads = L.heads.map((h) => h + 2 * f.r);
+    const goodAt = (q: Vec3): boolean => {
+        const t = scanTile(a, q);
+        return t >= 0 && a.quality[t]! >= GOOD_Q;
+    };
+    let first = 0, bestKey = -Infinity;
+    for (let i = 0; i < n; i++) {
+        const d = headingDir(heads[i]!), b = Math.max(limits.straightM, 1);
+        const back: Vec3 = [world[i]![0] - d[0] * b, world[i]![1], world[i]![2] - d[2] * b];
+        const key = (goodAt(world[i]!) && goodAt(back) ? 1e6 : 0) + L.before[i]!;
+        if (key > bestKey + 1e-9) {
+            bestKey = key;
+            first = i;
+        }
+    }
+    const [s, tx, ty, tz] = transform;
+    const r3 = (x: number): number => Math.round(x * 1000) / 1000;
+    const toScan = (q: Vec3): Vec3 => [r3((q[0] - tx) / s), r3((q[1] - ty) / s), r3((q[2] - tz) / s)];
+    const gates: TrackGate[] = [];
+    for (let j = 0; j < n; j++) {
+        const i = (first + j) % n, q = world[i]!;
+        const ci = cellOf(free, q);
+        const freeM = ci >= 0 ? clearanceM(free, ci) : gateNeed;
+        const shape: TrackGate['shape'] = freeM >= SQUARE_MIN_FREE_M * k ? { kind: 'square', side: r3((SQUARE_SIDE_M * k) / s), bar: r3((SQUARE_BAR_M * k) / s) } : { kind: 'ring', diameter: r3((RING_DIAMETER_M * k) / s), tube: r3((RING_TUBE_M * k) / s) };
+        gates.push({ id: `g${j + 1}`, shape, pos: toScan(q), quat: headingQuat(heads[i]!), direction: 'forward' });
+    }
+    const d0 = headingDir(heads[first]!), back = Math.max(limits.straightM, 1.5);
+    const g0 = world[first]!;
+    return {
+        format: 'shramko-sonic-track/1',
+        id: courseLinkId(request),
+        version: 1,
+        parent: null,
+        title: courseTitle(request.seed),
+        scene: { kind: 'scan', id: input.scene.id, version: input.scene.version },
+        transform: [transform[0], transform[1], transform[2], transform[3]],
+        gates,
+        laps: COURSE_DEFAULTS.laps,
+        start: { pos: toScan([g0[0] - d0[0] * back, g0[1], g0[2] - d0[2] * back]), yawDeg: wrapH(heads[first]!) * HEADING_STEP_DEG },
+        author: { kind: 'generator', name: GENERATOR_NAME },
+        generator: { name: GENERATOR_NAME, version: `${GENERATOR_VERSION_ROUTE}.${letters(request)}`, seed: request.seed, params: { marginM: p.marginM, routeScale: r3(L.scale), variant: L.variant } },
+        created: input.created
+    };
 }

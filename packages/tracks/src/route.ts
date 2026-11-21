@@ -77,9 +77,12 @@ export interface LevelTarget {
 }
 
 export const LEVEL_TABLE: Readonly<Record<CourseLevel, LevelTarget>> = {
+    // calibrated (n-route S4, docs/course-levels.md): a closed lap turns 360 deg, so at 35 deg a leg it needs at least 11
+    // legs (the brief said 5-7 gates), and each leg is a 6 m straight out, an arc of 8 m radius, a 6 m straight in: the lap
+    // is 200-320 m (the brief said 60-120 m)
     beginner: {
-        gatesMin: 5, gatesMax: 7, openingScale: 1.5, maxTurnDeg: 35, softTurnDeg: 50, softTurnsMax: 2, hardTurnDeg: 180, hardTurnsMin: 0,
-        minRadiusM: 8, straightM: 6, maxClimbM: 0.5, dives: false, clearanceM: 2.0, lapMinM: 60, lapMaxM: 120,
+        gatesMin: 11, gatesMax: 13, openingScale: 1.5, maxTurnDeg: 35, softTurnDeg: 50, softTurnsMax: 2, hardTurnDeg: 180, hardTurnsMin: 0,
+        minRadiusM: 8, straightM: 6, maxClimbM: 0.5, dives: false, clearanceM: 2.0, lapMinM: 200, lapMaxM: 320,
         elements: ['straight', 'wide arc', 'soft S']
     },
     medium: {
@@ -98,6 +101,9 @@ export const LEVEL_TABLE: Readonly<Record<CourseLevel, LevelTarget>> = {
 export const START_MIN_M = 1.5;
 /** The largest distance of two route points (Part C 1). */
 export const ROUTE_STEP_M = 0.5;
+/** a leg turns within the level up to this much over its largest turn, degrees: a stored gate's quaternion is rounded to 1e-6,
+ *  so an exact 90 degree corner reads 90.00005 */
+export const TURN_TOL_DEG = 0.01;
 
 /** The route limits of a level for a craft `craftScale` times the 5 inch craft's size; turns are not scaled. */
 export function levelLimits(level: CourseLevel, craftScale: number, closed: boolean): RouteLimits {
@@ -429,7 +435,7 @@ export function route(gates: readonly RouteGate[], limits: RouteLimits, walls?: 
         const turnDeg = angleDeg(ta, tb);
         const climbM = b.pos[1] - a.pos[1];
         const minRadiusM = join.maxK > 0 ? 1 / join.maxK : Infinity;
-        const feasible = clear && minRadiusM >= limits.minRadiusM * (1 - 1e-6) && turnDeg <= limits.maxTurnDeg + 1e-6 && Math.abs(climbM) <= limits.maxClimbM + 1e-6;
+        const feasible = clear && minRadiusM >= limits.minRadiusM * (1 - 1e-6) && turnDeg <= limits.maxTurnDeg + TURN_TOL_DEG && Math.abs(climbM) <= limits.maxClimbM + 1e-3;
         legs.push({ from: i, to: (i + 1) % n, minRadiusM, turnDeg, climbM, feasible });
     }
     const last = limits.closed || n < 2 ? gates[0]! : gates[n - 1]!;

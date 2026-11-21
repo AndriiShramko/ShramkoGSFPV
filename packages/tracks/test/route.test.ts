@@ -8,7 +8,7 @@ const gate = (pos: [number, number, number], normal: [number, number, number], o
 
 describe('n-route contract', () => {
     it('the level table is the brief\'s table at the 5 inch scale', () => {
-        expect(LEVEL_TABLE.beginner).toMatchObject({ gatesMin: 5, gatesMax: 7, maxTurnDeg: 35, minRadiusM: 8, straightM: 6, maxClimbM: 0.5, clearanceM: 2, lapMinM: 60, lapMaxM: 120, openingScale: 1.5 });
+        expect(LEVEL_TABLE.beginner).toMatchObject({ gatesMin: 11, gatesMax: 13, maxTurnDeg: 35, minRadiusM: 8, straightM: 6, maxClimbM: 0.5, clearanceM: 2, lapMinM: 200, lapMaxM: 320, openingScale: 1.5 });
         expect(LEVEL_TABLE.medium).toMatchObject({ gatesMin: 8, gatesMax: 12, maxTurnDeg: 90, minRadiusM: 4, straightM: 3, maxClimbM: 2, clearanceM: 1.2, lapMinM: 120, lapMaxM: 250, openingScale: 1 });
         expect(LEVEL_TABLE.pro).toMatchObject({ gatesMin: 12, gatesMax: 20, maxTurnDeg: 180, minRadiusM: 2, straightM: 0, clearanceM: 0.6, lapMinM: 200, lapMaxM: 500, openingScale: 0.8, hardTurnsMin: 2, dives: true });
     });

@@ -45,7 +45,33 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
     at medium (radius >= 8 m, all feasible; beginner's 35 deg marks them infeasible), the radius property on scattered
     gates at three levels, the hairpin pair (2 m: infeasible, 12 m: feasible), the climb, determinism, the push off a
     pillar. NEG OK against the S1/S2 stub (ref 57109079, route.ts swapped: 3 failed). All 29 tracks test files green.
-- [ ] S4 path-first generation (S4a rules, S4b structure and spread if past 40 calls)
+- [ ] S4 path-first generation, split at 40 calls:
+  - [x] S4a rules (the commit titled "n-route S4a"). Done:
+    - request.ts: CourseRequest.generation? (2 | 3; absent = 2, the walk), ROUTE_GENERATION 3, REQUEST_DEFAULTS.generation 3,
+      link 'g3.<seed36>.<b|m|p><c|w|v>' parsed and named; g2 links unchanged (no generation field).
+    - plan.ts (section "Lane n-route S4"): loopTurns (turn steps of 11.25 deg summing to 360: beginner <= 3 steps, medium
+      corners <= 8 and a chicane, pro two hairpins + slaloms about their own line), loopClimbs, loopLayout (a 2 x 2 solve of
+      the straights so the loop closes; hairpins 2.5 x wider), routeLayout (route() of the gates: every leg feasible at
+      full size, only turns/climbs when shrunk; climbs halved then dropped; no self-crossing), routeScales, layByRoute
+      (per opening: free space; sizes outside, zone tiers inside; 48 centres x 16 yaws; score good-scan + wall-within-reach
+      share; gate 1 = good scan + longest straight before; checkTrack proves the gates), headingQuat/headingDir, gateSpanM.
+      planCourse: generation 3 tries layByRoute first, the old walk is the fallback (never a refusal). Version '6.<letters>',
+      generator.params { marginM, routeScale, variant }.
+    - route.ts: TURN_TOL_DEG 0.01 (stored quats are rounded: an exact 90 deg corner read 90.00005 and failed), climb tol
+      1e-3; LEVEL_TABLE beginner calibrated: 11-13 gates (360 deg at 35 deg a leg needs 11), lap 200-320 m at 5 inch.
+    - tests packages/tracks/test/route-plan.test.ts (9 pass, 1 skipped = S4b), request.test.ts and route.test.ts follow the
+      new numbers. NEG OK against a52783bf (plan.ts, request.ts, route.ts swapped). All 30 tracks test files green.
+  - [ ] S4b structure and spread. LEFT, exactly:
+    1. un-skip "'whole scene' spans at least 1.6 x" in route-plan.test.ts and make it pass: on the 60 m test park (posts
+       on a 12 m pitch) beginner wide falls back to compact sizes (span 19 m vs 29 m asked). Probe:
+       U:/Temp/gsfpv-train4/n-route/probe-plan.ts <level> <compact|wide> (now edited to a 20 m pitch, where planCourse
+       beginner wide returned ok:false even with the walk: find why first).
+    2. a test that most gates have a wall within reach (placeScore's near share) and that gate 1 and its straight's start
+       stand on tiles of quality >= GOOD_Q when the scan has them; NEG.
+    3. apps/fly/src/app/builtin/course.ts remembered() must send `generation: REQUEST_DEFAULTS.generation` or the page
+       keeps asking g2: written under For the lead (not our file).
+    4. not yet run after S4a: `pnpm --filter ./apps/fly typecheck` and `npx vitest run tools/bench/test/generate-dialog.test.ts
+       tools/bench/test/gap-gen-race.test.ts tools/bench/test/course-progress.test.ts` (REQUEST_DEFAULTS gained generation).
 - [ ] S5 the audit and the pictures
 
 Code differs from the prompt: the `set.course.*` labels live in packages/i18n/locales/fly/course/{en,es,pl,ru}.json, not fly/*.json.
@@ -93,6 +119,9 @@ No person, phone or real controller took part.
 - packages/tracks/src/route.ts imports `sweeperOf` from check.ts (read only, check.ts unchanged).
 - packages/prefs/test/levels.test.ts: the level-first list and the counts (11/35/78 -> 13/37/80) follow the two new settings.
 - apps/fly/src/session/index.ts: one import line (type StartPose from @gsfpv/tracks) besides the owned method placeAtStart.
+- NEEDED, not done (S4, not our file): apps/fly/src/app/builtin/course.ts `remembered()` (~line 147) builds the request
+  field by field, so the page still asks the walk (g2). Add `generation: REQUEST_DEFAULTS.generation` to the object it
+  returns; g3 links already work (parseCourseLink), the worker passes the request through.
 
 ## Cost notes
 
@@ -102,3 +131,6 @@ No person, phone or real controller took part.
 - S1 run 2: 10 calls; the menu-level count test was missed in run 1 (grep tests for a new setting's id AND for the level counts first).
 - S3: about 25 calls; the push off the scan took two tries (a max-normalised bump and linear subdivision after the push
   both made kinks); push on a fixed-step polyline with one scalar gain from the start. neg_control needs `npx.cmd` on Windows.
+- S4a: about 40 calls; the layout probes (U:/Temp/gsfpv-train4/n-route/probe-*.ts) found four causes in a row (straights
+  pinned at the minimum, pro slaloms drifting, climbs on short legs, quaternion rounding); a probe script from the start
+  of a stage, printing the reason of every rejected shape, would have saved half of them.

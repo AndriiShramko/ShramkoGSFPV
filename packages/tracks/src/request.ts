@@ -18,8 +18,15 @@ export interface CourseRequest {
     readonly spread: CourseSpread;
     /** the voxels-only view: scan quality is ignored, the whole scanned territory is used, up to VOXEL_VIEW_GATES gates */
     readonly anyQuality: boolean;
+    /** lane n-route S4: 3 lays the route first by the level's limits and stands the gates on it (plan.ts layByRoute, link
+     *  'g3.'); absent or 2: the walk of gen4a (link 'g2.', old links rebuild the very same course) */
+    readonly generation?: CourseGeneration;
 }
-export const REQUEST_DEFAULTS: Readonly<Omit<CourseRequest, 'seed'>> = { level: 'medium', spread: 'compact', anyQuality: false };
+/** 2: the walk (gen4a); 3: path first (lane n-route) */
+export type CourseGeneration = 2 | 3;
+/** the generation a new course is asked with */
+export const ROUTE_GENERATION: CourseGeneration = 3;
+export const REQUEST_DEFAULTS: Readonly<Omit<CourseRequest, 'seed'>> = { level: 'medium', spread: 'compact', anyQuality: false, generation: ROUTE_GENERATION };
 /** the gates of a course in the voxels-only view (estimate; under SERVER_MAX_GATES 60) */
 export const VOXEL_VIEW_GATES = 40;
 
@@ -54,17 +61,18 @@ export type CourseLink = { readonly kind: 'legacy'; readonly seed: number } | { 
 const LEVEL_CODE: Readonly<Record<CourseLevel, string>> = { beginner: 'b', medium: 'm', pro: 'p' };
 const CODE_LEVEL: Readonly<Record<string, CourseLevel>> = { b: 'beginner', m: 'medium', p: 'pro' };
 const LEGACY_RE = /^g1\.([0-9a-z]{1,7})$/;
-const REQUEST_RE = /^g2\.([0-9a-z]{1,7})\.([bmp])([cwv])$/;
+const REQUEST_RE = /^g([23])\.([0-9a-z]{1,7})\.([bmp])([cwv])$/;
 
 function seedOf(s36: string): number | null {
     const seed = parseInt(s36, 36);
     return Number.isFinite(seed) && seed >= 0 && seed <= 0xffffffff ? seed : null;
 }
 
-/** 'g2.<seed36>.<b|m|p><c|w|v>'; v: the voxels-only view (anyQuality, which always spreads over the whole scan) */
+/** 'g2.<seed36>.<b|m|p><c|w|v>' (the walk) or 'g3.' (path first, generation 3); v: the voxels-only view (anyQuality, which
+ *  always spreads over the whole scan) */
 export function courseLinkId(r: CourseRequest): string {
     const spread = r.anyQuality ? 'v' : r.spread === 'wide' ? 'w' : 'c';
-    return `g2.${(r.seed >>> 0).toString(36)}.${LEVEL_CODE[r.level]}${spread}`;
+    return `g${r.generation === 3 ? 3 : 2}.${(r.seed >>> 0).toString(36)}.${LEVEL_CODE[r.level]}${spread}`;
 }
 
 /** the course a link's `course=` value names, or null when it names no generated course */
@@ -76,10 +84,11 @@ export function parseCourseLink(id: string): CourseLink | null {
     }
     const m = REQUEST_RE.exec(id);
     if (!m) return null;
-    const seed = seedOf(m[1]!);
+    const seed = seedOf(m[2]!);
     if (seed === null) return null;
-    const s = m[3]!;
-    return { kind: 'request', request: { seed, level: CODE_LEVEL[m[2]!]!, spread: s === 'c' ? 'compact' : 'wide', anyQuality: s === 'v' } };
+    const s = m[4]!;
+    const request: CourseRequest = { seed, level: CODE_LEVEL[m[3]!]!, spread: s === 'c' ? 'compact' : 'wide', anyQuality: s === 'v' };
+    return { kind: 'request', request: m[1] === '3' ? { ...request, generation: 3 } : request };
 }
 
 /** 'analyse': the scan analysis; 'free': the free space; 'lay': one try of the gates */
