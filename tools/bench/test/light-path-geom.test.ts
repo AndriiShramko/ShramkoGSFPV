@@ -30,12 +30,34 @@ function arcRoute(l0: number, r: number, deg: number, l1: number): Route {
     for (let d = 0.5; d <= l1; d += 0.5) pts.push({ pos: [e.pos[0] + e.tangent[0] * d, 3, e.pos[2] + e.tangent[2] * d], tangent: e.tangent, curvature: 0, s: s + d, leg: 0 });
     return { points: pts, legs: [{ from: 0, to: 1, minRadiusM: r, turnDeg: deg, climbM: 0, feasible: true }], lengthM: s + l1 };
 }
+/** a hand-made route of straight legs from centre to centre every 0.5 m (the contract's S1 stub), so the geometry tests do not follow route()'s curve search */
+function polyRoute(gates: readonly RouteGate[], closed: boolean): Route {
+    const n = gates.length;
+    const legCount = closed ? n : n - 1;
+    const points: RoutePoint[] = [];
+    const legs: Route['legs'] = [];
+    let s = 0;
+    for (let i = 0; i < legCount; i++) {
+        const a = gates[i]!.pos;
+        const b = gates[(i + 1) % n]!.pos;
+        const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        const l = Math.hypot(d[0], d[1], d[2]);
+        const t: Vec3 = [d[0] / l, d[1] / l, d[2] / l];
+        const steps = Math.max(1, Math.ceil(l / 0.5));
+        for (let k = 0; k < steps; k++) points.push({ pos: [a[0] + (d[0] * k) / steps, a[1] + (d[1] * k) / steps, a[2] + (d[2] * k) / steps], tangent: t, curvature: 0, s: s + (l * k) / steps, leg: i });
+        s += l;
+        legs.push({ from: i, to: (i + 1) % n, minRadiusM: Infinity, turnDeg: 0, climbM: b[1] - a[1], feasible: true });
+    }
+    const last = closed ? gates[0]! : gates[n - 1]!;
+    points.push({ pos: last.pos, tangent: points[points.length - 1]!.tangent, curvature: 0, s, leg: legCount - 1 });
+    return { points, legs, lengthM: s };
+}
 const twoGates = [gate([0, 3, 0], [1, 0, 0]), gate([40, 3, 0], [1, 0, 0])];
 
 describe('light path geometry (n-path S1)', () => {
     it('lies 45 % of the gate opening under the route, and at least 0.15 m over the known ground', () => {
         const gs = [gate([0, 3, 0], [1, 0, 0], 2), gate([30, 3, 0], [1, 0, 0], 4)];
-        const r = route(gs, levelLimits('medium', 1, false));
+        const r = polyRoute(gs, false);
         const p = ribbonPath(r, gs, { rule: turnRule('medium'), closed: false });
         expect(p.pos[0]![1]).toBeCloseTo(3 - LOWER_SHARE * 2, 6);
         expect(p.pos[p.pos.length - 1]![1]).toBeCloseTo(3 - LOWER_SHARE * 4, 6);
@@ -60,9 +82,23 @@ describe('light path geometry (n-path S1)', () => {
         expect(Math.abs(end - Math.round(end))).toBeLessThan(1e-9);
     });
 
-    it('warms and bunches the lamps in the metres before a turn sharper than the level allows, calm elsewhere', () => {
+    it('rides the real route() (n-route S3): a rounded square lap, warm before its corners, lamps a whole number round it', () => {
         const sq = square(30);
         const r = route(sq, levelLimits('beginner', 1, true));
+        expect(r.points.some((q) => q.curvature > 0)).toBe(true); // the real curve, not straight legs
+        const p = ribbonPath(r, sq, { rule: turnRule('beginner'), closed: true });
+        expect(p.pos.every((q) => q.every(Number.isFinite))).toBe(true);
+        expect(p.turns.filter((t) => t.sharp).length).toBeGreaterThanOrEqual(4); // 90 degree corners are past Beginner's usual
+        expect(p.warm.some((w) => w === 1)).toBe(true);
+        expect(p.warm.some((w) => w === 0)).toBe(true);
+        const end = p.u[p.u.length - 1]!;
+        expect(Math.abs(end - Math.round(end))).toBeLessThan(1e-9);
+        expect(ribbonMesh(p).vertexCount).toBe(4 * p.pos.length);
+    });
+
+    it('warms and bunches the lamps in the metres before a turn sharper than the level allows, calm elsewhere', () => {
+        const sq = square(30);
+        const r = polyRoute(sq, true);
         const p = ribbonPath(r, sq, { rule: turnRule('beginner'), closed: true });
         // four corners, all sharp (a corner of straight legs has no radius); the lap's seam at gate 0 is one of them
         expect(p.turns.filter((t) => t.sharp).length).toBe(4);
@@ -107,7 +143,7 @@ describe('light path geometry (n-path S1)', () => {
 
     it('builds one mesh (strip and fin) and colours it per leg without rebuilding it', () => {
         const sq = square(20);
-        const p = ribbonPath(route(sq, levelLimits('medium', 1, true)), sq, { rule: turnRule('medium'), closed: true });
+        const p = ribbonPath(polyRoute(sq, true), sq, { rule: turnRule('medium'), closed: true });
         const m = ribbonMesh(p);
         const n = p.pos.length;
         expect(m.vertexCount).toBe(4 * n);
