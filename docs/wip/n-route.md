@@ -106,7 +106,10 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
       ground, server, time, wide (only where 1.6 x compact span <= 0.8 x extent). Without `--levels`: gen4a's audit unchanged.
   - [ ] S5b LEFT (exact list), from the first audit at 5 inch, seed 1 (U:/Temp/gsfpv-train4/n-route/aud-5in.log, may be
     partial; re-run `npx tsx tools/bench/src/gen4-place-audit.ts --levels --seeds 1 --out U:/Temp/gsfpv-train4/n-route/aud-5in.json`
-    in the background, about 20 min):
+    in the background; it was KILLED at the 1 h limit after 25 plans: the first 24 took about 4 min, then one plan
+    (9baef54b beginner wide, the walk fallback after a failed route) ran for more than 40 min. Run it per scene
+    (`--scenes <id>`), and look at why that plan hangs first: the audit's `time` rule (FIT_BUDGET_MS 120 s) never
+    got to judge it):
     1. pro NEVER lays a route course (walk fallback on 0230d903, 1994c65c, 2f1ddf5f, 70b50d42): the layouts exist down to
        a 22 m span (probe-pro.ts), so the placement refuses them; print the reason per placement (zone, gate clearance,
        route clearance) on Lublin with probe-s5.ts and fix.
