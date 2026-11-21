@@ -92,7 +92,32 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
     Probes: U:/Temp/gsfpv-train4/n-route/probe-plan.ts <level> <compact|wide> [pitch] [generation], probe-wide.ts <level>,
     probe-village.ts [levels] [pitch] [height] (SEED=n).
     A park with posts on a 20 m pitch refuses (no-room, kind cityAbove) with generation 2 as well: the base's walk, not S4.
-- [ ] S5 the audit and the pictures
+- [ ] S5 the audit and the pictures, split:
+  - [x] S5a run 1 (the commit titled "n-route S5: a g3 course passes the server's check"). Done:
+    - BUG FOUND by the audit and fixed: a g3 course carried generator.params.routeScale and .variant, which
+      validateServerTrack refuses ("not a known key"): the stored format must not change. Now params { marginM, scale }
+      (scale is a known key) and the variant goes into the version text '6.<letters>.v<n>'. Test in route-plan.test.ts
+      (every level: validateServerTrack ok), NEG OK against 9d28c6cd (plan.ts swapped).
+    - plan.ts wallWithinReach(walls, q, reachM) exported (the level-ray structure test), used by layByRoute and the audit.
+    - tools/bench/src/gen4-place-audit.ts `--levels` (route mode; alone or with a list): generation 3 at the 5 inch
+      (`--craft R` to change), per course: route/walk, routeScale, gates, smallest radius, largest turn, largest climb,
+      smallest free air (bisected sphere, cap 2 x clearance), lap, start distance and facing, near share, span, wide/compact
+      ratio, infeasible legs; rules route, gatesN, radius (x routeScale when shrunk), turn, climb, lap, startAt, inside,
+      ground, server, time, wide (only where 1.6 x compact span <= 0.8 x extent). Without `--levels`: gen4a's audit unchanged.
+  - [ ] S5b LEFT (exact list), from the first audit at 5 inch, seed 1 (U:/Temp/gsfpv-train4/n-route/aud-5in.log, may be
+    partial; re-run `npx tsx tools/bench/src/gen4-place-audit.ts --levels --seeds 1 --out U:/Temp/gsfpv-train4/n-route/aud-5in.json`
+    in the background, about 20 min):
+    1. pro NEVER lays a route course (walk fallback on 0230d903, 1994c65c, 2f1ddf5f, 70b50d42): the layouts exist down to
+       a 22 m span (probe-pro.ts), so the placement refuses them; print the reason per placement (zone, gate clearance,
+       route clearance) on Lublin with probe-s5.ts and fix.
+    2. 'whole scene' = compact on every scene so far (ratio 1): the wide spans never place; find why (zone of the wide
+       ask, the box clipBox reach, or the clearance of the long legs) and fix; the audit's `wide` rule is the proof.
+    3. street scans 1994c65c and 9baef54b: no route course for beginner/medium either (walk).
+    4. shrunk laps (routeScale < 1) keep the full straights in route(), so the joins get tight (Lublin medium x0.377:
+       R 0.37 m against 1.5 m): in routeLayout, when scale < 1 require every leg's radius >= minRadiusM x scale.
+    5. then: the full audit (12 scenes, seeds 1-2) PASS or each FAIL explained; docs/course-levels.md with the measured
+       table (note: at 5 inch a closed beginner lap is >= 183 m, the page's default craft is 0.43 x that); evidence
+       evidence/2026-11-20/n-route/levels.json; three top views; the gates once; "What the owner should try".
 
 Code differs from the prompt: the `set.course.*` labels live in packages/i18n/locales/fly/course/{en,es,pl,ru}.json, not fly/*.json.
 
@@ -155,4 +180,6 @@ No person, phone or real controller took part.
   pinned at the minimum, pro slaloms drifting, climbs on short legs, quaternion rounding); a probe script from the start
   of a stage, printing the reason of every rejected shape, would have saved half of them.
 - S4b run 1: about 40 calls; finding that the free radius counts the ground (every open-field gate looked near a wall) and choosing a test world took most; a world with structure only on one side, spawn on the other, should be the first probe of any placement rule.
+- S5a: about 40 calls; the audit is slow (10-20 s a plan, the wide ask lays the compact one again), so one full run
+  filled most of the stage; next time start the full audit in the background in the first call and probe one scene meanwhile.
 - S4b run 2: 13 calls; the village probe over 4 seeds found the one cause (size before structure) at once; a seed sweep in the first probe of any placement rule is the cheap start.
