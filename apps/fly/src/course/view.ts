@@ -20,9 +20,23 @@ import type { EditPaint } from './editor/rules';
 import type { GateRole } from './finish';
 import { LEVEL_TABLE } from '@gsfpv/tracks';
 import type { CourseLevel } from '@gsfpv/tracks';
-import { LightPath } from './light-path';
+import { LightPath, stageRouteGates } from './light-path';
 import type { LightPathLook } from './light-path';
+import { approachPoint } from './light-path-geom';
 import type { LightPathMode } from './light-path-geom';
+
+/** lane n-path S3: in flight the gate after the next shows its number this far (m) before it on the light path */
+export const PATH_NUMBER_M = 2;
+/** that number's plate is this share of the gate's opening square (it stands on the ribbon, under the flight line) */
+export const PATH_NUMBER_SHARE = 0.18;
+
+/** The gate after `next` (0-based) whose number rides the light path in flight; -1: none (no next, a one-gate course, the
+ *  open course's last gate). */
+export function afterNext(next: number, count: number, closed: boolean): number {
+    if (next < 0 || count < 2 || next >= count) return -1;
+    const k = next + 1;
+    return k < count ? k : closed ? 0 : -1;
+}
 
 type Paint = 'next' | 'later' | 'passed' | 'arrow' | 'checkNext' | 'checkLater' | 'checkPassed' | 'checkDark' | 'flash' | EditPaint;
 /** sRGB colours (design choice, not measured): next lime, later dim teal, passed dark grey (S2: darker than later; the old
@@ -234,7 +248,9 @@ export class CourseStage {
     private drawnCount = 0;
     private arrowCount = 0;
     /** S1 and S2 as the page drew them (the page hook course.look; probes read it) */
-    readonly look = { banners: 0, groundLines: 0, plate: -1, roles: [] as GateRole[], flash: -1, path: null as LightPathLook | null };
+    readonly look = { banners: 0, groundLines: 0, plate: -1, roles: [] as GateRole[], flash: -1, path: null as LightPathLook | null, pathNumber: -1 };
+    /** lane n-path S3: the small number on the light path before the gate after the next (flight only) */
+    private pathNumber: Entity | null = null;
     /** the editor's last paint per gate (paintEdit), restored after a flash */
     private editPaints: readonly EditPaint[] = [];
     /** lane n-path S2: the light path, the gates and ground it is built from, the last setNext, the frame clock's handle */
@@ -432,6 +448,27 @@ export class CourseStage {
             this.frame ??= this.r.app.on('update', (dt: number) => this.light.tick(dt));
         }
         this.light.light(plate ? next : -1, this.shownGates.length, closed, mode);
+        this.drawPathNumber(plate && mode !== 'off' ? afterNext(next, this.shownGates.length, closed) : -1);
+    }
+
+    /** lane n-path S3 (brief Decision 6): in flight the gate after the next (the next carries its plate) shows its number
+     *  small on the light path PATH_NUMBER_M before it, standing on the ribbon, under the flight line; `k` -1: none. */
+    private drawPathNumber(k: number): void {
+        this.pathNumber?.destroy();
+        this.pathNumber = null;
+        this.look.pathNumber = -1;
+        const o = this.shownGates[k];
+        const g = this.gates[k];
+        if (!this.root || !o || !g) return;
+        this.look.pathNumber = k;
+        // a page without a document (the Node tests of the stage) draws no canvas
+        if (typeof document === 'undefined') return;
+        const rg = stageRouteGates([o])[0]!;
+        const top = approachPoint(rg, PATH_NUMBER_M, null);
+        const ground = this.ground ? this.ground(top[0], rg.pos[1] - rg.normal[1] * PATH_NUMBER_M, top[2]) : null;
+        const at = approachPoint(rg, PATH_NUMBER_M, ground !== null && Number.isFinite(ground) ? ground : null);
+        const side = Math.max(0.12, PATH_NUMBER_SHARE * (rg.openingM > 0 ? rg.openingM : g.width));
+        this.pathNumber = this.sign(this.root, 'course-path-number', this.picture(`plate:${k + 1}`, () => plateCanvas(k + 1)), [at[0], at[1] + side / 2, at[2]], g.yaw, side, side, Math.max(0.01, side * 0.04));
     }
 
     /** The chevrons from the gate before `next` to two ahead, when `course.arrows` is on or the light path is off. */
@@ -490,6 +527,8 @@ export class CourseStage {
         this.root = null;
         this.arrows = null;
         this.plate = null;
+        this.pathNumber = null;
+        this.look.pathNumber = -1;
         this.gates = [];
         this.drawnCount = 0;
         this.arrowCount = 0;

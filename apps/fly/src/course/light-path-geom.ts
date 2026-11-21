@@ -325,6 +325,16 @@ export function pointBefore(path: RibbonPath, s: number, beforeM: number): Vec3 
     return path.pos[i]!;
 }
 
+/**
+ * Lane n-path S3: the light path's point `beforeM` metres before a gate (a gate's small number rides there). The route enters
+ * every gate along its normal (its lead-in, the level's straightM), so the point is on that line, lowered as the ribbon is;
+ * `ground` the ground's height under it or null.
+ */
+export function approachPoint(gate: RouteGate, beforeM: number, ground: number | null): Vec3 {
+    const n = gate.normal;
+    return [gate.pos[0] - n[0] * beforeM, lowered(gate.pos[1] - n[1] * beforeM, gate.openingM, ground), gate.pos[2] - n[2] * beforeM];
+}
+
 /** The lowered height of a point (for tests and the editor): the centre's y minus LOWER_SHARE of the opening, at least the gap over the ground. */
 export function lowered(y: number, openingM: number, ground: number | null): number {
     const v = y - LOWER_SHARE * openingM;
