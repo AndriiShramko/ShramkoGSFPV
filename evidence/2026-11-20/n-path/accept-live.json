@@ -1,0 +1,83 @@
+{
+  "address": "https://gsfpv.flyreelstudio.eu/en",
+  "scan": "70b50d42",
+  "size": [
+    1536,
+    730
+  ],
+  "dsf": 1.25,
+  "live": true,
+  "date": "2026-11-21T15:29:03.565Z",
+  "steps": {
+    "lock": {
+      "ok": true
+    },
+    "course": {
+      "ok": true,
+      "gates": 10,
+      "ms": 6072,
+      "dialog": true
+    },
+    "pathDrawn": {
+      "ok": false,
+      "path": null,
+      "gates": 10
+    },
+    "settingsRow": {
+      "ok": false,
+      "menu": true,
+      "row": false,
+      "options": []
+    },
+    "settingOff": {
+      "ok": false,
+      "clicked": false,
+      "path": null,
+      "courseDrawn": [
+        87,
+        87
+      ]
+    },
+    "settingNext": {
+      "ok": false,
+      "clicked": false,
+      "path": null
+    },
+    "settingLap": {
+      "ok": false,
+      "clicked": false,
+      "closed": true,
+      "path": null
+    },
+    "editorFollows": {
+      "ok": false,
+      "why": "no gate on screen",
+      "cands": 0
+    },
+    "overviewNumbers": {
+      "ok": false,
+      "gates": 10,
+      "found": null,
+      "big": 7,
+      "small": null
+    }
+  },
+  "log": [],
+  "ready": {
+    "status": "ready",
+    "ms": 21215
+  },
+  "lockBeforeGear": true,
+  "settingsGroup": null,
+  "continued": false,
+  "pass": false,
+  "fails": [
+    "pathDrawn",
+    "settingsRow",
+    "settingOff",
+    "settingNext",
+    "settingLap",
+    "editorFollows",
+    "overviewNumbers"
+  ]
+}

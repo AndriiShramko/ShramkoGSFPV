@@ -1,0 +1,119 @@
+{
+  "address": "http://localhost:6981/en",
+  "scan": "70b50d42",
+  "size": [
+    1536,
+    730
+  ],
+  "dsf": 1.25,
+  "live": false,
+  "date": "2026-11-21T15:28:19.050Z",
+  "steps": {
+    "lock": {
+      "ok": true
+    },
+    "course": {
+      "ok": true,
+      "gates": 6,
+      "ms": 14168,
+      "dialog": true
+    },
+    "pathDrawn": {
+      "ok": true,
+      "path": {
+        "mode": "lap",
+        "drawn": true,
+        "drawCalls": 1,
+        "lit": 6,
+        "points": 75,
+        "builds": 1
+      },
+      "gates": 6
+    },
+    "settingsRow": {
+      "ok": true,
+      "menu": true,
+      "row": true,
+      "options": [
+        "off",
+        "next",
+        "lap"
+      ]
+    },
+    "settingOff": {
+      "ok": true,
+      "clicked": true,
+      "path": {
+        "mode": "off",
+        "drawn": false
+      },
+      "courseDrawn": [
+        24,
+        28
+      ]
+    },
+    "settingNext": {
+      "ok": true,
+      "clicked": true,
+      "path": {
+        "mode": "next",
+        "drawn": true,
+        "lit": 2
+      }
+    },
+    "settingLap": {
+      "ok": true,
+      "clicked": true,
+      "closed": true,
+      "path": {
+        "mode": "lap",
+        "drawn": true,
+        "lit": 6
+      }
+    },
+    "editorFollows": {
+      "ok": true,
+      "gate": 5,
+      "builds": [
+        4,
+        19
+      ],
+      "gateMoved": 0.8,
+      "pathMoved": 0.8,
+      "cos": 1,
+      "drawn": true,
+      "tries": [
+        {
+          "gate": 5,
+          "arrow": [
+            824,
+            350
+          ],
+          "hit": [
+            "move",
+            "x"
+          ],
+          "lock": false,
+          "top": "CANVAS."
+        }
+      ]
+    },
+    "overviewNumbers": {
+      "ok": true,
+      "gates": 6,
+      "found": 6,
+      "big": 5,
+      "small": 1
+    }
+  },
+  "log": [],
+  "ready": {
+    "status": "ready",
+    "ms": 2088
+  },
+  "lockBeforeGear": true,
+  "settingsGroup": "display",
+  "continued": false,
+  "pass": true,
+  "fails": []
+}

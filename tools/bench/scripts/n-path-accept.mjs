@@ -4,7 +4,7 @@
 //   lock          a click into the scene takes the pointer lock (first, before anything else)
 //   course        Shift+G and the dialog's Build (a mouse click) make a course
 //   pathDrawn     the light path is drawn by default (Whole lap): one draw call, every leg lit
-//   settingsRow   P, a click on Settings, the row found by its setting id `course.lightPath` (never a screen place), three options
+//   settingsRow   a click on the top bar's gear (Settings), the row found by its setting id `course.lightPath` (never a screen place), three options
 //   settingOff    a click on Off: the path is hidden and the chevrons come back
 //   settingNext   a click on Next gates: drawn, only the next two legs lit
 //   settingLap    a click on Whole lap: drawn, every leg lit; the settings' own cross closes the window
@@ -71,7 +71,8 @@ async function chooseOption(value) {
         const inp = r.querySelector(`input[type=radio][value="${value}"]`);
         const opt = r.querySelector(`option[value="${value}"]`);
         if (!inp && !opt) return null;
-        r.scrollIntoView({ block: 'center' });
+        const rb = r.getBoundingClientRect();
+        if (rb.top < 0 || rb.bottom > innerHeight) r.scrollIntoView({ block: 'nearest' });
         const target = inp ? (r.querySelector(`label[for="${inp.id}"]`) || inp) : r.querySelector('select');
         const b = target.getBoundingClientRect();
         return { x: b.left + b.width / 2, y: b.top + b.height / 2, select: !inp };
@@ -109,12 +110,19 @@ try {
     let s = await snap();
     judge('pathDrawn', !!s.path && s.path.drawn && s.path.drawCalls === 1 && s.path.mode === 'lap' && s.path.lit === N, { path: s.path && { ...s.path, gateAt: undefined }, gates: N });
 
-    // 4 the settings by the mouse: P (the pause menu), its Settings item, the row by its setting id
-    await page.keyboard.press('KeyP');
-    await sleep(700);
-    const menu = await press('[data-action="pause.settings"]', 1200);
+    // 4 the settings by the mouse: the top bar's gear, the row by its setting id
+    // the pointer is still locked from the flight: key Esc frees the cursor (and pauses), as a person does before a click
+    res.lockBeforeGear = (await snap()).lock;
+    if (res.lockBeforeGear) { await page.keyboard.press('Escape'); await sleep(700); }
+    const menu = await press('[data-action="open-settings"]', 1200);
+    // the settings screen is loaded on demand: wait for its rows
+    await page.waitForSelector('.sr[data-id]', { state: 'attached', timeout: 8000 }).catch(() => null);
+    // the row's group is read from the page (the section round the row), then picked on the rail by a click
+    const group = await page.evaluate((r) => document.querySelector(r)?.closest('[data-group]')?.getAttribute('data-group') ?? null, ROW);
+    if (group) await press(`.set-rail-btn[data-group="${group}"]`, 700);
     let row = await boxOf(ROW);
     if (!row && (await press('[data-action="settings-show-all"]', 800))) row = await boxOf(ROW);
+    res.settingsGroup = group;
     const options = await page.evaluate((r) => [...(document.querySelector(r)?.querySelectorAll('input[type=radio], option') ?? [])].map((x) => x.value), ROW);
     judge('settingsRow', menu && options.join() === 'off,next,lap', { menu, row: !!row, options });
 
@@ -128,9 +136,14 @@ try {
     judge('settingNext', nextOk && !!s.v.path && s.v.path.drawn && s.v.path.lit === Math.min(2, N) && s.v.path.drawCalls === 1, { clicked: nextOk, path: s.v.path && { mode: s.v.path.mode, drawn: s.v.path.drawn, lit: s.v.path.lit } });
     const lapOk = await chooseOption('lap');
     s = await until((x) => !!x.path && x.path.mode === 'lap', 3000);
-    const closed = await press('[data-action="settings-close"]', 800);
+    // the window's own cross, brought into view the way a scroll does when the rows moved it
+    await page.evaluate(() => { const x = document.querySelector('[data-action="settings-close"]'); const b = x && x.getBoundingClientRect(); if (b && (b.top < 0 || b.bottom > innerHeight)) x.scrollIntoView({ block: 'nearest' }); });
+    await press('[data-action="settings-close"]', 800);
+    const closed = !(await boxOf('.panel.settings'));
     judge('settingLap', lapOk && !!s.v.path && s.v.path.drawn && s.v.path.lit === N && closed, { clicked: lapOk, closed, path: s.v.path && { mode: s.v.path.mode, drawn: s.v.path.drawn, lit: s.v.path.lit } });
-    if (await boxOf('[data-action="pause.continue"]')) await press('[data-action="pause.continue"]', 800);
+
+    // the pause the key Esc began: its Continue (a click) when the menu is still up
+    res.continued = await press('[data-action="pause.continue"]', 800);
 
     // 8 the editor: Shift+B, a click on a gate, key F, a drag of the x arrow; the ribbon follows
     await page.keyboard.press('Shift+KeyB');
@@ -139,8 +152,9 @@ try {
     if ((await snap()).mode === 'fly') await press('[data-top="fly"]', 1200);
     ed = await until((x) => x.open && x.mode === 'edit' && !!x.vgates, 8000);
     const cand = (ed.v.vgates || []).map((g, i) => ({ g, i })).filter(({ g }) => g[2] > 0 && g[0] > 60 && g[0] < W - 60 && g[1] > 110 && g[1] < H - 80).sort((a, b) => a.g[2] - b.g[2]);
-    let follow = { why: 'no gate on screen' };
+    let follow = { why: 'no gate on screen', cands: cand.length };
     let followOk = false;
+    const tries = [];
     for (const c of cand.slice(0, 4)) {
         const onCanvas = await page.evaluate(([x, y]) => (document.elementFromPoint(x, y) || {}).tagName === 'CANVAS', c.g);
         if (!onCanvas) continue;
@@ -166,7 +180,9 @@ try {
         const a = await snap();
         const ax = a.axes && a.axes.x ? a.axes.x : [1, 0];
         await page.mouse.move(arrow[0], arrow[1], { steps: 3 });
-        await sleep(120);
+        await sleep(300);
+        const pre = await page.evaluate(([x, y]) => ({ hit: window.__gsfpvEditHit ? window.__gsfpvEditHit(x, y) : null, lock: !!document.pointerLockElement, top: (() => { const e = document.elementFromPoint(x, y); return e ? e.tagName + '.' + e.className : null; })() }), arrow);
+        tries.push({ gate: c.i, arrow, ...pre });
         await page.mouse.down();
         await page.mouse.move(arrow[0] + ax[0] * 25, arrow[1] + ax[1] * 25, { steps: 4 });
         await page.mouse.move(arrow[0] + ax[0] * 100, arrow[1] + ax[1] * 100, { steps: 10 });
@@ -180,8 +196,8 @@ try {
         const flat = (d) => Math.hypot(d[0], d[2]);
         const cos = dg && dp && flat(dg) > 0 && flat(dp) > 0 ? (dg[0] * dp[0] + dg[2] * dp[2]) / (flat(dg) * flat(dp)) : null;
         followOk = !!b.v.path && b.v.path.drawn && b.ok && !!dg && flat(dg) > 0.05 && cos !== null && cos > 0.9 && flat(dp) > 0.5 * flat(dg);
-        follow = { gate: gi, builds: [a.path?.builds ?? null, b.v.path?.builds ?? null], gateMoved: dg && r3(flat(dg)), pathMoved: dp && r3(flat(dp)), cos: cos !== null ? r3(cos) : null, drawn: b.v.path?.drawn ?? null };
-        break;
+        follow = { gate: gi, builds: [a.path?.builds ?? null, b.v.path?.builds ?? null], gateMoved: dg && r3(flat(dg)), pathMoved: dp && r3(flat(dp)), cos: cos !== null ? r3(cos) : null, drawn: b.v.path?.drawn ?? null, tries };
+        if (followOk) break;
     }
     judge('editorFollows', followOk, follow);
 
