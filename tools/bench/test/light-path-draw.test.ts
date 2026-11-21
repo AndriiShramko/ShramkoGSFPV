@@ -63,6 +63,27 @@ describe('n-path S2: the light path on the stage', () => {
         stage.dispose();
     });
 
+    it('S4: follows a gate moved in the editor (show + setNext without a plate, as course.ts showEd does): rebuilt, moved the same way', () => {
+        const prefs = new FakePrefs();
+        const { stage } = stageOf(prefs);
+        const run = new CourseRun(course, { s: 1, t: [0, 0, 0] });
+        stage.show(run.gates);
+        stage.setNext(1, run.path, true, false);
+        const builds = stage.pathLook.builds;
+        expect(builds).toBeGreaterThan(0);
+        const flat = (p: readonly number[], q: readonly number[]): number => Math.hypot(p[0]! - q[0]!, p[2]! - q[2]!);
+        const g1 = run.gates[1]!.pos;
+        expect(flat(stage.pathLook.gateAt[1]!, g1)).toBeLessThan(0.3); // the ribbon runs under gate 1
+        const to: [number, number, number] = [g1[0] + 3, g1[1], g1[2]];
+        const moved = run.gates.map((g, i) => (i === 1 ? { ...g, pos: to } : g));
+        stage.show(moved);
+        stage.setNext(1, run.path, true, false);
+        expect(stage.pathLook.builds).toBe(builds + 1);
+        expect(stage.pathLook.drawn).toBe(true);
+        expect(flat(stage.pathLook.gateAt[1]!, to)).toBeLessThan(0.3); // and under its new place
+        stage.dispose();
+    });
+
     it('moves the lamps by the clock only: same mesh, colours written by setNext alone', () => {
         const prefs = new FakePrefs();
         const { stage, app } = stageOf(prefs);

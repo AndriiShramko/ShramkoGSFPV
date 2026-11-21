@@ -52,6 +52,9 @@ export interface LightPathLook {
     offset: number;
     /** sharp turns marked warm */
     sharpTurns: number;
+    /** S4: the times the ribbon was built, and for each gate the ribbon point nearest it (scan m, 3 decimals): it follows a moved gate */
+    builds: number;
+    gateAt: [number, number, number][];
 }
 
 /** The ribbon of one shown course. Made by build(), recoloured by light(), moved by tick(), gone with destroy(). */
@@ -65,7 +68,7 @@ export class LightPath {
     private texture: Texture | null = null;
     private readonly offset = new Vec2(0.5, 0);
     private clock = 0;
-    readonly look: LightPathLook = { mode: 'lap', drawn: false, points: 0, drawCalls: 0, lit: 0, colourWrites: 0, offset: 0, sharpTurns: 0 };
+    readonly look: LightPathLook = { mode: 'lap', drawn: false, points: 0, drawCalls: 0, lit: 0, colourWrites: 0, offset: 0, sharpTurns: 0, builds: 0, gateAt: [] };
 
     constructor(renderer: StageRenderer) {
         this.r = renderer;
@@ -138,6 +141,17 @@ export class LightPath {
         this.look.drawCalls = 1;
         this.look.sharpTurns = path.turns.filter((t) => t.sharp).length;
         this.look.drawn = true;
+        this.look.builds++;
+        const r3 = (v: number): number => Math.round(v * 1000) / 1000;
+        this.look.gateAt = rg.map((g) => {
+            let best = path.pos[0]!;
+            let bd = Infinity;
+            for (const q of path.pos) {
+                const d = (q[0] - g.pos[0]) ** 2 + (q[2] - g.pos[2]) ** 2;
+                if (d < bd) { bd = d; best = q; }
+            }
+            return [r3(best[0]), r3(best[1]), r3(best[2])];
+        });
     }
 
     /** Lights the legs for the gate to fly `next` (-1: the editor, every leg full) in `mode`: rewrites the vertex colours once. */
