@@ -19,7 +19,7 @@ import { RING_MIN_DRONE_DIAMETERS, SMALLEST_DRONE_RADIUS_M, freeAtMargin, scaled
 import { FREE_DEFAULTS, clearanceM, cellCentre, cellOf } from './freespace';
 import type { FreeSpace } from './freespace';
 import { checkTrack, flownStart, marginOf, sweeperOf } from './check';
-import { GENERATOR_VERSION_ROUTE, LEVEL_TABLE, START_MIN_M, craftScaleOf, levelLimits, route, routeGates, shrunkLimits, startPose, TINY_SCALE } from './route';
+import { GENERATOR_VERSION_ROUTE, LEVEL_TABLE, START_MIN_M, courseRouteLimits, craftScaleOf, levelLimits, route, routeGates, shrunkLimits, startPose, TINY_SCALE } from './route';
 import type { Route, RouteGate, RouteLimits } from './route';
 import { createRng } from './rng';
 import { MAX_LEG_M } from './server';
@@ -1045,7 +1045,7 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
                     const track = placedTrack(f, input, a, p, k, free, limits, gateNeedS);
                     if (!legsWithinServer(track)) continue;
                     const rep = checkTrack(track, walls, transform, p.marginM, false);
-                    if (rep.outside.length === 0 && rep.gates.every((g) => g.clear)) return { track, opening, spanM: gateSpanM(f.L.gates), ready: f.ready, nearShare: f.nearShare };
+                    if (rep.outside.length === 0 && rep.gates.every((g) => g.clear) && routeHolds(track, walls, transform, level, craftScale)) return { track, opening, spanM: gateSpanM(f.L.gates), ready: f.ready, nearShare: f.nearShare };
                 }
             }
             return null;
@@ -1069,6 +1069,14 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         }
     }
     return notSmaller(null);
+}
+
+/** A placed path-first course holds its level when its route, pushed off the scan to the clearance (route() with the
+ *  walls, as the page and the audit draw it), keeps every leg feasible by the limits it was laid by (courseRouteLimits).
+ *  The free-space test of placement is per cell; a wall beside a join bent one leg of ba7aa29d beginner to R0.3 m. */
+export function routeHolds(track: TrackFile, walls: VoxelCollision, transform: SceneTransform, level: CourseLevel, craftScale: number): boolean {
+    const limits = courseRouteLimits(track, level, craftScale, track.laps > 1);
+    return route(routeGates(track, transform), limits, { col: walls, transform }).legs.every((l) => l.feasible);
 }
 
 /** 'Whole scene' is never smaller than compact: when no wider loop places (the compact scales in the wide box laid a smaller
