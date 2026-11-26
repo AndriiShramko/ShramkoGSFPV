@@ -451,7 +451,10 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     // lane n-route S4: generation 3 lays the route first (layByRoute); the walk below is its fallback, so a scan where no
     // loop fits still gets a course (never a refusal)
     if (request.generation === 3) {
-        const laid = layByRoute(input, a, craftR, late);
+        // a compact ask with no loop in the core's zone is laid over the whole scan before the walk (as the walk's own asks
+        // do: 9baef54b beginner walked although the whole scan held a route course); the version letters stay the asked ones
+        const overScan = request.spread === 'compact' && !request.anyQuality;
+        const laid = layByRoute(input, a, craftR, late) ?? (overScan && !late() ? routeOverScan(input, a, craftR, late) : null);
         if (laid) {
             const track = startOnStraight({ ...laid.track, id: courseLinkId(request), title: courseTitle(request.seed) }, walls, transform, request.level, craftR);
             const start = flownStart(track, transform) ?? { pos: a.core, yawDeg: 0 };
@@ -900,11 +903,13 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         return m;
     });
     let floorM = 0;
+    let compact: { track: TrackFile; opening: number; spanM: number } | null = null;
     if (wide) {
-        const compact = layByRoute({ ...input, request: { ...request, spread: 'compact', anyQuality: false } }, a, craftR, late);
+        compact = layByRoute({ ...input, request: { ...request, spread: 'compact', anyQuality: false } }, a, craftR, late);
         const least = Math.min(...spans.filter((x) => x > 0));
         floorM = WIDE_SPAN * (compact ? compact.spanM : Number.isFinite(least) ? least : 0);
     }
+    const notSmaller = (x: { track: TrackFile; opening: number; spanM: number } | null): { track: TrackFile; opening: number; spanM: number } | null => notSmallerThan(compact, x);
     const sizes = routeSizes(wide, a.extentM, floorM);
     /** the scale of variant v at a size, or null when it would stretch a leg over the server's MAX_LEG_M; a span under the
      *  unit loop's shrinks it (shrunkLimits: a small scan's wide course is still WIDE_SPAN x its compact one) */
@@ -934,7 +939,7 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
     const tiers = a.kind === 'room' || a.kind === 'object' || a.kind === 'cityAbove' || a.kind === 'plants' ? [0, 1, 2, LOOSEST_TIER] : [0, 2, 1, LOOSEST_TIER];
     const need = Math.max(limits.clearanceM, 0);
     for (const opening of R.openings) {
-        if (late()) return null;
+        if (late()) return notSmaller(null);
         const k = opening / RING_DIAMETER_M;
         const p = scaledParams(k, COURSE_DEFAULTS);
         const gateNeed = Math.max(RING_MIN_FREE_M * k, need);
@@ -1023,18 +1028,36 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         for (let i = 0; i < sizes.length; i++) {
             const first = atSize(sizes[i]!);
             if (!first) continue;
-            if (first.nearShare >= NEAR_SHARE) return first;
+            if (first.nearShare >= NEAR_SHARE) return notSmaller(first);
             let best = first;
             for (let j = i + 1; j < sizes.length && j <= i + STRUCTURE_SIZE_STEPS && sizes[j]!.kind === sizes[i]!.kind; j++) {
                 const c = atSize(sizes[j]!);
                 if (!c || (best.ready && !c.ready)) continue;
-                if (c.nearShare >= NEAR_SHARE && (c.ready || !best.ready)) return c;
+                if (c.nearShare >= NEAR_SHARE && (c.ready || !best.ready)) return notSmaller(c);
                 if ((c.ready && !best.ready) || c.nearShare > best.nearShare) best = c;
             }
-            return best;
+            return notSmaller(best);
         }
     }
-    return null;
+    return notSmaller(null);
+}
+
+/** 'Whole scene' is never smaller than compact: when no wider loop places (the compact scales in the wide box laid a smaller
+ *  one: 1994c65c pro 0.65, 9baef54b beginner 0.58 of the compact span), the compact course of the same link is the answer.
+ *  `compact` is null for a compact ask (then `wide` is returned as it is). */
+export function notSmallerThan<C extends { spanM: number }, W extends { spanM: number }>(compact: C | null, wide: W | null): C | W | null {
+    return compact && (!wide || wide.spanM < compact.spanM) ? compact : wide;
+}
+
+/** The compact ask of `input` laid over the whole scan (layByRoute of the same link as 'whole scene'), its version letters
+ *  the asked ones; null when no loop fits there either. */
+export function routeOverScan(input: PlanInput, a: ScanAnalysis, craftR: number, late: () => boolean): { track: TrackFile; opening: number; spanM: number } | null {
+    const asked = input.request;
+    const wide: CourseRequest = { ...asked, spread: 'wide' };
+    const laid = layByRoute({ ...input, request: wide }, a, craftR, late);
+    if (!laid || !laid.track.generator) return laid;
+    const version = laid.track.generator.version.replace(`.${letters(wide)}.`, `.${letters(asked)}.`);
+    return { ...laid, track: { ...laid.track, generator: { ...laid.track.generator, version } } };
 }
 
 /** a course of one size of layByRoute: whether its gate 1 starts on good scan, its share of gates with a wall in reach */
