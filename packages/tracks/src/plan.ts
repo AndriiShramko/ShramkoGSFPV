@@ -1045,7 +1045,7 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
                     const track = placedTrack(f, input, a, p, k, free, limits, gateNeedS);
                     if (!legsWithinServer(track)) continue;
                     const rep = checkTrack(track, walls, transform, p.marginM, false);
-                    if (rep.outside.length === 0 && rep.gates.every((g) => g.clear) && routeHolds(track, walls, transform, level, craftScale)) return { track, opening, spanM: gateSpanM(f.L.gates), ready: f.ready, nearShare: f.nearShare };
+                    if (rep.outside.length === 0 && rep.gates.every((g) => g.clear) && placementStats(track, a, transform).outside === 0 && routeHolds(track, walls, transform, level, craftScale)) return { track, opening, spanM: gateSpanM(f.L.gates), ready: f.ready, nearShare: f.nearShare };
                 }
             }
             return null;
