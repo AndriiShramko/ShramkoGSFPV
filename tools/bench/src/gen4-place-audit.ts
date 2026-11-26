@@ -5,11 +5,12 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { openVoxelCollision } from '@gsfpv/collision';
+import { openVoxelCollision, sphereOverlaps } from '@gsfpv/collision';
 import type { VoxelCollision, VoxelMetadata } from '@gsfpv/collision';
 import { FIT_BUDGET_MS, FIVE_INCH_RADIUS_M, GENERATOR_VERSION_ROUTE, LEVELS, LEVEL_TABLE, RING_DIAMETER_M, RING_MIN_DRONE_DIAMETERS, RING_MIN_FREE_M, SMALLEST_DRONE_RADIUS_M, TURN_TOL_DEG, WALL_REACH_OPENINGS, WIDE_EXTENT_SHARE, WIDE_SPAN, analyzeScan, courseRouteLimits, craftScaleOf, flownCollision, gateSpanM, levelLimits, planCourse, planRules, route, routeGates, validateServerTrack, wallWithinReach, yawOfDir } from '@gsfpv/tracks';
 import type { CourseLevel, CourseRequest, CourseSpread, SceneTransform, TrackFile, Vec3 } from '@gsfpv/tracks';
 import { loadScene } from './scenes';
+import { pngBytes } from './sonic-track-check';
 
 function arg(name: string): string | null {
     const i = process.argv.indexOf(name);
@@ -31,7 +32,9 @@ const PLANTS_UNDER_TOP = 0.8;
 const ROUTE_MODE = process.argv.includes('--levels');
 const levelList = arg('--levels');
 const LEVEL_NAMES: CourseLevel[] = (levelList && !levelList.startsWith('--') ? (levelList.split(',') as CourseLevel[]) : null) ?? ['beginner', 'medium', 'pro'];
-const SPREADS: CourseSpread[] = ['compact', 'wide'];
+const SPREADS: CourseSpread[] = (arg('--spreads')?.split(',') as CourseSpread[] | undefined) ?? ['compact', 'wide'];
+/** route mode: `--shots DIR` writes a top view of the first seed's compact course per scene x level (n-route-<id>-<level>.png) */
+const SHOTS = arg('--shots');
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 
 /** what the route audit measures of one course (flown m, degrees) */
@@ -127,6 +130,71 @@ function wallsFromDir(dir: string): VoxelCollision {
     return openVoxelCollision(meta, bin);
 }
 
+/** 3 x 5 digits and the point, one row a string (the radius numbers of the top view) */
+const FONT: Record<string, readonly string[]> = {
+    '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'],
+    '3': ['111', '001', '111', '001', '111'], '4': ['101', '101', '111', '001', '001'], '5': ['111', '100', '111', '001', '111'],
+    '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '010', '010', '010'], '8': ['111', '101', '111', '101', '111'],
+    '9': ['111', '101', '111', '001', '111'], '.': ['000', '000', '000', '000', '010']
+};
+
+/** A top view of a course: the scan between the route's lowest and highest point (dark), the flown route (blue; red on an
+ *  infeasible leg), the gates (orange bars, green centre, gate 1 larger), the start (blue dot) and each leg's smallest
+ *  radius in m beside its tightest point. */
+export function routeView(track: TrackFile, start: { pos: Vec3 }, walls: VoxelCollision, T: SceneTransform, level: CourseLevel, craftR: number, closed: boolean): Buffer {
+    const limits = courseRouteLimits(track, level, craftScaleOf(craftR), closed);
+    const gates = routeGates(track, T);
+    const rt = route(gates, limits, { col: walls, transform: T });
+    const pts = [...rt.points.map((p) => p.pos), start.pos];
+    const pad = 8;
+    const x0 = Math.min(...pts.map((p) => p[0])) - pad, x1 = Math.max(...pts.map((p) => p[0])) + pad;
+    const z0 = Math.min(...pts.map((p) => p[2])) - pad, z1 = Math.max(...pts.map((p) => p[2])) + pad;
+    const yLo = Math.min(...pts.map((p) => p[1])) - 0.5, yHi = Math.max(...pts.map((p) => p[1])) + 0.5;
+    const ppm = Math.min(12, 1400 / Math.max(x1 - x0, z1 - z0));
+    const W = Math.ceil((x1 - x0) * ppm), H = Math.ceil((z1 - z0) * ppm);
+    const img = new Uint8Array(W * H * 3).fill(235);
+    for (let j = 0; j < H; j++)
+        for (let i = 0; i < W; i++) {
+            const x = x0 + (i + 0.5) / ppm, z = z0 + (j + 0.5) / ppm;
+            let hit = false;
+            for (let y = yLo; y <= yHi && !hit; y += 0.5) hit = sphereOverlaps(walls, x, y, z, 0.5 / ppm);
+            if (hit) img.fill(70, (j * W + i) * 3, (j * W + i) * 3 + 3);
+        }
+    const put = (i: number, j: number, rgb: readonly number[]): void => {
+        if (i < 0 || j < 0 || i >= W || j >= H) return;
+        img.set(rgb, (j * W + i) * 3);
+    };
+    const dot = (x: number, z: number, rgb: readonly number[], r: number): void => {
+        const i = Math.round((x - x0) * ppm), j = Math.round((z - z0) * ppm);
+        for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) put(i + di, j + dj, rgb);
+    };
+    const line = (a: Vec3, b: Vec3, rgb: readonly number[], r: number): void => {
+        const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) * ppm));
+        for (let k = 0; k <= n; k++) dot(a[0] + ((b[0] - a[0]) * k) / n, a[2] + ((b[2] - a[2]) * k) / n, rgb, r);
+    };
+    const text = (x: number, z: number, t: string, rgb: readonly number[]): void => {
+        const i0 = Math.round((x - x0) * ppm) + 6, j0 = Math.round((z - z0) * ppm) - 5;
+        [...t].forEach((ch, c) =>
+            (FONT[ch] ?? []).forEach((row, rj) => [...row].forEach((bit, ri) => {
+                if (bit === '1') for (let q = 0; q < 4; q++) put(i0 + c * 8 + ri * 2 + (q & 1), j0 + rj * 2 + (q >> 1), rgb);
+            })));
+    };
+    for (let i = 0; i + 1 < rt.points.length; i++) line(rt.points[i]!.pos, rt.points[i + 1]!.pos, rt.legs[rt.points[i]!.leg]?.feasible === false ? [210, 30, 30] : [30, 100, 230], 1);
+    gates.forEach((g, k) => {
+        const ex: Vec3 = [-g.normal[2], 0, g.normal[0]];
+        const h = g.openingM / 2;
+        line([g.pos[0] - ex[0] * h, 0, g.pos[2] - ex[2] * h], [g.pos[0] + ex[0] * h, 0, g.pos[2] + ex[2] * h], [235, 110, 20], 1);
+        dot(g.pos[0], g.pos[2], [20, 160, 60], k === 0 ? 4 : 2);
+    });
+    dot(start.pos[0], start.pos[2], [20, 40, 200], 4);
+    rt.legs.forEach((leg, li) => {
+        let best: { pos: Vec3; c: number } | null = null;
+        for (const p of rt.points) if (p.leg === li && (!best || p.curvature > best.c)) best = { pos: p.pos, c: p.curvature };
+        if (best) text(best.pos[0], best.pos[2], leg.minRadiusM.toFixed(1), leg.feasible ? [0, 0, 0] : [210, 30, 30]);
+    });
+    return pngBytes(W, H, img);
+}
+
 async function main(): Promise<void> {
     const root = arg('--walls') ?? 'U:/Temp/gsfpv-train3/walls/release';
     const out = arg('--out') ?? join(import.meta.dirname, '../../../evidence/2026-11-19/gen4/place.json');
@@ -186,6 +254,10 @@ async function main(): Promise<void> {
                         const st = r.stats;
                         if (ROUTE_MODE) {
                             const m = measureRoute(r.track, r.start, walls, T, level, craftR, st.closed);
+                            if (SHOTS && spread === 'compact' && seed === seeds[0]) {
+                                mkdirSync(SHOTS, { recursive: true });
+                                writeFileSync(join(SHOTS, `n-route-${s.id}-${level}.png`), routeView(r.track, r.start, walls, T, level, craftR, st.closed));
+                            }
                             const rules: Record<string, boolean> = { ...routeRules(m, level, craftR), inside: st.outside === 0, ground: st.underGround === 0, server: validateServerTrack(r.track).ok, time: ms <= FIT_BUDGET_MS };
                             const key = `${s.id}.${scale}.${level}.${seed}`;
                             let ratio: number | null = null;
