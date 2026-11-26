@@ -151,7 +151,18 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
       1.44 m opening), not on the level's clearance. They keep the old walk (never a refusal).
     - tests packages/tracks/test/route-tiny.test.ts (6), NEG OK against 0cc4ac06 (plan.ts, route.ts swapped); all 33
       tracks test files 258 passed; tracks typecheck pass.
-  - [ ] S5b run 3 LEFT (exact list; item 1's Winter Garden refusal and the double compact lay are done above):
+  - [x] S5b run 3, commit 2 (titled "n-route S5b run 3: offScan"): the audit after commit 1 (U:/Temp/gsfpv-train4/n-route/
+    aud-<id>.log; run 2's logs in run2/) gave Winter Garden bc/bw a 12-gate route course at x0.142 (no refusal) but `inside`
+    FAIL: placement never applied placementStats' "outside the scanned territory" test (gate over the roof by more than two
+    openings). Now one helper offScan(scan, pos, opening), used by placementStats and placeScore. 33 tracks files 258
+    passed, typecheck pass. 39e63ce9 mc/mw/pc/pw are route courses at x0.063 and PASS every rule but `wide` (were the walk);
+    39e63ce9 bc/bw still the walk. 2f1ddf5f, 70b50d42, 0230d903, 1994c65c, 5dfeb49b unchanged (all compact PASS).
+  - [ ] S5b run 4 LEFT (exact list):
+    0. The run 3 audit streams were still running at the end (9baef54b, d10c5638, eb5f51dc, ab5efa0e; some with offScan).
+       Rerun `IDS="7a475d38 9baef54b d10c5638 eb5f51dc ab5efa0e" sh U:/Temp/gsfpv-train4/n-route/aud-all.sh` (after
+       moving aud-all.done) and check 7a475d38 bc `inside` now PASS; offScan has no NEG test yet: add one (a ScanAnalysis
+       with a roofTop, a gate 2 openings + over it) or name the audit as its proof.
+    Then the items below (item 1's Winter Garden refusal and the double compact lay are done above):
     1. the full audit after c4dd3386 finished (all 12 scenes; U:/Temp/gsfpv-train4/n-route/aud-<id>.log/.json; run 1's
        logs in old/). Route courses everywhere on 2f1ddf5f, 70b50d42, 0230d903, 1994c65c, 9baef54b (bc now a route at
        x0.232: item 3 works), 5dfeb49b, ba7aa29d; their compact courses PASS every rule except ba7aa29d bc `radius`
@@ -240,3 +251,4 @@ No person, phone or real controller took part.
 - S4b run 2: 13 calls; the village probe over 4 seeds found the one cause (size before structure) at once; a seed sweep in the first probe of any placement rule is the cheap start.
 - S5b run 1: about 40 calls; a temporary reason counter in placeScore (globalThis.__nr) found three causes in four probes; the audit per scene in the background (aud-all.sh) while fixing is the cheap loop: start it right after the first commit.
 - S5b run 2: about 45 calls; a bug that only shows on real scans (wide smaller than compact) has no cheap synthetic world: a yard probe cost a NEG BAD round; extract the rule as a pure helper and test that first, prove it on the real scans with the audit. Python text-mode writes on Windows give CRLF: strip with sed before git add.
+- S5b run 3: about 45 calls; a synthetic world for a placement rule cost 3 rounds again (the gate's own free need and the flood decide there, not the rule): test the rule's pure helper (routePasses) and let the real-scan audit prove placement; start the audit right after the first commit, it runs ~1 h in two streams.

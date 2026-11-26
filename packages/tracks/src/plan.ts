@@ -494,6 +494,13 @@ function gateSize(g: TrackGate, s: number): { opening: number; half: number } {
     return { opening: 0, half: 0 };
 }
 
+/** A gate outside the scanned territory: off the footprint, or higher over the roofs than two openings. placementStats
+ *  counts these and layByRoute never places one (Winter Garden beginner at x0.142 stood gates over the roof: audit `inside`). */
+export function offScan(scan: ScanAnalysis, pos: Vec3, openingM: number): boolean {
+    const t = scanTile(scan, pos);
+    return t < 0 || scan.footprint[t] !== 1 || (Number.isFinite(scan.roofTop[t]!) && pos[1] > scan.roofTop[t]! + 2 * openingM + 1e-6);
+}
+
 /** the measured placement of `track` against the analysis of its scan */
 export function placementStats(track: TrackFile, scan: ScanAnalysis, transform: SceneTransform): PlanStats {
     const s = transform[0];
@@ -504,8 +511,7 @@ export function placementStats(track: TrackFile, scan: ScanAnalysis, transform: 
     for (const g of gs) {
         const t = scanTile(scan, g.pos);
         if (t >= 0 && scan.quality[t]! >= GOOD_Q) good++;
-        // outside the scanned territory: off the footprint, or higher over the roofs than two openings
-        if (t < 0 || scan.footprint[t] !== 1 || (Number.isFinite(scan.roofTop[t]!) && g.pos[1] > scan.roofTop[t]! + 2 * g.opening + 1e-6)) outside++;
+        if (offScan(scan, g.pos, g.opening)) outside++;
         const gt = t >= 0 ? scan.groundTop[t]! : NaN;
         if (Number.isFinite(gt) && g.pos[1] - g.half < gt + lowEdgeM(scan, g.opening) - 1e-6) under++;
         if (Number.isFinite(gt) && g.pos[1] < gt + CITY_LOW_M * scan.unitM) near++;
@@ -1030,7 +1036,7 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
                     if (!L || gateSpanM(L.gates) > boxSpan) continue;
                     for (const c of centres)
                         for (let r = 0; r < 16; r++) {
-                            const sc = placeScore(L, c, r, zone, clearAt, needS, gateNeedS, wallNear, startBackM(limits), a, free);
+                            const sc = placeScore(L, c, r, zone, clearAt, needS, gateNeedS, wallNear, startBackM(limits), a, free, opening);
                             if (sc !== null) found.push({ L, c, r, ...sc });
                         }
                 }
@@ -1127,12 +1133,12 @@ function startReady(L: RouteLayout, i: number, c: Vec3, r: number, backM: number
 /** the score of a placement (START_READY_SCORE when a gate can start on good scan, + share of gates on good scan + share
  *  with a wall within reach at their height), or null when a gate leaves the zone or lacks its free radius or a route
  *  point lacks the level's free air */
-function placeScore(L: RouteLayout, c: Vec3, r: number, zone: (p: Vec3) => boolean, clearAt: (q: Vec3, min: number) => number, need: number, gateNeed: number, wallNear: (i: number) => boolean, backM: number, a: ScanAnalysis, free: FreeSpace): { score: number; ready: boolean; nearShare: number } | null {
+function placeScore(L: RouteLayout, c: Vec3, r: number, zone: (p: Vec3) => boolean, clearAt: (q: Vec3, min: number) => number, need: number, gateNeed: number, wallNear: (i: number) => boolean, backM: number, a: ScanAnalysis, free: FreeSpace, openingM: number): { score: number; ready: boolean; nearShare: number } | null {
     let good = 0, near = 0, ready = 0;
     for (let k = 0; k < L.gates.length; k++) {
         const q = placeAt(L.gates[k]!.pos, c, r);
         const i = clearAt(q, gateNeed);
-        if (i < 0 || free.room[i]! < 0 || !zone(q)) return null;
+        if (i < 0 || free.room[i]! < 0 || !zone(q) || offScan(a, q, openingM)) return null;
         if (goodScanAt(a, q)) {
             good++;
             if (!ready && startReady(L, k, c, r, backM, a)) ready = START_READY_SCORE;
