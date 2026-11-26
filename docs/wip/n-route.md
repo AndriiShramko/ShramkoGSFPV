@@ -157,7 +157,42 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
     openings). Now one helper offScan(scan, pos, opening), used by placementStats and placeScore. 33 tracks files 258
     passed, typecheck pass. 39e63ce9 mc/mw/pc/pw are route courses at x0.063 and PASS every rule but `wide` (were the walk);
     39e63ce9 bc/bw still the walk. 2f1ddf5f, 70b50d42, 0230d903, 1994c65c, 5dfeb49b unchanged (all compact PASS).
-  - [ ] S5b run 4 LEFT (exact list):
+  - [x] S5b run 4 (commits 1152c390, 49528ab2, 6ee4e3f6 and the merge script). Done:
+    - offScan test packages/tracks/test/route-offscan.test.ts (4), NEG OK against 0cc4ac06.
+    - ba7aa29d bc `radius` R0.3: the leg was bent by route()'s push off a wall beside its join (placement tests free space
+      per cell, never the route the page draws). Now routeHolds(track, walls, transform, level, craftScale) (plan.ts,
+      exported): route() with the walls, every leg feasible by courseRouteLimits; layByRoute accepts a placement only then.
+      Test packages/tracks/test/route-holds.test.ts (3), NEG OK against 1152c390. 35 tracks files 265 passed.
+    - Winter Garden bc still FAILed `inside` with the per-cell offScan (rerun at 15:35, before the fix): placedTrack moves
+      gates off the tested cell. Now layByRoute also needs placementStats(track).outside === 0 (the audit's own rule);
+      proof is the audit (no synthetic world). route-plan, route-wide, route-tiny, plan tests 41 passed.
+    - tools/bench/scripts/n-route-levels.mjs <dir> <out.json>: merges aud-*.json into the evidence file, prints the
+      measured markdown table per level and exits 1 when a course breaks a rule other than `wide`. On run 3's audits
+      (U:/Temp/gsfpv-train4/n-route/run3/): beginner 16 of 24 route courses, medium 18, pro 20; the rest the walk.
+  - [ ] S5b run 5 LEFT (exact list):
+    A. The full audit after 6ee4e3f6 was started at about 15:45 in two streams (aud-all.sh, IDS split 6 + 6) and writes
+       U:/Temp/gsfpv-train4/n-route/aud-<id>.log/.json and aud-all.done (two "ALL" lines when both streams end; run 3's
+       files are in run3/). Wait for it (one blocking until-loop on `grep -c ALL aud-all.done` = 2), then
+       `node tools/bench/scripts/n-route-levels.mjs U:/Temp/gsfpv-train4/n-route evidence/2026-11-20/n-route/levels.json`.
+       Check: ba7aa29d bc `radius` and 7a475d38 bc `inside` now PASS (or find what still breaks them).
+    B. The walk fallback (beginner 8 of 24 courses on 39e63ce9, ab5efa0e, d10c5638, eb5f51dc): a beginner there gets the
+       old walk with 112-157 deg turns, the owner's complaint. Cause: a closed beginner lap needs >= 11 gates (360 / 35 deg)
+       and 11-13 gates with their own free radius (RING_MIN_FREE_M x k) do not fit a 21 m room or an object scan even at
+       x0.063. Fix to try: when no closed loop of the level places, an OPEN course of the level (laps 1, levelLimits
+       closed=false): gates on a soft S (turns of the level summing to 0, gatesMin of 5-6 for an open course) laid by the
+       same placement (layByRoute with an open layout), before the walk. Audit rules gatesN/lap need an open-course row
+       in LEVEL_TABLE (or docs state the open exception). If it does not fit the run: state it in docs/course-levels.md.
+    C. ab5efa0e at x1 is a plant tray for a 5 inch: judge it with `--enlarged` (x15) or state the gen4a x1 exception.
+    D. docs/course-levels.md (new): the level table of route.ts LEVEL_TABLE (the brief's table, calibrated: beginner
+       11-13 gates, 200-320 m because 360/35 needs 11 legs), how a scan too small shrinks the lap (shrunkLimits,
+       TINY_SCALE), 'compact' against 'whole scene' (notSmallerThan, the 1.6 x rule and where `wide` FAILs honestly:
+       one-height laps over a city, item 2 below), the measured table printed by n-route-levels.mjs, the walk scenes.
+    E. Two more top views (Wroclaw 70b50d42 medium, Winter Garden 7a475d38 pro: `--levels medium` / `--levels pro`
+       `--spreads compact --seeds 1 --scenes ID --shots U:/Temp/gsfpv-train4/shots`), each looked at once, one sentence
+       each here. Then the gates once (typecheck,vitest,architecture,i18n,b18,leaks,catalog), "What the owner should try",
+       "What the owner does", Claims for S4/S5, For the lead: n-path should draw a course's route with courseRouteLimits.
+    Item 2 below (wide over a city at one height) stays open unless B is done early.
+    Old run 4 list (kept for its numbers):
     0. The run 3 audit finished after the last commit; its last four scenes ran with the offScan code (logs 15:21-15:31,
        after commit 271c041e), so they need no rerun: 9baef54b all PASS but pw `wide` (bc x0.087, bw x0.248: wide now
        passes there); eb5f51dc pc/pw route courses at x0.087 (pc PASS), b/m still the walk; d10c5638 and ab5efa0e all the
@@ -253,4 +288,5 @@ No person, phone or real controller took part.
 - S4b run 2: 13 calls; the village probe over 4 seeds found the one cause (size before structure) at once; a seed sweep in the first probe of any placement rule is the cheap start.
 - S5b run 1: about 40 calls; a temporary reason counter in placeScore (globalThis.__nr) found three causes in four probes; the audit per scene in the background (aud-all.sh) while fixing is the cheap loop: start it right after the first commit.
 - S5b run 2: about 45 calls; a bug that only shows on real scans (wide smaller than compact) has no cheap synthetic world: a yard probe cost a NEG BAD round; extract the rule as a pure helper and test that first, prove it on the real scans with the audit. Python text-mode writes on Windows give CRLF: strip with sed before git add.
+- S5b run 4: about 40 calls; two audit findings fixed by accepting a placement only by the audit's own rules (routeHolds, placementStats) instead of per-cell proxies; stopping a stale background audit needs its command line filtered by the work copy path. Next time: judge a placement with the audit's rule from the start.
 - S5b run 3: about 45 calls; a synthetic world for a placement rule cost 3 rounds again (the gate's own free need and the flood decide there, not the rule): test the rule's pure helper (routePasses) and let the real-scan audit prove placement; start the audit right after the first commit, it runs ~1 h in two streams.
