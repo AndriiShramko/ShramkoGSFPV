@@ -140,8 +140,16 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
       scanned free space (gRoom about 5900), inside a roof (gSolid about 2300), short of its free radius (gClear about
       2500) or outside the box (gOut 1100-2600). Even compact x1 (span 60 m) does not place there; x0.52 does.
   - [ ] S5b run 3 LEFT (exact list):
-    1. read the background audit (aud-all.sh, started this run; U:/Temp/gsfpv-train4/n-route/aud-<id>.log, aud-all.done;
-       the logs of run 1 are in old/); run the scenes missing from aud-all.done with `IDS="..." sh aud-all.sh`.
+    1. the full audit after c4dd3386 finished (all 12 scenes; U:/Temp/gsfpv-train4/n-route/aud-<id>.log/.json; run 1's
+       logs in old/). Route courses everywhere on 2f1ddf5f, 70b50d42, 0230d903, 1994c65c, 9baef54b (bc now a route at
+       x0.232: item 3 works), 5dfeb49b, ba7aa29d; their compact courses PASS every rule except ba7aa29d bc `radius`
+       (R0.3 at x0.197, one infeasible leg: look at it). Every 'whole scene' ratio >= 1 now; `wide` still FAILs on most
+       (item 2). The old walk (no route at all) on 39e63ce9, d10c5638, eb5f51dc (all levels, scale 1.2-1.7) and
+       ab5efa0e: find why layByRoute and routeOverScan return null there (the counter, probe-dbg.ts) before item 2.
+       7a475d38 (Winter Garden, a room): bc NO-ROOM after 122 s and bw a 2-gate walk at 120 s (time FAIL); mc/mw/pc/pw
+       route courses. A room scan too small for a 5 inch beginner lap must still give a course (never a refusal) and
+       inside the page's deadline: check how much of the 120 s the wide ask's compact relay takes (routeOverScan lays
+       compact again inside layByRoute wide: pass the already failed compact down instead).
     2. item 2: the loop is laid at one height (placeAt keeps each gate's dy of the unit loop over the centre cell): over
        a city the roofs and the scanned air band change over 100 m. Try per gate a vertical search within the level's
        climb budget (shrunk with the lap) for a cell with room and free radius, then re-check route() climbs; or more
