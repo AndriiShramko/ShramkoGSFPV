@@ -139,7 +139,19 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
       (179 m down to the 97 m floor) about 11000 tries a size, 0 placed; the first failing gate is off the flooded,
       scanned free space (gRoom about 5900), inside a roof (gSolid about 2300), short of its free radius (gClear about
       2500) or outside the box (gOut 1100-2600). Even compact x1 (span 60 m) does not place there; x0.52 does.
-  - [ ] S5b run 3 LEFT (exact list):
+  - [x] S5b run 3, commit 1 (titled "n-route S5b run 3: a scan too small"). Done:
+    - Winter Garden beginner (7a475d38 bc) refused after 122 s: its core zone holds about a 6 m loop, the compact scales
+      stopped at 0.85^10 = 0.197 (a 5 inch beginner lap spans about 116 m). Now SCALE_STEPS 17 (to 0.063); laps under
+      TINY_SCALE (route.ts, 0.85^10) are tried after every opening, smallest opening first (routePasses, pure); their
+      clearance shrinks by scale / TINY_SCALE (shrunkLimits); a loop wider than the box's plan diagonal is not tried.
+      Probe: bc a route course at opening 1.44 m, x0.07, span 5.2 m in 40 s; bw a 12-gate route course in 81 s (was a
+      2-gate walk at 120 s): routeOverScan passes the failed compact down (layByRoute `known`), no second compact lay.
+    - 39e63ce9 (21 m room), d10c5638 (object), eb5f51dc (street) still find no route loop even at x0.063: the counter
+      says the gate cells fail on zone, flooded room and the gate's own free radius (RING_MIN_FREE_M x k: 1.7 m at a
+      1.44 m opening), not on the level's clearance. They keep the old walk (never a refusal).
+    - tests packages/tracks/test/route-tiny.test.ts (6), NEG OK against 0cc4ac06 (plan.ts, route.ts swapped); all 33
+      tracks test files 258 passed; tracks typecheck pass.
+  - [ ] S5b run 3 LEFT (exact list; item 1's Winter Garden refusal and the double compact lay are done above):
     1. the full audit after c4dd3386 finished (all 12 scenes; U:/Temp/gsfpv-train4/n-route/aud-<id>.log/.json; run 1's
        logs in old/). Route courses everywhere on 2f1ddf5f, 70b50d42, 0230d903, 1994c65c, 9baef54b (bc now a route at
        x0.232: item 3 works), 5dfeb49b, ba7aa29d; their compact courses PASS every rule except ba7aa29d bc `radius`

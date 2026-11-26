@@ -116,11 +116,16 @@ export function levelLimits(level: CourseLevel, craftScale: number, closed: bool
  *  size against the level's own (under 1: a scan too small) }, the server's known keys only */
 export const GENERATOR_VERSION_ROUTE = '6';
 
+/** Under this lap scale (0.85^10) a lap is laid in a scan too small for the level (a 21 m room for a 116 m beginner lap):
+ *  the clearance shrinks too, by scale / TINY_SCALE (continuous at it), and such laps are tried last (plan.ts layByRoute). */
+export const TINY_SCALE = 0.85 ** 10;
+
 /** The level's limits for a lap shrunk to `scale` (under 1: a scan too small): the smallest radius and the straight shrink
- *  with the lap; turns, climb and clearance stay. */
+ *  with the lap; turns and climb stay; the clearance stays down to TINY_SCALE and shrinks under it. */
 export function shrunkLimits(limits: RouteLimits, scale: number): RouteLimits {
     if (!(scale > 0 && scale < 1)) return limits;
-    return { ...limits, minRadiusM: limits.minRadiusM * scale, straightM: limits.straightM * scale };
+    const air = scale < TINY_SCALE ? limits.clearanceM * (scale / TINY_SCALE) : limits.clearanceM;
+    return { ...limits, minRadiusM: limits.minRadiusM * scale, straightM: limits.straightM * scale, clearanceM: air };
 }
 
 /** The limits a course's route is laid by: the level's for the craft, shrunk by a path-first course's

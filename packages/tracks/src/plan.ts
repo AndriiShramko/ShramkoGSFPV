@@ -19,7 +19,7 @@ import { RING_MIN_DRONE_DIAMETERS, SMALLEST_DRONE_RADIUS_M, freeAtMargin, scaled
 import { FREE_DEFAULTS, clearanceM, cellCentre, cellOf } from './freespace';
 import type { FreeSpace } from './freespace';
 import { checkTrack, flownStart, marginOf, sweeperOf } from './check';
-import { GENERATOR_VERSION_ROUTE, LEVEL_TABLE, START_MIN_M, craftScaleOf, levelLimits, route, routeGates, shrunkLimits, startPose } from './route';
+import { GENERATOR_VERSION_ROUTE, LEVEL_TABLE, START_MIN_M, craftScaleOf, levelLimits, route, routeGates, shrunkLimits, startPose, TINY_SCALE } from './route';
 import type { Route, RouteGate, RouteLimits } from './route';
 import { createRng } from './rng';
 import { MAX_LEG_M } from './server';
@@ -596,7 +596,9 @@ export const RADIUS_SLACK = 1.3;
 export const ROUTE_VARIANTS = 4;
 /** the lap shrinks by this at each step when the scan has no room for it (the level's turns and climbs stay) */
 export const SCALE_STEP = 0.85;
-export const SCALE_STEPS = 10;
+/** compact scales tried: 1 down to 0.85^17 = 0.063 (a 5 inch beginner lap spans about 116 m: a 21 m room scan, 39e63ce9,
+ *  holds it near 0.1; 0.85^10 = 0.197 left such scans to the old walk) */
+export const SCALE_STEPS = 17;
 /** 'whole scene' spans tried at most (0.85 steps: 0.8 x an 820 m scan down to a 20 m floor is 28) */
 export const WIDE_STEPS_MAX = 32;
 /** 'whole scene': the loop is at least this many times the compact one's size where the scan allows */
@@ -845,6 +847,18 @@ export function routeSizes(wide: boolean, extentM: number, floorM: number): Rout
     return out;
 }
 
+/** The order layByRoute tries openings and sizes in: every opening (largest first) with the sizes down to TINY_SCALE (the
+ *  courses every larger scan gets), then the laps under TINY_SCALE (a scan too small: the level's turns and climbs kept,
+ *  never a refusal) with the smallest opening first, so a 6 m lap does not carry 3.6 m gates (Winter Garden beginner). */
+export function routePasses(openings: readonly number[], sizes: readonly RouteSize[]): { opening: number; ladder: RouteSize[] }[] {
+    const tiny = (z: RouteSize): boolean => z.kind === 'scale' && z.s < TINY_SCALE - 1e-9;
+    const firstSizes = sizes.filter((z) => !tiny(z)), tinySizes = sizes.filter(tiny);
+    return [
+        ...openings.map((opening) => ({ opening, ladder: firstSizes })),
+        ...(tinySizes.length ? [...openings].reverse().map((opening) => ({ opening, ladder: tinySizes })) : []),
+    ];
+}
+
 /** the largest plan distance of two gates, flown m (the extent 'compact' and 'whole scene' are compared by) */
 export function gateSpanM(gates: readonly { readonly pos: readonly number[] }[]): number {
     let best = 0;
@@ -884,7 +898,9 @@ export function wallWithinReach(walls: VoxelCollision, q: Vec3, reachM: number):
     return false;
 }
 
-export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, late: () => boolean): { track: TrackFile; opening: number; spanM: number } | null {
+/** `known`: the compact course of the same link when the caller has laid it already (null: none placed); a 'whole scene'
+ *  ask then does not lay it again (routeOverScan after a failed compact ask spent the page's time twice on 7a475d38) */
+export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, late: () => boolean, known?: { track: TrackFile; opening: number; spanM: number } | null): { track: TrackFile; opening: number; spanM: number } | null {
     const { walls, transform, request } = input;
     const level = request.level;
     const craftScale = craftScaleOf(craftR);
@@ -905,7 +921,7 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
     let floorM = 0;
     let compact: { track: TrackFile; opening: number; spanM: number } | null = null;
     if (wide) {
-        compact = layByRoute({ ...input, request: { ...request, spread: 'compact', anyQuality: false } }, a, craftR, late);
+        compact = known !== undefined ? known : layByRoute({ ...input, request: { ...request, spread: 'compact', anyQuality: false } }, a, craftR, late);
         const least = Math.min(...spans.filter((x) => x > 0));
         floorM = WIDE_SPAN * (compact ? compact.spanM : Number.isFinite(least) ? least : 0);
     }
@@ -937,14 +953,20 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         unitReach = Math.max(unitReach, units[v]!.reachM * s);
     }
     const tiers = a.kind === 'room' || a.kind === 'object' || a.kind === 'cityAbove' || a.kind === 'plants' ? [0, 1, 2, LOOSEST_TIER] : [0, 2, 1, LOOSEST_TIER];
-    const need = Math.max(limits.clearanceM, 0);
-    for (const opening of R.openings) {
+    /** the clearance a size is laid with (shrunkLimits: it shrinks only under TINY_SCALE) */
+    const needAt = (z: RouteSize): number => Math.max(z.kind === 'scale' ? shrunkLimits(limits, z.s).clearanceM : limits.clearanceM, 0);
+    for (const { opening, ladder } of routePasses(R.openings, sizes)) {
         if (late()) return notSmaller(null);
         const k = opening / RING_DIAMETER_M;
         const p = scaledParams(k, COURSE_DEFAULTS);
+        // the free space and the centres are found with the pass's least clearance; each size places with its own
+        const need = needAt(ladder[ladder.length - 1]!);
         const gateNeed = Math.max(RING_MIN_FREE_M * k, need);
         const box = zoneBox(a, wideReq, R, opening);
         if (!box) continue;
+        // no gate stands outside the box: a loop spanning more than its plan diagonal is not tried (saves the tries of
+        // every size too large for a small scan)
+        const boxSpan = Math.sqrt((box.max[0] - box.min[0]) * (box.max[0] - box.min[0]) + (box.max[2] - box.min[2]) * (box.max[2] - box.min[2]));
         // the box stands round the start and a loop's centre may be one loop reach from it
         const reach = 2 * unitReach + need + 2 * opening;
         const zone2 = zoneAt(a, wideReq, R, opening, LOOSEST_TIER);
@@ -998,22 +1020,23 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         // the size is the level (a lap shrunk to a fifth is no longer the course he asked for): every tier at one size is
         // tried before the lap shrinks; at one size the strictest tier that holds the loop wins
         const atSize = (s: RouteSize): SizedCourse | null => {
+            const needS = needAt(s), gateNeedS = Math.max(RING_MIN_FREE_M * k, needS);
             for (const { zone, centres } of zones) {
                 if (late()) return null;
                 if (!centres.length) continue;
                 const found: Placed[] = [];
                 for (let v = 0; v < ROUTE_VARIANTS; v++) {
                     const L = layoutAt(v, s);
-                    if (!L) continue;
+                    if (!L || gateSpanM(L.gates) > boxSpan) continue;
                     for (const c of centres)
                         for (let r = 0; r < 16; r++) {
-                            const sc = placeScore(L, c, r, zone, clearAt, need, gateNeed, wallNear, startBackM(limits), a, free);
+                            const sc = placeScore(L, c, r, zone, clearAt, needS, gateNeedS, wallNear, startBackM(limits), a, free);
                             if (sc !== null) found.push({ L, c, r, ...sc });
                         }
                 }
                 found.sort((x, y) => y.score - x.score);
                 for (const f of found.slice(0, 3)) {
-                    const track = placedTrack(f, input, a, p, k, free, limits, gateNeed);
+                    const track = placedTrack(f, input, a, p, k, free, limits, gateNeedS);
                     if (!legsWithinServer(track)) continue;
                     const rep = checkTrack(track, walls, transform, p.marginM, false);
                     if (rep.outside.length === 0 && rep.gates.every((g) => g.clear)) return { track, opening, spanM: gateSpanM(f.L.gates), ready: f.ready, nearShare: f.nearShare };
@@ -1025,13 +1048,13 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         // wall within reach; else the next STRUCTURE_SIZE_STEPS smaller sizes of the same kind are tried (a lap 0.85 x the
         // level's among the houses beats the full lap beside them in the open) and the first with that share wins, or the
         // best share (a start on good scan first, the larger size on a tie)
-        for (let i = 0; i < sizes.length; i++) {
-            const first = atSize(sizes[i]!);
+        for (let i = 0; i < ladder.length; i++) {
+            const first = atSize(ladder[i]!);
             if (!first) continue;
             if (first.nearShare >= NEAR_SHARE) return notSmaller(first);
             let best = first;
-            for (let j = i + 1; j < sizes.length && j <= i + STRUCTURE_SIZE_STEPS && sizes[j]!.kind === sizes[i]!.kind; j++) {
-                const c = atSize(sizes[j]!);
+            for (let j = i + 1; j < ladder.length && j <= i + STRUCTURE_SIZE_STEPS && ladder[j]!.kind === ladder[i]!.kind; j++) {
+                const c = atSize(ladder[j]!);
                 if (!c || (best.ready && !c.ready)) continue;
                 if (c.nearShare >= NEAR_SHARE && (c.ready || !best.ready)) return notSmaller(c);
                 if ((c.ready && !best.ready) || c.nearShare > best.nearShare) best = c;
@@ -1054,7 +1077,8 @@ export function notSmallerThan<C extends { spanM: number }, W extends { spanM: n
 export function routeOverScan(input: PlanInput, a: ScanAnalysis, craftR: number, late: () => boolean): { track: TrackFile; opening: number; spanM: number } | null {
     const asked = input.request;
     const wide: CourseRequest = { ...asked, spread: 'wide' };
-    const laid = layByRoute({ ...input, request: wide }, a, craftR, late);
+    // called after the compact ask placed nothing: that compact course is not laid again inside the wide ask
+    const laid = layByRoute({ ...input, request: wide }, a, craftR, late, null);
     if (!laid || !laid.track.generator) return laid;
     const version = laid.track.generator.version.replace(`.${letters(wide)}.`, `.${letters(asked)}.`);
     return { ...laid, track: { ...laid.track, generator: { ...laid.track.generator, version } } };
