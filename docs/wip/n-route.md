@@ -158,10 +158,12 @@ Base: sha=03624451b8deb79d179cc9a5d07adf22f1383773 (U:/Temp/gsfpv-train4/t7-base
     passed, typecheck pass. 39e63ce9 mc/mw/pc/pw are route courses at x0.063 and PASS every rule but `wide` (were the walk);
     39e63ce9 bc/bw still the walk. 2f1ddf5f, 70b50d42, 0230d903, 1994c65c, 5dfeb49b unchanged (all compact PASS).
   - [ ] S5b run 4 LEFT (exact list):
-    0. The run 3 audit streams were still running at the end (9baef54b, d10c5638, eb5f51dc, ab5efa0e; some with offScan).
-       Rerun `IDS="7a475d38 9baef54b d10c5638 eb5f51dc ab5efa0e" sh U:/Temp/gsfpv-train4/n-route/aud-all.sh` (after
-       moving aud-all.done) and check 7a475d38 bc `inside` now PASS; offScan has no NEG test yet: add one (a ScanAnalysis
-       with a roofTop, a gate 2 openings + over it) or name the audit as its proof.
+    0. The run 3 audit finished after the last commit; its last four scenes ran with the offScan code (logs 15:21-15:31,
+       after commit 271c041e), so they need no rerun: 9baef54b all PASS but pw `wide` (bc x0.087, bw x0.248: wide now
+       passes there); eb5f51dc pc/pw route courses at x0.087 (pc PASS), b/m still the walk; d10c5638 and ab5efa0e all the
+       walk. Rerun only `IDS=7a475d38 sh U:/Temp/gsfpv-train4/n-route/aud-all.sh` (move aud-all.done first) and check
+       bc `inside` now PASS; offScan has no NEG test yet: add one (a ScanAnalysis with a roofTop, a gate 2 openings + over
+       it) or name the audit as its proof.
     Then the items below (item 1's Winter Garden refusal and the double compact lay are done above):
     1. the full audit after c4dd3386 finished (all 12 scenes; U:/Temp/gsfpv-train4/n-route/aud-<id>.log/.json; run 1's
        logs in old/). Route courses everywhere on 2f1ddf5f, 70b50d42, 0230d903, 1994c65c, 9baef54b (bc now a route at
