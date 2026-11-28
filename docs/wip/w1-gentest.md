@@ -12,8 +12,12 @@ Branch w1-gentest from origin/main ddc1a19e (the work copy's old branch n-route 
       (14 pass, NEG OK). `--set quick` runs in 1.4 min, exit 1 (see Claims 2); ledger 4 run lines + 1 finding.
       Anchor placement: the first try used placeStart, which slid the poor anchors onto rank 0.88-0.99 tiles; the
       anchor now climbs over its own tile and never slides (quick2 is the run that counts)
-- [ ] S2 negative controls of the system (ref:078805f0 on eb5f51dc; a scratch generator on poor tiles), `--eye`, the
-      gen4-place-audit hang (point 7), `--set full` once
+- [ ] S2 negative controls of the system (ref:078805f0 on eb5f51dc; a scratch generator on poor tiles, as
+      `--versions dir:<temp copy>`), `--eye`, the gen4-place-audit hang (point 7), `--set full` once.
+      Notes for S2: legsInWallsPath (coursePath) was 0 on every quick course while straight legs counted 1-2: prove
+      it can fire (a scratch track whose leg crosses a wall) before trusting the 0. `packages/sonic-fpv` shows as
+      modified (the copy's old submodule checkout, not this lane's change): never stage it; S3 gates may need
+      `git submodule update --init`.
 - [ ] S3 docs/gen-quality.md + agent-map line, gates, dist removed, clean tree
 
 ## What the owner does
