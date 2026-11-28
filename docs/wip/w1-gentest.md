@@ -109,3 +109,19 @@ Nothing by hand: this lane has no screen. An agent runs `cd tools/bench && npx t
   kind before the real run would have caught both at once.
 - S3: the most replies went to the sound package off its pin (gates failed, its remote was another copy); checking
   `git submodule status` before the gates and fetching the pin from GitHub first would have saved a gate run.
+- Review: the most turns went to waiting (a new scan's 3-minute splat read, the eye build and the shared GPU lock); a
+  `--temp` from the start and a progress line in densityMap would have made the waits shorter and visible.
+
+## Review
+
+Verdict: SHIP (independent check, 2026-11-28; full text U:/Temp/gsfpv-train4/reviews/w1-gentest.md).
+- Claims (a)-(f) hold against the diff and in runs: one runner, the judge imports nothing of packages/tracks, every
+  threshold has value and why, the ledger appends with merge=union and prints the change, a hang is cut and counted
+  (`--hang-ms 1500`: 4 HANG, the run went on), every flag of docs/gen-quality.md ran once (not `--set full`).
+- Own recount of two Tunis courses from coordinates equals the table (11.97 m, 20.41 m, poor gates 0).
+- New controls: `--scans 70b50d42 --versions ref:f6cb45ef^` exit 1, gate1ToAnchorM 12 of 12 (41-58 m); gate1ToAnchorMaxM
+  tightened 10 -> 5 by hand: 8 named breaks on eb5f51dc, exit 1; unused scan ba7aa29d ran through, no hang.
+- Repaired 223af4d3: `--temp DIR` (the cache and ref copies were written into this lane's temp folder by every run).
+- DOUBT, for the next lanes: no gate-count threshold (887f27aa spawn pro wide is ok with 1 gate); a `--scans` trial of a
+  new scan rewrites set.json under --no-ledger; no progress line while a scan's splats are read (about 3 min).
+- Gates typecheck, vitest, architecture, b18, leaks PASS after the repair.
