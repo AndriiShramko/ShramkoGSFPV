@@ -14,7 +14,10 @@ The release's logs: U:/Temp/gsfpv-train4/ship-car7/live.log and live/.
         picture rule `id@minlit`, a5d25fb4@0.005 in live-checks.sh (n-scan S4 rule for the object scan)
       - [x] S2b n-save-dialog: n-save-accept.mjs knows B by its own place (the lone-gate rule took A, under C on the
         screen); the live form judges open, build, dialog and lists asIs.saved and later as not run; live-checks.sh follows
-      - [ ] S2c w1-dialog Add here: the page (packages/tracks plan.ts), unit test + NEG
+      - [x] S2c w1-dialog Add here (PAGE): plan.ts ADD_NEAR_M 10, ADD_WALK_VARIANTS 6: a full Add here course with no new
+        gate within 10 m of the drone walks the tier's other variants (up to 6) and a near full one is kept; none near: the
+        far one stays. eb5f51dc replay (fix-live7-add-replay.ts --seeds 1..20): far 7 of 20 -> 1 of 20 (seed 16, 12.1 m).
+        Test packages/tracks/test/add-here-near.test.ts; NEG OK on origin/main (13.29 m at (44, 2.5, 35) seed 1)
       - [ ] S2d proof on the local release build
 - [ ] S3 the proof on live: each repaired CHECK 3 of 3 PASS through deploy/live-checks.sh LIVE_ONLY=<name>; gates; dist
       removed; tree clean; For the lead
