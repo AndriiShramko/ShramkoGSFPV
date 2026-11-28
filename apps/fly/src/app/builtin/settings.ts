@@ -18,7 +18,7 @@ import { reducedMotion } from '../../ui/motion';
 import { loadVoxelPrefs } from '../../voxels';
 import { t } from '../../i18n';
 import { banner, q } from '../env';
-import { applyCamera, applyModel, bridgeVoxels, modelDiffers, pilotSet } from '../prefs';
+import { applyCamera, applyModel, bridgeVoxels, modelDiffers, pilotSet, syncLinkLatency } from '../prefs';
 import { floatersRow } from './floaters';
 import { ceilingRow } from './ceiling';
 import { windRow } from './wind';
@@ -184,7 +184,11 @@ export const settings: Feature = {
 
         // 'live': on screen at once, whoever changed the store
         const offStore = store.onChange((c: PrefChange) => {
-            if (c.id.startsWith('camera.')) applyCamera(ctx.session, store);
+            if (c.id.startsWith('camera.')) {
+                // the FPV link's rows first (a preset writes its numbers, a changed number means Custom), then the session
+                syncLinkLatency(store, c.id);
+                applyCamera(ctx.session, store);
+            }
             else if (c.id === 'display.hud') ctx.hud.visible = store.get<boolean>('display.hud');
             else if (c.id === 'display.quality') ctx.quality.setUser(store.get<number>('display.quality'));
             else if (c.id === 'display.reducedMotion') ctx.crash.reducedMotion = reducedMotion(store.get<string>('display.reducedMotion'));

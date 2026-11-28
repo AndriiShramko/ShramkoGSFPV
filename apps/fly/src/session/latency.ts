@@ -143,3 +143,43 @@ export class PoseDelay {
         };
     }
 }
+
+/** The FPV link a pilot picks (Settings, Camera, "FPV link"; the options of camera.fpvLink in @gsfpv/prefs). */
+export type FpvLink = 'off' | 'analog' | 'hdzero' | 'walksnail' | 'djiO3' | 'djiO4' | 'custom';
+
+/** Where a preset's number comes from (the research note on FPV latency; AGENTS.md's preset marks). */
+export type LatencySource = 'measured' | 'manufacturer' | 'community' | 'estimate';
+
+export interface LatencyNumber { ms: number; source: LatencySource; ref: string }
+export interface LinkPreset { video: LatencyNumber; control: LatencyNumber }
+
+/**
+ * The control delay of every preset: ExpressLRS at 150 to 250 Hz, a packet every 4 to 6.7 ms plus the flight
+ * controller. ESTIMATE: no end-to-end measurement of ExpressLRS by packet rate was found, only packet intervals
+ * and blogs; the same 7 ms in every preset until a pilot can pick the radio as well.
+ */
+const CONTROL_ELRS: LatencyNumber = { ms: 7, source: 'estimate', ref: 'https://www.expresslrs.org/info/signal-health/' };
+
+/**
+ * Glass to glass (camera to goggles screen) by FPV system, the typical value of the default mode.
+ * The status file docs/wip/w6-latency.md, "## Estimates", has the same table with the ranges.
+ */
+export const LINK_PRESETS: Readonly<Record<Exclude<FpvLink, 'off' | 'custom'>, LinkPreset>> = Object.freeze({
+    // whole chain 20 ms, 240 fps camera, +-4 ms (Oscar Liang); CMOS cameras alone 13 to 18 ms
+    analog: { video: { ms: 20, source: 'measured', ref: 'https://oscarliang.com/betafpv-artlynk/' }, control: CONTROL_ELRS },
+    // 14 ms at 90 fps, 20 ms at 60 fps: the maker's latency model (Helico Micro white paper), no independent measurement
+    hdzero: { video: { ms: 15, source: 'manufacturer', ref: 'https://www.helicomicro.com/wp-content/uploads/2022/09/WhitePaper-LatencyAnalysis-AnalogvsHDZero.pdf' }, control: CONTROL_ELRS },
+    // Race 23 to 24 ms, Standard 25 to 35 ms, flight tests without a stated method (Oscar Liang)
+    walksnail: { video: { ms: 25, source: 'community', ref: 'https://oscarliang.com/walksnail-avatar-hd-nano-kit-v3' }, control: CONTROL_ELRS },
+    // "up to 30 ms" at 1080p 100 fps with Goggles 2 / 3 / Integra (DJI's specification, open field)
+    djiO3: { video: { ms: 30, source: 'manufacturer', ref: 'https://www.dji.com/o3-air-unit/info' }, control: CONTROL_ELRS },
+    // normal mode 100 fps 28 ms, 240 fps camera, +-4 ms (Oscar Liang); DJI claims from 20 ms
+    djiO4: { video: { ms: 28, source: 'measured', ref: 'https://oscarliang.com/dji-o4-air-unit-pro/' }, control: CONTROL_ELRS }
+});
+
+/** The delays of a link: a preset's own numbers, Off none, Custom the pilot's two numbers. */
+export function latencyOfLink(link: string, custom: Partial<LinkLatency> | null | undefined): LinkLatency {
+    if (link === 'custom') return cleanLatency(custom);
+    const p = Object.hasOwn(LINK_PRESETS, link) ? LINK_PRESETS[link as keyof typeof LINK_PRESETS] : null;
+    return p ? { videoMs: p.video.ms, controlMs: p.control.ms } : { ...NO_LATENCY };
+}

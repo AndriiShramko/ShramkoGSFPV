@@ -6,7 +6,7 @@ Branch w6-latency, made from w6-mode3 (stick modes; both touch the input path).
 ## Status
 
 - [x] S1 Design, the two delays, unit tests, negative control (commit 64c79eaa)
-- [ ] S2 presets (Off, Analog, HDZero, Walksnail, DJI O3, DJI O4, Custom), the setting, locale texts, recordings note, gates
+- [x] S2 presets (Off, Analog, HDZero, Walksnail, DJI O3, DJI O4, Custom), the setting, locale texts, recordings note, gates (commit: the S2 commit, its id in S3's first commit)
 - [ ] S3 acceptance at 1536x730 scale 1.25 on a local release build (DJI O3 by mouse, yaw step timing by page hooks, Off, reload), live-check probe, For the lead
 
 ## Design
@@ -29,15 +29,41 @@ How to add it later: give `LinkLatency` a third field `jitterMs` and give each p
 
 ## Estimates
 
-Filled in S2 (the preset table with each number's source).
+Code: `LINK_PRESETS` in `apps/fly/src/session/latency.ts` (every number with its source mark and link). Source: the vault research note on FPV latency, its preset table. Video is glass to glass (camera to goggles screen), the typical value of the default mode; the range is only in this table.
+
+| Preset | Video ms (range) | Video mark | Video source | Control ms | Control mark |
+|---|---|---|---|---|---|
+| Off | 0 | - | adds nothing | 0 | - |
+| Analog | 20 (14-30) | measured | Oscar Liang, whole chain, 240 fps camera, +-4 ms: https://oscarliang.com/betafpv-artlynk/ | 7 | ESTIMATE |
+| HDZero | 15 (14 at 90 fps, 20 at 60 fps) | manufacturer | Helico Micro latency model, no independent measurement: https://www.helicomicro.com/wp-content/uploads/2022/09/WhitePaper-LatencyAnalysis-AnalogvsHDZero.pdf | 7 | ESTIMATE |
+| Walksnail | 25 (Race 23-24, Standard 25-35) | community | Oscar Liang flight tests, method not stated: https://oscarliang.com/walksnail-avatar-hd-nano-kit-v3 | 7 | ESTIMATE |
+| DJI O3 | 30 | manufacturer | DJI specification "up to 30 ms", 1080p 100 fps, open field: https://www.dji.com/o3-air-unit/info | 7 | ESTIMATE |
+| DJI O4 | 28 (100 fps; 44 at 60 fps) | measured | Oscar Liang, normal mode, 240 fps camera: https://oscarliang.com/dji-o4-air-unit-pro/ | 7 | ESTIMATE |
+| Custom | 0-250 | - | the pilot's number | 0-250 | - |
+
+- Control 7 ms in every preset is ESTIMATE: ExpressLRS at 150 to 250 Hz by its packet interval (https://www.expresslrs.org/info/signal-health/) plus the flight controller; no end-to-end measurement of ExpressLRS by packet rate was found, and the note keeps one number until a pilot can pick the radio too.
+- The note's own Custom range is 0-150 video and 0-40 control; the lead's decision is 0-250 for both, kept.
+- The browser adds its own frame and display delay on top (one frame at 60 Hz is 16.7 ms); the setting adds the given numbers to what the simulator already has, it does not subtract that.
+- DJI O4 Pro in Race mode (15 to 19 ms, manufacturer) is not a preset: the lead's list names O4 only; a pilot sets it with Custom.
+
+## Recordings and replays with latency on
+
+- The flight log (and so a saved flight, a shared flight and "Save this flight as video") stores the sticks as they reached the flight model, after the control delay, and no latency setting: a replay flies exactly as flown and shows the drone's own camera without the video delay (`replayFrame` reads the model's pose). The replay shows the flight, not the late picture the pilot saw.
+- A live screen recording (the cinema bar, `cinema.ts`) copies the canvas as drawn, so it holds the delayed view and OSD the pilot saw, like a goggles DVR.
 
 ## What the owner does
 
-Filled in S2 and S3.
+1. Open a scan on the Fly page, press key O (or the gear) for Settings, pick Camera on the left.
+2. FPV link latency: pick DJI O3 (30 + 7 ms). The two rows under it now read Video latency 30 ms and Control latency 7 ms. The view and the flight numbers on screen lag 30 ms, the sticks 7 ms.
+3. Change Video latency to 60: the link reads Custom. Pick Off: both numbers go to 0, the flight is as before.
+4. Reload: the choice is still there.
 
 ## Claims
 
 1. A pose read N ms back from the ring is the pose of that moment within one physics tick; an input step reaches the model N ms later; 0 and 0 gives the same input log and state as before. Proof: `npx vitest run tools/bench/test/fly-latency.test.ts` (7 passed). Negative control on w6-mode3: NEG OK (all three files) and NEG OK (simclock.ts alone).
+
+2. The presets carry the note's numbers and a source each; the three Settings rows follow one another (a preset writes its numbers, a changed number is Custom, Off is 0 and 0); the store hands the session the link's delays; a reload keeps the choice. Proof: `npx vitest run tools/bench/test/fly-latency-presets.test.ts` (4 passed). Negative control on the S1 commit: NEG OK.
+3. The new rows are in the pinned settings tables and the generated catalogue (docs/settings.md, README block, llms.txt, site features.json; 81 settings). Proof: `npx vitest run packages/prefs/test/` (passed).
 
 ## Not verified
 
@@ -50,3 +76,4 @@ Filled in S3.
 ## Cost notes
 
 - S1: finding where the pose and the input flow took about 10 replies (agent-map entry points were right); the test of the real session reused the null renderer of sonic-bridge.test.ts. Cheaper: a map line naming `FlightSession.frame` as the only place the live view pose is set.
+- S2: the pinned counts (defs.test 90 settings, levels.test 11/38/81) and the neg_control's `npx` (needs `npx.cmd` on Windows) took the extra replies. Cheaper: the agent-map line on a new setting could list levels.test next to defs.test.
