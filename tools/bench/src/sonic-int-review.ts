@@ -1124,6 +1124,8 @@ async function r10(browser: () => Promise<BrowserContext>, served: Served): Prom
 const ENTRY_EN = JSON.parse(readFileSync(join(REPO, 'packages/i18n/locales/fly/sonicentry/en.json'), 'utf8')) as Record<string, string>;
 /** Where the craft's position and velocity sit in the sim state (sim-core S), given to the page. */
 const POSE_IDX = [S.px, S.py, S.pz, S.vx, S.vy, S.vz];
+/** The craft's attitude as r11 records it (fix-sonic-probe): heading (0 = -z, right positive) and roll in degrees, yaw rate in deg/s, the speed across the nose in m/s (right positive). */
+interface CraftAttitude { headingDeg: number; rollDeg: number; yawRateDps: number; sideMps: number }
 
 /** The pause item's text: P opens the pause menu (in the mode Escape opens the lesson menu: lesson-menu.ts pauseKey), the item is read, P closes it. */
 async function pauseItemText(page: Page): Promise<string | null> {
@@ -1304,6 +1306,7 @@ async function turnToOpenSide(page: Page, turn = true): Promise<{ ahead: number 
     // the press at up to 7 m/s; estimates from the live runs of 2026-11-15), or what the scan has
     const need = Math.min(18, first.bestFree - 1);
     let turnedS = 0;
+    let stop: string | null = null;
     if (target && (first.tubes[0] ?? 0) < need) {
         const t0 = Date.now();
         let flips = 0;
@@ -1317,7 +1320,8 @@ async function turnToOpenSide(page: Page, turn = true): Promise<{ ahead: number 
             // width of a doorway)
             if (lastSide !== 0 && Math.sign(cy) !== lastSide) flips++;
             lastSide = Math.sign(cy);
-            if ((now.tubes[0] ?? 0) >= need || dot > Math.cos((3 * Math.PI) / 180) || flips >= 3) break;
+            stop = (now.tubes[0] ?? 0) >= need ? "free ahead" : dot > Math.cos((3 * Math.PI) / 180) ? "on target" : flips >= 3 ? "three flips" : null;
+            if (stop !== null) break;
             await page.keyboard.down(cy < 0 ? 'KeyE' : 'KeyQ');
             await sleep(dot > Math.cos((25 * Math.PI) / 180) ? 20 : 60);
             await page.keyboard.up(cy < 0 ? 'KeyE' : 'KeyQ');
@@ -1325,7 +1329,7 @@ async function turnToOpenSide(page: Page, turn = true): Promise<{ ahead: number 
         turnedS = (Date.now() - t0) / 1000;
     }
     const last = await look();
-    return { raysBefore: first.rays, raysAfter: last.rays, tubesBefore: first.tubes, tubesAfter: last.tubes, need: Math.round(need * 10) / 10, ahead: last.tubes[0] ?? 0, turnedS };
+    return { raysBefore: first.rays, raysAfter: last.rays, tubesBefore: first.tubes, tubesAfter: last.tubes, need: Math.round(need * 10) / 10, ahead: last.tubes[0] ?? 0, turnedS, stop };
 }
 
 async function r11(browser: () => Promise<BrowserContext>, served: Served): Promise<void> {
@@ -1385,12 +1389,20 @@ async function r11(browser: () => Promise<BrowserContext>, served: Served): Prom
         const speedJudged = freeAtPress >= 12;
         // Y2 pass 2: pose, crashed and armed at the press and at the first cue, to tell a wall contact from a brake
         // sonic3 S2: and the sim tick (a frame that runs many ticks at once shows as ticks far over the page time)
-        const craftNow = (): Promise<{ v: number; t: number; tick: number; pos: number[]; vel: number[]; crashed: number; armed: number }> => page.evaluate((i: number[]) => {
+        // fix-sonic-probe: and the attitude (heading and roll, degrees; yaw rate, deg/s) and the sideways speed across the nose (m/s)
+        const craftNow = (): Promise<{ v: number; t: number; tick: number; pos: number[]; vel: number[]; crashed: number; armed: number; att: CraftAttitude }> => page.evaluate((i: number[]) => {
             const sim = (window as unknown as { __gsfpv: { session: { sim: { s: Float64Array; tick: number } } } }).__gsfpv.session.sim;
             const s = sim.s;
             const r = (x: number | undefined): number => Math.round((x ?? 0) * 100) / 100;
-            return { v: Math.hypot(s[i[3]] ?? 0, s[i[4]] ?? 0, s[i[5]] ?? 0), t: performance.now(), tick: sim.tick, pos: [r(s[i[0]]), r(s[i[1]]), r(s[i[2]])], vel: [r(s[i[3]]), r(s[i[4]]), r(s[i[5]])], crashed: s[i[6]] ?? -1, armed: s[i[7]] ?? -1 };
-        }, [...POSE_IDX, S.crashed, S.armed]);
+            const [qw, qx, qy, qz] = [s[i[8]] ?? 1, s[i[9]] ?? 0, s[i[10]] ?? 0, s[i[11]] ?? 0];
+            const r02 = 2 * (qx * qz + qw * qy);
+            const r22 = 1 - 2 * (qx * qx + qy * qy);
+            const h = Math.hypot(r02, r22) || 1;
+            const fx = -r02 / h;
+            const fz = -r22 / h;
+            const att = { headingDeg: r((Math.atan2(-r02, r22) * 180) / Math.PI), rollDeg: r((Math.asin(Math.max(-1, Math.min(1, 2 * (qx * qy + qw * qz)))) * 180) / Math.PI), yawRateDps: r(((s[i[12]] ?? 0) * 180) / Math.PI), sideMps: r((s[i[3]] ?? 0) * -fz + (s[i[5]] ?? 0) * fx) };
+            return { v: Math.hypot(s[i[3]] ?? 0, s[i[4]] ?? 0, s[i[5]] ?? 0), t: performance.now(), tick: sim.tick, pos: [r(s[i[0]]), r(s[i[1]]), r(s[i[2]])], vel: [r(s[i[3]]), r(s[i[4]]), r(s[i[5]])], crashed: s[i[6]] ?? -1, armed: s[i[7]] ?? -1, att };
+        }, [...POSE_IDX, S.crashed, S.armed, S.qw, S.qx, S.qy, S.qz, S.wy]);
         // sonic3 S2: the sim's events (contact, crash, respawn, disarm) from the press on, gathered in the page every 10 ms
         await page.evaluate(() => {
             const w = window as unknown as { __simEv?: object[]; __simEvT?: number; __gsfpv: { session: { runner?: { events: { type: string; tick: number }[] }; sim: { tick: number } } } };
@@ -1448,7 +1460,7 @@ async function r11(browser: () => Promise<BrowserContext>, served: Served): Prom
         await sleep(500);
         const simEv = (await page.evaluate(() => (window as unknown as { __simEv?: object[] }).__simEv ?? [])) as { tick: number; type: string }[];
         const after04 = simEv.filter((e) => e.tick >= onBefore.tick && e.tick <= onBefore.tick + 400);
-        const switchOn = { speedBefore: Math.round(onBefore.v * 100) / 100, speedAtFirstCue: Math.round(onAfter * 100) / 100, lives: livesAfter(onSpy, onBefore.t - 1).filter((e) => (e as { t: number }).t <= atCue.t), livesAfterCue: livesAfter(onSpy, atCue.t + 0.001), atPress: { pos: onBefore.pos, vel: onBefore.vel, crashed: onBefore.crashed, armed: onBefore.armed, tick: onBefore.tick }, atCue: { pos: atCue.pos, vel: atCue.vel, crashed: atCue.crashed, armed: atCue.armed, tick: atCue.tick, ticksOverPageMs: Math.round(atCue.tick - onBefore.tick - (atCue.t - onBefore.t)) }, openSide, freeAtPress, speedJudged, noseRaysAtPress: pressLook.noseRays, simEvents04: after04.slice(0, 40), simEventsToCue: simEv.filter((e) => e.tick >= onBefore.tick && e.tick <= atCue.tick).map((e) => e.type), spy: onSpy };
+        const switchOn = { speedBefore: Math.round(onBefore.v * 100) / 100, speedAtFirstCue: Math.round(onAfter * 100) / 100, lives: livesAfter(onSpy, onBefore.t - 1).filter((e) => (e as { t: number }).t <= atCue.t), livesAfterCue: livesAfter(onSpy, atCue.t + 0.001), atPress: { pos: onBefore.pos, vel: onBefore.vel, att: onBefore.att, crashed: onBefore.crashed, armed: onBefore.armed, tick: onBefore.tick }, atCue: { pos: atCue.pos, vel: atCue.vel, att: atCue.att, crashed: atCue.crashed, armed: atCue.armed, tick: atCue.tick, ticksOverPageMs: Math.round(atCue.tick - onBefore.tick - (atCue.t - onBefore.t)) }, openSide, freeAtPress, speedJudged, noseRaysAtPress: pressLook.noseRays, simEvents04: after04.slice(0, 40), simEventsToCue: simEv.filter((e) => e.tick >= onBefore.tick && e.tick <= atCue.tick).map((e) => e.type), spy: onSpy };
         const run: Record<string, unknown> = { speed, firstCue, firstLine, phases: [...phases], lesson: on?.lesson ?? null, walls: on?.walls ?? null, switchOn };
         (result.r11 as { runs: object[] }).runs.push(run);
         check(`${tag}: one press of Backslash over the ordinary flight gives the free flight by sound and a planned cue`, on !== null && firstCue !== null, run);
