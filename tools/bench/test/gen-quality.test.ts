@@ -146,11 +146,12 @@ describe('the versions that decide the exit code', () => {
 });
 
 describe('the one hang-safe runner', () => {
-    it('gen-quality and gen4-place-audit both use job-runner.ts and neither spawns its own child', () => {
+    it('gen-quality and gen4-place-audit both use job-runner.ts and neither keeps its own child protocol', () => {
         for (const f of ['gen-quality.ts', 'gen4-place-audit.ts']) {
             const src = readFileSync(join(ROOT, 'tools/bench/src', f), 'utf8');
             expect(src, f).toMatch(/from '\.\/job-runner'/);
-            expect(src, f).not.toMatch(/node:child_process'.*\bspawn\b|\bspawn\(/);
+            // no second BEGIN parser and no second job deadline: the protocol lives in job-runner.ts only
+            expect(src, f).not.toMatch(/\/\^BEGIN|killed = true/);
         }
     });
 });

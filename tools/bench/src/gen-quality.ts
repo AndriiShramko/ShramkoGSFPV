@@ -7,11 +7,11 @@
 // the child restarts after it) and resumes from its rows file. Node only, no browser. Reference: docs/gen-quality.md.
 //
 //   npx tsx src/gen-quality.ts --set quick|full [--versions head,ref:<sha>,old,dir:<path>] [--scans a,b] [--out DIR]
-//       [--no-ledger] [--hang-ms 150000] [--date YYYY-MM-DD] [--report-only]
+//       [--no-ledger] [--hang-ms 150000] [--date YYYY-MM-DD] [--report-only] [--eye [--eye-port 7620]]
 //   npx tsx src/gen-quality.ts --note "<scan> <text>"          (appends a finding to the ledger)
 //   (internal) --child <jobs file>
-import { execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn as spawnServer, spawnSync } from 'node:child_process';
+import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { deflateSync, gunzipSync } from 'node:zlib';
@@ -397,6 +397,36 @@ async function parent(): Promise<void> {
     for (const b of breaks) byNumber[`${b.scan} ${b.number}`] = (byNumber[`${b.scan} ${b.number}`] ?? 0) + 1;
     console.log(`GEN-QUALITY ${setName} ${exit ? 'FAIL' : 'PASS'}: ${deciding.join('+')} breaks ${breaks.length} ${JSON.stringify(byNumber)}; other versions ${JSON.stringify(otherBreaks)}; ${wallMin} min; ${outDir}${process.argv.includes('--no-ledger') ? '' : `; ledger +${ledgerNew.length}`}`);
     process.exitCode = exit;
+    if (process.argv.includes('--eye')) await eye(scans.map((s) => s.id), outDir, Number(arg('--eye-port') ?? 7620));
+}
+
+// ------------------------------------------------------------------------------------------------------ the pilot's eye
+
+const GPU_LOCK = 'C:/dev/.gpu-lock';
+
+/** --eye: one page picture a scan on a local release build, render on, inside the shared GPU lock. Builds dist/ only when
+ *  it is missing (delete dist/ when the lane is done); the probe is tools/bench/scripts/gen-quality-eye.mjs. Its verdict
+ *  goes to <out>/eye.json; a scan without a course is printed, it does not change the exit code (judging the picture is
+ *  an agent's step). */
+async function eye(ids: string[], outDir: string, port: number): Promise<void> {
+    const dist = join(REPO, 'dist');
+    if (!existsSync(join(dist, 'fly'))) {
+        console.log('eye: building the release (scripts/build-release.mjs)');
+        execFileSync(process.execPath, [join(REPO, 'scripts/build-release.mjs')], { cwd: REPO, stdio: 'inherit' });
+    }
+    if (!existsSync(join(dist, 'walls')) && existsSync(BAKED)) cpSync(BAKED, join(dist, 'walls'), { recursive: true });
+    const server = spawnServer(process.execPath, [join(REPO, 'tools/bench/scripts/serve-csp.mjs'), dist, String(port)], { stdio: 'ignore' });
+    const base = `http://localhost:${port}/en`;
+    try {
+        for (let i = 0; i < 60; i++) { if (await fetch(`${base}/fly/`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 1000)); }
+        for (;;) { try { mkdirSync(GPU_LOCK); break; } catch { console.log('eye: waiting for the GPU lock'); await new Promise((r) => setTimeout(r, 15_000)); } }
+        try {
+            const r = spawnSync(process.execPath, [join(REPO, 'tools/bench/scripts/gen-quality-eye.mjs'), base, outDir, ids.join(',')], { cwd: REPO, encoding: 'utf8', timeout: 20 * 60_000 });
+            const line = (r.stdout ?? '').trim().split('\n').pop() ?? '';
+            writeFileSync(join(outDir, 'eye.json'), line + '\n');
+            console.log(`EYE ${r.status === 0 ? 'PASS' : 'FAIL'}: ${line.slice(0, 600)}`);
+        } finally { rmdirSync(GPU_LOCK); }
+    } finally { server.kill(); }
 }
 
 // ---------------------------------------------------------------------------------------------------------- picture
