@@ -90,4 +90,16 @@ Code: `LINK_PRESETS` in `apps/fly/src/session/latency.ts` (every number with its
 
 - S1: finding where the pose and the input flow took about 10 replies (agent-map entry points were right); the test of the real session reused the null renderer of sonic-bridge.test.ts. Cheaper: a map line naming `FlightSession.frame` as the only place the live view pose is set.
 - S3: the timing method took the most replies: frame onsets were 33 ms coarse at headless 30 fps, and the model's own yaw reaction on a hover varies 2 to 65 ms, so the probe reads the control part at Runner.enqueue and the video part by matching each drawn heading to the 1 ms pose ring. Cheaper: start from that method (a hook that names the sim time a sample was queued would save the enqueue wrap).
+- Review: finding the mouse path to Settings took the most turns (the gear hides in flight, the pause menu has no Settings button without a controller, the number row's first input is a slider). Cheaper: a map line naming `[data-action="open-settings"]` after Esc as the mouse entry, and the slider/number pair of a number row.
 - S2: the pinned counts (defs.test 90 settings, levels.test 11/38/81) and the neg_control's `npx` (needs `npx.cmd` on Windows) took the extra replies. Cheaper: the agent-map line on a new setting could list levels.test next to defs.test.
+
+## Review
+
+Verdict: SHIP (independent check, 2026-11-28; full text U:/Temp/gsfpv-train4/reviews/w6-latency.md).
+
+- No proven finding. Doubts, not holding the lane: the view interpolates across a respawn jump for one frame; the page's own assists get the control delay too; the live-check line in For the lead lacks the outdir argument (`LIVE_ONLY=w6-latency-quick bash deploy/live-checks.sh <outdir>`).
+- Three preset numbers found in the vault note by the reviewer: Analog 20 (measured), DJI O3 30 (manufacturer), DJI O4 28 (measured); control 7 is ESTIMATE in the note's ELRS 150-250 Hz range.
+- Lane tests pass on the head; NEG OK on 7c58c88c (six source files).
+- Mouse path on a local release build of the head (1536x730 @1.25, render off): gear, Camera, Walksnail 25 + 7; a slider click gave Custom 125 + 7, the view drawn 125 ms behind the model; a reload kept it; Off gave 0 and 0, and a reload kept that. All seven steps were checked by hand from the probe's JSON: default, walksnail-rows and the two Off steps passed outright. The three Custom steps are marked FAIL there only because the probe expected 60, where the slider click set 125 (evidence/2026-11-19/w6-latency/review-mouse.json).
+- Added tools/bench/test/fly-latency-replay.test.ts: a flight with video 30 and control 40 replays tick for tick as flown; the OSD is videoMs behind; the preset labels in all four locales carry LINK_PRESETS' numbers (3 passed).
+- Gates on the review tree: `gates.py --only typecheck,vitest,b18,leaks`: all PASS.
