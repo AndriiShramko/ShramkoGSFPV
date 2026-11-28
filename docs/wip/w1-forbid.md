@@ -5,9 +5,13 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
 
 ## Status
 
-- [ ] S1 the module and the rule (points 1, 3, 4) with unit tests; NEG on the base; gen-quality --set quick --no-ledger with the map
-  - [x] splat-density.ts, request forbid + link marker, plan.ts ZoneFilter / allowedTiles / FORBID_LADDER, tests (NEG OK)
-  - [ ] gen-quality quick with the map passed by hand
+- [x] S1 the module and the rule (points 1, 3, 4) with unit tests; NEG on the base; gen-quality --set quick --no-ledger with the map
+  - [x] 2d8c4a09 splat-density.ts, request forbid + link marker, plan.ts ZoneFilter / allowedTiles / FORBID_LADDER, tests (NEG OK:
+    packages/tracks/test/forbid.test.ts + forbid-old.test.ts fail on the base 16567592)
+  - [x] 0e19b1b9 densityLevel; gen-quality's runner computes the generator's own map (tools/bench/src/forbid-map.ts, cache
+    forbid-v1-<id>.json) and passes it with forbid 'mass'; `--no-map` runs without (point 6 wired early: S3 keeps the
+    calibration, the Add here case and the threshold against the nearest allowed tile)
+  - [x] quick runs (--no-ledger, FORBID_SHARE 0.35), table below
 - [ ] S2 the page and the link (points 2, 5, 7): request tests, the probe with ?render=off (map hash equal in two contexts, two scans)
 - [ ] S3 point 6 (gen-quality passes the map, Add here as a case), calibration, --set full once, ledger
 - [ ] S4 acceptance by mouse (1536x730 @1.25) on eb5f51dc, live negative control, gates, dist removed
@@ -30,6 +34,19 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
 - `a.quality` now only feeds the 'rough' path and the reporting number `PlanStats.goodShare`; scan.ts decides the kind from
   its measures, not from quality (no change there).
 
+## Measurements
+
+gen-quality --set quick --no-ledger (2 scans x 12 courses, version head), out U:/Temp/gsfpv-train4/w1-forbid/quick-*:
+
+| run | eb5f51dc rank / poor / breaks | 887f27aa rank / poor / breaks | max s |
+|---|---|---|---|
+| with the map (FORBID_SHARE 0.35) | 0.99 / 0 / 2 | 0.95 / 0 / 1 | 6.55 |
+| --no-map (no roughness filter, no map) | 0.99 / 0 / 2 | 0.96 / 0 / 4 | 5.41 |
+
+Maps: eb5f51dc 1:3982448b (LOD 3, 1468531 splats, 128 x 64 cells); 887f27aa 1:85c76352 (LOD 6, 667803 splats, 128 x 85).
+Every break is gate1ToAnchorM: eb5f51dc good anchor beginner 12.45 m in both runs (not the map's doing); 887f27aa spawn
+medium wide 12 m with the map, 12-20 m on four courses without it.
+
 ## What the owner does
 
 (S4)
@@ -49,4 +66,4 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
 ## Cost notes
 
 - S1: the most replies went into reading plan.ts and the judge to choose the contract; capturing the base snapshots by a
-  SNAP switch in the test before editing saved a scratch copy.
+  SNAP switch in the test before editing saved a scratch copy. neg_control.py needs `npx.cmd` (not `npx`) on Windows.
