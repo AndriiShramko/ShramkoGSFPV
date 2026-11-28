@@ -8,7 +8,7 @@
 // use gets Recalibrate, Reverse channels and Switches (ui/switches.ts: which channel arms, sets the
 // flight mode or runs an action; v0.7) at the top, so none hides behind "connect a device".
 import './wizard.css';
-import { ArmLatch, CalibrationWizard, STEP_IDS, TUNING, channelOrder, keepOwnSetup, knownOffer, knownProfile, profileInMode, resolveInput } from '@gsfpv/input';
+import { ArmLatch, CalibrationWizard, STEP_IDS, STICK_MODES, TUNING, channelOrder, keepOwnSetup, knownOffer, knownProfile, profileInMode, resolveInput } from '@gsfpv/input';
 import type { ArmSource, Fn, Hint, KnownMatch, Profile, RawFrame, StepResult, StickMode, Verdict, WizardState } from '@gsfpv/input';
 import { h, clear } from './dom';
 import { t } from '../i18n';
@@ -762,17 +762,19 @@ export class RadioScreen {
         // channels look the same either way). Not blocking: the choice is remembered, so most see it
         // already answered.
         const pickMode = (m: StickMode): void => { this.mode = m; setStickMode(m); setMode(); sig = ''; };
-        const modeOpts = ([2, 1] as const).map((m) => h('button', { type: 'button', class: 'btn', 'data-action': `wizard-mode-${m}`, 'aria-pressed': 'false' }, t(`wizard.mode.${m}`)));
-        modeOpts.forEach((b, i) => b.addEventListener('click', (ev) => { pickMode(i === 0 ? 2 : 1); if (ev.detail > 0) focusPrimary(); }));
+        // all four modes (lane w6-mode3), each named by what its left stick does; the header's button names the mode
+        // short and steps to the next one; the setting's place (Settings, Controls, Stick mode) is said under the question
+        const modeOpts = STICK_MODES.map((m) => h('button', { type: 'button', class: 'btn', 'data-action': `wizard-mode-${m}`, 'aria-pressed': 'false' }, t(`wizard.mode.${m}`)));
+        modeOpts.forEach((b, i) => b.addEventListener('click', (ev) => { pickMode(STICK_MODES[i]); if (ev.detail > 0) focusPrimary(); }));
         const modeAsk = h('div', { class: 'wz-modeask', role: 'group', 'aria-labelledby': 'wz-modeask-q' },
-            h('p', { id: 'wz-modeask-q' }, t('wizard.modeAsk')), h('div', { class: 'wz-modeask-btns' }, ...modeOpts));
+            h('p', { id: 'wz-modeask-q' }, t('wizard.modeAsk')), h('div', { class: 'wz-modeask-btns' }, ...modeOpts), h('p', { class: 'wz-modewhere' }, t('wizard.modeWhere')));
         const setMode = (): void => {
-            modeBtn.textContent = t(`wizard.mode.${this.mode}`);
+            modeBtn.textContent = t(`set.input.stickMode.opt.${this.mode}`);
             modeBtn.setAttribute('aria-label', `${t('wizard.mode.change')}: ${t(`wizard.mode.${this.mode}`)}`);
-            modeOpts.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 2 : 1) === this.mode)));
+            modeOpts.forEach((b, i) => b.setAttribute('aria-pressed', String(STICK_MODES[i] === this.mode)));
         };
         setMode();
-        modeBtn.addEventListener('click', () => pickMode(this.mode === 2 ? 1 : 2));
+        modeBtn.addEventListener('click', () => pickMode(STICK_MODES[STICK_MODES.indexOf(this.mode) + 1] ?? STICK_MODES[0]));
 
         const armLevel = (st: WizardState): boolean | null => {
             const p = st.profile;

@@ -34,5 +34,13 @@
   "set.level.angleLimitDeg": "Angle limit",
   "set.level.angleLimitDeg.help": "How far the drone tilts in angle mode at full stick: more tilt, more speed. Betaflight's angle_limit (60° by default).",
   "set.level.horizonStrength": "Horizon strength",
-  "set.level.horizonStrength.help": "How firmly horizon mode levels the drone near the stick centre: higher levels harder. Betaflight's horizon level strength (75 by default)."
+  "set.level.horizonStrength.help": "How firmly horizon mode levels the drone near the stick centre: higher levels harder. Betaflight's horizon level strength (75 by default).",
+  "stick.pair.throttle.yaw": "throttle (it stays) and turn",
+  "stick.pair.climb.yaw": "up / down and turn",
+  "stick.pair.pitch.roll": "forward, back, left and right",
+  "stick.pair.pitch.yaw": "forward, back and turn",
+  "stick.pair.throttle.roll": "throttle (it stays), left and right",
+  "stick.pair.climb.roll": "up / down, left and right",
+  "stick.line": "Left stick: {l}. Right stick: {r}.",
+  "stick.where": "Change it in Settings, Controls, Stick mode."
 }

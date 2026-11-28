@@ -10,12 +10,12 @@
 import './wizard.css';
 import { t } from '../i18n';
 import { knobsFrom, sideOf } from '@gsfpv/input';
+import { wellLabel } from './stick-words';
 import type { StickMode, StickSide } from '@gsfpv/input';
 
 // which stick carries which function, by the pilot's stick mode: @gsfpv/input stick-mode.ts (one table for every drawing)
 export { knobsFrom, sideOf };
 export type Side = StickSide;
-type Fn4 = 'roll' | 'pitch' | 'throttle' | 'yaw';
 type Dir = 'up' | 'down' | 'right' | 'centre' | 'stir';
 /** How far a push has gone, as the wizard grades it (calib.ts Zone). */
 export type GaugeZone = 'rest' | 'tiny' | 'almost' | 'enough' | 'two';
@@ -205,9 +205,8 @@ export function radioArt(opts: { mini?: boolean } = {}): RadioArt {
     const set = (st: ArtState): void => {
         if (st.mode !== lastMode) {
             lastMode = st.mode;
-            const ax = (k: Fn4): string => t(`wizard.axis.${k}`);
-            wells[0].label.textContent = st.mode === 2 ? `${ax('throttle')} · ${ax('yaw')}` : `${ax('pitch')} · ${ax('yaw')}`;
-            wells[1].label.textContent = st.mode === 2 ? `${ax('pitch')} · ${ax('roll')}` : `${ax('throttle')} · ${ax('roll')}`;
+            wells[0].label.textContent = wellLabel(t, st.mode, 'L');
+            wells[1].label.textContent = wellLabel(t, st.mode, 'R');
         }
         if (!mini) attr(svg, 'aria-label', st.label);
         const tg = st.target;

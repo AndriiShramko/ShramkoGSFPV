@@ -25,6 +25,7 @@
 
 import type { StickSide } from '@gsfpv/input';
 import { getStickMode } from '../controls';
+import { sticksLine } from '../ui/stick-words';
 import type { Controls } from '../controls';
 import type { EasyPilot } from '../play/easy';
 import type { PlayProfile } from '../play/keys';
@@ -114,7 +115,8 @@ export class TouchSticks {
     }
 
     private drawHint(): void {
-        const s = this.profile === 'pilot' ? t('touch.hint') : t(this.sticks.climb ? 'play.touch.hint.climb' : 'play.touch.hint.throttle');
+        // what each stick does in the current mode (ui/stick-words.ts); the pilot profile's throttle always stays
+        const s = sticksLine(t, this.sticks.mode, this.profile !== 'pilot' && this.sticks.climb);
         if (this.hint.textContent !== s) this.hint.textContent = s;
     }
 

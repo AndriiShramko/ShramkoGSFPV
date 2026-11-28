@@ -34,5 +34,13 @@
   "set.level.angleLimitDeg": "Limit przechyłu",
   "set.level.angleLimitDeg.help": "Jak bardzo dron przechyla się w trybie Angle przy pełnym drążku: większy przechył, większa prędkość. angle_limit z Betaflighta (domyślnie 60°).",
   "set.level.horizonStrength": "Siła trybu Horizon",
-  "set.level.horizonStrength.help": "Jak mocno tryb Horizon poziomuje drona blisko środka drążka: wyżej poziomuje mocniej. Siła poziomowania Horizon z Betaflighta (domyślnie 75)."
+  "set.level.horizonStrength.help": "Jak mocno tryb Horizon poziomuje drona blisko środka drążka: wyżej poziomuje mocniej. Siła poziomowania Horizon z Betaflighta (domyślnie 75).",
+  "stick.pair.throttle.yaw": "gaz (zostaje) i obrót",
+  "stick.pair.climb.yaw": "w górę / w dół i obrót",
+  "stick.pair.pitch.roll": "do przodu, do tyłu, w lewo i w prawo",
+  "stick.pair.pitch.yaw": "do przodu, do tyłu i obrót",
+  "stick.pair.throttle.roll": "gaz (zostaje), w lewo i w prawo",
+  "stick.pair.climb.roll": "w górę / w dół, w lewo i w prawo",
+  "stick.line": "Lewy drążek: {l}. Prawy drążek: {r}.",
+  "stick.where": "Zmienisz to w: Ustawienia, Sterowanie, Tryb drążków."
 }

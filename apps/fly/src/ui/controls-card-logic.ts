@@ -12,6 +12,9 @@
 //  - where the arm gate's take-off line is drawn or only spoken (gateSpoken).
 
 import { GAME_KEYS, MODE2_KEYS } from '../play/keys';
+import { DEFAULT_STICK_MODE } from '@gsfpv/input';
+import type { StickMode } from '@gsfpv/input';
+import { stickText, sticksLine } from './stick-words';
 import type { GameAxis, KeyAxis, KeyBind, PlayProfile } from '../play/keys';
 
 /** The card the input in use gets: the game scheme, the pilot keys, the touch pads, a radio or gamepad. */
@@ -116,6 +119,8 @@ export interface CardEnv {
     caps(action: string): string[];
     /** easy play's altitude help is on: the left touch stick climbs and sinks (else it is a throttle that stays) */
     altitudeHelp: boolean;
+    /** the pilot's stick mode (prefs input.stickMode); left out: Mode 2 */
+    stickMode?: StickMode;
     /** a radio's arm control: its kind ('key': Space or the ARM button) and its name ("CH5", "button 3"); null and '' when none is set up */
     armKind: 'axis' | 'button' | 'toggle' | 'key' | null;
     armLabel: string;
@@ -151,6 +156,7 @@ export function cardModel(kind: CardKind, env: CardEnv): CardModel {
         row('next', caps('scene.next'), t('play.card.next')),
         row('again', caps('help.keys'), t('play.card.again'))
     ];
+    const mode = env.stickMode ?? DEFAULT_STICK_MODE;
     const base = { kind, title: t('play.card.title'), sub: t(`play.card.sub.${kind}`), hero: null, pads: null, note: null, foot: null };
     if (kind === 'game') {
         const g = gameCaps(env.gameKeys ?? GAME_KEYS, space);
@@ -196,9 +202,9 @@ export function cardModel(kind: CardKind, env: CardEnv): CardModel {
             ...base,
             pads: {
                 left: t('play.card.padLeft'),
-                leftText: t(env.altitudeHelp ? 'play.card.padLeftClimb' : 'play.card.padLeftThrottle'),
+                leftText: stickText(t, mode, 'L', env.altitudeHelp),
                 right: t('play.card.padRight'),
-                rightText: t('play.card.padRightText')
+                rightText: stickText(t, mode, 'R', env.altitudeHelp)
             },
             rows: [],
             note: t('play.gate.touch')
@@ -207,7 +213,8 @@ export function cardModel(kind: CardKind, env: CardEnv): CardModel {
     return {
         ...base,
         rows: [
-            row('sticks', [], t('play.card.radioSticks'), t('play.card.capSticks')),
+            // which stick does what in the pilot's stick mode, and where to change it (lane w6-mode3)
+            row('sticks', [], `${t(`set.input.stickMode.opt.${mode}`)}. ${sticksLine(t, mode)} ${t('stick.where')}`, t('play.card.capSticks')),
             env.centred ? row('arm', caps('throttle.style'), t('throttle.card.centred')) : row('arm', ['ARM'], radioArmText(env)),
             row('mode', caps('mode.cycle'), t('play.card.radioMode')),
             row('pause', first(caps('pause.toggle')), t('arm.keys.pause')),

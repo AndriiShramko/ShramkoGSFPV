@@ -34,5 +34,13 @@
   "set.level.angleLimitDeg": "Límite de inclinación",
   "set.level.angleLimitDeg.help": "Cuánto se inclina el dron en modo Angle con el stick a fondo: más inclinación, más velocidad. El angle_limit de Betaflight (60° por defecto).",
   "set.level.horizonStrength": "Fuerza del modo Horizon",
-  "set.level.horizonStrength.help": "Con qué firmeza el modo Horizon nivela el dron cerca del centro del stick: más alto, nivela más fuerte. La fuerza de nivelado de Horizon de Betaflight (75 por defecto)."
+  "set.level.horizonStrength.help": "Con qué firmeza el modo Horizon nivela el dron cerca del centro del stick: más alto, nivela más fuerte. La fuerza de nivelado de Horizon de Betaflight (75 por defecto).",
+  "stick.pair.throttle.yaw": "acelerador (se queda) y girar",
+  "stick.pair.climb.yaw": "subir / bajar y girar",
+  "stick.pair.pitch.roll": "delante, atrás, izquierda y derecha",
+  "stick.pair.pitch.yaw": "delante, atrás y girar",
+  "stick.pair.throttle.roll": "acelerador (se queda), izquierda y derecha",
+  "stick.pair.climb.roll": "subir / bajar, izquierda y derecha",
+  "stick.line": "Stick izquierdo: {l}. Stick derecho: {r}.",
+  "stick.where": "Se cambia en Ajustes, Controles, Modo de sticks."
 }

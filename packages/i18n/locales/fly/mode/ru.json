@@ -34,5 +34,13 @@
   "set.level.angleLimitDeg": "Предел наклона",
   "set.level.angleLimitDeg.help": "Насколько дрон наклоняется в режиме Angle при стике до упора: больше наклон — больше скорость. angle_limit из Betaflight (по умолчанию 60°).",
   "set.level.horizonStrength": "Сила режима Horizon",
-  "set.level.horizonStrength.help": "Насколько твёрдо режим Horizon выравнивает дрон у центра стика: больше — выравнивает сильнее. Сила выравнивания Horizon из Betaflight (по умолчанию 75)."
+  "set.level.horizonStrength.help": "Насколько твёрдо режим Horizon выравнивает дрон у центра стика: больше — выравнивает сильнее. Сила выравнивания Horizon из Betaflight (по умолчанию 75).",
+  "stick.pair.throttle.yaw": "газ (остаётся) и поворот",
+  "stick.pair.climb.yaw": "вверх / вниз и поворот",
+  "stick.pair.pitch.roll": "вперёд, назад, влево и вправо",
+  "stick.pair.pitch.yaw": "вперёд, назад и поворот",
+  "stick.pair.throttle.roll": "газ (остаётся), влево и вправо",
+  "stick.pair.climb.roll": "вверх / вниз, влево и вправо",
+  "stick.line": "Левый стик: {l}. Правый стик: {r}.",
+  "stick.where": "Меняется в: Настройки, Управление, Режим стиков."
 }

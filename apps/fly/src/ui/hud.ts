@@ -8,6 +8,8 @@ import type { FlightSession } from '../session';
 import type { ArmBlock } from '@gsfpv/input';
 import type { ArmView } from '../controls';
 import { radioArt, knobsFrom, sideOf, tickIcon } from './radio-art';
+import { throttleDownText } from './stick-words';
+import { DEFAULT_STICK_MODE } from '@gsfpv/input';
 import type { ArtTarget } from './radio-art';
 import { watchTopRow } from './top-row';
 import { messages, tell } from './messages';
@@ -195,7 +197,7 @@ function gateText(block: Exclude<ArmBlock, null>, v: ArmView | undefined, centre
         if (block === 'center') return t('arm.blocked.centerKey');
     } else if (src === 'touch') {
         if (block === 'switch') return t('arm.blocked.switchTouch', { btn: t('arm.button') });
-        if (block === 'throttle') return t('arm.blocked.throttleTouch', { btn: t('arm.button') });
+        if (block === 'throttle') return throttleDownText(t, v?.mode ?? DEFAULT_STICK_MODE, t('arm.button'));
     } else if (src === 'hid' || src === 'gamepad') {
         if (block === 'switch' && v?.armKind === 'key') return t('arm.row.key');
     } else if (block === 'throttle') {
