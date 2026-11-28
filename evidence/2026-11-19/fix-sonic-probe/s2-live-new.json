@@ -1,0 +1,166 @@
+{
+ "what": "r11 Wroclaw 70b50d42 as the live check sonic-course-wroclaw runs it: the craft at the press of Backslash",
+ "spreads": {
+  "live": {
+   "n": 3,
+   "velXMin": 0.36,
+   "velXMax": 0.39,
+   "velXSpread": 0.03
+  }
+ },
+ "rows": [
+  {
+   "run": "live-1",
+   "site": "https://gsfpv.flyreelstudio.eu",
+   "git": "2091d5c0",
+   "release": "8e65a181",
+   "velAtPress": [
+    0.39,
+    0.05,
+    -7.04
+   ],
+   "attAtPress": {
+    "headingDeg": 3.01,
+    "rollDeg": 0.06,
+    "yawRateDps": -0.03,
+    "sideMps": 0.02
+   },
+   "aimAtPress": 3.0172673179530287,
+   "turn": {
+    "stop": "on target",
+    "targetDeg": 3.15,
+    "aimMinusTargetDeg": -0.14,
+    "turnedS": 4.095
+   },
+   "preflight": {
+    "ok": true,
+    "hoverTicks": 33,
+    "hoverOk": true,
+    "wTicks": 1500,
+    "atSpeedTicks": 0,
+    "atSpeedOk": true,
+    "hoverAtt": {
+     "headingDeg": 3.03,
+     "rollDeg": 0,
+     "yawRateDps": 2.03,
+     "sideMps": 0
+    },
+    "hoverAimDeg": 3.0172673179530287
+   },
+   "freeAtPress": 40,
+   "speedBefore": 7.06,
+   "speedAtFirstCue": 7.26,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  },
+  {
+   "run": "live-2",
+   "site": "https://gsfpv.flyreelstudio.eu",
+   "git": "2091d5c0",
+   "release": "8e65a181",
+   "velAtPress": [
+    0.37,
+    0.1,
+    -6.92
+   ],
+   "attAtPress": {
+    "headingDeg": 2.98,
+    "rollDeg": 0.02,
+    "yawRateDps": -0.01,
+    "sideMps": 0.01
+   },
+   "aimAtPress": 2.9779889018672434,
+   "turn": {
+    "stop": "on target",
+    "targetDeg": 3.15,
+    "aimMinusTargetDeg": -0.18,
+    "turnedS": 4.301
+   },
+   "preflight": {
+    "ok": true,
+    "hoverTicks": 0,
+    "hoverOk": true,
+    "wTicks": 1500,
+    "atSpeedTicks": 0,
+    "atSpeedOk": true,
+    "hoverAtt": {
+     "headingDeg": 2.96,
+     "rollDeg": -0.03,
+     "yawRateDps": 2.71,
+     "sideMps": 0
+    },
+    "hoverAimDeg": 2.9779889018672434
+   },
+   "freeAtPress": 40,
+   "speedBefore": 6.93,
+   "speedAtFirstCue": 8.18,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  },
+  {
+   "run": "live-3",
+   "site": "https://gsfpv.flyreelstudio.eu",
+   "git": "2091d5c0",
+   "release": "8e65a181",
+   "velAtPress": [
+    0.36,
+    0.06,
+    -6.92
+   ],
+   "attAtPress": {
+    "headingDeg": 2.87,
+    "rollDeg": 0.05,
+    "yawRateDps": -0.02,
+    "sideMps": 0.01
+   },
+   "aimAtPress": 2.870396919102102,
+   "turn": {
+    "stop": "on target",
+    "targetDeg": 3.15,
+    "aimMinusTargetDeg": -0.28,
+    "turnedS": 4.132
+   },
+   "preflight": {
+    "ok": true,
+    "hoverTicks": 0,
+    "hoverOk": true,
+    "wTicks": 1500,
+    "atSpeedTicks": 0,
+    "atSpeedOk": true,
+    "hoverAtt": {
+     "headingDeg": 2.78,
+     "rollDeg": -0.01,
+     "yawRateDps": 0.17,
+     "sideMps": 0
+    },
+    "hoverAimDeg": 2.870396919102102
+   },
+   "freeAtPress": 40,
+   "speedBefore": 6.93,
+   "speedAtFirstCue": 6.66,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  }
+ ]
+}
