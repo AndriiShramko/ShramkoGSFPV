@@ -323,6 +323,10 @@ pnpm --filter @gsfpv/fly dev        # http://localhost:5190/fly/?scene=39e63ce9
 
 Full steps, update and removal: [`AGENT_SETUP.md`](AGENT_SETUP.md).
 
+## Related projects
+
+- [Shramko Goggles Link](https://github.com/AndriiShramko/shramko-goggles-link) — a free, open-source tool that mirrors your PC screen, this simulator included, into DJI Goggles 3 over USB, with head tracking. Fly ShramkoGSFPV in the goggles.
+
 ## Contributing
 
 Most useful now: real-radio test reports (EdgeTX version, radio model, RF on/off), measurements on other GPUs and high-refresh displays, and flight-model review from pilots. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`SECURITY.md`](SECURITY.md).
