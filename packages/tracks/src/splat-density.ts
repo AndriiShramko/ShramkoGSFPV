@@ -7,8 +7,8 @@
 //
 // The same splats give the same map in every browser and in Node: every step is + - x / and Math.floor/round on the splats in
 // their stored order; each splat's opacity is quantized to OPACITY_STEPS integer steps before it is summed (the sums are
-// whole numbers, exact in a double), and the logistic of a logit opacity uses expDet below, not Math.exp (whose last bit is
-// the engine's own). Pure: no DOM, no clock, no Math.random. This is the generator's own count: gen-quality's judge
+// whole numbers, exact in a double), and the logistic of a logit opacity uses expDet below, not the engine's exp (its last bit
+// is the engine's own; scripts/check-architecture.mjs forbids it in the generator). Pure: no DOM, no clock, no Math.random. This is the generator's own count: gen-quality's judge
 // (tools/bench/src/splat-rank.ts) counts the same thing on its own and neither imports the other.
 
 /** the version of the map's rule; a course link laid with the map names it (request.ts '.m<version>'). 2: the grid covers the

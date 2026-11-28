@@ -119,7 +119,24 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
        medium compact / wide 14 gates in 35.63 / 20.54 s (run 2: 3 gates in 118.24 s, 8 in 94.01 s), good poorShare 0; Add
        here medium wide poorShare 0.09: 2 of its 14 new gates on mass 0 (laid by the ladder's last step, no map, after the
        map steps found no join); 5 Add here refusals (no-join). Before/after table under Measurements.
-- [ ] S4 acceptance by mouse (1536x730 @1.25) on eb5f51dc, live negative control, gates, dist removed
+- [x] S4 acceptance by mouse (1536x730 @1.25) on eb5f51dc, live negative control, gates, dist removed
+  - [x] 5a274230 probe tools/bench/scripts/w1-forbid-accept.mjs; ONE release build of 5a274230 (dist/walls from train3)
+  - [x] 8739b07f the drone held by the probe's step hook at eb5f51dc's core (-429.9, -20, 217.7; the dark empty field 484 m
+    from the camera, judge rank 0, the generator's map 0), the pointer lock by a click, Escape, Shift+G, Here, Build by the
+    mouse; then Whole scan from the pause menu; then Share and a fresh context: local PASS 3/3
+    (evidence/2026-11-19/w1-forbid/s4-accept.json: Here 14 gates, 0 off either map, gate 1 11.6 m from the drone and 9.9 m
+    from the nearest allowed map cell; Whole scan 14 gates, 0 off, min rank 0.28; link 'g2.56cleh.mw.-430.-20.218.m2', the
+    same 14 gates, the map 2:dee595df read in both contexts). LIVE: FAIL 3/3 (s4-accept-live.json: Here 4 of 14 gates on
+    rank-0 tiles, Whole scan 4 of 8, link without a map marker). Both runs ?render=off; Share's POST /api/share aborted.
+  - [x] FINDING before 8739b07f: a first spot 107 m west of the camera (-115.9, 22, -22.7) passed on the head but did NOT
+    separate: live kept every gate on dense tiles there too (the probe failed live only on the map hook). A Node sweep
+    (U:/Temp/gsfpv-train4/w1-forbid/zz-s4-sweep.ts, 57 field spots x 3 seeds, old rule vs map) chose the core: old rule
+    2-5 poor gates for seeds 1-5, map 0. At y 8 there the anchor moved 88 m: the pilot's-level rule skipped the dense
+    tiles whose ground is 16-18 m (the probe held the drone under the terrain's level); at 22 m it moved 30.5 m.
+  - [x] (this commit) gates.py --only typecheck,vitest,architecture,i18n,b18,leaks: typecheck, vitest (144 s, a6-reference
+    included), i18n, b18, leaks PASS; architecture FAILED on a comment of splat-density.ts (the words 'Math.exp (' in prose
+    match the generator's Math rule; the code uses expDet): comment reworded, architecture alone again: PASS. dist removed
+    (server stopped); tree clean after this commit
 
 ## Design notes (S1)
 
@@ -207,34 +224,58 @@ medium wide 12 m with the map, 12-20 m on four courses without it.
 
 ## What the owner does
 
-(S4)
+1. Open scan eb5f51dc (the wide open place) and fly away from the start into the dark, thinly scanned field (or stand
+   anywhere at the edge of a scan).
+2. Key Escape (the pause), key Shift+G: the dialog 'Generate a course' with Here (pressed) and Whole scan. Click Build the
+   course. The first time on a scan the progress box shows 'reading where the scan holds the most detail' for a few
+   seconds (4-16 s measured on eb5f51dc), then the course is laid.
+3. He sees: the gates stand on the nearest well scanned ground next to the drone (on eb5f51dc's core 10-12 m away), none in
+   the dark field. With Whole scan: no gate in a thin part anywhere.
+4. Pause menu, Share: the copied link ends in '.m2'; opened in another browser it reads the scan the same way and lays the
+   same gates. Old links (made before this) lay exactly the course they always laid.
 
 ## Claims
 
-(S4)
+1. No gate on a thin fringe at any level, spread or seed, an anchor on the fringe moves to the nearest allowed tile, a
+   course without a map lays today's course apart from the roughness rule: `npx vitest run packages/tracks/test/forbid.test.ts`
+   (each rule's negative control NEG OK, as noted in Status; passes in the gates of this commit).
+2. An old link lays gate for gate what it laid on the base: `npx vitest run packages/tracks/test/forbid-old.test.ts`
+   (hashes captured on 16567592; passes in the gates of this commit).
+3. The page's map is the same in every browser and equals Node's: `node tools/bench/scripts/w1-forbid-map.mjs <base>/en out.json
+   eb5f51dc=2:dee595df 887f27aa=2:6895c81e` on a release build: PASS 5/5 (747e9229, evidence s2-map-probe.json).
+4. From eb5f51dc's dark field by the mouse, Here and Whole scan lay no gate on a tile either map forbids and the link lays
+   the same course: `node tools/bench/scripts/w1-forbid-accept.mjs <base>/en out.json <forbid-v2 map> <judge map>`: local
+   PASS 3/3, live FAIL 3/3 (8739b07f, evidence s4-accept.json, s4-accept-live.json).
+5. On the full set no gate stands on a poor tile outside 7a475d38, no refusal or hang outside Add here, no mean rank under
+   the ledger: `npx tsx tools/bench/src/gen-quality.ts --set full` (run 2, 7a691131: exit 1, 72 breaks, named under For the
+   lead; ledger line committed in d3fbf2b5).
+6. The flight is unchanged: tools/bench/test/a6-reference.test.ts keeps its hash (in the vitest gate of this commit).
 
 ## Not verified
 
-(S4)
+- No person, phone or real controller took part; every step is a headless Chrome probe.
+- No picture from above: the one drawn run of S4 (GPU lock) was spent on the first spot (107 m west, later dropped as not
+  separating), and its picture showed the pause menu (the probe pressed Escape after Build had already left the pause;
+  fixed in 8739b07f). The rule of one drawn run a stage was kept, so the acceptance at the core ran with ?render=off. What
+  the picture should show is in s4-accept.json numerically (every gate's place and both maps' values). Take it with
+  `RENDER=on SHOT=<png>` inside the GPU lock.
+- gen-quality --set full exit 0 was not reached (For the lead); the reserve rule of shareStepAt was measured on 7a475d38
+  good + Add here only, not by a third full run.
+- The live check of the site after deploy (the probe against the deployed site) is left to the lead.
 
 ## For the lead
 
-- (S3, thresholds not met, kept) gen-quality --set full run 2 (7a691131) exit 1, 72 breaks: (1) gate1ToUsableM 8 at the
-  poor anchor: 70b50d42 beginner/medium 13.2-14.2 m (the nearest allowed tile at the pilot's level is 12.4 m from the
-  anchor, the judge's usable spot 2-3 m: the map's allowed line, mass >= the median, lies further in than the judge's poor
-  line, rank 0.2), eb5f51dc pro 21.46 m and 7a475d38 pro 16.97 m (gate 1 of the walk: other levels pass). (2) Add here
-  refusals 19 (70b50d42 6, 887f27aa 6, 7a475d38 5, 39e63ce9 2) + seconds 1: w1-dialog's no-join (item a), each after the
-  120 s deadline. (3) gate1ToAnchorM 42 at usable anchors (spawn 19, good 15, add 8; 36 at the base 5ad0ff45): the walk's
-  gate 1, not the anchor. (4) poorShare: 7a475d38 Add here medium wide 0.09, 2 new gates laid by the ladder's 'no map'
-  step after the map steps found no join (the brief's never-a-refusal path).
-- (S3 finding, w1-dialog's part) Add here where no straight free leg links the shown course to the new part (887f27aa's
-  good anchor, another space 46.7 m from the spawn) lays nothing ('no-join') and only after the whole ladder has run to the
-  120 s deadline: a two-minute wait that ends in a refusal. A cheap pre-test in planCourse (no kept gate sees the new zone
-  through a free leg -> no-join at once, or Add here falls back to a course of its own there) is w1-dialog's decision.
-- (S2 note) apps/rooms/protocol.py COURSE_RE allows 64 characters: a room's course id with the anchor and '.m1' is about 40,
-  but an Add here link with parts can pass 64 (w1-dialog's form; not this lane's change).
-
-(S4)
+- Pilot: Here / Whole scan lay no gate where the scan is thin; asked from a thin place, the course moves to the nearest well scanned tile at the pilot's level (eb5f51dc core: gate 1 11.6 m from the drone; live puts 4 of 14 gates on rank-0 tiles there).
+- Set (gen-quality --set full, before 5ad0ff45 -> after 7a691131): mean rank 70b50d42 0.95->0.94, 39e63ce9 0.60->0.70, eb5f51dc 0.99->0.99, 887f27aa 0.94->0.93, 2f1ddf5f 0.91->0.92, 7a475d38 0.76->0.83; poor share 39e63ce9 0.12->0, 7a475d38 0.03->0.01; refusals and hangs outside Add here 0 -> 0.
+- Exit 0 NOT met (72 breaks, thresholds kept): gate1ToUsableM 8 (70b50d42 poor 13.2-14.2 m: the map's allowed line, the median, lies further in than the judge's rank 0.2; eb5f51dc pro 21.46 m, 7a475d38 pro 16.97 m: gate 1 of the walk); gate1ToAnchorM 42 (36 on the base: the walk's gate 1); poorShare 7a475d38 good medium wide 0.13 (before the reserve fix d3fbf2b5; 0 after it on that case) and Add here 0.09 (the ladder's 'no map' step).
+- Add here refusals 19 (70b50d42 6, 887f27aa 6, 7a475d38 5, 39e63ce9 2), each after the 120 s ladder: w1-dialog's no-join (no straight free splice leg); a pre-test in planCourse is w1-dialog's decision.
+- Constant: FORBID_SHARE 1 (plan.ts): a tile is allowed at >= 1 x the scan's median mass; at 1 no judge-poor tile is allowed on any of six scans, at 0.75 eb5f51dc allows 0.18 of its poor tiles (s3-calibrate-map3.json). Ladder 1, 0.5, 0.25, 0 ('no map'), never a refusal; FORBID_RESERVE keeps a quarter of the deadline for 'no map'.
+- Map on the page: apps/fly/src/course/density*.ts read the scan's content file at the fixed LOD level densityLevel(lod-meta) in a worker, once a scene, started when the dialog opens (progress step 'density', 4-20 s; limit 120 s); a scan whose splats cannot be read lays without a map (no roughness filter) and links '.n'.
+- Links: new '.m2' (opener waits for the map) or '.n'; an old link (no marker) keeps the roughness path gate for gate (forbid-old.test.ts); a '.m1' link parses to null (never shipped).
+- Live check to add after deploy: w1-forbid-accept.mjs against the site (must PASS 3/3) and w1-forbid-map.mjs on eb5f51dc + 887f27aa.
+- Files outside packages/tracks and the course feature: apps/fly/src/rooms/race-page.ts, apps/fly/src/app/builtin/course.ts, the four course locale files (one key), tools/bench gen-quality (src, set.json, thresholds.json, job-runner.ts, tests), docs/gen-quality.md; deploy: page only (no API, rooms, nginx or sound change).
+- apps/rooms/protocol.py COURSE_RE allows 64 characters; an Add here link with parts and '.m2' can pass it (w1-dialog's form).
+- Not verified: no picture from above (Not verified), no person or real controller, no third full run after d3fbf2b5.
 
 ## Cost notes
 
@@ -253,3 +294,4 @@ medium wide 12 m with the map, 12-20 m on four courses without it.
   alone before the full set: it showed the share ladder's 120 s refusal that the quick set does not reach.
 - S3 (run 4): the slow 70b50d42 poor anchor took a scratch planCourse sweep per share (minutes each); the cause (a roof
   tile) showed only when the tile heights were printed: print the moved anchor's tile (ground, roof) first next time.
+- S4: the most replies went into the drone's spot: the first (107 m west) passed on both live and head, so the drawn run was spent on a spot that proved nothing. Next time: sweep the old rule against the new in Node (zz-s4-sweep.ts, seconds a spot) BEFORE the build and the drawn run, and check the picture's pause state in a render=off run first.
