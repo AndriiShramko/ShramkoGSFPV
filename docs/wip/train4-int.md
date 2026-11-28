@@ -638,6 +638,31 @@ Car 7 (since origin/main 6d57d2c4; car 6's head 94727c6c is in it)
   331): the row of Cancel and the main button is half under the dialog's lower edge until a scroll or Tab (a scroll
   container brings the focused button into view). w1-dialog's own layout, not a seam: for the lead, not repaired here.
 
+Car 8
+
+- The input path (w6-mode3's stick mapping, then w6-latency's control delay): a standard game controller found with
+  Mode 2 drawings and flown in Mode 3 (controls.ts profileInMode, then mapFrame, then FlightSession.input and
+  SimClock.delayMs): the right stick's left/right reaches the model as yaw exactly controlMs late (430 ms for a push
+  at 400 ms with 30 ms; 400 with 0); the same frames in Mode 2 are roll (the control). A radio (WebHID, a USB joystick,
+  a known controller; accept-fly's simulated radio is a fake WebHID radio, devices/fakehid.ts) is never remapped by
+  the stick mode: its channel 1 stays roll in Mode 3 and only the delay applies. The radio wizard's check screen and
+  its Fly / Export (profileToSave) were repaired by the w6-mode3 review (ed7a7f3a, its own test).
+- The pilot's view (the delayed camera pose) against the sound mode: the sound bridge's samples come from the
+  runner's tick hook (sonic/bridge.ts, chained after the session's pose ring), so under a video delay of 120 ms every
+  sample is the real craft of its tick; in a yaw turn the view shows the craft of 120 ms before (within 3 degrees)
+  and differs from the sound's craft by more than 10 degrees.
+- The cinema camera (cameraOverride, used by the crash card, respawn, course, video export and the sound replay host)
+  owns the camera: under it the delayed view draws nothing; after it the delayed view draws every frame again.
+- The recording and the replay: the model records what it applied (the delayed sticks), so a replay plays tick for
+  tick as flown and the replay's view and OSD are the replay model's, never delayed again (w6-latency's
+  fly-latency-replay.test.ts, unchanged by the merge).
+- The course's gates: the lap timer is fed the real model (course.ts run.fromSim(ctx.session.runner.sim)); no file
+  of apps/fly/src outside session/ reads the delayed view (delayedPose, delayedOsd, lastDrawn).
+- Tests: tools/bench/test/int4-car8-seams.test.ts (5 tests), NEG OK against origin/main 737cbf3e's session/index.ts,
+  simclock.ts and packages/input/src/index.ts. No product change was needed.
+- The settings rows: w6-mode3 changes input.stickMode (four modes); w6-latency adds camera.fpvLink,
+  camera.linkVideoMs, camera.linkControlMs; no row in both; 91 settings, levels 12 / 38 / 82 (S1).
+
 ## Deploy order
 
 Car 1 (from the merged lanes' 'For the lead' and `git diff origin/main HEAD -- apps/api deploy packages/sonic-fpv`)
