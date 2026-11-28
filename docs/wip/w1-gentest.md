@@ -23,7 +23,15 @@ Branch w1-gentest from origin/main ddc1a19e (the work copy's old branch n-route 
         `eb5f51dc gate1ToAnchorM` 12 of 12 (488.8-491.5 m), poorShare 8, Tunis gate1 12; head 2 / 4 in the same run.
   - [x] controls: `--versions control:poor-tiles,control:wall-leg` exit 1: poorShare 12 + 12, legsInWallsPath
         18 + 15 (so the path-leg count does fire: its 0 on head is a real 0).
-  - [ ] point 7 proof, `--eye`, `--set full`.
+  - [x] 3562208b point 7: the runner gives the child's start its own deadline (max(hangMs, 300 s)) and reports a child
+        lost before any job. Control: `gen4-place-audit --scenes 9baef54b --seeds 1 --levels pro --hang-ms 800` ->
+        exit 1, PLANS 2 HANGS 2. The real audit of 9baef54b (default 150 s): 18 plans, 0 hangs, 0 failed, slowest
+        14.0 s: the 40-minute hang lane n-route saw does not come back at head.
+  - [x] 0df45b39 `--eye`: `--set quick --report-only --no-ledger --out <quick2> --eye --eye-port 7621` built dist,
+        took the GPU lock, EYE PASS: eb5f51dc 14 gates, the start gate 2 m away, gates in the courtyard in front of
+        the drone; Tunis 13 gates, 'the start gate is 12 m away', gate 1 small behind the eagle statue and the
+        tables (the same 12 m the gate1ToAnchorM break names).
+  - [ ] `--set full` once.
       `packages/sonic-fpv` shows as modified (the copy's old submodule checkout, not this lane's change): never
       stage it; S3 gates may need `git submodule update --init`.
 - [ ] S3 docs/gen-quality.md + agent-map line, gates, dist removed, clean tree
