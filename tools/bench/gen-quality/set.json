@@ -1,11 +1,12 @@
 {
- "what": "gen-quality sets. 'scans' holds per scan the spawn (session findSpawn: placeStart of the author's camera, craft pavo20pro-3s) and the two flown anchors, found once by gen-quality from the splat ranks (pickAnchors) and then fixed: a scan without them gets them on its first run and the file is rewritten; commit it.",
+ "what": "gen-quality sets. 'scans' holds per scan the spawn (session findSpawn: placeStart of the author's camera, craft pavo20pro-3s) and the two flown anchors (flown.add: the dialog's Add here at the good anchor over the spawn's course, lane w1-forbid), found once by gen-quality from the splat ranks (pickAnchors) and then fixed: a scan without them gets them on its first run and the file is rewritten; commit it.",
  "sets": {
   "quick": {
    "scans": ["eb5f51dc", "887f27aa"],
    "spawnSeeds": [1],
    "flown": {
-    "good": [1]
+    "good": [1],
+    "add": [1]
    },
    "rotate": false
   },
@@ -14,7 +15,8 @@
    "spawnSeeds": [1, 2, 3],
    "flown": {
     "good": [1],
-    "poor": [1]
+    "poor": [1],
+    "add": [1]
    },
    "rotate": true
   }

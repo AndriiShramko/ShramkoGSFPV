@@ -39,11 +39,19 @@ describe('judgeCourse', () => {
     it('gate 1 far from an unusable (poor) anchor is not a gate1 break', () => {
         expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.05, gate1ToAnchorM: 80, minRank: 0.3 }), TH)).toEqual([]);
     });
-    it('poor tiles: spawn and good anchors allow none; the poor anchor needs every gate better than its own tile', () => {
+    it('poor tiles: no anchor allows any (lane w1-forbid: the poor anchor and Add here too); the poor anchor needs every gate better than its own tile', () => {
         expect(judgeCourse(course({ poorShare: 0.1 }), TH).map((b) => b.number)).toEqual(['poorShare']);
         expect(judgeCourse(course({ anchor: 'good', poorShare: 0.1 }), TH).map((b) => b.number)).toEqual(['poorShare']);
-        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, poorShare: 0.5, minRank: 0.12, gate1ToAnchorM: 50 }), TH)).toEqual([]);
-        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, poorShare: 0.5, minRank: 0.05, gate1ToAnchorM: 50 }), TH).map((b) => b.number)).toEqual(['minRankAtPoorAnchor']);
+        expect(judgeCourse(course({ anchor: 'add', poorShare: 0.1 }), TH).map((b) => b.number)).toEqual(['poorShare']);
+        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, poorShare: 0, minRank: 0.3, gate1ToAnchorM: 50 }), TH)).toEqual([]);
+        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, poorShare: 0.5, minRank: 0.12, gate1ToAnchorM: 50 }), TH).map((b) => b.number)).toEqual(['poorShare']);
+        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, poorShare: 0.5, minRank: 0.05, gate1ToAnchorM: 50 }), TH).map((b) => b.number)).toEqual(['poorShare', 'minRankAtPoorAnchor']);
+    });
+    it('lane w1-forbid: asked on a poor tile, gate 1 within 10 m of the nearest usable tile, else gate1ToUsableM breaks', () => {
+        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, minRank: 0.3, gate1ToAnchorM: 14, gate1ToUsableM: 4 }), TH)).toEqual([]);
+        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, minRank: 0.3, gate1ToAnchorM: 40, gate1ToUsableM: 31 }), TH).map((b) => b.number)).toEqual(['gate1ToUsableM']);
+        // a usable anchor is judged by gate1ToAnchorM alone
+        expect(judgeCourse(course({ gate1ToAnchorM: 3, gate1ToUsableM: 31 }), TH)).toEqual([]);
     });
     it('walls, path legs, seconds, refusal and hang each break', () => {
         expect(judgeCourse(course({ gatesInWalls: 1, legsInWallsPath: 2, seconds: 121 }), TH).map((b) => b.number).sort()).toEqual(['gatesInWalls', 'legsInWallsPath', 'seconds']);
@@ -66,6 +74,12 @@ describe('scan numbers and the ledger', () => {
         expect(n.spawnStartSpreadM).toBe(5);
         expect(n.refusals).toBe(1);
         expect(n.breaks).toBe(2);
+    });
+    it('lane w1-forbid: the Add here case and the poor anchor\'s distance to the nearest usable tile have their medians', () => {
+        const m = scanNumbers([...cs, course({ anchor: 'add', gate1ToAnchorM: 6 }), course({ anchor: 'poor', anchorRank: 0.1, gate1ToAnchorM: 20, gate1ToUsableM: 4 })], 0);
+        expect(m.medGate1ToAddM).toBe(6);
+        expect(m.medGate1ToUsableAtPoorM).toBe(4);
+        expect(n.medGate1ToAddM).toBeNull();
     });
     const last: RunLine = { kind: 'run', date: '2026-11-27', commit: 'aaaa', set: 'quick', scan: 'eb5f51dc', version: 'head', numbers: { ...n, meanRank: 0.5, refusals: 0, hangs: 0 }, verdict: 'fail' };
     it('compares number by number with the last line of the same scan, set and version', () => {

@@ -9,6 +9,8 @@
 //   npx tsx src/gen-quality.ts --set quick|full [--versions head,ref:<sha>,old,dir:<path>] [--scans a,b] [--out DIR]
 //       [--temp DIR] [--no-ledger] [--hang-ms 150000] [--date YYYY-MM-DD] [--report-only] [--eye [--eye-port 7620]]
 //   npx tsx src/gen-quality.ts --note "<scan> <text>"          (appends a finding to the ledger)
+//   npx tsx src/gen-quality.ts --set full --calibrate        (lane w1-forbid: the generator's mass map against the judge's
+//       ranks per forbid share, <out>/calibrate.json; no planning)
 //   (internal) --child <jobs file>
 import { execFileSync, spawn as spawnServer, spawnSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -19,12 +21,12 @@ import { openVoxelCollision, placeStart, sphereOverlaps } from '@gsfpv/collision
 import type { VoxelCollision, VoxelMetadata } from '@gsfpv/collision';
 import { compileParams } from '@gsfpv/sim-core';
 // the head generator and the page's path: what the page lays and shows (the judge below never reads them)
-import { coursePath, densityFromJson, planCourse } from '@gsfpv/tracks';
+import { coursePath, densityFromJson, massAt as genMassAt, planCourse } from '@gsfpv/tracks';
 import type { CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
 import { loadScene, sceneSettings } from './scenes';
 import { REPO } from './evidence';
 import { decidingVersions, tempDirOf, judgeCourse, compareRun, findingOf, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from './gen-quality-core';
-import type { AnchorKind, Break, CourseNumbers, RunLine, Thresholds } from './gen-quality-core';
+import type { AnchorKind, Break, CourseNumbers, RankedTile, RunLine, Thresholds } from './gen-quality-core';
 import { densityMap, massAt, rankAt, rankedTiles, scannedSorted } from './splat-rank';
 import { forbidMap, forbidMapFile } from './forbid-map';
 import type { ForbidMap } from './forbid-map';
@@ -193,14 +195,23 @@ async function child(jobsFile: string): Promise<void> {
     for (const j of J.jobs) {
         if (done.has(j.key)) continue;
         console.log(`BEGIN ${j.key}`);
+        let track: TrackFile | null = null, note = '';
+        let fresh: number[] | undefined;
+        // the page's request (apps/fly/src/course/course.ts generate): the session spawn, the anchor in whole metres
+        const ask = (at: readonly number[], keep: TrackFile | null, deadline: { at: number; now: () => number }) => plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor: at.map((v) => Math.round(v) + 0), ...(density ? { forbid: 'mass' } : {}) }, elements: true, ...(density ? { density } : {}), ...(keep ? { keep } : {}) }, { deadline });
+        // lane w1-forbid, Add here: the course laid Here at the spawn first (not timed: the pilot laid it before), then Add here
+        let kept: TrackFile | null = null;
+        if (j.anchor === 'add' && J.version.flow === 'plan') {
+            const b = ask(J.spawn, null, { at: performance.now() + PAGE_DEADLINE_MS, now: () => performance.now() });
+            kept = b.ok ? (b.track as TrackFile) : null;
+        }
         const t0 = performance.now();
         const deadline = { at: t0 + PAGE_DEADLINE_MS, now: () => performance.now() };
-        let track: TrackFile | null = null, note = '';
-        if (J.version.flow === 'plan') {
-            // the page's request (apps/fly/src/course/course.ts generate): the session spawn, the anchor in whole metres
-            const anchor = j.at.map((v) => Math.round(v) + 0);
-            const r = plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor, ...(density ? { forbid: 'mass' } : {}) }, elements: true, ...(density ? { density } : {}) }, { deadline });
-            if (r.ok) { track = r.track as TrackFile; note = r.shrunk ? 'shrunk' : ''; } else note = `no-room fit ${String(r.fitSize)}`;
+        if (J.version.flow === 'plan' && j.anchor === 'add' && !kept) note = 'no base course at the spawn';
+        else if (J.version.flow === 'plan') {
+            const r = ask(j.at, kept, deadline);
+            if (r.ok) { track = r.track as TrackFile; note = r.shrunk ? 'shrunk' : ''; } else note = `${(r as { reason?: string }).reason ?? 'no-room'} fit ${String(r.fitSize)}`;
+            if (track && kept) { const old = new Set(kept.gates.map((g) => JSON.stringify(g.pos))); fresh = track.gates.flatMap((g, i) => (old.has(JSON.stringify(g.pos)) ? [] : [i])); }
         } else {
             // the old worker's else branch (git show efd17add:apps/fly/src/course/worker.ts, lines 74-90); it grows from the
             // place it is given, so the anchor is its spawn
@@ -219,14 +230,14 @@ async function child(jobsFile: string): Promise<void> {
         const closed = !!track && (track.laps ?? 1) > 1;
         const st = straightHits(w.walls, gates, closed);
         const legsPath = track ? pathHits(w.walls, track) : 0;
-        appendFileSync(J.rows, JSON.stringify({ key: j.key, ok: !!track, note, seconds, gates, gatesIn: st.gatesIn, legsStraight: st.legsIn, legsPath }) + '\n');
+        appendFileSync(J.rows, JSON.stringify({ key: j.key, ok: !!track, note, seconds, gates, gatesIn: st.gatesIn, legsStraight: st.legsIn, legsPath, ...(fresh ? { fresh } : {}) }) + '\n');
         console.log(`DONE ${j.key} ${gates.length} gates ${seconds} s ${note}`);
     }
 }
 
 // ------------------------------------------------------------------------------------------------------------ parent
 
-interface SetDef { scans: string[]; spawnSeeds: number[]; flown: Partial<Record<'good' | 'poor', number[]>>; rotate: boolean }
+interface SetDef { scans: string[]; spawnSeeds: number[]; flown: Partial<Record<'good' | 'poor' | 'add', number[]>>; rotate: boolean }
 interface AnchorRec { pos: V3; rank: number; distM?: number }
 interface ScanRec { spawn: AnchorRec; good: AnchorRec | null; poor: AnchorRec | null; found: string }
 interface SetFile { what: string; sets: Record<string, SetDef>; names: Record<string, string>; scans: Record<string, ScanRec> }
@@ -285,7 +296,7 @@ async function parent(): Promise<void> {
     const craftR = compileParams(preset).boundRadius; // the page's default drone (apps/fly/src/presets.ts DEFAULT_PRESET)
 
     // the scans, their judge maps and their fixed anchors (found once, then read from set.json)
-    const scans: { id: string; w: Walls; d: Density; sorted: number[]; rec: ScanRec; map: ForbidMap | null }[] = [];
+    const scans: { id: string; w: Walls; d: Density; sorted: number[]; rec: ScanRec; map: ForbidMap | null; usable: RankedTile[] }[] = [];
     // lane w1-forbid: the generator's own map of every scan (not the judge's), unless --no-map (the path of a page without it)
     const noMap = process.argv.includes('--no-map');
     let setChanged = false;
@@ -308,9 +319,10 @@ async function parent(): Promise<void> {
         }
         const map = noMap ? null : await forbidMap(id, cache);
         if (map) console.log(`${id}: the generator's mass map ${map.hash}, ${map.density.splats} splats${map.level !== null ? ` (LOD ${map.level})` : ''}, ${map.density.nx} x ${map.density.nz} cells`);
-        scans.push({ id, w, d, sorted, rec, map });
+        scans.push({ id, w, d, sorted, rec, map, usable: rankedTiles(d, sorted).filter((t) => t.rank >= th.poorRank.value) });
         console.log(`${id} ${setFile.names[id] ?? (id === rotated ? 'rotating scan of the week' : '')}: ${d.splats} splats${d.level !== null ? ` (LOD ${d.level})` : ''}, tile ${r2(d.tileM)} m, frame ${d.frame.used} vs ${d.frame.other}; spawn rank ${rec.spawn.rank}, good ${rec.good ? `${rec.good.rank} at ${rec.good.distM} m` : 'none'}, poor ${rec.poor ? `${rec.poor.rank} at ${rec.poor.distM} m` : 'none'}`);
     }
+    if (process.argv.includes('--calibrate')) { calibrate(scans, th.poorRank.value, outDir); return; }
     // arrays of plain values on one line: the file stays readable by a person
     if (setChanged) writeFileSync(SET_FILE, JSON.stringify(setFile, null, 1).replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, inner: string) => `[${inner.split(/,\s*/).join(', ')}]`) + '\n');
 
@@ -319,6 +331,8 @@ async function parent(): Promise<void> {
     for (const s of scans) for (const v of versions) {
         const anchors: [AnchorKind, V3, number[]][] = [['spawn', s.rec.spawn.pos, set.spawnSeeds]];
         for (const k of ['good', 'poor'] as const) if (set.flown[k] && s.rec[k]) anchors.push([k, s.rec[k]!.pos, set.flown[k]!]);
+        // lane w1-forbid: Add here at the good anchor over the spawn's course (the plan flow only)
+        if (set.flown.add && s.rec.good && v.flow === 'plan') anchors.push(['add', s.rec.good.pos, set.flown.add]);
         const jobs: Job[] = [];
         for (const [anchor, at, seeds] of anchors) {
             if (v.flow === 'old') for (const seed of seeds) jobs.push({ key: `${anchor}-old-old-${seed}`, anchor, at, level: 'old', spread: 'old', seed });
@@ -361,6 +375,10 @@ async function parent(): Promise<void> {
                 const ranks = gs.map((g) => rankAt(s.d, s.sorted, g));
                 const n = gs.length;
                 const anchorRank = r2(rankAt(s.d, s.sorted, j.at));
+                // Add here: its gate 1 is the new gate nearest the anchor (the kept course's gates stand at the spawn)
+                const fresh = (r.fresh as number[] | undefined)?.map((i) => gs[i]!).filter(Boolean) ?? [];
+                const first = j.anchor === 'add' && fresh.length ? fresh.reduce((a, b) => (flat(b, j.at) < flat(a, j.at) ? b : a)) : gs[0];
+                const usable = anchorRank >= th.poorRank.value ? j.at : nearestUsable(s.usable, j.at);
                 const c: CourseNumbers = {
                     scan: s.id, version: v.name, anchor: j.anchor, level: j.level, spread: j.spread, seed: j.seed,
                     status: r.hang ? 'hang' : r.ok ? 'ok' : r.crash ? 'crash' : 'refused', gates: n,
@@ -368,9 +386,10 @@ async function parent(): Promise<void> {
                     goodShare: n ? r2(gs.filter((g) => massAt(s.d, g) >= s.d.median).length / n) : null,
                     poorShare: n ? r2(ranks.filter((k) => k < th.poorRank.value).length / n) : null,
                     minRank: n ? r2(Math.min(...ranks)) : null,
-                    gate1ToAnchorM: n ? r2(flat(gs[0]!, j.at)) : null,
+                    gate1ToAnchorM: first ? r2(flat(first, j.at)) : null,
+                    gate1ToUsableM: first && usable ? r2(flat(first, usable)) : null,
                     gatesInWalls: Number(r.gatesIn ?? 0), legsInWallsPath: Number(r.legsPath ?? 0), legsInWallsStraight: Number(r.legsStraight ?? 0),
-                    seconds: Number(r.seconds ?? 0), anchorRank, gate1: n ? gs[0]! : null
+                    seconds: Number(r.seconds ?? 0), anchorRank, gate1: first ?? null
                 };
                 const b = judgeCourse(c, th);
                 vBreaks.push(...b);
@@ -408,6 +427,35 @@ async function parent(): Promise<void> {
     console.log(`GEN-QUALITY ${setName} ${exit ? 'FAIL' : 'PASS'}: ${deciding.join('+')} breaks ${breaks.length} ${JSON.stringify(byNumber)}; other versions ${JSON.stringify(otherBreaks)}; ${wallMin} min; ${outDir}${process.argv.includes('--no-ledger') ? '' : `; ledger +${ledgerNew.length}`}`);
     process.exitCode = exit;
     if (process.argv.includes('--eye')) await eye(scans.map((s) => s.id), outDir, Number(arg('--eye-port') ?? 7620));
+}
+
+/** the centre of the usable judge tile nearest to p (flat), at p's height; null when the scan has none */
+function nearestUsable(tiles: readonly RankedTile[], p: readonly number[]): V3 | null {
+    let best: RankedTile | null = null, bd = Infinity;
+    for (const t of tiles) { const e = Math.hypot(t.x - p[0]!, t.z - p[2]!); if (e < bd) { bd = e; best = t; } }
+    return best ? [best.x, p[1]!, best.z] : null;
+}
+
+/** lane w1-forbid, --calibrate: FORBID_SHARE (packages/tracks/src/plan.ts) against the judge. Per scan and share: of the
+ *  judge's poor tiles (rank under the poor line) the share the generator's map still ALLOWS (mass at the tile centre at least
+ *  share x its median: gates could stand there), and of the judge's good tiles (rank at least 0.5) the share it FORBIDS
+ *  (room lost). Two independent counts: the judge's map (splat-rank.ts) and the generator's (splat-density.ts). */
+const CAL_SHARES = [0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.75, 1];
+function calibrate(scans: { id: string; d: Density; sorted: number[]; map: ForbidMap | null }[], poorRank: number, outDir: string): void {
+    const rows: { scan: string; share: number; poorAllowed: number; goodForbidden: number; scannedForbidden: number }[] = [];
+    for (const s of scans) {
+        if (!s.map) continue;
+        const g = s.map.density;
+        const tiles = rankedTiles(s.d, s.sorted).map((t) => ({ rank: t.rank, m: genMassAt(g, t.x, t.z) }));
+        const poor = tiles.filter((t) => t.rank < poorRank), good = tiles.filter((t) => t.rank >= 0.5);
+        for (const share of CAL_SHARES) {
+            const min = share * g.median;
+            rows.push({ scan: s.id, share, poorAllowed: r2(poor.filter((t) => t.m >= min).length / Math.max(1, poor.length)), goodForbidden: r2(good.filter((t) => t.m < min).length / Math.max(1, good.length)), scannedForbidden: r2(tiles.filter((t) => t.m < min).length / Math.max(1, tiles.length)) });
+        }
+    }
+    writeFileSync(join(outDir, 'calibrate.json'), JSON.stringify({ what: 'gen-quality --calibrate: per scan and forbid share, poorAllowed = judge-poor tiles the generator map allows, goodForbidden = judge-good tiles (rank >= 0.5) it forbids, scannedForbidden = all judged tiles it forbids', poorRank, rows }, null, 1));
+    for (const share of CAL_SHARES) console.log(`share ${share}: ${rows.filter((r) => r.share === share).map((r) => `${r.scan} poorAllowed ${r.poorAllowed} goodForbidden ${r.goodForbidden} forbidden ${r.scannedForbidden}`).join(' | ')}`);
+    console.log(`CALIBRATE ${join(outDir, 'calibrate.json')}`);
 }
 
 // ------------------------------------------------------------------------------------------------------ the pilot's eye
@@ -464,7 +512,7 @@ const COLORS: Record<string, V3> = { beginner: [40, 220, 60], medium: [250, 220,
 interface Drawn { anchor: AnchorKind; level: string; gates: V3[] }
 function picture(d: Density, sorted: number[], rec: ScanRec, byVersion: Record<string, Drawn[]>, poorRank: number, fileOf: (v: string) => string): void {
     for (const [v, cs] of Object.entries(byVersion)) {
-        const kinds = (['spawn', 'good', 'poor'] as AnchorKind[]).filter((k) => cs.some((c) => c.anchor === k));
+        const kinds = (['spawn', 'good', 'poor', 'add'] as AnchorKind[]).filter((k) => cs.some((c) => c.anchor === k));
         if (!kinds.length) continue;
         const P = 520, scale = P / Math.max(d.nx, d.nz), pw = Math.ceil(d.nx * scale), ph = Math.ceil(d.nz * scale);
         const W = pw * kinds.length + 10 * (kinds.length - 1), H = ph;
@@ -504,7 +552,7 @@ function picture(d: Density, sorted: number[], rec: ScanRec, byVersion: Record<s
             }
             // gate 1 of every course on top: a large dot ringed black
             for (const c of mine) if (c.gates[0]) { const [x, y] = at(c.gates[0]); dot(x0, x, y, 6, [0, 0, 0]); dot(x0, x, y, 4.5, COLORS[c.level] ?? [255, 255, 255]); }
-            const anchor = rec[k]?.pos ?? rec.spawn.pos;
+            const anchor = (k === 'add' ? rec.good : rec[k])?.pos ?? rec.spawn.pos;
             const [ax, ay] = at(anchor); dot(x0, ax, ay, 9, [0, 220, 255], true); dot(x0, ax, ay, 8, [0, 220, 255], true);
             const [sx, sy] = at(rec.spawn.pos); dot(x0, sx, sy, 3, [0, 220, 255]);
         });
