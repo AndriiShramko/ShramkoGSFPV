@@ -346,6 +346,28 @@ gate B18 for every lane; name a vault note by words, not by its Russian file nam
   is not yet started (car 9 when it still waits: add r-fix-sonic-mouse to its --after and the branch to its prompt's
   list; else car 10). After the release: one line to the owner that the mouse turns in Fly by Sound, checked on live.
 
+### 2026-11-28 21:15 UTC: CAR 7 IS LIVE (737cbf3e); three live checks failed: lane fix-live7; car 9 is cut anew, n-route2 moves to car 10
+
+- Live: release.json sha 737cbf3e, built 2026-11-28T19:56:49Z (the release merge of car 7's head 867e354c). ship.log:
+  CI success, 302 checks passed, neighbours equal. Live checks 11 of 14 PASS. FAILED: scans-open (the first scan
+  f924b0f5 got a 429 answer; the rest opened and flew), w1-dialog-where step 2 'Add here' (6 of 6 on the local build),
+  n-save-dialog (the pull of a gate; and a step that cannot pass on live). ship-car7 still ended with exit 0 and wrote
+  LIVE-CHECKS-FAILED.txt. Page or check: not known. QUEUED: fix-live7 (opus, priority 1, --wake, copy
+  C:/dev/gsfpv-t7-n-share, prompt t10-fix-live7.md) and r-fix-live7. STATE.md has the top item for car 7.
+- Car 8 runs (S1 done at 21:00 UTC). After ship-car8: the report to the owner, and the line for the Facebook pilot
+  in the vault's FB groups area, reports/feature-requests.md (the words: docs/wip/train4-int.md, Car 8, 'For the answer
+  to the pilot').
+- CAR 9 IS CUT ANEW (its header t10-car9-header.txt and t10-car9.md are rewritten, the job had not started): w1-gentest
+  (SHIP), w1-forbid (S3 left, run 5 of 8), fix-sonic-probe (SHIP), fix-sonic-mouse (SHIP; the owner's message 84,
+  queued by another chat), fix-live7. It waits for r-w1-forbid, r-fix-live7, ship-car8. WHY: n-route2 needs up to 10
+  runs; the mouse in Fly by Sound and the forbid map must not wait for it.
+- CAR 10 IS NOT QUEUED YET: n-route2 (with n-path inside; its job waits for w1-forbid.ship and runs by itself) and the
+  level switch (the old n-level: the three-way switch in the pause menu and the chip; write its prompt from
+  designs/t7-plan.md section 5 and from n-route2's 'For the lead', on car 7's dialog). Then car10 (--after the two
+  checks and ship-car9) and ship-car10 by the pattern of car 9.
+- The Facebook item RR-2026-11-28-01 was still `open` at 17:36 UTC; look again; the limit is 2026-11-29 16:00 UTC.
+- The week: 67 % at 21:00 UTC; the plan stops at 80.
+
 ## How the lead works (the owner's economy rule; written into the skills on 2026-11-26, W4 done)
 
 - The lead runs on the top model (Fable); every worker is Opus or Sonnet. NEVER leave `model` out of an Agent call or
