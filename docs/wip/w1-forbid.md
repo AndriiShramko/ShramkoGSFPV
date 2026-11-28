@@ -21,7 +21,9 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
   - [x] (this commit) probe tools/bench/scripts/w1-forbid-map.mjs on a local release build of 386feb81, ?render=off: PASS 5/5,
     evidence/2026-11-19/w1-forbid/s2-map-probe.json; course-progress key count 19 -> 20; int4-car6-seams expectations take
     w1-dialog's `adds: []` (a seam of the S1 merge, failing before S2)
-- [ ] S3 point 6 (gen-quality passes the map, Add here as a case), calibration, --set full once, ledger
+- [x] S3 point 6 (gen-quality passes the map, Add here as a case), calibration, --set full once, ledger (exit 0 not met: the
+  thresholds this lane cannot meet are named under 'For the lead'; the full run 2 measured 7a691131, the reserve rule after it
+  was measured on 7a475d38 good + Add here only)
   - [x] 5693a80d gen-quality: the Add here case (set flown.add: Add here at the good anchor over the course laid Here at
     the spawn, same seed/level/spread; its gate 1 = the new gate nearest the anchor; base plan not timed), gate1ToUsableM
     (poor anchor: gate 1 within 10 m of the nearest judge tile of rank >= 0.2; threshold gate1ToUsableMaxM), poorShare 0
@@ -95,7 +97,8 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
        share x median (ZoneFilter carries the map); forbid.test.ts asserts it on the 18 fixture courses, NEG OK.
        7a475d38 gates on judge-poor tiles: spawn medium compact/wide seed 2 (poorShare 0.13) and poor medium wide (0.10,
        min rank 0.05): print those gates' tiles with both maps' values (FORBID_SHARE 1 allowed them).
-    g. mean rank under the 5ad0ff45 line: 70b50d42 0.95 -> 0.93, 887f27aa 0.94 -> 0.92; read again after d-f.
+    g. (read after run 2: none under the ledger's last line, 747e9229; 70b50d42 0.94 and 887f27aa 0.93 are 0.01 under
+       5ad0ff45) mean rank under the 5ad0ff45 line: 70b50d42 0.95 -> 0.93, 887f27aa 0.94 -> 0.92; read again after d-f.
     h. (hangs: done, this commit) the 2 'hangs' were the test system's clock, not planCourse: an Add here job laid the
        spawn's course (untimed, 40-60 s on 7a475d38) and then Add here (up to its 120 s deadline) under ONE 150 s runner
        clock. Now the child prints PREP before the base course and BEGIN before Add here, and job-runner.ts arms a clock on
@@ -112,7 +115,10 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
        0.09). Cause of the good one: the even slices of d cut 7a475d38's first share (courses 40-60 s) to 30 s and the
        course was laid at share 0.25 (gate mass 0.26 x median, judge rank 0.19). Fixed (this commit): shareStepAt, every
        step but 'no map' may use the deadline minus FORBID_RESERVE (a quarter): the first share gets 90 s. Test, tracks 270.
-    j. LEFT: `--scans 7a475d38 --anchors good,add --no-ledger` to confirm j; then the before/after table; then S4.
+    j. (done) `--scans 7a475d38 --anchors good,add --no-ledger` on d3fbf2b5 (U:/Temp/gsfpv-train4/w1-forbid/j-good): good
+       medium compact / wide 14 gates in 35.63 / 20.54 s (run 2: 3 gates in 118.24 s, 8 in 94.01 s), good poorShare 0; Add
+       here medium wide poorShare 0.09: 2 of its 14 new gates on mass 0 (laid by the ladder's last step, no map, after the
+       map steps found no join); 5 Add here refusals (no-join). Before/after table under Measurements.
 - [ ] S4 acceptance by mouse (1536x730 @1.25) on eb5f51dc, live negative control, gates, dist removed
 
 ## Design notes (S1)
@@ -176,6 +182,21 @@ after = 747e9229 (v2 map, FORBID_SHARE 1), out U:/Temp/gsfpv-train4/w1-forbid/fu
 | 2f1ddf5f | 0.91 -> 0.92 | 0 -> 0 | 0 -> 0 | 0 -> 0 | 6.97 -> 3.76 | 6 -> 12 |
 | 7a475d38 | 0.76 -> 0.82 | 0.03 -> 0.01 | 0 -> 3 (Add here) | 0 -> 2 (Add here) | 60.46 -> 150 | 11 -> 24 |
 
+Full run 2 (on 7a691131: the share slices, the pilot's-level anchor, the point test of the map, PREP; ledger lines of
+2026-11-28, out U:/Temp/gsfpv-train4/w1-forbid/full2), before (5ad0ff45) -> run 1 (747e9229) -> run 2:
+
+| scan | mean rank | poor share | refusals (Add here) | hangs | max s outside Add here | breaks |
+|---|---|---|---|---|---|---|
+| 70b50d42 | 0.95 -> 0.93 -> 0.94 | 0 -> 0 -> 0 | 0 -> 8 (6) -> 6 (6) | 0 -> 0 -> 0 | 7.33 -> 120.78 -> 6.98 | 4 -> 22 -> 18 |
+| 39e63ce9 | 0.60 -> 0.70 -> 0.70 | 0.12 -> 0 -> 0 | 0 -> 2 (2) -> 2 (2) | 0 | 17 -> 8.33 -> 7.27 | 6 -> 2 -> 4 |
+| eb5f51dc | 0.99 -> 0.99 -> 0.99 | 0 | 0 | 0 | 4.94 -> 2.87 -> 2.74 | 2 -> 6 -> 6 |
+| 887f27aa | 0.94 -> 0.92 -> 0.93 | 0 | 0 -> 5 (5) -> 6 (6) | 0 | 15.16 -> 8.4 -> 7.96 | 7 -> 14 -> 16 |
+| 2f1ddf5f | 0.91 -> 0.92 -> 0.92 | 0 | 0 | 0 | 6.97 -> 3.76 -> 4.1 | 6 -> 12 -> 12 |
+| 7a475d38 | 0.76 -> 0.82 -> 0.83 | 0.03 -> 0.01 -> 0.01 | 0 -> 3 (3) -> 5 (5) | 0 -> 2 -> 0 | 60.46 -> 68.47 -> 118.24 (62.49 after j) | 11 -> 24 -> 16 |
+
+(max s outside Add here of runs 1 and 2 read from the rows; the before run had no Add here, so its max is over every
+course; the column 'max s' of the table above is over every course. 70b50d42 run 1 120.78 s: the poor anchor, item d.)
+
 The before run had no Add here case and no gate1ToUsableM; breaks after: gate1ToAnchorM 45 (spawn 19, good 17, add 9),
 Add here 23 (refusal 16, seconds 5, hang 2), poor anchor 8 (refusal 2, seconds 2, gate1ToUsableM 4), poorShare 3 +
 minRankAtPoorAnchor 1 (7a475d38).
@@ -198,6 +219,14 @@ medium wide 12 m with the map, 12-20 m on four courses without it.
 
 ## For the lead
 
+- (S3, thresholds not met, kept) gen-quality --set full run 2 (7a691131) exit 1, 72 breaks: (1) gate1ToUsableM 8 at the
+  poor anchor: 70b50d42 beginner/medium 13.2-14.2 m (the nearest allowed tile at the pilot's level is 12.4 m from the
+  anchor, the judge's usable spot 2-3 m: the map's allowed line, mass >= the median, lies further in than the judge's poor
+  line, rank 0.2), eb5f51dc pro 21.46 m and 7a475d38 pro 16.97 m (gate 1 of the walk: other levels pass). (2) Add here
+  refusals 19 (70b50d42 6, 887f27aa 6, 7a475d38 5, 39e63ce9 2) + seconds 1: w1-dialog's no-join (item a), each after the
+  120 s deadline. (3) gate1ToAnchorM 42 at usable anchors (spawn 19, good 15, add 8; 36 at the base 5ad0ff45): the walk's
+  gate 1, not the anchor. (4) poorShare: 7a475d38 Add here medium wide 0.09, 2 new gates laid by the ladder's 'no map'
+  step after the map steps found no join (the brief's never-a-refusal path).
 - (S3 finding, w1-dialog's part) Add here where no straight free leg links the shown course to the new part (887f27aa's
   good anchor, another space 46.7 m from the spawn) lays nothing ('no-join') and only after the whole ladder has run to the
   120 s deadline: a two-minute wait that ends in a refusal. A cheap pre-test in planCourse (no kept gate sees the new zone
@@ -222,3 +251,5 @@ medium wide 12 m with the map, 12-20 m on four courses without it.
 - S3 (run 3): the full run (24 min) and its two waits; the Add here join diagnosis was cheap with a scratch script that
   only sweeps the splice legs (seconds). Next time: run the poor anchor of the scan with the widest fringe (70b50d42)
   alone before the full set: it showed the share ladder's 120 s refusal that the quick set does not reach.
+- S3 (run 4): the slow 70b50d42 poor anchor took a scratch planCourse sweep per share (minutes each); the cause (a roof
+  tile) showed only when the tile heights were printed: print the moved anchor's tile (ground, roof) first next time.
