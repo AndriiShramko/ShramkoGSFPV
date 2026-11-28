@@ -111,7 +111,7 @@ dead at 120 as at 0.
 6. The gates hold: `python -X utf8 C:/Users/andri/.claude/skills/gsfpv/scripts/gates.py --repo C:/dev/gsfpv-t7-n-scan --only
    typecheck,vitest,architecture,i18n,b18,leaks` on c1d67108: all PASS but vitest (sonic-say-length: the S2 turn hint too long in
    en es pl); after the shorter hint, `npx vitest run` of the 30 test files that read the sound texts: 413 passed, and the gates
-   `--only vitest,i18n,b18,leaks` on the final tree: see the commit after this one.
+   `--only vitest,i18n,b18,leaks` on 4c6a5315: all PASS (typecheck, architecture: the text change touches neither).
 
 ## Not verified
 
