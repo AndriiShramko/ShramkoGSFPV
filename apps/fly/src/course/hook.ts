@@ -74,6 +74,8 @@ export interface CourseHook {
     box?: () => CourseBoxModel | null;
     /** lane gen4b B2: what planCourse said with the last answer (stats, or no room and its size); null for a 'g1.' link */
     plan?: PlanNote | null;
+    /** lane w1-forbid: the scan's splat mass map (course/density.ts): reading, ready with its hash, or failed; null before asked */
+    density?: () => import('./density').DensityState | null;
     /** lane gen4b B2: the line said when the last course appeared (where its start gate is) */
     startLine?: string;
     /** train 2, T3-editor-ui: the editor (tracks-plan 2.11); absent until the feature installs it */

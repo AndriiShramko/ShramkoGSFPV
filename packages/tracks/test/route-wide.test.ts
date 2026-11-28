@@ -18,7 +18,7 @@ describe('a compact ask with no loop in the core zone', () => {
             const px = x - Math.floor(x / 12) * 12, pz = z - Math.floor(z / 12) * 12;
             return y < 6 && px >= 6 && px < 7 && pz >= 6 && pz < 7;
         });
-        const request: CourseRequest = { seed: 3, level: 'beginner', spread: 'compact', anyQuality: false, generation: 3 };
+        const request: CourseRequest = { seed: 3, level: 'beginner', spread: 'compact', anyQuality: false, anchor: null, generation: 3 };
         const input: PlanInput = { walls: w, transform: IDENTITY, spawn: [30, 1.5, 30], scene: { id: 'park', version: 1 }, created: '2026-11-26T00:00:00.000Z', craftRadiusM: 0.0425, request, elements: true };
         const laid = routeOverScan(input, analyzeScan(w, IDENTITY), 0.0425, () => false);
         expect(laid).not.toBeNull();

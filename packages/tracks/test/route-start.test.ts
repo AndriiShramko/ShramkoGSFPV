@@ -78,7 +78,7 @@ describe('n-route S2: a generated course stores the same start', () => {
 
     it('planCourse in a scanned room: the stored start is the level\'s straight (or shorter, never longer) before gate 1, facing it', () => {
         for (const level of ['beginner', 'medium'] as CourseLevel[]) {
-            const r = planCourse({ walls: scannedRoom(), transform: IDENTITY, spawn: [5, 1, 4], scene: { id: 'abcdef12', version: 1 }, created: '2026-11-19T00:00:00.000Z', craftRadiusM: FIVE_INCH_RADIUS_M, request: { seed: 7, level, spread: 'compact', anyQuality: false }, elements: true });
+            const r = planCourse({ walls: scannedRoom(), transform: IDENTITY, spawn: [5, 1, 4], scene: { id: 'abcdef12', version: 1 }, created: '2026-11-19T00:00:00.000Z', craftRadiusM: FIVE_INCH_RADIUS_M, request: { seed: 7, level, spread: 'compact', anyQuality: false, anchor: null }, elements: true });
             expect(r.ok).toBe(true);
             if (!r.ok) continue;
             const g1 = routeGates(r.track)[0]!;

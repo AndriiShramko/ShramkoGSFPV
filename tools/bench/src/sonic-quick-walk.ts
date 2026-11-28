@@ -7,10 +7,11 @@
 //   2 "Quick start" is the first button of Start and visible without scrolling;
 //   3 a mouse click on it: an AudioContext running within 2 s, no sound problem shown;
 //   4 the first wall cue (safety.wall in the engine's plan or one-shots) within 12 s of the click;
-//   5 the headphone check's three questions answered (the lesson takes digits: 1 left, 2 right) -> the lesson passes;
-//   6 ears-walls names left, right, up and down and never front or behind (dir.front, dir.back, headphones.q-front-back);
-//   7 walls-hall opens after it;
-//   8 back at the start screen: Continue first, then Quick start, then Full course;
+//   5 the headphone check's questions answered (the lesson takes digits: 1 left, 2 right) -> the lesson passes;
+//   6 (gap-sound) the small room names wall, right, ceiling and floor before its flight, and no line says front or behind
+//     (dir.front, dir.back, headphones.q-front-back);
+//   7 walls-hall opens right after the headphone check;
+//   8 back at the start screen (gap-sound): Quick start first, then Continue, then Full course;
 //   9 the same screen at 844x390 fits (step 1's test) and keeps that order;
 //  11 (the independent review's step) Full course, back to Start, then Quick start by Tab and Enter: the path saved is full,
 //     then fast, and the headphone check opens.
@@ -137,7 +138,7 @@ const look = (page: Page): Promise<Look> =>
 const fits = (l: Look): boolean => l.overflowX <= 0 && l.small.length === 0 && l.outside.length === 0 && l.overlaps.length === 0 && l.buttons.length > 0;
 const fitValue = (l: Look): unknown => ({ overflowX: l.overflowX, buttons: l.buttons.length, small: l.small, outside: l.outside, overlaps: l.overlaps });
 
-type Hook = { __gsfpv?: { sonic?: (e?: boolean) => { lesson: string | null; phase: string | null; asking: boolean; question: { id: string; options: number } | null; speechQueue: number; engine: string; events: { kind: string; what?: string; lessonId?: string; key?: string }[] } } };
+type Hook = { __gsfpv?: { sonic?: (e?: boolean) => { lesson: string | null; phase: string | null; asking: boolean; question: { id: string; options: number } | null; speechQueue: number; engine: string; events: { kind: string; what?: string; lessonId?: string; key?: string; id?: string }[] } } };
 const hook = (page: Page) => page.evaluate(() => (window as unknown as Hook).__gsfpv?.sonic?.(true) ?? null);
 
 async function openStart(page: Page, origin: string): Promise<void> {
@@ -217,7 +218,8 @@ const savedPath = (page: Page): Promise<string | null> =>
  */
 async function switchPath(page: Page, origin: string, who: string): Promise<void> {
     const v: Record<string, unknown> = {};
-    const full = await page.locator('[data-testid="sonic-start-full"]').first().boundingBox();
+    // int4 car 5: tutor-say's All lessons (sonic-start-all) took Full course's place: it saves the full path
+    const full = await page.locator('[data-testid="sonic-start-all"]').first().boundingBox();
     if (full) {
         await page.mouse.click(full.x + full.width / 2, full.y + full.height / 2);
         for (let i = 0; i < 50 && (await savedPath(page)) !== 'full'; i++) await sleep(100);
@@ -241,7 +243,7 @@ async function switchPath(page: Page, origin: string, who: string): Promise<void
         v.afterQuick = await savedPath(page);
         v.lesson = s?.lesson ?? null;
     }
-    step(who, 11, 'Full course, back, then Quick start by Tab and Enter: path full, then fast, the headphone check opens', v.afterFull === 'full' && (v.tabs as number) < 40 && v.afterQuick === 'fast' && v.lesson === 'ears-headphones', v);
+    step(who, 11, 'All lessons, back, then Start flying by Tab and Enter: path full, then fast, the headphone check opens', v.afterFull === 'full' && (v.tabs as number) < 40 && v.afterQuick === 'fast' && v.lesson === 'ears-headphones', v);
 }
 
 async function chromeWalk(browser: Browser, origin: string): Promise<void> {
@@ -258,20 +260,37 @@ async function chromeWalk(browser: Browser, origin: string): Promise<void> {
     step(who, 5, 'the headphone check answered on its three questions -> passed', hp, { lesson: (await hook(page))?.lesson ?? null });
     const t0 = Date.now();
     let s = await hook(page);
-    while (Date.now() - t0 < 240000 && s?.lesson !== 'walls-hall') {
+    // gap-sound (car 3): the quick path goes from the headphone check straight to the small room, which names its four wall
+    // sounds before its flight (phase 'flying'); ears-walls is no longer on the way
+    while (Date.now() - t0 < 240000 && !(s?.lesson === 'walls-hall' && s?.phase === 'flying')) {
         await sleep(250);
         s = await hook(page);
     }
     const spoken = (s?.events ?? []).filter((e) => e.kind === 'speech').map((e) => e.key ?? '');
     const dirs = spoken.filter((k) => k.startsWith('dir.'));
     const banned = spoken.filter((k) => k === 'dir.front' || k === 'dir.back' || k === 'headphones.q-front-back');
-    const walls = (s?.events ?? []).some((e) => e.kind === 'lesson' && e.what === 'passed' && e.lessonId === 'ears-walls');
-    step(who, 6, 'ears-walls names left, right, up, down and never front or behind', walls && ['dir.left', 'dir.right', 'dir.up', 'dir.down'].every((d) => dirs.includes(d)) && banned.length === 0, { passed: walls, dirs, banned });
+    const walls = ['cue.safety.wall.name', 'dir.right', 'cue.safety.ceiling.name', 'cue.safety.floor.name'];
+    const listed = walls.every((k) => spoken.includes(k));
+    // int4 car 5: a page that teaches by moments (tutor-moment, walls-hall v5; the lead's decision 3 of 2026-11-20: no ceiling or
+    // floor in the first set) lists no wall sounds before the room's flight: its flight stops and introduces them (a 'moment')
+    // (its first moment, wall-ahead, comes when a wall is within 3 m ahead: the walk flies forward with key W held, up to 25 s)
+    let moments: string[] = [];
+    const fly = !listed && s?.lesson === 'walls-hall';
+    if (fly) await page.keyboard.down('KeyW');
+    for (let i = 0; fly && i < 100 && moments.length === 0; i++) {
+        const ev = (await hook(page))?.events ?? [];
+        const ro = ev.findIndex((e) => e.kind === 'lesson' && e.what === 'open' && e.lessonId === 'walls-hall');
+        moments = ro < 0 ? [] : ev.slice(ro).filter((e) => e.kind === 'moment' && typeof e.id === 'string').map((e) => e.id as string);
+        if (moments.length === 0) await sleep(250);
+    }
+    if (fly) await page.keyboard.up('KeyW');
+    step(who, 6, 'the small room names its walls (before its flight, or in a moment of it) and nothing says front or behind', (listed || moments.length > 0) && banned.length === 0, { by: listed ? 'list' : 'moments', said: walls.filter((k) => spoken.includes(k)), moments, dirs, banned });
     step(who, 7, 'walls-hall opens after it', s?.lesson === 'walls-hall', { lesson: s?.lesson ?? null, phase: s?.phase ?? null, seconds: Math.round((Date.now() - t0) / 1000) });
     await openStart(page, origin);
     const back = await look(page);
-    const order = ['sonic-start-continue', 'sonic-start-quick', 'sonic-start-full'];
-    step(who, 8, 'back at Start: Continue, Quick start, Full course', order.every((id, i) => back.startOrder[i] === id), { order: back.startOrder });
+    // gap-sound (car 3): Quick start stays first for a returning pilot; int4 car 5: tutor-say's Start flying, All lessons, Continue
+    const order = ['sonic-start-quick', 'sonic-start-all', 'sonic-start-continue'];
+    step(who, 8, 'back at Start: Start flying, All lessons, Continue',order.every((id, i) => back.startOrder[i] === id), { order: back.startOrder });
     await page.setViewportSize({ width: 844, height: 390 });
     await sleep(500);
     const small = await look(page);

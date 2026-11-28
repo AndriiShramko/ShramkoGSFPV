@@ -33,14 +33,18 @@ import { bestKey, courseOfLink, editOfLink, firstOffer, readBest, servedOfLink, 
 import { CourseStore, type CourseRow } from '../../course/store';
 import type { CheckJob, CourseGrid, CourseJob, FromCourseWorker } from '../../course/worker';
 import { COURSE_WARN_MS, PROGRESS_TICK_MS, ProgressClock, SpeechPacer, courseSteps, isParked, planSteps, progressLine, spokenLine } from '../../course/progress';
-import { CourseBox, noRoomModel, progressBoxModel, startLine } from '../../course/progress-box';
+import { CourseBox, START_LINE_MS, noRoomModel, progressBoxModel, startLine } from '../../course/progress-box';
 import { sayVia } from '../say-via';
 import type { CueEvent } from '@shramko/sonic-fpv';
 import { soundCourseSeed } from './sonic-flight';
 import { S } from '@gsfpv/sim-core';
-import { MAX_GATES_EDIT, REQUEST_DEFAULTS, canSave, courseLinkId, courseStartPose, checkTrack, edit, flownCollision, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
-import type { CourseRequest } from '@gsfpv/tracks';
-import { COURSE_LEVELS, COURSE_SPREADS, GenerateDialog, pressAction, type GenerateFrom } from '../../course/generate-dialog';
+import { MAX_GATES_EDIT, REQUEST_DEFAULTS, canSave, courseLinkId, courseStartPose, checkTrack, densityFootprint, edit, flownCollision, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
+import type { CourseAsk, CourseRequest } from '@gsfpv/tracks';
+import { FROM_PILOT, pilotAnchor } from '../../course/anchor';
+import type { AnchorFrom } from '../../course/anchor';
+import { askedForbid, densityNow, densityState, densitySteps, sceneDensity, withMap } from '../../course/density';
+import type { SceneDensity } from '../../course/density';
+import { COURSE_LEVELS, DEFAULT_WHERE, GenerateDialog, pressAction, type GenerateFrom } from '../../course/generate-dialog';
 import { dialogOpen } from '../../devices/keyboard';
 import { CheckQueue, checkOnPage } from '../../course/editor/check-core';
 import type { FromCheckWorker } from '../../course/editor/check-core';
@@ -62,6 +66,7 @@ import { setKeyboardArm, stopKeyboardArm } from '../../devices/keyboard';
 import { SeamBus, type ChangeBy, type EditorSeam, type MenuItem } from '../../course/editor/seam';
 import { installParts } from '../../course/editor/parts';
 import { askOpen } from '../../course/editor/parts/life-ask';
+import { startAtSpawn } from '../../course/editor/parts/life-texts';
 import { COURSE_MENU_HUB } from '../../course/editor/bar-place';
 import { Vec3 } from 'playcanvas';
 import type { EditAction, EditOutcome } from '@gsfpv/tracks';
@@ -127,11 +132,13 @@ export const course: Feature = {
         // review of lane gap-gen: a room's asked course (its 'g2.' id, rooms/race.ts adoptOf) is laid with the asker's level
         // and spread, a 'g1.' course by the old generator as its link is: every racer lays the host's course, not their own ask
         hook.adopt = (c) => {
+            linkAdds = [];
             if ('id' in c) return void loadServer(0, true, c);
             if ('request' in c) {
-                const { seed, ...asked } = c.request;
+                // lane w1-anchor: the host's anchor too (in the course's id), so every racer's course grows from the same place
+                const { seed, anchor, ...asked } = c.request;
                 request = asked;
-                return generate(seed >>> 0);
+                return generate(seed >>> 0, 'request', { kind: 'named', anchor });
             }
             generate(c.seed >>> 0, 'legacy');
         };
@@ -139,28 +146,28 @@ export const course: Feature = {
         const stage = new CourseStage(ctx.renderer);
         const hud = new CourseHud(ctx.ui);
         hud.setCloseLabel(t('course.hide'));
-        // lane gen4b B1 (G7-G9): the level and the spread the pilot picked last (store course.level, course.spread); the
-        // voxels-only view asks for the whole scene at any scan quality (gen4 design section 3)
-        const remembered = (): Omit<CourseRequest, 'seed'> => {
+        // lane gen4b B1 (G7-G9): the level the pilot picked last (store course.level); the voxels-only view asks for the whole
+        // scene at any scan quality (gen4 design section 3). Lane w1-dialog: the dialog opens on Here every time (its where is
+        // not remembered); the stored spread (course.spread, the settings) is what Fly by Sound's direct press asks
+        const remembered = (): CourseAsk => {
             const level = ctx.prefs.get<CourseRequest['level']>('course.level');
             const spread = ctx.prefs.get<CourseRequest['spread']>('course.spread');
             const only = ctx.prefs.get<string>('voxels.show') === 'only';
             return {
                 level: COURSE_LEVELS.includes(level) ? level : REQUEST_DEFAULTS.level,
-                spread: only ? 'wide' : COURSE_SPREADS.includes(spread) ? spread : REQUEST_DEFAULTS.spread,
+                spread: only || spread === 'wide' ? 'wide' : REQUEST_DEFAULTS.spread,
                 anyQuality: only
             };
         };
         /** what the next generate() asks the worker for (the dialog's choice; a link's or a room's seed keeps it) */
-        let request: Omit<CourseRequest, 'seed'> = remembered();
+        let request: CourseAsk = remembered();
         /** the dialog's open: where from, and the seed its build keeps (the editor's 'regen-same'); null: a new seed */
         let dialogFor: { from: GenerateFrom; seed: number | null } | null = null;
         const genDialog = new GenerateDialog(ctx.ui, t, {
             pick: (p) => {
                 if (p.level) ctx.prefs.set('course.level', p.level);
-                if (p.spread) ctx.prefs.set('course.spread', p.spread);
             },
-            build: (r) => {
+            build: (r, add) => {
                 const f = dialogFor;
                 dialogFor = null;
                 ctx.resume('panel');
@@ -170,7 +177,8 @@ export const course: Feature = {
                     askedFor = null;
                     reopenAfter = true;
                 }
-                generate(f?.seed ?? (f?.from === 'flight' ? pressSeed() : randomSeed()));
+                // lane w1-dialog, Add here: the course shown is kept and the new gates join it (packages/tracks extend.ts)
+                generate(f?.seed ?? (f?.from === 'flight' ? pressSeed() : randomSeed()), 'request', FROM_PILOT, add ? run?.track ?? null : null);
             },
             cancel: () => {
                 dialogFor = null;
@@ -187,6 +195,10 @@ export const course: Feature = {
         let saving = false;
         // lane gen4b B2: 'g1.' rebuilds the old generator's course, 'g2.' the asked one (level and spread from the link)
         let linkCourse = courseOfLink(liveSearch());
+        /** lane w1-dialog: the Add here parts of the link's course still to lay, in order, each kept-and-joined to the last */
+        let linkAdds: CourseRequest[] = [];
+        /** lane w1-dialog: the course the job in the worker joins its gates to (Add here), null for a new course */
+        let keepFor: TrackFile | null = null;
         // lane onecourse fixes (review OC-4): the course a pilot made on the ordinary page goes along to the mode's page as sg=
         // (sonic-flight.ts modeScanPage); the first Shift+G (or N) there makes that course, the next ones a new one
         let soundSeed = soundCourseSeed(liveSearch());
@@ -430,6 +442,8 @@ export const course: Feature = {
             }
         });
         hook.box = () => box.model();
+        // lane w1-forbid: the scan's mass map (read on the first course asked with it, or when the dialog opens)
+        hook.density = () => (ctx.session.scene ? densityState(ctx.session.scene.contentUrl) : null);
         const showProgress = (): void => {
             if (!prog) return;
             const v = prog.view();
@@ -439,9 +453,11 @@ export const course: Feature = {
             box.show(progressBoxModel(v, t));
             if (pacer.due(v)) sayLine(spokenLine(v, t));
         };
-        const startProgress = (asked: boolean): void => {
+        /** `map`: lane w1-forbid, the course waits for the scan's mass map first (its own step, course/density.ts) */
+        const startProgress = (asked: boolean, map = false): void => {
             clearInterval(progTimer);
-            prog = new ProgressClock('course', asked ? planSteps(null) : courseSteps(null), () => performance.now());
+            const steps = asked ? planSteps(null) : courseSteps(null);
+            prog = new ProgressClock('course', map ? densitySteps(steps) : steps, () => performance.now());
             pacer = new SpeechPacer(() => performance.now());
             progTimer = window.setInterval(showProgress, PROGRESS_TICK_MS);
             showProgress();
@@ -546,6 +562,11 @@ export const course: Feature = {
                 tell({ text: t('course.server.loaded', { n: tr.gates.length }), kind: 'done', key: COURSE_LINE });
                 return;
             }
+            if (!m.track && m.plan && !m.plan.ok && m.plan.reason === 'no-join') {
+                // lane w1-dialog: Add here found no join; the course shown stays as it was and the line says what to do
+                linkAdds = [];
+                return fail('no join', t('course.addNone'));
+            }
             if (!m.track) {
                 // course4 review CU-4: no dead end; the line names the Scene size the next Shift+G sets, and that press sets it
                 // and builds again (Forest Floor at x15, x20, x100 gave no course for any seed)
@@ -567,19 +588,30 @@ export const course: Feature = {
             const tr = m.track;
             const mine = job;
             // lane gen4b B2: the asked course's link names its level and spread ('g2.'), so the link rebuilds the same ask
-            const linkId = m.plan && hook.request ? courseLinkId(hook.request) : tr.id;
+            // lane w1-dialog: after Add here the course's id is its link with the new part (null: the kept course had no
+            // link, or it holds MAX_ADDS parts; the address then carries the scene alone and the course travels when saved)
+            const kept = keepFor;
+            keepFor = null;
+            const linkId = m.plan && hook.request ? (kept ? (tr.id !== kept.id ? tr.id : null) : courseLinkId(hook.request)) : tr.id;
             const show = (): void => {
                 if (mine !== job) return;
                 hook.progress = null;
                 setTrack(tr, 'generated', tr.generator?.seed ?? pending);
                 history.replaceState(history.state, '', withCourse(location.href, linkId));
+                // a link's next Add here part is laid on this course before the course is announced
+                const next = linkAdds.shift();
+                if (next) {
+                    const { seed, anchor, ...asked } = next;
+                    request = asked;
+                    return generate(seed, 'request', { kind: 'named', anchor }, tr);
+                }
                 // the end of G3: the line says where the start gate is from the craft; the guide arrow points at it. ux4a: it
-                // is the course's keyed line (it takes the place of a problem line), how long it stays is the service's rule
+                // is the course's keyed line (it takes the place of a problem line); it stays the service's reading time, at least START_LINE_MS
                 const g1 = run?.gates[0];
                 const sim = ctx.session.runner.sim.s;
                 const far = g1 ? Math.hypot(g1.pos[0] - sim[S.px]!, g1.pos[1] - sim[S.py]!, g1.pos[2] - sim[S.pz]!) : 0;
                 hook.startLine = startLine(far, tr.gates.length, t);
-                tell({ text: hook.startLine, kind: 'done', key: COURSE_LINE });
+                tell({ text: hook.startLine, kind: 'done', key: COURSE_LINE, minMs: START_LINE_MS });
                 // lead's decision P2: the spoken line names the chord in words ("Shift and key T"), the written one keeps Shift+T
                 sayLine(t('course.readySpoken', { n: tr.gates.length }), COURSE_READY_CUE);
             };
@@ -722,8 +754,9 @@ export const course: Feature = {
             });
         };
 
-        /** `how`: 'request' lays the dialog's ask (planCourse), 'legacy' a 'g1.' link's seed by the old generator */
-        const generate = (seed: number, how: 'request' | 'legacy' = 'request'): void => {
+        /** `how`: 'request' lays the dialog's ask (planCourse), 'legacy' a 'g1.' link's seed by the old generator (from the
+         *  spawn, as those links laid it); `from`: where a 'request' course grows from (lane w1-anchor, course/anchor.ts) */
+        const generate = (seed: number, how: 'request' | 'legacy' = 'request', from: AnchorFrom = FROM_PILOT, keep: TrackFile | null = null): void => {
             // course4 review CU-4: the press after 'no course fits' sets the Scene size the line named, waits until the
             // scene has it (scale.ts pending), then builds
             const sc = ctx.hook.scale;
@@ -735,13 +768,13 @@ export const course: Feature = {
                 sc.set(to);
                 const wait = (n: number): void => {
                     if (sc.pending() !== 1 && n < 50) return void window.setTimeout(() => wait(n + 1), 200);
-                    generate(seed, how);
+                    generate(seed, how, from, keep);
                 };
                 return wait(0);
             }
             const s = ctx.session;
             const w = walls();
-            if (!w) return wallsFirst(() => generate(seed, how));
+            if (!w) return wallsFirst(() => generate(seed, how, from, keep));
             // lane onecourse fixes (review OC-1): a press while a course is being made says how far it is (the progress line)
             if (busy) {
                 // lane quiet2 (review QW-2): with the narrator off the press is answered by the package's "wait" sound
@@ -751,10 +784,20 @@ export const course: Feature = {
             busy = true;
             hook.problem = null;
             box.close();
-            startProgress(how === 'request');
             pending = seed;
-            hook.request = how === 'request' ? { seed, ...request } : undefined;
+            // lane w1-anchor: the pilot's place is read now, after a resize and the walls (a size changes the flown frame)
+            const anchor = from.kind === 'named' ? from.anchor : pilotAnchor(ctx.session.runner.sim.s, s.spawn);
+            // lane w1-forbid: a course asked now is laid with the scan's mass map; a link's or a room's keeps the filter it names
+            const forbid = askedForbid(from.kind === 'named', request);
+            hook.request = how === 'request' ? { seed, ...request, anchor, ...(forbid ? { forbid } : {}) } : undefined;
+            const scan = s.scene;
+            // the map covers the flown walls' footprint (tracks densityFootprint; the walls are there: w above)
+            const foot = ctx.session.collision ? densityFootprint(ctx.session.collision) : null;
+            const map = hook.request?.forbid === 'mass' && foot ? densityNow(scan.contentUrl, foot) : undefined;
+            const waitMap = hook.request?.forbid === 'mass' && map === undefined;
+            startProgress(how === 'request', waitMap);
             hook.plan = null;
+            keepFor = how === 'request' ? keep : null;
             const msg: CourseJob = {
                 t: 'generate', job: ++job, ...w,
                 spawn: [s.spawn[0], s.spawn[1], s.spawn[2]],
@@ -766,10 +809,21 @@ export const course: Feature = {
                 elements: courseElements(ctx.sonic),
                 // course5 Z2 (A3, review CU-7): the ladder's smallest gate is sized by the craft that is flown
                 craftRadiusM: s.params?.boundRadius,
-                request: hook.request
+                request: hook.request,
+                keep: keepFor ?? undefined
             };
-            ensureWorker().postMessage(msg, [w.nodes.buffer, w.leaf.buffer]);
-            arm(GENERATE_LIMIT_MS);
+            const post = (got: SceneDensity | null): void => {
+                if (hook.request) hook.request = withMap(hook.request, got);
+                ensureWorker().postMessage({ ...msg, request: hook.request, density: got?.density }, [w.nodes.buffer, w.leaf.buffer]);
+                arm(GENERATE_LIMIT_MS);
+            };
+            if (!waitMap) return post(map ?? null);
+            // the map is read once a scene (its own progress step); Cancel ends the wait, the read goes on for the next course
+            const mine = job;
+            if (!foot) return post(null);
+            void sceneDensity(scan.contentUrl, scan.contentKind, foot).then((got) => {
+                if (mine === job) post(got);
+            });
         };
 
         /** A course on the screen proven again on the walls and scale of now (lane review TR-5); hidden until it holds. */
@@ -913,7 +967,12 @@ export const course: Feature = {
             dialogFor = { from, seed };
             ctx.pause('panel');
             const r = remembered();
-            genDialog.open({ level: r.level, spread: r.spread, voxelsOnly: r.anyQuality, shownGates: run?.gates.length ?? 0, unsaved: !!ed && edChanged });
+            // int4 car 3: from 'editor' the Course menu's own question (edit4b life.ts) has named the unsaved changes and the
+            // pilot said yes (edit4s kept a draft): the dialog does not warn a second time
+            const unsaved = from !== 'editor' && !!ed && edChanged;
+            // lane w1-forbid: the map's read starts while the pilot chooses (the course then need not wait for it)
+            if (ctx.session.scene && ctx.session.collision) void sceneDensity(ctx.session.scene.contentUrl, ctx.session.scene.contentKind, densityFootprint(ctx.session.collision));
+            genDialog.open({ level: r.level, where: DEFAULT_WHERE, voxelsOnly: r.anyQuality, shownGates: run?.gates.length ?? 0, unsaved });
         };
         hook.generateDialog = (from) => openGenerateDialog(from);
         hook.dialog = () => genDialog.model();
@@ -1671,7 +1730,9 @@ export const course: Feature = {
             if (!ed) return;
             // lane edit4s: the course as it stands is kept as a draft before the new one replaces it
             keeper?.beforeLoss('new');
-            edSource = { ...file, id: freshId(file.id), version: 1 };
+            // int4 car 3: a course without a start (edit4b's New empty course) starts at the scene's spawn; the checks need a pose
+            const start = file.start ?? startAtSpawn(ctx.session.spawn, file.transform);
+            edSource = { ...file, start, id: freshId(file.id), version: 1 };
             hook.saved = null;
             hook.source = 'new';
             ed = openEditor(upgradeTrack(edSource), keepProblems, -1);
@@ -1995,9 +2056,12 @@ export const course: Feature = {
             const link = linkCourse;
             linkCourse = null;
             if (link.kind === 'legacy') return generate(link.seed, 'legacy');
-            const { seed, ...asked } = link.request;
+            // lane w1-anchor: the link's anchor (null in an old 'g2.' link: the course it laid before, from the core)
+            const { seed, anchor, ...asked } = link.request;
             request = asked;
-            generate(seed);
+            // lane w1-dialog: the parts laid by Add here follow in turn, each joined to the course before it (show())
+            linkAdds = [...link.adds];
+            generate(seed, 'request', { kind: 'named', anchor });
         };
         tryLink();
         if (ctx.session.scene) void refresh();

@@ -25,7 +25,7 @@ function park(): VoxelCollision {
 let parkWalls: VoxelCollision | null = null;
 const walls = (): VoxelCollision => (parkWalls ??= park());
 
-const ask = (level: CourseLevel, spread: 'compact' | 'wide' = 'compact', seed = 3): CourseRequest => ({ seed, level, spread, anyQuality: false, generation: 3 });
+const ask = (level: CourseLevel, spread: 'compact' | 'wide' = 'compact', seed = 3): CourseRequest => ({ seed, level, spread, anyQuality: false, anchor: null, generation: 3 });
 const input = (w: VoxelCollision, request: CourseRequest, craftRadiusM = WHOOP_R): PlanInput => ({
     walls: w, transform: IDENTITY, spawn: [30, 1.5, 30], scene: { id: 'park', version: 1 }, created: '2026-11-21T00:00:00.000Z', craftRadiusM, request, elements: true
 });
@@ -90,10 +90,10 @@ describe('n-route S4 the g3 link', () => {
     it('generation 3 names g3 and a g3 link asks generation 3; g2 links stay the walk', () => {
         const r = ask('pro', 'wide', 1000);
         expect(courseLinkId(r)).toBe('g3.rs.pw');
-        expect(parseCourseLink('g3.rs.pw')).toEqual({ kind: 'request', request: r });
+        expect(parseCourseLink('g3.rs.pw')).toEqual({ kind: 'request', request: r, adds: [] });
         const old = parseCourseLink('g2.rs.pw');
         expect(old?.kind === 'request' && old.request.generation).toBeFalsy();
-        expect(courseLinkId({ seed: 1000, level: 'pro', spread: 'wide', anyQuality: false })).toBe('g2.rs.pw');
+        expect(courseLinkId({ seed: 1000, level: 'pro', spread: 'wide', anyQuality: false, anchor: null })).toBe('g2.rs.pw');
     });
 });
 

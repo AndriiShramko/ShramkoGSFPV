@@ -35,9 +35,11 @@ mkdirSync(dirname(outFile), { recursive: true });
 
 // the texts of the course feature (en), as patterns: the problem of a worker that did not load and the ready line
 const course = JSON.parse(readFileSync(`${ROOT}/packages/i18n/locales/fly/course/en.json`, 'utf8'));
-const pattern = (s) => '^' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{n\\\}/g, '\\d+') + '$';
+const pattern = (s) => '^' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{\w+\\\}/g, '\\d+') + '$';
 const FAILED = pattern(course['course.failed']);
-const READY = pattern(course['course.ready']);
+// int4 car 3: since gen4b the course's ready line is its start line (where the start gate is), kept START_LINE_MS at least
+const READY = [course['course.gen.startHere'], course['course.gen.startAhead']].map(pattern).join('|');
+const START_LINE_MS = 8000;
 /** messages-logic.ts shownMs for an info or done line (copied numbers: BASE_MS 3000, MS_PER_CHAR 70, 4000-15000) */
 const shownMs = (text) => Math.min(15000, Math.max(4000, 3000 + 70 * text.length));
 
@@ -63,7 +65,10 @@ const SAMPLER = () => {
         const ui = document.getElementById('ui');
         const row = document.querySelector('.top-actions');
         const rr = row ? row.getBoundingClientRect() : null;
-        S.faults[k] = { at: v, n: 1, t: Math.round(performance.now()), crowded: !!ui && ui.classList.contains('note-crowded'), row: rr ? `${Math.round(rr.left)},${Math.round(rr.top)} ${Math.round(rr.width)}x${Math.round(rr.height)}` : null };
+        // and what the top row's measure (ui/top-row.ts layoutTopRow) would read now: how many notes, the first one's width
+        const notes = ui ? [...ui.querySelectorAll(':scope > .hud-note')] : [];
+        S.faults[k] = { at: v, n: 1, t: Math.round(performance.now()), crowded: !!ui && ui.classList.contains('note-crowded'), row: rr ? `${Math.round(rr.left)},${Math.round(rr.top)} ${Math.round(rr.width)}x${Math.round(rr.height)}` : null,
+            notes: notes.map((e) => `${e.className}${e.hidden ? ' hidden' : ''} w${e.offsetWidth} p${e.offsetParent ? 1 : 0}`), rowInUi: !!row && row.parentElement === ui, topRowBottom: ui ? ui.style.getPropertyValue('--top-row-bottom') : null };
     };
     const name = (e) => `${e.tagName.toLowerCase()}.${String(e.className).trim().split(/\s+/).slice(0, 2).join('.')}${e.dataset && e.dataset.action ? '[' + e.dataset.action + ']' : ''}`;
     setInterval(() => {
@@ -75,6 +80,16 @@ const SAMPLER = () => {
         const tops = [...document.querySelectorAll('.top-actions button')].filter(vis);
         const osd = [...document.querySelectorAll('#ui .osd')].filter((e) => vis(e) && (e.textContent ?? '').trim() !== '');
         const side = W < 900 || H < 500;
+        // a timeline of what the top row's measure reads (the note's width, the row's left and width, the class): a fault
+        // shows which change the layout missed
+        {
+            const ui = document.getElementById('ui');
+            const row = document.querySelector('.top-actions');
+            const rr = row ? row.getBoundingClientRect() : null;
+            const k = `note w${root && !root.hidden ? root.offsetWidth : 0} row ${rr ? Math.round(rr.left) + '+' + Math.round(rr.width) : '-'} crowded ${!!ui && ui.classList.contains('note-crowded')}`;
+            S.timeline ??= [];
+            if (S.timeline.length < 80 && (S.timeline.length === 0 || S.timeline[S.timeline.length - 1].k !== k)) S.timeline.push({ t: Math.round(now), k });
+        }
         let keyNodes = 0;
         for (const el of els) {
             if (!vis(el)) continue;
@@ -99,6 +114,9 @@ const SAMPLER = () => {
         }
         S.maxKeyNodes = Math.max(S.maxKeyNodes, keyNodes);
         S.samples++;
+        // int4 car 3: gen4b's progress box (the build's steps since the t7-base join)
+        const box = document.querySelector('[data-testid=gen-progress]');
+        if (box && box.getBoundingClientRect().height > 0) S.boxSeen = (S.boxSeen ?? 0) + 1;
     }, 100);
 };
 
@@ -107,7 +125,7 @@ const seen = (page) => page.evaluate(() => {
     const S = window.__ux4a;
     const rows = [];
     for (const L of Object.values(S.lines)) for (const [text, T] of Object.entries(L.texts)) rows.push({ id: L.id, key: L.key, font: L.font, kind: T.kind, text, first: T.first, last: T.last, ms: Math.round(T.last - T.first) });
-    return { rows, maxKeyNodes: S.maxKeyNodes, faults: S.faults, samples: S.samples, now: performance.now() };
+    return { rows, boxSeen: S.boxSeen ?? 0, maxKeyNodes: S.maxKeyNodes, faults: S.faults, samples: S.samples, now: performance.now(), timeline: S.timeline };
 });
 
 async function pollUntil(page, fn, ms) {
@@ -156,6 +174,9 @@ async function runSize({ w, h, dsf }) {
             await page.locator('.top-actions [data-action=pause]').click({ timeout: 5000 });
         }
         await page.locator('[data-action="pause.course"]').click({ timeout: 5000 });
+        // int4 car 3: the item opens gen4b's Generate dialog (level, spread); its Build by mouse makes the course
+        const dialog = await page.waitForSelector('[data-testid=gen-dialog]', { timeout: 4000 }).then(() => true, () => false);
+        if (dialog) await page.locator('[data-testid=gen-dialog] [data-action="gen-build"]').click({ timeout: 5000 });
         await centre();
     };
 
@@ -217,10 +238,11 @@ async function runSize({ w, h, dsf }) {
         step(1, 'Generate course: a line appears, its font-size >= 16 px', !!first && first.font >= 16, { text: first?.text ?? null, font: first?.font ?? null });
         const prog = after.filter((r) => r.key === 'course.progress' || (r.kind === '?' && !new RegExp(READY).test(r.text)));
         const nodes = new Set(prog.map((r) => r.id));
-        step(3, 'progress lines replace in place (one node under course.progress)', prog.length >= 2 && nodes.size === 1 && s.maxKeyNodes <= 1,
-            { texts: prog.length, nodes: nodes.size, maxNodesAtOnce: s.maxKeyNodes, sample: prog.slice(0, 3).map((r) => r.text) });
+        // int4 car 3 (t7-base join): the build's steps show in gen4b's progress box; the course's keyed line is one node
+        step(3, 'progress in place: the progress box while building, one node under course.progress', (s.boxSeen > 0 || prog.length >= 2) && nodes.size === 1 && s.maxKeyNodes <= 1,
+            { boxSeen: s.boxSeen, texts: prog.length, nodes: nodes.size, maxNodesAtOnce: s.maxKeyNodes, sample: prog.slice(0, 3).map((r) => r.text) });
         res.readyText = ready?.text ?? null;
-        const need = ready ? shownMs(ready.text) - 200 : null;
+        const need = ready ? Math.max(START_LINE_MS, shownMs(ready.text)) - 200 : null;
         step(2, 'the ready line stays >= shownMs(text) - 200 ms', !!ready && ready.ms >= need, { text: ready?.text ?? null, shownMs: ready?.ms ?? null, need });
     } catch (e) { step(1, 'Generate course', false, { error: errText(e) }); }
 
@@ -304,7 +326,7 @@ async function runSize({ w, h, dsf }) {
 
     // ---- 6: where every line stood, every 100 ms of the run ----
     const s = await seen(page);
-    step(6, 'every message: inside the view, over no top-row button or OSD, outside the middle third', s.samples > 100 && Object.keys(s.faults).length === 0, { samples: s.samples, faults: s.faults });
+    step(6, 'every message: inside the view, over no top-row button or OSD, outside the middle third', s.samples > 100 && Object.keys(s.faults).length === 0, { samples: s.samples, faults: s.faults, ...(Object.keys(s.faults).length ? { timeline: s.timeline } : {}) });
     res.lines = s.rows.map((r) => ({ id: r.id, key: r.key, kind: r.kind, ms: r.ms, font: r.font, text: r.text.slice(0, 100) }));
     await ctx.close();
 }

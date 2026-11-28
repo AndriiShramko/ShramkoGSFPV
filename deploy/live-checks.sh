@@ -118,7 +118,11 @@ for (const r of [].concat(rows)) {
   const h = all.filter((v) => v !== null);
   const off = all.filter((v, k) => v !== null && (v < 1.1 || v > (flat[k] ? 4.6 : 2.1))).length;
   console.log(r.id, "first course gates", h.length, "flat squares", flat.filter(Boolean).length, "band", h.length ? [Math.min(...h).toFixed(2), Math.max(...h).toFixed(2)] : null, "out of 1.2-2.0 (+-0.1; a flat square up to 4.5)", off);
-  ok = ok && h.length > 0 && off === 0;
+  // int4 car 3: after gen4b Shift+G builds through the Generate dialog an asked course (top.asked); gap-gen planner
+  // loosens its zone by tiers, so the band above is printed only and the planner own must-be-zero stats decide
+  const p = r.top && r.top.asked ? r.top.plan : undefined;
+  if (p !== undefined) console.log(r.id, "asked course, planner stats", JSON.stringify(p), "(outside and underGround must be 0)");
+  ok = ok && h.length > 0 && (p !== undefined ? !!p && !p.missing && p.outside === 0 && p.underGround === 0 : off === 0);
 }
 process.exit(ok ? 0 : 1);' "$OUT/course-path-$1.json" && [ $rc -eq 0 ]
 }
@@ -276,8 +280,13 @@ const lines = (j.samples || []).map((s) => s.detail || {}).filter((d) => d.shown
 console.log("samples with the Detail line", lines.length, "last", lines.length ? lines[lines.length - 1].text : "-");
 process.exit(lines.length > 0 ? 0 : 1);' "$OUT/loadq/live-detail-wroclaw.json"
 }
+# pause-rise-lublin holds an absolute place (AT, YAW; loadq-hold.mjs): the pose of the passing run of 2026-11-16, 140 m over
+# the start of that time. Since car 1 (placeStart) "140 m over the start" is another place, low in detail, where the pause never
+# needs more than the flight budget (docs/wip/fix-lod.md). The pass rule is unchanged; the line names the best 5 s download rate
+# of the scan (MB/s) and, on a failure under 3 MB/s, that the line was too slow to judge (the passing run had 14 MB/s; this
+# PC had 0.6 on 2026-11-21 while train 4 ran: Lublin then cannot load the pause's detail within its 20 s).
 pauserise() {
-  env OUT="$OUT/loadq" SCENE=2f1ddf5f CLASS=desktop-weak UP=140 PAUSEAT=25 MOVEAT=45 SECS=55 REVEALMAX=300 node scripts/loadq-probe.mjs "$SITE/en" live-pause-lublin || return 1
+  env OUT="$OUT/loadq" SCENE=2f1ddf5f CLASS=desktop-weak AT=146.5,202,-97 YAW=-86.6 PAUSEAT=25 MOVEAT=45 SECS=55 REVEALMAX=300 node scripts/loadq-probe.mjs "$SITE/en" live-pause-lublin || return 1
   node -e '
 const j = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
 const s = j.samples || [];
@@ -289,8 +298,11 @@ const pf = m.perFrame || [];
 const back = pf.find((f) => f[3] <= m.base + 1e-6);
 const da = (m.drawnAfter || []).filter((v) => v !== null);
 const falls = da.length > 1 && da[da.length - 1] < da[0];
-console.log("reveal at s", r0, "paused at", p, "move at", m.at, "flight drawn", flight, "pause drawn", paused, "budget back at ms", back ? back[0] : null, "drawn after", JSON.stringify(da));
-process.exit(p > 0 && m.at > p && flight > 0 && paused > 1.5 * flight && back && back[0] <= 2000 && falls ? 0 : 1);' "$OUT/loadq/live-pause-lublin.json"
+const mbps = Math.max(0, ...s.map((x, i) => { const y = s[i - 5]; return y && x.MB !== undefined && x.s > y.s ? (x.MB - y.MB) / (x.s - y.s) : 0; }));
+const ok = p > 0 && m.at > p && flight > 0 && paused > 1.5 * flight && back && back[0] <= 2000 && falls;
+console.log("reveal at s", r0, "paused at", p, "move at", m.at, "flight drawn", flight, "pause drawn", paused, "budget back at ms", back ? back[0] : null, "drawn after", JSON.stringify(da), "scan MB/s best 5 s", Math.round(mbps * 100) / 100);
+if (!ok && mbps < 3) console.log("FAIL, not judged: the line was too slow to load the scan (under 3 MB/s); run again on a faster line");
+process.exit(ok ? 0 : 1);' "$OUT/loadq/live-pause-lublin.json"
 }
 run detail-line-wroclaw locked detailline
 run pause-rise-lublin locked pauserise
@@ -314,6 +326,12 @@ run menu4-first-minute locked node scripts/menu4-first-minute-probe.mjs "$SITE/e
 # tails4-review-start.mjs (header: opens three scans in the page, one click into the scene, sticks still, render off; it
 # reads the start the page placed): on 2f1ddf5f, d10c5638 and ab5efa0e the drone starts near the ground, free of the walls.
 run tails4-start-moved locked node scripts/tails4-review-start.mjs "$SITE/en" "$OUT/tails4-start-moved.json"
+# hot-sog3 (docs/wip/hot-sog3.md): SuperSplat scans in SOG version 3 open and are DRAWN (engine 2.24.2). Reads only
+# (hot-sog3-scans.mjs header: opens /fly/?scene=<id>, presses nothing): each id passes when the page is ready, the engine
+# draws splats and over 5 % of the picture differs from the clear colour, with no console error and no CSP report.
+# Streamed v3 f924b0f5, 593f8c06; single v3 a39abad1 (the owner's), 28ad27ed, 98f74d54; v2 controls 143e76b0, 70b50d42.
+# On the engine 2.23.2 the v3 ids fail (streamed: ready over a black scene; single: endless loader).
+run scans-open locked env MAXS=120 SHOTS="$OUT/scans-open" PREFIX=live node scripts/hot-sog3-scans.mjs "$SITE/en" "$OUT/scans-open.json" f924b0f5,593f8c06,a39abad1,28ad27ed,98f74d54,143e76b0,70b50d42
 # head4 (deploy/nginx.conf, after the nginx reload): only the simulator page may ask for the camera; every other page keeps
 # camera=() (two HEAD requests).
 head4headers() {
@@ -333,6 +351,83 @@ run head4-camera-headers head4headers
 # clip the probe stops with an error and the check FAILs.
 head4accept() { node scripts/head4-accept.mjs "$SITE" "$OUT/head4-accept.json" "${HEAD4_CLIP:-U:/Temp/gsfpv-train4/head4/head4-clip.mjpeg}"; }
 run head4-accept locked head4accept
+# Train 4, car 2 (docs/wip/train4-int.md "Live checks"; lanes ux4a, ux4b, vox4, edit4a, edit4s, edit4c, sound6). Each
+# probe prints one JSON verdict and exits non-zero on a failed step; each passed on the release build of car 2 (S2).
+# ux4a-messages-probe.mjs (header: render off, no GPU lock; a course is only generated in the page, the report form is
+# opened and closed by its cross, never sent; the probe refuses the course worker's script in its own browser): a problem
+# line that stays with its fix and 'Send to the author', the progress lines in place, the Messages list by its button and
+# Shift+J, no message over a top-row button, at 1536x730 and 844x390.
+run ux4a-messages node scripts/ux4a-messages-probe.mjs "$SITE/en" "$OUT/ux4a-messages.json"
+# ux4b-cancel-probe.mjs (header: drawn, so in the GPU lock; a pick, Cancel, the cross and key N only, nothing saved, sent
+# or created): a scan's download cancelled from the pause's scan list leaves no asset, no bake, the old scan flying; the
+# card at 844x390.
+run ux4b-cancel locked node scripts/ux4b-cancel-probe.mjs "$SITE/en" "$OUT/ux4b-cancel.json"
+# vox4-probe.mjs (lane vox4 'For the lead': read-only, the voxel mode is a setting of the probe browser's own profile;
+# drawn): "Voxels only" stops the scan's drawing (no frozen frame), Lublin's thin walls said, the shading, the fog's
+# cost, the panel's cross at two sizes.
+run vox4-voxels-only locked env BENCH_UNCAPPED=1 node scripts/vox4-probe.mjs "$SITE/en" "$OUT/vox4-voxels-only.json"
+# edit4a-probe.mjs (header: never presses Save, Send, Vote or Create; the course lives in the page; drawn, never with
+# render=off): Home frames all, a click selects without moving the view, orbit, pan, the wheel towards the cursor, the
+# one gizmo's arrow, ring and size box, Esc cancels a drag, the window at 844x390.
+run edit4a-gizmo locked node scripts/edit4a-probe.mjs "$SITE/en" 70b50d42 1536x730 1.25 live "$OUT/edit4a-gizmo.json"
+# edit4c-probe.mjs (header: never presses Save, Send or any control that stores; on a non-localhost address the course
+# stays in the page; render off): the Add list, the live warnings while a gate is dragged, the warning bar, the list at
+# 844x390.
+edit4cwarn() { COURSE=g1.1 QUERY='&render=off' node scripts/edit4c-probe.mjs "$SITE/en" "$OUT/edit4c-warnings.json"; }
+run edit4c-warnings locked edit4cwarn
+# edit4s-probe.mjs with the https address (header: every request but GET to /api/ is aborted by the probe, s7 and s8 are
+# not run; nothing reaches the server). Judged here: open, s1 a gate moved, s2 a draft within 3 s, s3 the draft back after
+# a reload, s4 Versions with its time, s5 the corrections offer, s9 a new course drops the changes. s6 is left out: it
+# needs the stored version's 201, which the probe itself refuses to send on this address.
+edit4sdrafts() {
+  node scripts/edit4s-probe.mjs "$SITE/en" 70b50d42 1 "$OUT/edit4s-drafts.json"
+  node -e '
+const j = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+const want = ["open", "s1.moveGate2", "s2.draftIn3s", "s3.restored", "s4.versions", "s5.offer", "s9.generateDropsForReal"];
+const st = j.steps || {};
+const bad = want.filter((k) => !(st[k] && st[k].ok === true));
+console.log("judged", want.length, "failed", JSON.stringify(bad), "posts", (j.posts || []).length, j.error || "");
+process.exit(j.live === true && !j.error && bad.length === 0 ? 0 : 1);' "$OUT/edit4s-drafts.json"
+}
+run edit4s-drafts locked edit4sdrafts
+# sonic-quick-walk.ts (header: render off, no GPU lock; the page keeps its prefs in the browser, nothing is saved, sent or
+# created on the site): Fly by Sound's start screen with Quick start first, sound within 2 s of the click, the first wall
+# cue within 12 s, no front or behind in ears-walls, the order of Continue, Quick start and Full course; Chromium, then
+# steps 1 to 4 in Firefox.
+run sound6-quick-walk env SITE="$SITE" npx tsx src/sonic-quick-walk.ts "$OUT/sound6-quick-walk.json"
+# Train 4 integration, car 3 (t7-base: gap-gen with gen4a and gen4b, gap-save, gap-sound). Each probe's header: render
+# off, no GPU lock; read-only on any site (no save button is pressed; a generated course, the Scene size and the sound
+# progress live only in the probe's own browser profile; nothing is saved, sent or created on the site).
+# gen4-accept-probe.mjs: Shift+G opens the Generate dialog (level, where: Here pressed, Whole scan), Build lays a course of that level.
+# w1-dialog-accept.mjs (train 5): Here, Add here after 30 m of flight (the old gates stay), the link of both parts in a fresh
+# context, Whole scan replaces and spreads, the dialog by keys alone, the Polish texts. Read only, as the probes above.
+run gen4-generate-dialog node scripts/gen4-accept-probe.mjs "$SITE/en" "$OUT/gen4-generate-dialog.json"
+run w1-dialog-where node scripts/w1-dialog-accept.mjs "$SITE/en" "$OUT/w1-dialog-where.json"
+# gap-gen-accept.mjs: asked courses on small and scaled scans (x15 at the skull), a room's course adopted with the
+# asker's level and spread (step 5).
+run gap-gen-asked-course node scripts/gap-gen-accept.mjs "$SITE/en" "$OUT/gap-gen-asked-course.json"
+# gap-sound-accept.mjs: Fly by Sound's start for a new and a returning pilot (Quick start first), the room's four walls.
+run gap-sound-start node scripts/gap-sound-accept.mjs "$SITE" "$OUT/gap-sound-start.json"
+# Train 4 integration, car 5 (n-share, tutor-say, tutor-moment, tutor-air). Each probe's header: render off, no GPU lock,
+# a new throwaway browser profile; read-only on any site (nothing is saved, sent or created on the site; n-share-accept
+# aborts every request to /api/ other than GET and lists it). Each exits non-zero on a failed step.
+# tutor-say-accept.mjs: the sound start screen says the title and its main button once (no list, no "Item n of N"), Tab
+# says only "All lessons", Start flying starts a lesson, a step says only its instruction, K says the keys when asked,
+# the Guide row keeps the buttons and is remembered over a reload.
+run tutor-say-start node scripts/tutor-say-accept.mjs "$SITE" "$OUT/tutor-say-start.json"
+# tutor-air-accept.mjs: the tutorial's first steps by the mouse - Start flying, the headphone check, moving within 60 s
+# and fewer than 60 words, the flight stops for the first sound's moment (one cue, the card's name and line), N goes on,
+# G (What is this sound?) names the sounds one by one, the narrator off runs no moment.
+run tutor-air-first-flight node scripts/tutor-air-accept.mjs "$SITE" "$OUT/tutor-air-first-flight.json"
+# n-share-accept.mjs (sound row): a sound flight's Share address opened in a new profile offers one main button that flies
+# the same scene, course and way of flying.
+run n-share-sound-link env ROWS=sound TEMP_DIR="$OUT/n-share-tmp" node scripts/n-share-accept.mjs "$SITE" "$OUT/n-share-sound-link.json" live
+# Train 5 integration, car 6 (w1-anchor). w1-anchor-accept.mjs: render off, no GPU lock, a new throwaway browser context;
+# read-only on any site (every request but GET, HEAD and OPTIONS is aborted and listed; no save button is pressed; a
+# generated course lives only in the tab). On scan eb5f51dc by the mouse: Shift+G and Build at the camera lay gate 1 within
+# 15 m of it; 30 m away, paused, Build lays gate 1 within 15 m of the drone; Share's address names the course with its
+# anchor; that address in a fresh context lays the same gates. Exit 1 on a failed step.
+run w1-anchor-accept node scripts/w1-anchor-accept.mjs "$SITE/en" "$OUT/w1-anchor-accept.json"
 
 if [ "$FAILED" = 0 ]; then echo "LIVE CHECKS: PASS"; exit 0; fi
 echo "LIVE CHECKS: FAIL"

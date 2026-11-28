@@ -8,3 +8,6 @@
 *.wasm binary
 *.gz binary
 *.tgz binary
+
+# gen-quality ledger: append-only, every branch adds lines; a merge keeps both sides (docs/gen-quality.md)
+evidence/gen-quality/ledger.jsonl merge=union

@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import { firefox } from 'playwright';
 import type { BrowserContext, Page } from 'playwright';
 import { launch, waitReady } from './browser';
+import { openFlyPage } from './fly-open';
 import { benchHeadless } from './chrome.mjs';
 import { writeEvidence, REPO, today } from './evidence';
 import { LOCK, lock, unlock } from './gpu-lock';
@@ -276,10 +277,12 @@ if (want('B9')) {
 }
 
 // ------------------------------------------------------------------ B10 wizard on SimRadio-raw
-async function wizard(qs: string, timeoutMs: number): Promise<{ step: number; msg: string; err: string | null; prof: Record<string, unknown> | null }> {
-    await page.goto(flyLogic('en', `scene=39e63ce9&simradio=raw&${qs}`));
-    await waitLogic(page, 180000);
-    return waitFor(page, 'const r = h.radio; return r && r.wizard ? { step: r.wizard.state.step, msg: r.wizard.state.message, err: r.wizard.state.error, prof: r.wizard.state.profile } : { step: -1 };', (v: { step: number }) => v.step === 6, timeoutMs);
+// The page is opened as a pilot waits for it: the navigation commits, then the page's own readiness (fly-open.ts);
+// not the browser's `load` (live run 2 of car 5 timed out there right after B9, fix-fly)
+async function wizard(qs: string, timeoutMs: number): Promise<{ step: number; msg: string; err: string | null; prof: Record<string, unknown> | null; open: { commitMs: number; readyMs: number; status: unknown } }> {
+    const o = await openFlyPage(page, flyLogic('en', `scene=39e63ce9&simradio=raw&${qs}`), (p) => waitLogic(p, 180000));
+    const w = await waitFor(page, 'const r = h.radio; return r && r.wizard ? { step: r.wizard.state.step, msg: r.wizard.state.message, err: r.wizard.state.error, prof: r.wizard.state.profile } : { step: -1 };', (v: { step: number }) => v.step === 6, timeoutMs);
+    return { ...w, open: { commitMs: o.commitMs, readyMs: o.readyMs, status: o.ready.status } };
 }
 if (want('B10') || want('B11')) {
     const good = await wizard('order=TAER&inv=E&offset=0.03&noise=0.01', 60000);
@@ -319,7 +322,7 @@ if (want('B10') || want('B11')) {
         const otherDiffers = !!op && op.axes.roll.index === 0 && op.axes.throttle.index === 2;
         const broken = await wizard('order=TAER&inv=E&broken=E', 25000);
         const pass = good.step === 6 && mapOk && climb.armed && climb.climbed > 0.05 && persisted && otherDiffers && broken.step !== 6;
-        record('B10', { pass, radio: 'SimRadio EdgeTX Classic (simulated raw HID reports, NOT a real radio)', good: { step: good.step, profile: good.prof, mappingCorrect: mapOk }, throttleUpClimbs: climb, survivesReload: persisted, profileBefore: saved, profileAfterReload: savedAfter, controls: { otherOrder: { profile: other.prof, fired: otherDiffers }, brokenStick: { step: broken.step, message: broken.msg, fired: broken.step !== 6 } } });
+        record('B10', { pass, radio: 'SimRadio EdgeTX Classic (simulated raw HID reports, NOT a real radio)', good: { step: good.step, profile: good.prof, mappingCorrect: mapOk }, throttleUpClimbs: climb, survivesReload: persisted, profileBefore: saved, profileAfterReload: savedAfter, controls: { otherOrder: { profile: other.prof, fired: otherDiffers }, brokenStick: { step: broken.step, message: broken.msg, fired: broken.step !== 6 } }, opens: { good: good.open, other: other.open, broken: broken.open } });
     }
 }
 
@@ -502,7 +505,12 @@ if (want('B14')) {
 // or after tick 10 000) must move the replayed path more than 1 cm. A 1-LSB change moves the path
 // by less than 1 um before the crash: its 5-30 mm afterwards are the tumble's chaos, a lottery
 // (0 to 32 mm by record, Node, 2026-10-01), so it cannot be the path control.
+// The controls' tick follows the flight: 4300 ticks after the flip's start (the flip began at
+// tick ~5700 on an idle machine, so this is the old tick 10 000, in powered flight). On a loaded
+// machine the scenario's flip began at tick 21 833 (2026-11-20): an absolute tick 10 000 then
+// met idle throttle -1, where a flipped LSB is clamped away and the LSB control cannot fire.
 const B15_TICK = 10000;
+const B15_AFTER_FLIP = 4300;
 if (want('B15')) {
     await page.goto(flyLogic('en', 'scene=887f27aa&simradio=scenario&flip=1&nowarn=1&set.respawn.auto=0'));
     await waitLogic(page, 180000);
@@ -525,11 +533,13 @@ if (want('B15')) {
     await p2.goto(flyLogic('en', 'scene=887f27aa&nowarn=1&input=touch'));
     await waitLogic(p2, 180000);
     const again = await hookEval<Record<string, unknown>>(p2, 'const r = h.verifyLastLog(); return { saved: r.saved, hash: r.hash, endTick: r.endTick, lives: r.lives, refused: r.refused ?? null };');
+    const flipStart = (fl.flip as { startTick?: number } | null)?.startTick;
+    const atTick = typeof flipStart === 'number' ? flipStart + B15_AFTER_FLIP : B15_TICK;
     const ctl = await hookEval<Record<string, unknown>>(p2, `const a = h.verifyLastLog();
         const div = (b) => { let d = 0; for (let i = 0; i + 2 < Math.min(a.track.length, b.track.length); i += 3) d = Math.max(d, Math.hypot(a.track[i] - b.track[i], a.track[i + 1] - b.track[i + 1], a.track[i + 2] - b.track[i + 2])); return d; };
-        const lsb = h.verifyLastLog({ atTick: ${B15_TICK}, channel: 2 });
-        const twitch = h.verifyLastLog({ atTick: ${B15_TICK}, channel: 2, delta: 0.05 });
-        return { atTick: ${B15_TICK}, channel: 'throttle',
+        const lsb = h.verifyLastLog({ atTick: ${atTick}, channel: 2 });
+        const twitch = h.verifyLastLog({ atTick: ${atTick}, channel: 2, delta: 0.05 });
+        return { atTick: ${atTick}, channel: 'throttle',
             lsb: { hash: lsb.hash, differs: lsb.hash !== a.hash, maxDivergenceM: div(lsb), tamperedValue: lsb.tampered, fired: lsb.hash !== a.hash },
             twitch: { delta: 0.05, hash: twitch.hash, differs: twitch.hash !== a.hash, maxDivergenceM: div(twitch), tamperedValue: twitch.tampered, fired: twitch.hash !== a.hash && div(twitch) > 0.01 } };`);
     await p2.close();

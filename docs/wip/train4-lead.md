@@ -93,3 +93,238 @@ Not verified: the estimate of twenty runs a window; ship_handover.py beyond its 
 ## Not verified at the start
 
 The estimate of the end (about 4 hours after the start) and of the cost (about 65 agent runs) are estimates. No lane has run with this conductor before: its first events are the proof.
+
+## State, 2026-11-20 12:15 UTC: the night, five new wishes, the new layout (READ THIS FIRST)
+
+Live: still car 1, release aa18f1e4. STATE.md's top is stale (it names 89c9c86e): repair it when car 2 goes live.
+
+The night. The subscription (Max) counts five-hour windows (resets seen at 01:30, 06:30, 11:30, next 16:30 UTC). int4
+(car 2) merged its seven lanes at 21:40 and has been in S2 since: real seams between the four editor lanes (the editor
+window under the top bar on a low view, a click's ray through scan near the eye, probes of one lane broken by another).
+The window cut its long run three times (04:23, about 09:40, 11:21 UTC) and the conductor retried hourly. Its commits
+are safe; each run continues from "## Status" of C:/dev/gsfpv-v13-int/docs/wip/train4-int.md. Restarted 11:41 UTC with a
+stage-size rule in its prompt (about 40 tool calls, then LANE-STAGE-LEFT S2) and max_runs 14.
+Done at night with SHIP: gap-gen, gap-save, gap-sound. Eyes done: eye-editor (8 not ok), eye-gen4a (3), eye-view (2).
+
+The owner's messages 73 and 74 (vault brief): five wishes. The lead's decisions: C:/dev/.gsfpv-lanes/designs/t7-brief.md
+(1 Save never refuses: fix all / save as is / show me; 2 a shared link opens the same scene, course and way of flying;
+3 course level Beginner / Intermediate / Pro with rules; 4 the light path and path-first generation; 5 every superspl.at
+scan opens; 6 the eyes' findings routed to lanes).
+
+Jobs added 11:41 UTC: base7 (branch t7-base in C:/dev/gsfpv-t7-base = the integration head of 11:41 + gap-gen + gap-save
++ gap-sound + the joined package commit; writes U:/Temp/gsfpv-train4/t7-base.txt when its gates pass) and plan-new
+(prompts/t7-plan.md: P1 plan designs/t7-plan.md, P2 prompts t7-*.md and the rewritten t4-car3.md and t6-car4.md,
+P3 t7-copies.sh, the jobs, car3 after base7, car4 after the new checks; added with --wake).
+New layout: car 3 = ONE merge of t7-base on the integration copy after car 2; car 4 = the new lanes + gap lanes 4-7
+that say SHIP. Minecraft stays held.
+
+Workflow wf_1638040d-a1f (shramko-t7-kickoff), started 11:41 UTC: (a) diagnosis of scene a39abad1 ->
+designs/t7-scene-open.md with an independent check; (b) train4.py paced by the five-hour window (reads rate_limit_event
+of the run logs: no new model runs from 90 %, a refused run waits for the reset; set --max-runs, --not-before), with a
+review. Check its result before trusting either.
+
+Watchers of this session: bunm3y3m2 (WAKE FAILED / HOLD / LIMIT), borl0ozyn (DONE ship-car*, WAKE DONE plan-new),
+bme117exk (disk C under 10 GB).
+
+On wake: ship-car2 done -> read U:/Temp/gsfpv-train4/ship-car2/ (ship.log, live.log, LIVE-CHECKS-FAILED.txt), check
+release.json, repair STATE.md, tell the owner what is live and how it was checked. plan-new done -> read "For the lead"
+of designs/t7-plan.md and `train4.py status`. Not done: the mouse walk of car 1's roads on the live site.
+
+Cost facts (tools/gsfpv/run_cost.py in the vault): a run of 31-38 replies 0.2-0.3 M weighted tokens, 92-123 replies
+0.9-1.5 M; a window holds about 12 M (an estimate).
+
+## State, 2026-11-20 12:45 UTC: the scan's cause, the hot lane, the release guard
+
+Scene a39abad1: superspl.at publishes SOG version 3 since 2026-11-10; playcanvas 2.23.2 cannot read it (endless loader,
+or "ready" over black for streamed scans); 65 of 190 public scans fail. Diagnosis with an independent check:
+C:/dev/.gsfpv-lanes/designs/t7-scene-open.md. Repair = playcanvas 2.24.2 + splat-transform 3.12.0, proven on the bare
+engine only.
+Hot lane: hot-copy (cmd) -> hot-sog3 (prompts/t7-hot-sog3.md, copy C:/dev/gsfpv-t7-hot from origin/main) -> r-hot-sog3
+-> ship-car0 (cmd `bash C:/dev/.gsfpv-lanes/t7-hot.sh ship`: needs Verdict: SHIP, then ship_handover.py on
+U:/Temp/gsfpv-train4/hot-sog3.json into U:/Temp/gsfpv-train4/ship-car0). n-scan waits for file hot-sog3.json and does
+the rest of the repair list.
+Release guard: ship_handover.py exits 40 when origin/main holds code the candidate does not contain (outside docs/,
+*.md, packages/i18n/locales/); t4-int4.md, t4-car3.md and t6-car4.md got the paragraph MAIN MOVES (merge origin/main
+before the hand-over, re-check when it brings code). --allow-moved-main overrides by hand.
+Conductor: commit 7df1f38 in the vault paces by the five-hour window (status line 2; events WINDOW, RETRY-AFTER-WINDOW;
+set --max-runs / --not-before). Priorities: integration jobs and the hot lane 1, new lanes 2, gap lanes 3.
+plan-new is done: designs/t7-plan.md ("For the lead" at its end), six lanes n-route, n-save, n-scan, n-share, n-level,
+n-path with checks r-n-*; open decisions taken as recommended (g3 links for path-first courses, g2 kept; the level in
+the browser's prefs). Live is ac11d2c2 (car 1 + sound page texts of another session, released 11:50 UTC).
+Watchers: b8em29xja (DONE ship-car*), bunm3y3m2 (WAKE FAILED / HOLD / LIMIT), bme117exk (disk C).
+
+## State, 2026-11-20 16:50 UTC: the tutorial feedback, the window, what is queued (READ THIS FIRST)
+
+Live: still ac11d2c2 (car 1 + the sound page texts of another session). Nothing of this train went live today: the
+five-hour window ended about 14:15 UTC and every job waited until 16:30 (this window resets 21:30 UTC).
+The owner raised the five-hour boundary (message 75): the hook's line is 97 % (limit_reserve.py priority --h5-line 97),
+the conductor starts new runs up to 95 % (five_stop in the plan).
+Incident 12:36-12:56 UTC: the hook's new five-hour publication reserve (its line was 85 %) refused the train's prompts.
+The refusal text echoes the prompt, whose last line names the markers, so the conductor counted stages: n-route, n-save,
+n-share and gap-editor lost all their runs with no work done. Repaired: gsfpv_lanes.last_result returns (no result, True)
+for a text with operation blocked by hook (vault commit 00fa862); the runs were given back.
+Message 76: the feedback of a low-vision pilot about the Fly by Sound tutorial (chaotic, too much at once, the menu
+buttons read at every step, sounds should be brought in at the action with a pause). The owner's earlier wishes about
+the lessons are built in sound6 (car 2) and gap-sound (t7-base) and are not live. Decisions: designs/t8-tutor-brief.md
+(say only what is new; the first flight is the tutorial; one new sound at a time with the other layers silent; a moment
+= freeze, one sentence, the sound alone, the task; a What is this sound key; at most eight moments; short speech; large
+text for low vision; the numbers that prove it). Planner job plan-tutor (prompts/t8-plan.md) writes designs/t8-plan.md,
+the lanes tutor-*, their checks, and car 5 if they cannot ride car 4.
+Queue at 16:50 UTC: running n-route, n-path, hot-sog3; ready int4, n-save, n-share, plan-tutor, gap lanes 4-7.
+THIS SESSION IS HEAVY (about 300 thousand tokens of context on the top model): its wake after a pause of three hours
+took about a quarter of a five-hour window (38 % was seen nine minutes into the window; an estimate, not a measurement).
+A new lead session should start from this file and should not set watchers that wake the old one.
+Open for the owner: whether to answer the author of the feedback in the Facebook thread and invite him as a tester.
+
+## State, 2026-11-20 17:25 UTC: a new lead session took over (READ THIS FIRST)
+
+The lead is now a new, small chat (the owner pasted the old lead's last message into it). The old chat ('Simulator:
+token optimisation and lessons') must stay asleep: its two live watchers (disk C under 10 GB; DONE ship-car*) were
+SUSPENDED, not killed, because a background task that ends wakes its session. Tool:
+U:/Temp/gsfpv-train4/lead/suspend_tree.ps1 -RootPid 93952 -Marker "DISK C LOW" and -RootPid 101276 -Marker
+"DONE ship-car"; -Resume gives them back; they end with the app. The disk one would have fired within two minutes.
+The new lead's watcher: U:/Temp/gsfpv-train4/lead/lead_watch.sh, a background task of the new chat. It exits on a new
+' WAKE ' or ' DONE ship-car' line of events.log, or under 5 GB free on C:. An event seen before the window's reset is
+delivered at 21:31 UTC: a lead woken in a closed window can do nothing and only pays for the wake.
+Live: still ac11d2c2 (release.json read at 16:58 UTC). STATE.md got the missing entry of car 1.
+Window: 91 % at 17:09 UTC (new runs start up to 95 %). int4 (car 2) took the slot n-route left and runs since
+17:07 UTC (run 3 of 14, stage S2); if the window closes on it, its commits stay and the conductor retries after the
+reset at 21:30 UTC. The lead tools are also in the vault: .claude/tools/gsfpv/suspend_tree.ps1 and lead_watch.sh.
+plan-tutor was registered again with priority 1 and --wake. It had priority 2, and the ready jobs sort by priority and
+then by name, so the one slot left for priority 2 would have gone round n-path, n-route, n-save, n-share and never
+reached it. After the reset the three slots serve hot-sog3, int4 and plan-tutor first. `set` cannot change a priority:
+`add` with the same name replaces the job (only for a job that never ran, and not in the first seconds of a minute,
+when the tick runs).
+On WAKE DONE plan-tutor: read 'For the lead' of designs/t8-plan.md and release its held jobs.
+Disk C: 9.97 GB free at 17:05 UTC. Measured with U:/Temp/gsfpv-train4/lead/dev_sizes.py: C:/dev holds 101 work
+copies, 54.6 GB without node_modules, and the big part is bench caches (.cache) of old copies. Moved to U: with
+junctions by the disk-c skill (`offload.py move`, ledger `offload.py list`): the .cache of ShramkoSonicFPV,
+gsfpv-loadq, gsfpv-site-sound and gsfpv-v03 (15.3 GB by its plan). Not moved: C:/dev/ShramkoGSFPV/.cache (4.95 GB,
+317 links inside: the tool refuses it) and ~/.claude/projects (25.7 GB of session logs: the owner decides).
+Not done: the mouse walk of car 1's roads on the live site; econ4.md into the skills; no new Workflow was started
+(the window is the bottleneck and the conductor is the orchestrator).
+Still open for the owner (asked in the new chat): the answer to the feedback's author in the Facebook thread.
+
+## State, 2026-11-20 22:00 UTC: the tutorial plan is in, the queue is fair (READ THIS FIRST)
+
+Live: still ac11d2c2. int4 ended stage S2 at 21:53 UTC and runs S3, the hand-over of car 2; ship-car2 (no model)
+follows by itself. The window that opened at 21:30 UTC stood at 68 % at 21:53 (three lanes and the lead's wake).
+plan-tutor is done (3 runs): designs/t8-plan.md, lanes tutor-moment (the package: the moment machine, the first set),
+tutor-say (after n-share: say only what is new) and tutor-air (after tutor-say and tutor-moment's contract: the first
+flight is the tutorial), checks r-tutor-*, car5 and ship-car5; copies made by t8-copies. Its five open calls are taken
+as recommended (the end of t8-plan.md). The tutorial chain hangs on n-share, which had not run once.
+The conductor (vault, .claude/tools/gsfpv/train4.py) changed: ready jobs of one priority now start in the order of
+their last start (the one that waited longest first; it was by name, which starved n-share, plan-tutor and every late
+name while one slot went round the early names), and `set --priority P` exists (never 0: it reads as 5).
+Priorities now: 1 int4, the cars, the hot lane; 2 n-share, tutor-*, r-tutor-*, r-n-share; 3 the other n-* lanes and
+their checks; 4 the gap lanes 4-7.
+Car order, to decide when the checks are in: car5 waits for car4 as planned; if r-tutor-* say SHIP before car 4's
+lanes are ready, put car 5 before car 4 (add car5 again with --after car3,r-tutor-say,r-tutor-moment,r-tutor-air,
+r-n-share and adjust prompts t8-car5.md and t6-car4.md: tutor-say carries n-share's commits).
+The lead's watcher (vault, .claude/tools/gsfpv/lead_watch.sh) wakes on WAKE FAILED / BLOCKED / HOLD / LIMIT / END and
+on DONE or RETRY-LATER of ship-car*, not on WAKE DONE of a car (the release job needs no lead); while the plan says
+the window is closed it holds the wake until the reset.
+The site sound page's session was told on the coop board that Quick start and the listening part change with the
+tutorial car. For the owner after that car is live: the three questions of t8-plan.md Part D for Dawid and the testers.
+
+## State, 2026-11-21 07:45 UTC: car 2 is live (READ THIS FIRST)
+
+Live: `main` 267923c3, sound package 53a5675, built 03:04 UTC; released 02:56-04:50 UTC by the job ship-car2
+(ship_handover.py, no model): the package's main pushed, API files server.py and tracks.py, CI, 302 smoke checks,
+neighbours equal. Car 2 = ux4a, ux4b, vox4, edit4a, edit4s, edit4c, sound6 (gen4a and gen4b left for car 3). STATE.md
+has its entry.
+Live checks: 15 of 18 PASS (U:/Temp/gsfpv-train4/ship-car2/live.log). FAIL, one run each, not judged yet:
+- sonic-course-wroclaw (R11): after Backslash in the air the speed fell from 6.99 to 1.68 m/s at the first cue (the
+  rule: at least half), and the ear pilot stood at gate 10 of 24 after 63 s (capS 60 in the result);
+- vox4-voxels-only step 5-cost: fog on 7.74 ms against 5.17 ms off, three samples each that overlap (a timing on a
+  busy machine);
+- edit4a-gizmo step 13.laptop (steps 1 to 12 pass).
+Running now, with no model: U:/Temp/gsfpv-train4/lead/after-car2.sh (log after-car2.log beside it). It brings the lead
+copy's package checkout to the pin, runs the three checks once more (ship-car2/live-r2.log, marker live-r2.done) and
+then puts ship-car0 back to wait. The lead reads live-r2.log at the next wake: a check that fails twice gets a repair
+lane on the live code (the hot lane's copy C:/dev/gsfpv-t7-hot holds it once the hot repair is live), a check that
+passes is written down as unsteady.
+The first try of ship-car2 (02:50 UTC) died in three minutes: Python's bare "bash" on Windows is System32's WSL
+launcher. ship_handover.py now calls Git Bash by its full path and returns 50 for exit 1 without live.log.
+ship-car0 (the hot repair of SOG version 3 scans, candidate d432c2d9, check SHIP) stopped with exit 12: after car 2
+moved the package pin the lead copy showed ' M packages/sonic-fpv'. ship_chain.sh now runs `git submodule update`
+before its check of tracked changes and after it brings main to the target.
+The conductor: new runs after a window's reset now start 90 s past it, the moment the cut runs may start again, so
+the priority decides (car3 lost its slot to fresh lanes at 07:30 UTC; int4 lost one the same way at 21:30 UTC).
+Queue at 07:45 UTC: running n-share (S4), tutor-moment (S4), n-scan (S1); car3 (S1 done) takes the next free slot.
+
+## State, 2026-11-21 12:50 UTC: the hot repair is live, two repair lanes (READ THIS FIRST)
+
+Live: `main` 852821e5 (built 07:51 UTC), the hot repair on top of car 2: scans in SOG version 3 open (scans-open PASS on
+seven scans, the owner's a39abad1 among them; walls-published-probe PASS). STATE.md has the entries of car 2 and of
+the hot repair.
+Car 2's three failed live checks, second run (ship-car2/live-r2.log): sonic-course-wroclaw PASS, vox4-voxels-only PASS
+(unsteady, one of two each), edit4a-gizmo FAIL again at 13.laptop (the probe finds no other gate to click in the
+844x390 window; nothing lies over another thing). Lane fix-gizmo13 (prompts/t9-fix-gizmo13.md, copy C:/dev/gsfpv-t7-hot,
+check r-fix-gizmo13) decided: the probe (the page selects every gate clicked). Its repair of step 13 is checked
+(SHIP), merged into main as 13670b66 (tools/bench only, nothing to release), and edit4a-gizmo passes all 15 steps on
+the live site (about 13:15 UTC, ship-car2/live-r3.log). car3 must merge origin/main before its hand-over anyway (the
+hot repair is there): it takes this with it.
+The hot repair's failed live check, pause-rise-lublin, failed twice the same way: Lublin reveals after 45 s (26 s on
+2026-11-16) and draws 0.43 to 0.54 M splats in the flight, 0.82 to 0.95 M in the pause (2.45 M and 9.85 M then); the
+count does not fall after Continue. Either pilots lost detail and loading speed on big streamed scans (with car 2 or
+with the new engine), or the check samples before the reveal. Lane fix-lod (prompts/t9-fix-lod.md, copy
+C:/dev/gsfpv-t7-n-share, priority 1, check r-fix-lod) builds 267923c3 and 852821e5 and measures both. No rollback was
+made: the loss is not proven, and going back would close the 65 scans again. If the lane proves a loss it cannot
+repair, the lead chooses: keep, the old engine, or another version ('For the lead' of docs/wip/fix-lod.md).
+Neither repair lane has a car yet: when their checks say SHIP, give them a small car of their own in the form of the
+hot lane (C:/dev/.gsfpv-lanes/t7-hot.sh: a hand-over JSON, then ship_handover.py), or let car 4 take them (add them to
+prompts/t6-car4.md and to car4's wait list).
+n-share is done and its check says SHIP; tutor-say runs since 12:30 UTC; tutor-moment is in S3 (run 5).
+The conductor: a run cut by the window is ready at the reset itself (it was 90 s later, and the first tick after the
+reset gave the slots to fresh lanes: car3 lost its slot at 07:30 and again at 12:30 UTC). car3 (S2 done) waits for the
+next free slot; after it ship-car3 goes by itself.
+Watcher: lead_watch.sh, a background task of the lead's chat, as before.
+
+## State, 2026-11-21 15:10 UTC: car 3 is live; the tutorial car goes before car 4 (READ THIS FIRST)
+
+Live: `main` 72d4babf (built 13:32 UTC), sound package 719aaf5: car 3 (t7-base: gen4a, gen4b, gap-gen, gap-save,
+gap-sound) on top of car 2 and the hot repair. STATE.md has the entry. Live checks 22 of 23; FAIL gap-gen-asked-course
+case 2 (the skull scan: no Generate dialog after 241 s); a second run passed all five cases (ship-car3/live-r2.log):
+unsteady, one of two.
+ship-car3 needed three tries: exit 30 (the package commit lived only in the integration copy's clone: ship_handover.py
+now fetches it from there) and exit 12 (the lead ran gates.py in the lead copy and the b18 gate rewrote a tracked
+evidence file: never run gates in C:/dev/gsfpv-v03, or `git checkout -- evidence` after; the lane's copy is the place).
+fix-lod is done and checked (SHIP): no loss on Lublin from the engine or from car 2 (both builds draw alike on the same
+line; the failing runs had 0.55 to 0.7 MB/s); its probe repair is merged into main as 228da655. fix-gizmo13 was merged
+before it (13670b66). Both touch tools/bench and deploy/live-checks.sh only.
+THE ORDER OF THE CARS CHANGED. tutor-say and tutor-moment are done with SHIP, tutor-air runs (S2), n-share is done with
+SHIP; car 4's lanes are in the middle (n-route S4, n-save S4, n-path S3, n-scan S2; n-level and the gap lanes 4-7 not
+started). So car5 now waits only for r-n-share, r-tutor-say, r-tutor-moment, r-tutor-air and ship-car3; it merges
+n-share and the three tutorial lanes on the integration copy after car 3, and ship-car5 follows it. car4 waits for
+ship-car5 too and finds n-share merged. The headers of prompts/t8-car5.md and prompts/t6-car4.md say so (car 4 got a
+point 7: its seams with car 5).
+Queue at 15:10 UTC: running tutor-air (S2), n-route (S4), n-save (S4); ready n-scan, n-path, the gap lanes.
+
+## State, 2026-11-21 17:20 UTC: the week is at 83 %; what the rest is kept for (READ THIS FIRST)
+
+The weekly limit read 83 % at 17:04 UTC (59 % at 13:30 UTC). The owner's words of today, from another chat, stand in
+the hook: 'spend everything down to zero' (allowed until the reset of 2026-11-26 12:00 UTC). The plan's stop is 97 %.
+One lane run cost about 0.6 to 0.7 points this afternoon (an estimate: 24 points over about 33 runs, other sessions
+included), so the rest of the week holds about twenty runs.
+All three tutorial lanes are done with SHIP; car5 runs since 16:33 UTC (S1 in four minutes, S2 since 16:37).
+The lead's order for the rest of the week:
+1. car5 and ship-car5 (the tutorial car) and a repair after its live checks: no stop of their own (the plan's 97 %).
+2. The lanes of car 4 that are nearly done, with their own stop at 90 %: n-route (S5b is real work: the pro level
+   never lays a route course and one plan hangs; it had used its 8 runs, now max 12), n-save (S4: the mouse
+   acceptance passes locally; max 11), the checks r-n-route, r-n-save, r-n-scan.
+3. car4 with its own stop at 94 % and a wait list cut to ship-car5, r-n-route, r-n-save, r-n-scan (n-path and n-share
+   are checked; its prompt leaves out a lane that is not ready).
+PARKED (state hold) until the week's reset: n-level and the gap lanes 4-7 (gap-editor, gap-msgs, gap-voxels, gap-ui).
+They need about 25 runs and a car of their own, more than the week holds. Give them back with
+`set --name X --state wait` after 2026-11-26 12:00 UTC or on the owner's word.
+The conductor got `set --limit-stop P` (a job's own stop of the week; 0 takes it away).
+
+## State, 2026-11-26 12:50 UTC: THE LEAD MOVED to docs/wip/train5-lead.md (read that file, not this one)
+
+Car 5 went live on 2026-11-21 at 20:36 UTC (main 3cc6b51b, sound package 9ac7876; 14 of 15 live checks, accept-fly
+FAIL once). The weekly limit stopped the lead's chat from 2026-11-21 17:40 UTC until the reset of 2026-11-26 12:00 UTC;
+the conductor stopped lanes at their own stops (94 % was read at 20:26 UTC). The owner wrote three messages on
+2026-11-25 (77: the generator is worse; 78: prop wash, whoops, the lead's context and the models; 79: named physical
+objects, MCP, breakable things). This chat is at about 60 % of its context, which the owner calls the limit, so the
+lead is a new chat from here: docs/wip/train5-lead.md holds what is live, what runs, what is parked and the new work.
