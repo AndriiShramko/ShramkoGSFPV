@@ -77,3 +77,8 @@ Nothing: this lane changes a release check only, no page. The next release runs 
 
 - S1: about 30 replies; most went to the submodule pin that origin did not have and to the probe's 1650 lines. Cheaper: the probe recording the attitude at the press from the start would have named the cause from the car-6 log alone.
 - S2: about 12 replies; the 3 live runs in one blocking script and S1's summary.mjs reused made it cheap. Cheaper: none worth naming.
+- Review: about 20 replies; most went to the two release builds and the load scripts for the loaded runs. Cheaper: a ready load script (second page, busy threads) in tools/bench.
+
+## Review
+
+Verdict: SHIP (independent check, 2026-11-28). The diff keeps the item whole and makes it stricter; the turn ends on the aim, and W and the steady wait run on sim ticks. The sister check wroclaw-n runs the same r11. Only the probe, this file and the evidence changed. Own runs on a local release of d2435afb: 4 of 4 PASS under no load, busy threads, a second page, and both; vel x at the press 0.32 to 0.50 m/s; the turn stopped on target every time. Negative control: a scratch build whose switch-on calls respawnStart makes the item FAIL (a new life, 7.13 -> 0.13 m/s). Live 8e65a181, one run: PASS, vel x 0.36 m/s. DOUBT, not proven: a turn that hits its 10 s wall cap ('timeout') or reads no aim does not fail the item; it never happened (3.9 to 4.3 s). Nothing repaired. Full review: U:/Temp/gsfpv-train4/reviews/fix-sonic-probe.md.
