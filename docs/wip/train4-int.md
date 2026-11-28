@@ -324,6 +324,20 @@ w1-dialog. The seams, the full check, Deploy order, Live checks and the hand-ove
       verified written; gates b18 on the final tree; U:/Temp/gsfpv-train4/int4-car7.json written for this head; dist
       deleted.
 
+Car 8 (job int4-car8, train 5, work copy C:/dev/gsfpv-v13-int, branch train4 on car 7's head
+867e354c9478edda3a35e2d21aa08ef2174f3d75 (the `sha` of int4-car7.json) and origin/main 737cbf3e (the lead's release
+merge of 867e354c and the lead note 7d961d41 on the owner's message 84: docs/wip/train5-lead.md only). Car 7 held no
+lane. Lanes: w6-mode3 (stick modes 1 to 4), w6-latency (the FPV link's latency; its branch holds w6-mode3). The seams,
+the full check, Deploy order, Live checks and the hand-over cover what changed since origin/main 737cbf3e.)
+
+- [x] S1 the merges: origin/main 737cbf3e (merge, notes only); 62b6fa1d w6-mode3, 8ae827ef w6-latency (both reviews
+      'Verdict: SHIP' when S1 started). Every lane head is an ancestor of HEAD (w6-mode3 7c58c88c, w6-latency 0c0d5e3b).
+      `git diff 867e354c HEAD -- packages/sonic-fpv apps/api apps/rooms deploy/nginx* pnpm-lock.yaml` is empty
+      (package_sha '', api [], rooms and nginx false). gen-catalog after each merge; prefs tests 17 files / 260 PASS;
+      pnpm -r typecheck rc 0 on 8ae827ef. Held: none.
+- [ ] S2 the seams and the one full check.
+- [ ] S3 the hand-over.
+
 ## Progress
 
 Car 1 (one line a lane, in the merge order)
@@ -381,6 +395,12 @@ Car 7 (job int4-car7, on car 6's head 94727c6c and origin/main 6d57d2c4; one lin
 - w2-pilot: merged 2e74c78d (review SHIP), no conflict
 - w3-model: merged 7790d21c (branch w3-wash, review reviews/w3-model.md SHIP); only generated files conflicted (README.md, llms.txt, apps/site/public/llms.txt, apps/site/src/generated/features.json, docs/settings.md): ours, then gen-catalog; pnpm -r typecheck rc 0
 - w1-dialog: merged 795ab8a7 (review SHIP), no conflict; pnpm -r typecheck rc 0
+- held: none
+
+Car 8 (job int4-car8, on car 7's head 867e354c and origin/main 737cbf3e; one line a lane, in the merge order)
+
+- w6-mode3: merged 62b6fa1d (review SHIP, head 7c58c88c); only docs/settings.md conflicted (generated): ours, then gen-catalog
+- w6-latency: merged 8ae827ef (review SHIP, head 0c0d5e3b, holds w6-mode3); generated files ours, then gen-catalog; deploy/live-checks.sh both blocks (car 7's, then w6-latency-quick); packages/prefs/test/defs.test.ts both new ids (w2-pilot's physics.vCrashGround and the three camera.* of w6-latency), 88 + 3 = 91 settings; levels.test.ts: camera.uptiltDeg stays at level first (w2-pilot's review), so SIM takes only the three new ids: 12 / 38 / 82; prefs 260 tests PASS; pnpm -r typecheck rc 0
 - held: none
 
 ## Seams
@@ -1276,3 +1296,4 @@ Car 7
   over many locale folders) and to n-save's probe, which has no read-only pass form (a wrapper judges its JSON).
   Cheaper: each lane writes the place of its setting (menu, group, label, level) in 'For the lead', and every
   acceptance probe takes a LIVE mode that passes on a released site without storing anything.
+- Car 8 S1 (about 15 calls): the most turns went to the w6-latency merge's pinned settings tables (defs and levels), where car 7's w2-pilot had moved camera.uptiltDeg to level first; cheaper: lanes branched from a newer base, or the pinned lists derived from levels.ts with only the counts pinned.
