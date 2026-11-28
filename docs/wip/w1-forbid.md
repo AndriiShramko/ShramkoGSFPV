@@ -53,10 +53,12 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
        up to the 120 s limit) on 5 of 6 jobs WITH the map and on 6 of 6 WITHOUT it (--no-map): not the map's doing. eb5f51dc
        Add here: 12 of 12 jobs laid.
     LEFT (next run, in this order):
-    a. Find why Add here at 887f27aa's good anchor (46.7 m from the spawn) does not join: compare gen-quality.ts's add case
-       (the base course = the spawn course of the same seed/level/spread, `keep`) with the page's Add here (course.ts generate
-       with `keep`, w1-dialog). If the case is built unlike the page: fix the case. If the page does the same: it is
-       w1-dialog's refusal and the 120 s run is a hang risk; name it under 'For the lead' (do not soften refusalsMax).
+    a. (done) Why Add here at 887f27aa's good anchor does not join: the case is built as the page builds it (planCourse with
+       `keep` = the course shown, laid Here at the spawn with the same seed/level/spread; worker.ts passes `keep` the same
+       way). The two parts stand in different spaces: of every splice joinCourses tries (beginner compact 5 x 8 = 40 pairs,
+       medium wide 14 x 8 = 112), all are under MAX_LEG_M 60 m and NONE has both new legs free of walls (`swept 0`;
+       U:/Temp/gsfpv-train4/w1-forbid/diag-join.ts, with and without the map). So it is w1-dialog's no-join, and the ladder
+       walks on to the 120 s deadline before it says so: named under 'For the lead'; refusalsMax not softened.
     b. ONE release build + the S2 probe w1-forbid-map.mjs again (the hash is v2 now) -> evidence s2-map-probe.json.
     c. `--set full` once (one blocking command, commit first), ledger line committed, numbers before/after here.
 - [ ] S4 acceptance by mouse (1536x730 @1.25) on eb5f51dc, live negative control, gates, dist removed
@@ -128,6 +130,10 @@ medium wide 12 m with the map, 12-20 m on four courses without it.
 
 ## For the lead
 
+- (S3 finding, w1-dialog's part) Add here where no straight free leg links the shown course to the new part (887f27aa's
+  good anchor, another space 46.7 m from the spawn) lays nothing ('no-join') and only after the whole ladder has run to the
+  120 s deadline: a two-minute wait that ends in a refusal. A cheap pre-test in planCourse (no kept gate sees the new zone
+  through a free leg -> no-join at once, or Add here falls back to a course of its own there) is w1-dialog's decision.
 - (S2 note) apps/rooms/protocol.py COURSE_RE allows 64 characters: a room's course id with the anchor and '.m1' is about 40,
   but an Add here link with parts can pass 64 (w1-dialog's form; not this lane's change).
 
