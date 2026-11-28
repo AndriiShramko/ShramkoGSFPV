@@ -50,6 +50,9 @@ const browser = await chromium.launch({ ...pick.launch, headless: true });
 out.browser = describeBrowser(pick, browser.version());
 const ctx = await browser.newContext({ viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25 });
 const page = await ctx.newPage();
+// Read-only on any site (a live check): every request but GET, HEAD and OPTIONS is aborted and listed.
+const blocked = [];
+await page.route('**/*', (r) => { const m = r.request().method(); if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return r.continue(); blocked.push(`${m} ${r.request().url().slice(0, 120)}`); return r.abort(); });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 160)));
 await page.addInitScript(installPad, PAD_ID);
@@ -164,6 +167,7 @@ try {
     ok('run', false, { error: String(e.message).slice(0, 300) });
 }
 out.pageErrors = errors;
+out.blocked = blocked;
 out.pass = failed === 0;
 writeFileSync(outFile, JSON.stringify(out, null, 2));
 console.log(JSON.stringify({ pass: out.pass, failed, steps: Object.fromEntries(Object.entries(out.steps).map(([k, v]) => [k, v.pass])) }));
