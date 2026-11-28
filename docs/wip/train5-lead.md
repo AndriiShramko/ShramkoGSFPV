@@ -389,6 +389,29 @@ gate B18 for every lane; name a vault note by words, not by its Russian file nam
 8. Nothing runs for the Unreal Engine direction and for the physics of objects (messages 82, 83); w5-probes stays held.
 9. Hand over at 40 %, not at 50: the lead's own turns cost about 6 points of the week in 5 hours on the top model.
 
+### 2026-11-28 19:20 UTC: THE OWNER'S MESSAGE 85 (taken by another chat): the full brief of 'a 3DGS scan into an Unreal Engine scene'
+
+- His words: the vault brief, message 85 (long; read by slice). It is the direction of messages 82 and 83 with goals:
+  the scan is the sketch, the result an Unreal Engine scene of meshes and materials with quality levels, changeable
+  light and weather (fog, snow, rain, night); Wroclaw (scanned from the ground, scene 70b50d42) identical at eye level
+  and clean above the roofs; Lublin (scanned from a drone) good at eye level too; which source is the better
+  reference; play in the browser through WebGPU without pixel streaming; scenes downloadable for virtual production;
+  a page where a user's own Claude Code converts his PLY locally; a survey of the market (MCP servers, Blender in the
+  middle or not, ready converters); intermediate results shown to him before the spend grows; the agent designs the
+  visual checks.
+- The order of message 82 STANDS: building comes after the simulator's function queue. Research and the plan build
+  nothing and were done by that chat: two web researches (sonnet) write two notes into the vault project folder,
+  research/ (names begin with 'ShramkoGSFPV', the words 'Unreal' and the date 2026-11-28 in the frontmatter), and the
+  staged plan is a vault note in the project folder (type: plan, created 2026-11-28, tags unreal, mcp): three ways
+  (a mesh out of the scan; a rebuild by the agent through MCP; a hybrid), the MVP on two tiles of about 60 by 60 m
+  (W = Wroclaw, L = Lublin, one pipeline, one set of cameras, one table 'W against L'), nine stages each ending with
+  paired frames and a short flight shown to the owner, spend ceilings (the GPU computes by scripts, the agent does not
+  model primitive by primitive; a stage above 5 % of the week is shown to him as a number first), eight visual checks.
+- FOR THE LEAD, when the function queue is done: stage 1 of that plan (the inventory of the sources: PLY, photos and
+  camera poses of Wroclaw and Lublin, the GPU, the disk, whether Unreal Engine is installed) as ONE sonnet job, then
+  stage 2 (tile W, the mesh way) as an opus lane with its check. Nothing of it is queued in the conductor yet. The old
+  job w5-probes stays parked.
+
 ## How the lead works (the owner's economy rule; written into the skills on 2026-11-26, W4 done)
 
 - The lead runs on the top model (Fable); every worker is Opus or Sonnet. NEVER leave `model` out of an Agent call or
