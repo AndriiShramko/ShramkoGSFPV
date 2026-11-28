@@ -425,6 +425,11 @@ run n-share-sound-link env ROWS=sound TEMP_DIR="$OUT/n-share-tmp" node scripts/n
 # 15 m of it; 30 m away, paused, Build lays gate 1 within 15 m of the drone; Share's address names the course with its
 # anchor; that address in a fresh context lays the same gates. Exit 1 on a failed step.
 run w1-anchor-accept node scripts/w1-anchor-accept.mjs "$SITE/en" "$OUT/w1-anchor-accept.json"
+# Train 5 (w6-latency). w6-latency-probe.mjs quick (about 20 s): render off, no GPU lock, a new throwaway browser context,
+# a simulated gamepad; read-only on any site (every request but GET, HEAD and OPTIONS is aborted and listed; the setting
+# lives only in that context). Settings, Camera, FPV link latency, DJI O3 by mouse; a yaw step reaches the flight model
+# 7 ms late and shows in the view 30 ms after the model (37 ms in all), Off adds 0. Exit 1 on a failed step.
+run w6-latency-quick node scripts/w6-latency-probe.mjs "$SITE/en" "$OUT/w6-latency-quick.json" quick
 
 if [ "$FAILED" = 0 ]; then echo "LIVE CHECKS: PASS"; exit 0; fi
 echo "LIVE CHECKS: FAIL"

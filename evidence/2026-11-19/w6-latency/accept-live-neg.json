@@ -1,0 +1,93 @@
+{
+  "what": "FPV link latency: yaw step timing by the page hooks (w6-latency-probe.mjs; simulated gamepad, no real controller)",
+  "base": "https://gsfpv.flyreelstudio.eu/en",
+  "viewport": "1536x730@1.25",
+  "mode": "full",
+  "steps": {
+    "base": {
+      "pass": false,
+      "error": "no pose ring (session.poses)",
+      "T": 10960.799999952316,
+      "frames": 0,
+      "block": null,
+      "modelMs": null,
+      "viewMs": null,
+      "lagMs": null,
+      "link": "no such setting",
+      "session": null,
+      "expected": {
+        "videoMs": 0,
+        "controlMs": 0
+      }
+    },
+    "setO3": {
+      "pass": false,
+      "rows": null,
+      "link": "no such setting",
+      "session": null,
+      "err": "locator.scrollIntoViewIfNeeded: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"setting-camera.fpvLink\"]')\u001b[22m\n"
+    },
+    "o3": {
+      "pass": false,
+      "error": "no pose ring (session.poses)",
+      "T": 20488.399999976158,
+      "frames": 0,
+      "block": null,
+      "modelMs": null,
+      "viewMs": null,
+      "lagMs": null,
+      "expected": {
+        "videoMs": 30,
+        "controlMs": 7,
+        "addedMs": 37
+      },
+      "toleranceMs": {
+        "part": 3,
+        "whole": 16.7
+      }
+    },
+    "reload": {
+      "pass": false,
+      "link": "no such setting",
+      "session": null,
+      "settingsOpen": false
+    },
+    "off": {
+      "pass": false,
+      "error": "no pose ring (session.poses)",
+      "T": 11992.600000023842,
+      "frames": 0,
+      "block": null,
+      "modelMs": null,
+      "viewMs": null,
+      "lagMs": null,
+      "rows": null,
+      "link": "no such setting",
+      "session": null,
+      "expected": {
+        "videoMs": 0,
+        "controlMs": 0
+      },
+      "err": "locator.scrollIntoViewIfNeeded: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"setting-camera.fpvLink\"]')\u001b[22m\n"
+    }
+  },
+  "browser": {
+    "kind": "system-chrome",
+    "version": "158.0.8127.37",
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "why": "installed"
+  },
+  "pageErrors": [],
+  "blockedRequests": [
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e"
+  ],
+  "pass": false
+}

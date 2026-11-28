@@ -9,9 +9,15 @@
 //   reload  after a reload the choice is still DJI O3 and the session flies with 30 and 7 ms   (full run only)
 //   off     Off again by mouse: no delay again, as in `base`                                    (full run only)
 // How a step is timed (the page's own hooks): T is the page time of the first input sample with the yaw stick over
-// half that the controls hand to FlightSession.input; every frame (session.onFrame) records the frame's page time,
-// the heading of session.lastDrawn (the pose the view was drawn from) and of the flight model. The onset of a turn is
-// the page time its heading first passes 1 degree, interpolated between the two frames around it.
+// half that the controls hand to FlightSession.input. The model's turn: the first physics tick after T whose heading
+// is 0.2 degrees off its drift before T, read from the session's pose ring (session.poses.poseAt, 1 ms ticks). The view: every frame
+// (session.onFrame) records its page time and the heading of session.lastDrawn (the pose the view was drawn from);
+// each frame inside the turn is matched to the sim moment whose model heading it shows, and the median of
+// (frame's sim time - that moment) is the view's lag. The step shows in the view at T + model's turn + view's lag;
+// less the model's own reaction (sample at the model -> heading off), that is what the link adds (addedMs).
+// Headless Chrome draws at 30 fps, so frame onsets alone would be 33 ms coarse; the matching resolves a tick.
+// The control delay is also read where it acts: the sim time the runner queues the first yaw sample (Runner.enqueue).
+// Tolerances: each part (video, control) 3 ms; the whole step one frame of a 60 Hz screen.
 // Prints one JSON verdict; exit 1 on a failure.
 // Usage: node w6-latency-probe.mjs <base with the locale> <out.json> [full|quick]
 import { fileURLToPath } from 'node:url';
@@ -76,7 +82,7 @@ const hold = async (l, r, ms = 400, buttons) => {
     await page.evaluate(([a, b]) => window.__pad.set(a, b), [[l[0], -l[1], r[0], -r[1]], buttons]);
     await wait(ms);
 };
-const linkNow = () => page.evaluate(() => { const h = window.__gsfpv; const l = h.session?.linkLatency; return { link: h.prefs?.get?.('camera.fpvLink') ?? null, session: l ? { videoMs: l.videoMs, controlMs: l.controlMs } : null }; });
+const linkNow = () => page.evaluate(() => { const h = window.__gsfpv; const l = h.session?.linkLatency; let link = null; try { link = h.prefs?.get?.('camera.fpvLink') ?? null; } catch { link = 'no such setting'; } return { link, session: l ? { videoMs: l.videoMs, controlMs: l.controlMs } : null }; });
 
 /** Settings by mouse: Esc opens the pause menu, then clicks: Settings, the Camera group, the link's list, the choice. */
 const pickLink = async (value) => {
@@ -122,33 +128,64 @@ const installRecorder = () => page.evaluate(() => {
 const yawStep = async () => {
     await hold([0, -1], [0, 0], 400, 0); await hold([0, -1], [0, 0], 400, 1); await hold([0, -1], [0, 0], 400, 0);
     await hold([0, 0.3], [0, 0], 500); await hold([0, 0.1], [0, 0], 400);
-    await page.evaluate(() => { const r = window.__latRec; r.on = true; r.T = null; r.frames = []; });
+    await page.evaluate(() => {
+        const r = window.__latRec; r.on = true; r.T = null; r.Q = null; r.frames = [];
+        // the runner of this flight model: note when the first yaw sample is queued for it (sim us)
+        const run = window.__gsfpv.session.runner;
+        if (run && !run.__latQ) { const q = run.enqueue.bind(run); run.enqueue = (x) => { if (r.on && r.Q === null && x.ch[3] > 0.5) r.Q = x.tUs; return q(x); }; run.__latQ = true; }
+    });
     await wait(250);
     await hold([1, 0.1], [0, 0], 450);
-    const r = await page.evaluate(() => { const r = window.__latRec; r.on = false; return { T: r.T, frames: r.frames, block: window.__gsfpv.controls?.block ?? null }; });
-    await hold([0, -1], [0, 0], 300, 1); await hold([0, -1], [0, 0], 300, 0);
-    if (r.T === null || r.frames.length < 10) return { error: 'no yaw sample or no frames', T: r.T, frames: r.frames.length };
-    const before = r.frames.filter((f) => f.t <= r.T);
-    const ref = before.length ? before[before.length - 1] : r.frames[0];
-    const wrap = (a) => ((a + 540) % 360) - 180;
-    const onset = (key) => {
-        let p = null;
+    // Read at once, while the pose ring (the last 1024 physics ticks) still holds the moment of the step.
+    const r = await page.evaluate(() => {
+        const r = window.__latRec; r.on = false;
+        const s = window.__gsfpv.session, block = window.__gsfpv.controls?.block ?? null;
+        if (r.T === null || r.frames.length < 10 || !s.poses) return { error: s.poses ? 'no yaw sample or no frames' : 'no pose ring (session.poses)', T: r.T, frames: r.frames.length, block };
+        const head = (q) => { const [w, x, y, z] = q; return Math.atan2(2 * (x * z - w * y), 1 - 2 * (y * y + z * z)) * 180 / Math.PI; };
+        const wrap = (a) => ((a + 540) % 360) - 180;
+        const tSim = s.toSimUs(r.T) / 1000; // ms on the sim clock
+        const at = (ms) => { const p = s.poses.poseAt(ms * 1000); return p ? head(p.quat) : NaN; };
+        const h0 = at(tSim);
+        const rel = (h) => wrap(h - h0);
+        // the model: the first physics tick after T whose heading is 0.2 degrees off the drift it had over the 40 ms
+        // before T (a hovering craft is not perfectly still; 1 ms resolution)
+        let modelMs = null;
+        const last = s.runner.sim.tick;
+        const drift = -rel(at(tSim - 40)) / 40;
+        for (let k = Math.ceil(tSim); k <= last; k++) if (Math.abs(rel(at(k)) - drift * (k - tSim)) >= 0.2) { modelMs = k - tSim; break; }
+        // the runner's own entry: the sim time the first yaw sample was queued for the model, after T
+        const queuedMs = r.Q === null ? null : r.Q / 1000 - tSim;
+        // the view: for every frame inside the turn (0.5 to 90 degrees), the sim moment whose model heading it drew
+        const lags = [];
         for (const f of r.frames) {
-            const d = Math.abs(wrap(f[key] - ref[key]));
-            if (f.t > r.T && d >= 1) {
-                if (!p) return f.t - r.T;
-                const dp = Math.abs(wrap(p[key] - ref[key]));
-                return p.t - r.T + (f.t - p.t) * (1 - dp) / ((d - dp) || 1);
+            const d = rel(f.view);
+            if (Math.abs(d) < 0.5 || Math.abs(d) > 90) continue;
+            const now = s.toSimUs(f.t) / 1000;
+            for (let k = Math.floor(now) + 1; k > tSim; k--) {
+                const a = rel(at(k - 1)), b = rel(at(k));
+                if ((a - d) * (b - d) <= 0 && a !== b) { lags.push(now - (k - 1 + (d - a) / (b - a))); break; }
             }
-            p = f.t > r.T ? { ...f } : f;
         }
-        return null;
-    };
-    const dts = r.frames.slice(1).map((f, i) => f.t - r.frames[i].t).sort((a, b) => a - b);
-    const frameMs = dts[Math.floor(dts.length / 2)];
-    const round = (v) => (v === null ? null : Math.round(v * 10) / 10);
-    return { modelMs: round(onset('model')), viewMs: round(onset('view')), frameMs: round(frameMs), frames: r.frames.length, block: r.block };
+        lags.sort((x, y) => x - y);
+        const dts = r.frames.slice(1).map((f, i) => f.t - r.frames[i].t).sort((x, y) => x - y);
+        return { T: r.T, modelMs, queuedMs, lagMs: lags.length ? lags[Math.floor(lags.length / 2)] : null, lagFrames: lags.length, frameMs: dts[Math.floor(dts.length / 2)], frames: r.frames.length, block };
+    });
+    await hold([0, -1], [0, 0], 300, 1); await hold([0, -1], [0, 0], 300, 0);
+    const round = (v) => (v === null || v === undefined ? null : Math.round(v * 10) / 10);
+    if (r.error) return { ...r, modelMs: null, viewMs: null, lagMs: null };
+    // when the step shows in the view, after T: the model turns `modelMs` after T and the view draws it `lagMs` later
+    // the model's own reaction (first sample at the model -> heading off) is the flight model's, not the link's: it is
+    // taken off, so addedMs = control + video as the pilot meets them (T -> the turn in the view, less that reaction)
+    const have = r.lagMs !== null && r.queuedMs !== null, onset = have && r.modelMs !== null;
+    const viewMs = onset ? r.modelMs + r.lagMs : null, responseMs = onset ? r.modelMs - r.queuedMs : null;
+    return { modelMs: round(r.modelMs), queuedMs: round(r.queuedMs), lagMs: round(r.lagMs), viewMs: round(viewMs), responseMs: round(responseMs), addedMs: have ? round(r.queuedMs + r.lagMs) : null, lagFrames: r.lagFrames, frameMs: round(r.frameMs), frames: r.frames, block: r.block };
 };
+/** Tolerances: one frame of a 60 Hz screen for the whole step; each part is resolved to a physics tick plus a sample's stamp. */
+const FRAME_MS = 1000 / 60;
+const PART_MS = 3;
+/** A step's verdict for a link of video + control ms: each part where it acts, and the whole step. responseMs (the model's own
+ * reaction, read from a hovering craft that wobbles a little) is reported, not judged: addedMs does not depend on it. */
+const stepOk = (x, v, c) => x.addedMs !== null && Math.abs(x.queuedMs - c) <= PART_MS && Math.abs(x.lagMs - v) <= PART_MS && Math.abs(x.addedMs - v - c) <= FRAME_MS;
 
 try {
     await page.goto(url, { waitUntil: 'load' });
@@ -166,8 +203,7 @@ try {
 
     const b = await yawStep();
     const bLink = await linkNow();
-    const bOk = b.viewMs !== null && b.modelMs !== null && Math.abs(b.viewMs - b.modelMs) <= b.frameMs;
-    ok('base', bOk && bLink.link !== 'djiO3', { ...b, ...bLink, viewMinusModelMs: bOk ? Math.round((b.viewMs - b.modelMs) * 10) / 10 : null });
+    ok('base', stepOk(b, 0, 0) && bLink.link !== 'djiO3', { ...b, ...bLink, expected: { videoMs: 0, controlMs: 0 } });
 
     let rows = null, err = null;
     try { rows = await pickLink('djiO3'); } catch (e) { err = String(e.message).slice(0, 200); }
@@ -175,14 +211,8 @@ try {
     ok('setO3', sLink.link === 'djiO3' && rows?.videoMs === O3.videoMs && rows?.controlMs === O3.controlMs && sLink.session?.videoMs === O3.videoMs && sLink.session?.controlMs === O3.controlMs, { rows, ...sLink, err });
 
     const o = await yawStep();
-    const fr = Math.max(o.frameMs ?? 0, b.frameMs ?? 0);
-    const have = o.viewMs !== null && o.modelMs !== null && b.viewMs !== null && b.modelMs !== null;
-    const video = have ? o.viewMs - o.modelMs : null;
-    const control = have ? o.modelMs - b.modelMs : null;
-    const total = have ? o.viewMs - b.viewMs : null;
     const r1 = (v) => (v === null ? null : Math.round(v * 10) / 10);
-    ok('o3', have && Math.abs(video - O3.videoMs) <= fr && Math.abs(control - O3.controlMs) <= fr && Math.abs(total - O3.videoMs - O3.controlMs) <= fr,
-        { ...o, videoMs: r1(video), controlMs: r1(control), viewLaterThanBaseMs: r1(total), expected: { ...O3, total: O3.videoMs + O3.controlMs }, toleranceMs: r1(fr) });
+    ok('o3', stepOk(o, O3.videoMs, O3.controlMs), { ...o, expected: { ...O3, addedMs: O3.videoMs + O3.controlMs }, toleranceMs: { part: PART_MS, whole: r1(FRAME_MS) } });
 
     if (!quick) {
         await page.reload({ waitUntil: 'load' });
@@ -198,11 +228,8 @@ try {
         try { rows2 = await pickLink('off'); } catch (e) { err2 = String(e.message).slice(0, 200); }
         const f = await yawStep();
         const oLink = await linkNow();
-        const fOk = f.viewMs !== null && f.modelMs !== null && b.viewMs !== null;
-        const frf = Math.max(f.frameMs ?? 0, b.frameMs ?? 0);
-        ok('off', fOk && oLink.link === 'off' && rows2?.videoMs === 0 && rows2?.controlMs === 0 && oLink.session?.videoMs === 0 && oLink.session?.controlMs === 0
-            && Math.abs(f.viewMs - f.modelMs) <= frf && Math.abs(f.viewMs - b.viewMs) <= frf,
-            { ...f, rows: rows2, ...oLink, viewMinusModelMs: fOk ? r1(f.viewMs - f.modelMs) : null, viewMinusBaseMs: fOk ? r1(f.viewMs - b.viewMs) : null, err: err2 });
+        ok('off', stepOk(f, 0, 0) && oLink.link === 'off' && rows2?.videoMs === 0 && rows2?.controlMs === 0 && oLink.session?.videoMs === 0 && oLink.session?.controlMs === 0,
+            { ...f, rows: rows2, ...oLink, expected: { videoMs: 0, controlMs: 0 }, err: err2 });
     }
 } catch (e) {
     ok('run', false, { error: String(e.message).slice(0, 300) });

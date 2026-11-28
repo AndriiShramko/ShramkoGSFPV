@@ -7,7 +7,7 @@ Branch w6-latency, made from w6-mode3 (stick modes; both touch the input path).
 
 - [x] S1 Design, the two delays, unit tests, negative control (commit 64c79eaa)
 - [x] S2 presets (Off, Analog, HDZero, Walksnail, DJI O3, DJI O4, Custom), the setting, locale texts, recordings note, gates (commit 7722d79e)
-- [ ] S3 acceptance at 1536x730 scale 1.25 on a local release build (DJI O3 by mouse, yaw step timing by page hooks, Off, reload), live-check probe, For the lead
+- [x] S3 acceptance at 1536x730 scale 1.25 on a local release build (DJI O3 by mouse, yaw step timing by page hooks, Off, reload), live-check probe, For the lead (commits 044c58b3, and the S3 done commit)
 
 ## Design
 
@@ -66,15 +66,28 @@ Code: `LINK_PRESETS` in `apps/fly/src/session/latency.ts` (every number with its
 3. The new rows are in the pinned settings tables and the generated catalogue (docs/settings.md, README block, llms.txt, site features.json; 81 settings). Proof: `npx vitest run packages/prefs/test/` (passed).
 4. Gates on the S2 tree: `gates.py --only typecheck,vitest,architecture,i18n,b18,leaks,catalog`: typecheck, architecture, i18n, catalog, b18, leaks PASS; vitest 5869 tests passed, 0 failed, but three files never started under the load of the parallel lanes (hook timeout in rooms-socket and scene-default, worker start timeout in shared-settings-app). The same three run alone: `npx vitest run tools/bench/test/rooms-socket.test.ts tools/bench/test/scene-default.test.ts tools/bench/test/shared-settings-app.test.ts` 33 passed. `npx vitest run tools/bench/test/a6-reference.test.ts`: 1 passed, the determinism hash holds.
 
+5. On a local release build of 044c58b3 (1536x730 at 1.25, render off, a simulated standard gamepad), the pilot's path by mouse: pause menu, Settings, Camera, FPV link latency, DJI O3; the rows read 30 and 7 ms; a full yaw step given at page time T reaches the flight model 7.0 ms after T (the runner's queue) and shows in the drawn camera heading 30.0 ms after the model turned (each drawn frame matched to the model's 1 ms pose history): 37.0 ms in all, expected 37; Off: 0.0 and 0.3 to 0.6 ms (within the physics tick); after a reload the link is still DJI O3 with 30 and 7 ms; Off again by mouse gives 0 and 0. Proof: `node tools/bench/scripts/w6-latency-probe.mjs http://localhost:7600/en <out.json> full` (base, setO3, o3, reload, off all PASS; evidence/2026-11-19/w6-latency/accept-local.json). Tolerances: each part 3 ms, the whole step one frame of a 60 Hz screen (16.7 ms).
+6. Negative control of the lane: the same probe against the live site fails all five steps (no setting camera.fpvLink, no pose ring); its 9 analytics POSTs to /api/e were aborted, nothing was sent, saved or created. Proof: evidence/2026-11-19/w6-latency/accept-live-neg.json.
+7. The live-check probe `w6-latency-quick` in deploy/live-checks.sh (the same probe, `quick`: base, setO3, o3; about 20 s) passes on the local build: evidence/2026-11-19/w6-latency/quick-local.json.
+
 ## Not verified
 
-- No person, phone or real controller took part; no pilot compared the delays with real goggles.
+- No person, phone or real controller took part; no pilot compared the delays with real goggles. The gamepad is simulated in the page.
+- The acceptance runs with render off, so no picture was judged and no screenshot was taken: it reads the pose the view was drawn from (session.lastDrawn), not pixels. Headless Chrome draws at 30 fps; a 60 or 144 Hz screen was not tried.
+- The model's own reaction to the yaw stick (sample at the model to 0.2 degrees of heading, 2 to 17 ms on a low, wobbling hover) is reported by the probe but not judged; it belongs to the flight model, not the link. The delayed OSD numbers are covered by the unit tests only, not by the page probe.
+- The S2 gates ran on the S2 tree; S3 added only the probe, the live-checks line, evidence and this file, so only b18 and leaks ran again (Claims 4 stays the S2 result).
 
 ## For the lead
 
-Filled in S3.
+- A pilot gets a setting "FPV link latency" that delays the view and the flight's on-screen numbers (video) and the sticks (control), Off by default; one line says it mimics the delay between the camera and the goggles, and between the sticks and the drone.
+- Presets (video + control ms): Analog 20 + 7 (measured), HDZero 15 + 7 (manufacturer), Walksnail 25 + 7 (community), DJI O3 30 + 7 (manufacturer), DJI O4 28 + 7 (measured); Off 0 + 0; Custom 0 to 250 each. Control 7 ms is ESTIMATE in every preset (ExpressLRS packet interval, no end-to-end measurement); sources in "## Estimates".
+- The path for the answer to the pilot: in flight press key O for Settings (or Esc, then Settings in the pause menu), Camera on the left, "FPV link latency", pick the system; the two rows under it show the numbers, change either for Custom.
+- Files: apps/fly/src/session/latency.ts (new), session/index.ts, simclock.ts, app/prefs.ts, app/builtin/settings.ts; packages/prefs/src/defs/camera.ts, levels.ts and their tests; packages/i18n/locales/fly/latency/{en,es,pl,ru}.json (new); generated: docs/settings.md, README.md block, llms.txt, apps/site/public/llms.txt, apps/site/src/generated/features.json, packages/i18n/locales/site/ru.json; tests tools/bench/test/fly-latency*.test.ts (new), sonic-bridge.test.ts; probe tools/bench/scripts/w6-latency-probe.mjs; deploy/live-checks.sh (one line).
+- Deploy: page only (no API, rooms, nginx or sound package). Live check after deploy: `LIVE_ONLY=w6-latency-quick deploy/live-checks.sh`.
+- Not verified: no pilot compared it with real goggles; render off, simulated gamepad, 30 fps headless.
 
 ## Cost notes
 
 - S1: finding where the pose and the input flow took about 10 replies (agent-map entry points were right); the test of the real session reused the null renderer of sonic-bridge.test.ts. Cheaper: a map line naming `FlightSession.frame` as the only place the live view pose is set.
+- S3: the timing method took the most replies: frame onsets were 33 ms coarse at headless 30 fps, and the model's own yaw reaction on a hover varies 2 to 65 ms, so the probe reads the control part at Runner.enqueue and the video part by matching each drawn heading to the 1 ms pose ring. Cheaper: start from that method (a hook that names the sim time a sample was queued would save the enqueue wrap).
 - S2: the pinned counts (defs.test 90 settings, levels.test 11/38/81) and the neg_control's `npx` (needs `npx.cmd` on Windows) took the extra replies. Cheaper: the agent-map line on a new setting could list levels.test next to defs.test.
