@@ -9,6 +9,12 @@ The release's logs: U:/Temp/gsfpv-train4/ship-car7/live.log and live/.
       local release build of origin/main; the table below (a09970e5 + this commit)
 - [ ] S2 the repairs (a CHECK repaired so it still tests what it says; a PAGE defect repaired with a unit test and NEG on
       origin/main); proof on the local release build
+      - [x] S2a scans-open: hot-sog3-scans.mjs names every 429 by host and path; a 429 of a host that is not the site is
+        retried once after 60 s and said (`retried`, `firstTry`); ours or an unlisted one fails with its path; per-id
+        picture rule `id@minlit`, a5d25fb4@0.005 in live-checks.sh (n-scan S4 rule for the object scan)
+      - [ ] S2b n-save-dialog: B by its own place; live form ends PASS before Save
+      - [ ] S2c w1-dialog Add here: the page (packages/tracks plan.ts), unit test + NEG
+      - [ ] S2d proof on the local release build
 - [ ] S3 the proof on live: each repaired CHECK 3 of 3 PASS through deploy/live-checks.sh LIVE_ONLY=<name>; gates; dist
       removed; tree clean; For the lead
 

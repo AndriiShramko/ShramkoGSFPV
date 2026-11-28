@@ -8,9 +8,15 @@
 // Console lines "Failed to load resource: ... 403/404" for the scan CDN are the scene resolver's probes of the files a
 // scan may have (lod-meta.json, meta.json, ...): they are listed under `probes403`, not counted as errors.
 // A streamed scan that says "ready" over a black scene (engine 2.23.2 and SOG v3) fails on the splat count and the picture.
-//   node tools/bench/scripts/hot-sog3-scans.mjs <base with /en> <out.json> [ids, comma separated]
+// A 429 (too many requests) is named by host and path (`http429`; the console line names only the status). A 429 of a
+// host that is not the site under test (met because many checks load scans in a row) is the bench's doing: the probe
+// waits RETRY429S seconds and opens that id once more; the id's line and `retried` say so, the first try stays under
+// `firstTry`. A 429 of the site's own host, or of a request the page did not list, is never retried: it fails with its path.
+// An id may carry its own picture rule, `<id>@<minlit>`: the object scan a5d25fb4 (one standing figure over the plain
+// grey of the author's view, drawn right: lane n-scan S4) is judged at 0.005 lit; an empty picture (0 %) still fails.
+//   node tools/bench/scripts/hot-sog3-scans.mjs <base with /en> <out.json> [ids, comma separated, each id[@minlit]]
 // env: MAXS (300: seconds per id before it fails as not loaded), SHOTS (U:/Temp/gsfpv-train4/shots), PREFIX (hot-sog3),
-// MINLIT (0.05). Headless (tools/bench/src/chrome.mjs pickBrowser); takes no GPU lock itself: wrap it.
+// MINLIT (0.05), RETRY429S (60). Headless (tools/bench/src/chrome.mjs pickBrowser); takes no GPU lock itself: wrap it.
 // Prints one JSON verdict and exits 1 when any id fails.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -24,11 +30,14 @@ if (!base || !outFile) {
     console.error('usage: hot-sog3-scans.mjs <base with /en> <out.json> [ids]');
     process.exit(2);
 }
-const IDS = (idsArg || 'f924b0f5,593f8c06,a39abad1,28ad27ed,98f74d54,143e76b0,70b50d42').split(',').filter(Boolean);
+const IDS = (idsArg || 'f924b0f5,593f8c06,a39abad1,28ad27ed,98f74d54,143e76b0,70b50d42').split(',').filter(Boolean)
+    .map((a) => { const [id, m] = a.split('@'); return { id, minLit: m === undefined ? null : Number(m) }; });
 const MAXS = Number(process.env.MAXS || 300);
 const SHOTS = process.env.SHOTS || 'U:/Temp/gsfpv-train4/shots';
 const PREFIX = process.env.PREFIX || 'hot-sog3';
 const MINLIT = Number(process.env.MINLIT || 0.05);
+const RETRY429S = Number(process.env.RETRY429S || 60);
+const SITE_HOST = new URL(base).host;
 mkdirSync(SHOTS, { recursive: true });
 
 const STATE = `(() => {
@@ -53,10 +62,9 @@ const pick = pickBrowser({ expected: chromium.executablePath() });
 const browser = await chromium.launch({ ...pick.launch, headless: true });
 const res = { base, browser: { kind: pick.kind, version: browser.version() }, maxS: MAXS, minLit: MINLIT, ids: {}, pass: true };
 const blank = await (await browser.newContext()).newPage();
-try {
-    for (const id of IDS) {
-        const r = { pass: false, why: null, errors: [], console: [], csp: [], probes403: 0, http: [], samples: [] };
-        res.ids[id] = r;
+// one opening of an id in a fresh context: its record
+async function openOnce(id, minLit) {
+        const r = { pass: false, why: null, minLit, errors: [], console: [], csp: [], probes403: 0, http: [], samples: [] };
         const ctx = await browser.newContext({ viewport: { width: 1536, height: 730 } });
         const page = await ctx.newPage();
         await page.addInitScript(() => {
@@ -101,7 +109,7 @@ try {
                 const lit = await blank.evaluate(LIT(png.toString('base64'), clear));
                 r.picture = { shot, clear, ...lit };
                 r.drawn = (await page.evaluate(STATE)).drawn;
-                if (lit.lit < MINLIT) r.why = `picture empty: ${(lit.lit * 100).toFixed(1)} % of pixels differ from the clear colour`;
+                if (lit.lit < minLit) r.why = `picture empty: ${(lit.lit * 100).toFixed(1)} % of pixels differ from the clear colour`;
             }
         } catch (e) {
             r.why = `probe: ${String(e.message || e).slice(0, 200)}`;
@@ -110,15 +118,40 @@ try {
         if (!r.why && r.errors.length) r.why = `page error: ${r.errors[0]}`;
         if (!r.why && r.console.length) r.why = `console error: ${r.console[0]}`;
         if (!r.why && r.csp.length) r.why = `CSP: ${r.csp[0]}`;
+        // a 429: whose (the console line names no host)
+        const many = r.http.filter((x) => x.status === 429);
+        r.http429 = many.map((x) => ({ ...x, ours: new URL(x.url).host === SITE_HOST }));
+        if (r.why && r.why.includes('status of 429')) r.why += many.length ? ` (429 of ${many.map((x) => x.url).join(', ')})` : ' (429 of a request the page did not list: host unknown)';
         r.pass = !r.why;
-        if (!r.pass) res.pass = false;
-        console.error(`${id}: ${r.pass ? 'PASS' : 'FAIL'} ${r.seconds ?? '-'} s${r.why ? ' ' + r.why : ''}`);
         await ctx.close();
+        return r;
+}
+
+try {
+    for (const { id, minLit: own } of IDS) {
+        const minLit = own ?? MINLIT;
+        let r = await openOnce(id, minLit);
+        // retried only when the one fault is a 429 and every 429 came from a host that is not the site's
+        const only429 = !r.pass && r.why.startsWith('console error') && r.console.every((t) => /status of 429/.test(t))
+            && !r.errors.length && !r.csp.length;
+        const foreign = r.http429.length > 0 && r.http429.every((x) => !x.ours);
+        if (only429 && foreign) {
+            const first = r;
+            const hosts = [...new Set(first.http429.map((x) => new URL(x.url).host))].join(', ');
+            console.error(`${id}: 429 of ${first.http429.map((x) => x.url).join(', ')} (not ${SITE_HOST}): waiting ${RETRY429S} s, then once more`);
+            await new Promise((k) => setTimeout(k, RETRY429S * 1000));
+            r = await openOnce(id, minLit);
+            r.retried = `once, ${RETRY429S} s after a 429 of ${hosts} (not the site's host)`;
+            r.firstTry = first;
+        }
+        res.ids[id] = r;
+        if (!r.pass) res.pass = false;
+        console.error(`${id}: ${r.pass ? 'PASS' : 'FAIL'} ${r.seconds ?? '-'} s${r.why ? ' ' + r.why : ''}${r.retried ? ' (retried ' + r.retried + ')' : ''}`);
     }
 } finally {
     await browser.close();
 }
-res.summary = Object.fromEntries(Object.entries(res.ids).map(([k, v]) => [k, v.pass ? 'PASS' : `FAIL ${v.why}`]));
+res.summary = Object.fromEntries(Object.entries(res.ids).map(([k, v]) => [k, `${v.pass ? 'PASS' : `FAIL ${v.why}`}${v.retried ? ` (retried ${v.retried})` : ''}`]));
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, JSON.stringify(res, null, 2));
 console.log(JSON.stringify({ pass: res.pass, base, summary: res.summary }));
