@@ -63,6 +63,7 @@ export const howToFly: Feature = {
                 altitudeHelp: ctx.controls.play === 'easy' && prefs.get('input.altitudeHelp') !== false,
                 armKind: v.armKind,
                 armLabel: v.armLabel,
+                stickMode: v.mode,
                 // lane center-throttle: the radio's or gamepad's left stick flies in the centre (no arming)
                 centred: ctx.input.throttleStyle.now === 'centred'
             };

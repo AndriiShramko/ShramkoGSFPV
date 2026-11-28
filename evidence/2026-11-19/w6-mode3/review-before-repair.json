@@ -1,0 +1,276 @@
+{
+  "what": "reviewer probe, simulated standard gamepad, no real controller",
+  "base": "http://localhost:7580/en",
+  "viewport": "1536x730@1.25",
+  "steps": {
+    "mode2": {
+      "pass": true,
+      "Lright": {
+        "want": "yaw",
+        "got": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 1,
+          "mode": "2"
+        }
+      },
+      "Lup": {
+        "want": "throttle",
+        "got": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": 1,
+          "yaw": 0,
+          "mode": "2"
+        }
+      },
+      "Rright": {
+        "want": "roll",
+        "got": {
+          "roll": 1,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 0,
+          "mode": "2"
+        }
+      },
+      "Rup": {
+        "want": "pitch",
+        "got": {
+          "roll": 0,
+          "pitch": 1,
+          "throttle": -1,
+          "yaw": 0,
+          "mode": "2"
+        }
+      }
+    },
+    "mode1": {
+      "pass": true,
+      "Lright": {
+        "want": "yaw",
+        "got": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 1,
+          "mode": "1"
+        }
+      },
+      "Lup": {
+        "want": "pitch",
+        "got": {
+          "roll": 0,
+          "pitch": 1,
+          "throttle": -1,
+          "yaw": 0,
+          "mode": "1"
+        }
+      },
+      "Rright": {
+        "want": "roll",
+        "got": {
+          "roll": 1,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 0,
+          "mode": "1"
+        }
+      },
+      "Rup": {
+        "want": "throttle",
+        "got": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": 1,
+          "yaw": 0,
+          "mode": "1"
+        }
+      }
+    },
+    "mode4": {
+      "pass": true,
+      "Lright": {
+        "want": "roll",
+        "got": {
+          "roll": 1,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 0,
+          "mode": "4"
+        }
+      },
+      "Lup": {
+        "want": "throttle",
+        "got": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": 1,
+          "yaw": 0,
+          "mode": "4"
+        }
+      },
+      "Rright": {
+        "want": "yaw",
+        "got": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 1,
+          "mode": "4"
+        }
+      },
+      "Rup": {
+        "want": "pitch",
+        "got": {
+          "roll": 0,
+          "pitch": 1,
+          "throttle": -1,
+          "yaw": 0,
+          "mode": "4"
+        }
+      }
+    },
+    "reload4": {
+      "pass": true,
+      "Lright": {
+        "want": "roll",
+        "got": {
+          "roll": 1,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 0,
+          "mode": "4"
+        }
+      },
+      "Lup": {
+        "want": "throttle",
+        "got": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": 1,
+          "yaw": 0,
+          "mode": "4"
+        }
+      },
+      "Rright": {
+        "want": "yaw",
+        "got": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 1,
+          "mode": "4"
+        }
+      },
+      "Rup": {
+        "want": "pitch",
+        "got": {
+          "roll": 0,
+          "pitch": 1,
+          "throttle": -1,
+          "yaw": 0,
+          "mode": "4"
+        }
+      }
+    },
+    "back2": {
+      "pass": true,
+      "Lright": {
+        "want": "yaw",
+        "got": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 1,
+          "mode": "2"
+        }
+      },
+      "Lup": {
+        "want": "throttle",
+        "got": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": 1,
+          "yaw": 0,
+          "mode": "2"
+        }
+      },
+      "Rright": {
+        "want": "roll",
+        "got": {
+          "roll": 1,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 0,
+          "mode": "2"
+        }
+      },
+      "Rup": {
+        "want": "pitch",
+        "got": {
+          "roll": 0,
+          "pitch": 1,
+          "throttle": -1,
+          "yaw": 0,
+          "mode": "2"
+        }
+      }
+    },
+    "wizardHeader3": {
+      "pass": false,
+      "headerLabel": "Mode 3",
+      "Lright": {
+        "want": "roll",
+        "got": {
+          "roll": 0,
+          "pitch": -1,
+          "throttle": 0,
+          "yaw": 1,
+          "mode": "3"
+        }
+      },
+      "Lup": {
+        "want": "pitch",
+        "got": {
+          "roll": 0,
+          "pitch": -1,
+          "throttle": 1,
+          "yaw": 0,
+          "mode": "3"
+        }
+      },
+      "Rright": {
+        "want": "yaw",
+        "got": {
+          "roll": 1,
+          "pitch": -1,
+          "throttle": 0,
+          "yaw": 0,
+          "mode": "3"
+        }
+      },
+      "Rup": {
+        "want": "throttle",
+        "got": {
+          "roll": 0,
+          "pitch": 1,
+          "throttle": 0,
+          "yaw": 0,
+          "mode": "3"
+        }
+      },
+      "savedMode": 3,
+      "savedThrottleAxis": 1
+    }
+  },
+  "browser": {
+    "kind": "system-chrome",
+    "version": "158.0.8127.37",
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "why": "installed"
+  },
+  "pageErrors": [],
+  "pass": false
+}

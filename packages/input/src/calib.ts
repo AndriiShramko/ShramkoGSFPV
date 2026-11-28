@@ -18,6 +18,7 @@
 // TUNING numbers come from the rules, QGroundControl's thresholds and a model of people
 // (sim/human.ts); they are NOT measured on a real radio.
 
+import type { StickMode } from './stick-mode';
 import { ModeSwitchDetector, DEFAULT_SWITCH_MODES, copyModeSwitch, sameInput, switchChannel, switchPos } from './mode-switch';
 import type { ModeSwitch, SwitchInput, SwitchPos } from './mode-switch';
 import { copySwitches, hasModeRanges, rangesArm, rangesModeChannel, tablePairs } from './switches';
@@ -69,7 +70,7 @@ export interface Profile {
     angleMode: ArmMap | null;
     deadband: number;
     created: string;
-    mode?: 1 | 2; // stick mode chosen for the drawings; never used for mapping
+    mode?: StickMode; // the stick mode the wizard drew when it found these axes (stick-mode.ts: a game controller's are remapped from it; a radio's never)
     wizard?: number; // 2 = made by wizard v2 or v3 (main.ts resumes these); absent = made by the first one
     /**
      * The radio's flight-mode switch (design B.2), found on the check screen: the radio then decides

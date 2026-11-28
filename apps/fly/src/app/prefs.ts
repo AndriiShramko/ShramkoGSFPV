@@ -16,6 +16,7 @@
 // (overridesFor, cameraFor), a pilot's change goes through pilotSet (stored, and the link's value for
 // the same setting gives way, in the URL too), and the settings whose app code still keeps its own
 // key follow the store through a bridge (the voxel look: bridgeVoxels).
+import type { StickMode } from '@gsfpv/input';
 import { COLLECTION_IDS, IdbKv, LEGACY_KEYS, LEGACY_PREFIXES, PREFS_KEY, SCHEMA, canonicalJson, openBrowserPrefs, settingsFromQuery } from '@gsfpv/prefs';
 import type { BrowserOptions, CollectionId, Collections, Ctx, GroupId, ImportMode, ImportReport, MigrationInfo, PrefsFile, PrefsStore, PresetResolver, RatesValue, Schema, Scope, SetResult, ThrottleValue, PidValue } from '@gsfpv/prefs';
 import type { GravityMode, ParamOverrides, PresetJson } from '@gsfpv/sim-core';
@@ -99,7 +100,7 @@ export function closePagePrefs(): void {
 // ------------------------------------------------------------------ wave 1 bridges (see the header)
 
 /** controls.ts setStickMode: the pilot picked a stick mode on the Controls screen. */
-export function mirrorStickMode(m: 1 | 2, store: PrefsStore | null = pagePrefs()): void {
+export function mirrorStickMode(m: StickMode, store: PrefsStore | null = pagePrefs()): void {
     store?.set('input.stickMode', String(m));
 }
 
