@@ -33,7 +33,7 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
     0.84 already at share 0.1; eb5f51dc covers x -77..541 of the walls' -894..359: goodForbidden 0.77 at 0.1. Only 887f27aa
     and 39e63ce9 fit (poorAllowed 0). Frames agree (the identity lookup separates: eb5f51dc gen mass at judge-good tiles
     73800 vs 205 at poor; U:/Temp/gsfpv-train4/w1-forbid/diag.mjs). No FORBID_SHARE can work on this map.
-  - [x] (this commit) items 1 and 2 below: DENSITY_VERSION 2 (links '.m2'; a '.m1' link parses null), densityFootprint +
+  - [x] d624b365 items 1 and 2 below: DENSITY_VERSION 2 (links '.m2'; a '.m1' link parses null), densityFootprint +
     densityCell, splatDensity(cols, footprint); forbid-map.ts takes the walls (cache forbid-v2-*); the page's sceneDensity /
     densityNow / the worker request carry the footprint of ctx.session.collision (rooms: the room's walls); tracks exports
     './splat-density' (race-page imports it alone). Tests, NEG OK on 7e8a9e4e; `vitest --changed HEAD` 477 files pass.
@@ -45,12 +45,20 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
        version). Update forbid.test.ts / w1-forbid-page.test.ts callers.
     2. (done) Node: forbid-map.ts forbidMap(id, cache, walls) (cache forbid-v2-*). Page: sceneDensity(contentUrl, kind, footprint,
        ...) and the worker request carry the footprint of the session's walls (course.ts:817, :967, rooms/race-page.ts:176).
-    3. (this commit, measure pending) `--calibrate` again: s3-calibrate-map2.json (v2 footprint) showed two more causes, fixed:
-       a lod-meta without counts read its coarsest level (12 % of 7a475d38's cells hold a splat): densityLevel now sums the
-       tree's leaves (lodCounts); the median over cells with a splat of their own sat in the dense core: now over cells with
-       any mass (the judge's scale). Offline from the cached maps (diag3.mjs): FORBID_SHARE 1 allows no poor tile on any scan.
-       LEFT: re-run --calibrate with fresh maps -> s3-calibrate-map3.json, confirm FORBID_SHARE 1.
-    4. quick run, then ONE release build + the S2 probe again (hash changes: v2) with evidence; then `--set full` once.
+    3. (done, 408f22cc + the next commit) `--calibrate` again: s3-calibrate-map2.json (v2 footprint) showed two more causes,
+       fixed: a lod-meta without counts read its coarsest level (12 % of 7a475d38's cells hold a splat): densityLevel now sums
+       the tree's leaves (lodCounts); the median over cells with a splat of their own sat in the dense core: now over cells
+       with any mass (the judge's scale). Fresh maps, s3-calibrate-map3.json: FORBID_SHARE 1 (reason in plan.ts).
+    4. (quick run done, table under Measurements) FINDING: Add here at the good anchor of 887f27aa lays nothing ('no-join',
+       up to the 120 s limit) on 5 of 6 jobs WITH the map and on 6 of 6 WITHOUT it (--no-map): not the map's doing. eb5f51dc
+       Add here: 12 of 12 jobs laid.
+    LEFT (next run, in this order):
+    a. Find why Add here at 887f27aa's good anchor (46.7 m from the spawn) does not join: compare gen-quality.ts's add case
+       (the base course = the spawn course of the same seed/level/spread, `keep`) with the page's Add here (course.ts generate
+       with `keep`, w1-dialog). If the case is built unlike the page: fix the case. If the page does the same: it is
+       w1-dialog's refusal and the 120 s run is a hang risk; name it under 'For the lead' (do not soften refusalsMax).
+    b. ONE release build + the S2 probe w1-forbid-map.mjs again (the hash is v2 now) -> evidence s2-map-probe.json.
+    c. `--set full` once (one blocking command, commit first), ledger line committed, numbers before/after here.
 - [ ] S4 acceptance by mouse (1536x730 @1.25) on eb5f51dc, live negative control, gates, dist removed
 
 ## Design notes (S1)
@@ -95,7 +103,14 @@ gen-quality --set quick --no-ledger (2 scans x 12 courses, version head), out U:
 | with the map (FORBID_SHARE 0.35) | 0.99 / 0 / 2 | 0.95 / 0 / 1 | 6.55 |
 | --no-map (no roughness filter, no map) | 0.99 / 0 / 2 | 0.96 / 0 / 4 | 5.41 |
 
-Maps: eb5f51dc 1:3982448b (LOD 3, 1468531 splats, 128 x 64 cells); 887f27aa 1:85c76352 (LOD 6, 667803 splats, 128 x 85).
+| v2 map, FORBID_SHARE 1 (quick-map2, 9.5 min) | 0.99 / 0 / 4 | 0.94 / 0 / 9 (5 refusals: Add here) | 119.7 (Add here) |
+| --no-map, 887f27aa only (quick-nomap2) | - | 0.96 / 0 / 10 (6 refusals: Add here) | 120.1 (Add here) |
+
+v2 maps (s3-calibrate-map3.json): 70b50d42 2:cb3f2029 (LOD 5), 39e63ce9 2:4e753987 (LOD 1), eb5f51dc 2:dee595df (LOD 3, 418 x
+320 cells of 3 m), 887f27aa 2:6895c81e (LOD 5), 2f1ddf5f 2:16cb519e (LOD 7), 7a475d38 2:7d5b8486 (LOD 3). eb5f51dc's 4 breaks
+are gate1ToAnchorM (the good anchor; 2 of them in the v1 runs too).
+
+Maps (v1): eb5f51dc 1:3982448b (LOD 3, 1468531 splats, 128 x 64 cells); 887f27aa 1:85c76352 (LOD 6, 667803 splats, 128 x 85).
 Every break is gate1ToAnchorM: eb5f51dc good anchor beginner 12.45 m in both runs (not the map's doing); 887f27aa spawn
 medium wide 12 m with the map, 12-20 m on four courses without it.
 
@@ -127,3 +142,6 @@ medium wide 12 m with the map, 12-20 m on four courses without it.
 - S3 (run 1): reading gen-quality.ts whole (517 lines) to wire the Add here case; the calibration paid off at once: it
   showed the S1 map's footprint is wrong on 3 of 6 scans. A calibrate step in S1 (both maps on the full set) would have
   caught it before the page was built on it.
+- S3 (run 2): an offline calibrate from the cached maps (U:/Temp/gsfpv-train4/w1-forbid/diag3.mjs, seconds) found the level
+  and median causes without re-reading splats; the two quick runs cost 17 min, mostly Add here jobs running to the 120 s
+  limit. Next time: run a new case (Add here) once with --no-map before reading it as the map's result.
