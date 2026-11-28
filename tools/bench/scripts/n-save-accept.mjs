@@ -188,16 +188,17 @@ try {
             const tip = await arrowTip(s, 'y');
             if (!tip) { tries.push({ n, tip: null }); break; }
             const x0 = tip.x, y0 = tip.y, r = Math.round(tip.along);
-            // the arrow points up on the screen; down is against it
-            const down = a[1] < 0 ? -1 : 1;
+            // down in the scan is against the up arrow, whichever way it points on the screen (with the view circled to look
+            // down, as for the pull of C, a gate below the middle has its up arrow pointing down the screen: a drag "down the
+            // screen" raised it until the screen's edge stopped the drag)
             await page.mouse.move(x0, y0, { steps: 3 });
             await sleep(120);
             await page.mouse.down();
-            await page.mouse.move(x0 + down * a[0] * 90, Math.min(H - 5, y0 + down * a[1] * 90), { steps: 10 });
+            await page.mouse.move(Math.max(5, Math.min(W - 5, x0 - a[0] * 90)), Math.max(5, Math.min(H - 5, y0 - a[1] * 90)), { steps: 10 });
             await page.mouse.up();
             await sleep(600);
             const t = await snap();
-            tries.push({ n, r, moved: Math.round(dist3(s.egates?.[i], t.egates?.[i]) * 1000) / 1000 });
+            tries.push({ n, r, moved: Math.round(dist3(s.egates?.[i], t.egates?.[i]) * 1000) / 1000, up: s.egates?.[i] && t.egates?.[i] ? Math.round((t.egates[i][1] - s.egates[i][1]) * 1000) / 1000 : null });
         }
         const s = await snap();
         return { ok: !!s.problems?.some((p) => p.gate === i && WALL.includes(p.code)), tries };
