@@ -42,7 +42,10 @@ Branch w1-gentest from origin/main ddc1a19e (the work copy's old branch n-route 
         (straight legs 11), refusals, hangs and crashes 0, slowest course 60.5 s.
       `packages/sonic-fpv` shows as modified (the copy's old submodule checkout, not this lane's change): never
       stage it; S3 gates may need `git submodule update --init`.
-- [ ] S3 docs/gen-quality.md + agent-map line, gates, dist removed, clean tree
+- [x] S3 b291f67a docs/gen-quality.md (the reference: command, sets, table/summary/ledger, thresholds with why, when to
+      run, how to extend) + one line in docs/agent-map.md section 5; gates typecheck, vitest, architecture, i18n, b18,
+      leaks all PASS (typecheck and vitest after the sound package was put on its pin 9ac7876, see Not verified);
+      dist removed; the tree is clean.
 
 ## What the owner does
 
@@ -65,6 +68,9 @@ Nothing by hand: this lane has no screen. An agent runs `cd tools/bench && npx t
    --seeds 1 --levels pro --hang-ms 800 --work <dir> --out <dir>/place.json` -> exit 1, PLANS 2 HANGS 2.
 5. `--set full` runs in 12.68 min and names 36 breaks of head (Status S2); its ledger lines are committed.
 6. `--eye` makes one picture a scan of what the pilot sees: EYE PASS on eb5f51dc and 887f27aa (Status S2).
+7. The reference exists and the repository gates hold: `python -X utf8 C:/Users/andri/.claude/skills/gsfpv/scripts/gates.py
+   --repo C:/dev/gsfpv-t7-n-route --only typecheck,vitest,architecture,i18n,b18,leaks` -> all PASS (vitest 5846 passed,
+   4 skipped; typecheck and vitest rerun once after the submodule fix, the other four from the first run).
 
 ## Not verified
 
@@ -72,10 +78,28 @@ Nothing by hand: this lane has no screen. An agent runs `cd tools/bench && npx t
 - The eye build used the work copy's checked-out sound package (packages/sonic-fpv at 719aaf5, not the pinned
   9ac7876): the course and the picture do not depend on it, the build's sound was not judged.
 - Lublin 2f1ddf5f's judge frame check is weak (0.08 vs 0.01 at LOD 5): its ranks are less sure than the other scans'.
+- S3: the first gate run failed typecheck (apps/fly src/sonic/moment-*.ts, sound-tour.ts) and 6 sonic tests only
+  because the copy's sound package stood at 719aaf5; its remote is another lane's copy (not touched), so the pin
+  9ac7876 was fetched read-only from the public GitHub repository and checked out (no edit of the package). Rerun PASS.
+- The rotating scan of the full set (7a475d38 this ISO week) was judged once; next week's scan is not yet known.
+- No picture was judged by a person; the agent looked at the top views and the two eye pictures once (Status S2).
 
 ## For the lead
 
-(filled in S3)
+1. Command: `cd tools/bench && npx tsx src/gen-quality.ts --set quick|full [--versions head,ref:<sha>,old] [--no-ledger]`; reference docs/gen-quality.md.
+2. head breaks today (full, 36): gate1ToAnchorM over 10 m on Wroclaw 4 (12.5-20.3), eb5f51dc 2 (12.45), Tunis 7 (12.0-20.4), Lublin 6 (33-40, every level at the good anchor), winter garden 7a475d38 5 (11.1-13.6) -> n-route2; poorShare at the good anchor room 39e63ce9 4 (0.13-0.25), winter garden 5 (0.07-0.29), minRankAtPoorAnchor room 2, garden 1 -> w1-forbid. Walls, path legs, refusals, hangs, crashes 0; slowest 60.5 s.
+3. Controls: ref:078805f0 exit 1 (gate 1 489 m on eb5f51dc); control:poor-tiles, control:wall-leg exit 1; audit --hang-ms 800 HANGS 2. Files outside tools/bench and docs/wip: .gitattributes (ledger merge=union), docs/agent-map.md (one line), docs/gen-quality.md, evidence/gen-quality/ledger.jsonl; w1-diag-measure.ts moved into gen-quality.ts. Deploy: nothing (test tooling only). Not verified: next week's rotating scan, no person looked at the pictures, Lublin's ranks less sure.
+4. Skill lines (gsfpv), ten:
+   - Course generator changed (packages/tracks/src, apps/fly/src/course)? Run gen-quality.
+   - Inside a stage: `cd tools/bench && npx tsx src/gen-quality.ts --set quick` (about 1.5 min, splats cached on U:).
+   - Once before LANE-DONE: `--set full` (about 13 min) as one blocking command, output to a file.
+   - Last line `GEN-QUALITY <set> PASS|FAIL`; exit 1 = a course of head broke a threshold.
+   - The breaks: summary.json `breaks` (scan, level, spread, seed, anchor, number, value, limit) in the out folder.
+   - Per scan the run prints better/same/worse against the last ledger line of the same scan, set and version.
+   - Ledger: evidence/gen-quality/ledger.jsonl, append-only; commit its new lines (and set.json if anchors were added).
+   - Thresholds: tools/bench/gen-quality/thresholds.json; never soften one to pass, report the break as a finding.
+   - Look at top-*.png (gates on shaded poor tiles? gate 1 at the anchor?) and record what you saw: `--note "<scan> <text>"`.
+   - Compare generators: `--versions head,ref:<sha> --no-ledger`; a new rule needs a control:<name> that fails it.
 
 ## Cost notes
 
@@ -83,3 +107,5 @@ Nothing by hand: this lane has no screen. An agent runs `cd tools/bench && npx t
 - S2: the most replies went to the ref copy that did not load (a whole-folder junction across drives does not resolve
   under ESM) and to the runner's start deadline found by the audit control; a 10-second smoke run of every new version
   kind before the real run would have caught both at once.
+- S3: the most replies went to the sound package off its pin (gates failed, its remote was another copy); checking
+  `git submodule status` before the gates and fetching the pin from GitHub first would have saved a gate run.
