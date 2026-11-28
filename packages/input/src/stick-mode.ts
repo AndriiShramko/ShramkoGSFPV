@@ -92,3 +92,12 @@ export function profileInMode(p: Profile, mode: StickMode): Profile {
     }
     return { ...p, axes, mode };
 }
+
+/**
+ * The profile the wizard saves (Fly, Export): its axes were found with the drawings of `foundIn`, the pilot now flies
+ * `mode` (picked later, e.g. with the wizard's header button on the check screen). A game controller's sticks move to
+ * `mode` (profileInMode); any other profile keeps its axes. Always says `mode`. A new object; `p` is not changed.
+ */
+export function profileToSave(p: Profile, foundIn: StickMode, mode: StickMode): Profile {
+    return { ...profileInMode({ ...p, mode: foundIn }, mode), mode };
+}

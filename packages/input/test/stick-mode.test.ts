@@ -2,7 +2,7 @@
 // push of the left stick up and of the right stick up gives the function that mode puts there, with + sign;
 // Mode 2 gives exactly what the simulator gave before (the old two-mode formula, the profile untouched).
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_STICK_MODE, STICK_LAYOUT, STICK_MODES, fnsFromSticks, knobsFrom, mapFrame, parseStickMode, profileInMode, sideOf, sticksFollowMode } from '../src';
+import { DEFAULT_STICK_MODE, STICK_LAYOUT, STICK_MODES, fnsFromSticks, knobsFrom, mapFrame, parseStickMode, profileInMode, profileToSave, sideOf, sticksFollowMode } from '../src';
 import type { AxisMap, Fn, Profile, StickMode } from '../src';
 
 /** The modes as every RC radio defines them: left stick (up/down, left/right), right stick (up/down, left/right). */
@@ -104,6 +104,20 @@ describe('stick modes: a game controller', () => {
         expect(profileInMode(in3, 3)).toBe(in3);
         expect(profileInMode(in3, 2).axes).toEqual(pad().axes);
         for (const a of STICK_MODES) for (const b of STICK_MODES) expect(profileInMode(profileInMode(profileInMode(pad(), a), b), 2).axes).toEqual(pad().axes);
+    });
+
+    it('review: Mode 3 picked on the wizard check screen of a pad found in Mode 2 flies Mode 3 after Fly', () => {
+        const found = pad(); // axes found with Mode 2 drawings
+        const saved = profileToSave(found, 2, 3);
+        expect(saved.mode).toBe(3);
+        expect(profileInMode(saved, 3).axes).toEqual(profileInMode(found, 3).axes);
+        expect(profileInMode(saved, 2).axes).toEqual(found.axes);
+        expect(found).toEqual(pad()); // not changed
+        // found and saved in the same mode: the axes as found
+        expect(profileToSave(found, 2, 2).axes).toEqual(found.axes);
+        // a radio: the axes as found, only the drawings' mode
+        const radio = pad(2, 'hid:1209:4f54:Radiomaster TX16S:');
+        expect(profileToSave(radio, 2, 3)).toEqual({ ...radio, mode: 3 });
     });
 
     it('a radio is never remapped: its channels come by function (WebHID, a USB joystick, a known controller)', () => {
