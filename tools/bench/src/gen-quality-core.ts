@@ -1,0 +1,261 @@
+// gen-quality (train 5, lane w1-gentest): the pure parts of the course generator's test system. No I/O, no generator:
+// the threshold verdict, a scan's numbers, the ledger line and its comparison with the last one, the rotating scan of the
+// full set, and the rule that picks the two flown anchors from the splat ranks. tools/bench/src/gen-quality.ts runs them.
+
+/** where a course was asked to grow from: the author's camera (parked drone), a well scanned place 30-60 m out, a poor
+ *  fringe tile (rank under the poor line) */
+export type AnchorKind = 'spawn' | 'good' | 'poor';
+export const ANCHOR_KINDS: readonly AnchorKind[] = ['spawn', 'good', 'poor'];
+
+/** one course's numbers (a refused or hung plan has no gates: its gate numbers are null) */
+export interface CourseNumbers {
+    scan: string;
+    version: string;
+    anchor: AnchorKind;
+    level: string;
+    spread: string;
+    seed: number;
+    status: 'ok' | 'refused' | 'hang';
+    gates: number;
+    /** mean splat rank of the gates (0 the poorest scanned tile, 1 the richest) */
+    meanRank: number | null;
+    /** share of gates on tiles at least the median mass */
+    goodShare: number | null;
+    /** share of gates on tiles of rank under the poor line */
+    poorShare: number | null;
+    /** the lowest gate rank */
+    minRank: number | null;
+    /** horizontal metres from gate 1 to the anchor the course was asked for */
+    gate1ToAnchorM: number | null;
+    gatesInWalls: number;
+    /** legs (gate to gate, along coursePath: the beacon and chevrons the page shows) that touch a wall */
+    legsInWallsPath: number;
+    /** the same along straight lines gate to gate (the diagnosis' count, kept as a second column) */
+    legsInWallsStraight: number;
+    seconds: number;
+    /** the anchor's own splat rank and whether the judge calls its tile usable (rank at least the poor line) */
+    anchorRank: number;
+    gate1: readonly number[] | null;
+}
+
+export interface Threshold { value: number; why: string }
+export interface Thresholds {
+    poorRank: Threshold;
+    gate1ToAnchorMaxM: Threshold;
+    gatesInWallsMax: Threshold;
+    legsInWallsPathMax: Threshold;
+    refusalsMax: Threshold;
+    hangsMax: Threshold;
+    secondsMax: Threshold;
+    poorShareMax: Threshold;
+    /** 1: at the poor anchor every gate stands on a better tile than the anchor's own */
+    poorAnchorGatesBetter: Threshold;
+}
+
+export interface Break {
+    scan: string;
+    version: string;
+    level: string;
+    spread: string;
+    seed: number;
+    anchor: AnchorKind;
+    number: string;
+    value: number | string;
+    limit: number | string;
+}
+
+const r2 = (n: number): number => Math.round(n * 100) / 100;
+
+/** the anchor's tile is usable when it is not poor by the judge's splat rank */
+export function anchorUsable(anchorRank: number, t: Thresholds): boolean {
+    return anchorRank >= t.poorRank.value;
+}
+
+/** every threshold a course breaks (empty: the course passes) */
+export function judgeCourse(c: CourseNumbers, t: Thresholds): Break[] {
+    const out: Break[] = [];
+    const brk = (number: string, value: number | string, limit: number | string): void => {
+        out.push({ scan: c.scan, version: c.version, level: c.level, spread: c.spread, seed: c.seed, anchor: c.anchor, number, value, limit });
+    };
+    if (c.status === 'hang') brk('hang', 1, t.hangsMax.value);
+    if (c.status === 'refused') brk('refusal', 1, t.refusalsMax.value);
+    if (c.seconds > t.secondsMax.value) brk('seconds', c.seconds, t.secondsMax.value);
+    if (c.status !== 'ok') return out;
+    if (c.gatesInWalls > t.gatesInWallsMax.value) brk('gatesInWalls', c.gatesInWalls, t.gatesInWallsMax.value);
+    if (c.legsInWallsPath > t.legsInWallsPathMax.value) brk('legsInWallsPath', c.legsInWallsPath, t.legsInWallsPathMax.value);
+    if (anchorUsable(c.anchorRank, t) && c.gate1ToAnchorM !== null && c.gate1ToAnchorM > t.gate1ToAnchorMaxM.value)
+        brk('gate1ToAnchorM', c.gate1ToAnchorM, t.gate1ToAnchorMaxM.value);
+    if (c.anchor !== 'poor' && c.poorShare !== null && c.poorShare > t.poorShareMax.value) brk('poorShare', c.poorShare, t.poorShareMax.value);
+    if (c.anchor === 'poor' && t.poorAnchorGatesBetter.value && c.minRank !== null && c.minRank <= c.anchorRank)
+        brk('minRankAtPoorAnchor', c.minRank, `> ${c.anchorRank}`);
+    return out;
+}
+
+/** a scan's numbers over its courses of one version (the ledger's numbers) */
+export interface ScanNumbers {
+    courses: number;
+    meanRank: number | null;
+    goodShare: number | null;
+    poorShare: number | null;
+    /** median gate 1 to anchor, per anchor kind present */
+    medGate1ToSpawnM: number | null;
+    medGate1ToGoodM: number | null;
+    medGate1ToPoorM: number | null;
+    gatesInWalls: number;
+    legsInWallsPath: number;
+    legsInWallsStraight: number;
+    maxSeconds: number;
+    refusals: number;
+    hangs: number;
+    /** the widest spread of gate 1 over the spawn courses (m): small means every seed and level starts at one place */
+    spawnStartSpreadM: number | null;
+    breaks: number;
+}
+
+/** for each ledger number: 1 higher is better, -1 lower is better, 0 informative only */
+export const NUMBER_SENSE: Record<keyof ScanNumbers, 1 | -1 | 0> = {
+    courses: 0, meanRank: 1, goodShare: 1, poorShare: -1, medGate1ToSpawnM: -1, medGate1ToGoodM: -1, medGate1ToPoorM: 0,
+    gatesInWalls: -1, legsInWallsPath: -1, legsInWallsStraight: -1, maxSeconds: -1, refusals: -1, hangs: -1, spawnStartSpreadM: 0, breaks: -1
+};
+
+const median = (a: number[]): number | null => (a.length ? r2([...a].sort((p, q) => p - q)[Math.floor(a.length / 2)]!) : null);
+
+export function scanNumbers(cs: readonly CourseNumbers[], breaks: number): ScanNumbers {
+    let gates = 0, rankSum = 0, good = 0, poor = 0;
+    for (const c of cs) {
+        if (c.status !== 'ok' || !c.gates) continue;
+        gates += c.gates;
+        rankSum += (c.meanRank ?? 0) * c.gates;
+        good += (c.goodShare ?? 0) * c.gates;
+        poor += (c.poorShare ?? 0) * c.gates;
+    }
+    const g1 = (k: AnchorKind): number | null => median(cs.filter((c) => c.anchor === k && c.gate1ToAnchorM !== null).map((c) => c.gate1ToAnchorM!));
+    const starts = cs.filter((c) => c.anchor === 'spawn' && c.gate1).map((c) => c.gate1!);
+    let spread: number | null = starts.length ? 0 : null;
+    for (const a of starts) for (const b of starts) spread = Math.max(spread!, Math.hypot(a[0]! - b[0]!, a[2]! - b[2]!));
+    return {
+        courses: cs.length,
+        meanRank: gates ? r2(rankSum / gates) : null,
+        goodShare: gates ? r2(good / gates) : null,
+        poorShare: gates ? r2(poor / gates) : null,
+        medGate1ToSpawnM: g1('spawn'), medGate1ToGoodM: g1('good'), medGate1ToPoorM: g1('poor'),
+        gatesInWalls: cs.reduce((s, c) => s + c.gatesInWalls, 0),
+        legsInWallsPath: cs.reduce((s, c) => s + c.legsInWallsPath, 0),
+        legsInWallsStraight: cs.reduce((s, c) => s + c.legsInWallsStraight, 0),
+        maxSeconds: r2(Math.max(0, ...cs.map((c) => c.seconds))),
+        refusals: cs.filter((c) => c.status === 'refused').length,
+        hangs: cs.filter((c) => c.status === 'hang').length,
+        spawnStartSpreadM: spread === null ? null : r2(spread),
+        breaks
+    };
+}
+
+// ------------------------------------------------------------------------------------------------------------ ledger
+
+export interface RunLine {
+    kind: 'run';
+    date: string;
+    commit: string;
+    set: string;
+    scan: string;
+    version: string;
+    numbers: ScanNumbers;
+    verdict: 'pass' | 'fail';
+}
+export interface FindingLine { kind: 'finding'; date: string; commit: string; scan: string; text: string }
+export type LedgerLine = RunLine | FindingLine;
+
+/** one ledger line, ASCII only (anything else becomes '?'), no newline inside */
+export function ledgerText(l: LedgerLine): string {
+    return JSON.stringify(l).replace(/[^\x20-\x7e]/g, '?');
+}
+
+/** a finding from `--note "<scan> <text>"` */
+export function findingOf(note: string, date: string, commit: string): FindingLine {
+    const m = /^\s*(\S+)\s+([\s\S]+?)\s*$/.exec(note);
+    if (!m) throw new Error('--note needs "<scan> <text>"');
+    return { kind: 'finding', date, commit, scan: m[1]!, text: m[2]!.replace(/\s+/g, ' ') };
+}
+
+export function parseLedger(text: string): LedgerLine[] {
+    const out: LedgerLine[] = [];
+    for (const l of text.split('\n')) {
+        if (!l.trim()) continue;
+        try { out.push(JSON.parse(l) as LedgerLine); } catch { /* a broken line (a bad union merge) is skipped, never fatal */ }
+    }
+    return out;
+}
+
+/** the last run line of the same scan, set and version name */
+export function lastRun(ledger: readonly LedgerLine[], scan: string, set: string, version: string): RunLine | null {
+    for (let i = ledger.length - 1; i >= 0; i--) {
+        const l = ledger[i]!;
+        if (l.kind === 'run' && l.scan === scan && l.set === set && l.version === version) return l;
+    }
+    return null;
+}
+
+export type Change = 'better' | 'same' | 'worse' | 'new';
+/** number by number: better, same or worse than the last line (informative numbers and missing ones are left out) */
+export function compareRun(now: ScanNumbers, last: RunLine | null): Partial<Record<keyof ScanNumbers, Change>> {
+    const out: Partial<Record<keyof ScanNumbers, Change>> = {};
+    for (const k of Object.keys(NUMBER_SENSE) as (keyof ScanNumbers)[]) {
+        const s = NUMBER_SENSE[k];
+        if (!s) continue;
+        const a = now[k];
+        if (a === null || a === undefined) continue;
+        const b = last?.numbers[k];
+        if (b === null || b === undefined) { out[k] = 'new'; continue; }
+        const d = (a - b) * s;
+        out[k] = Math.abs(a - b) < 1e-9 ? 'same' : d > 0 ? 'better' : 'worse';
+    }
+    return out;
+}
+
+// --------------------------------------------------------------------------------------------------- rotating scan
+
+/** ISO 8601 week of a UTC date: the year that owns the week and its number 1-53 */
+export function isoWeek(d: Date): { year: number; week: number } {
+    const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day); // the Thursday of this week decides the year
+    const y0 = Date.UTC(t.getUTCFullYear(), 0, 1);
+    return { year: t.getUTCFullYear(), week: Math.ceil(((t.getTime() - y0) / 86_400_000 + 1) / 7) };
+}
+
+/** the full set's extra scan: the catalogue pool without the fixed scans, sorted, indexed by the ISO week */
+export function rotatingScan(pool: readonly string[], fixed: readonly string[], d: Date): string | null {
+    const ids = [...new Set(pool)].filter((id) => !fixed.includes(id)).sort();
+    if (!ids.length) return null;
+    const { year, week } = isoWeek(d);
+    return ids[(year * 53 + week) % ids.length]!;
+}
+
+// ------------------------------------------------------------------------------------------------------ anchor kinds
+
+/** a scanned tile of the judge's splat map: centre (flown x, z), rank */
+export interface RankedTile { x: number; z: number; rank: number }
+export interface AnchorPick { kind: AnchorKind; x: number; z: number; rank: number; distM: number }
+
+export const GOOD_NEAR_M = 30, GOOD_FAR_M = 60, POOR_MIN_M = 15;
+
+/**
+ * The two flown anchors from the judge's ranked tiles (never from the generator):
+ * good: a tile of rank at least `goodRank` 30-60 m from the spawn, the richest there (ties: nearest to 45 m); when no
+ * good tile is that far (a room) the farthest good tile.
+ * poor: a tile of rank under `poorRank` at least min(15 m, half the farthest scanned tile) out: the nearest such.
+ */
+export function pickAnchors(tiles: readonly RankedTile[], spawn: readonly number[], poorRank: number, goodRank = 0.5): { good: AnchorPick | null; poor: AnchorPick | null } {
+    const withD = tiles.map((t) => ({ ...t, d: Math.hypot(t.x - spawn[0]!, t.z - spawn[2]!) }));
+    const goodAll = withD.filter((t) => t.rank >= goodRank);
+    const band = goodAll.filter((t) => t.d >= GOOD_NEAR_M && t.d <= GOOD_FAR_M);
+    let g = null as (typeof withD)[number] | null;
+    if (band.length) g = band.reduce((a, b) => (b.rank > a.rank || (b.rank === a.rank && Math.abs(b.d - 45) < Math.abs(a.d - 45)) ? b : a));
+    else if (goodAll.length) g = goodAll.reduce((a, b) => (b.d > a.d ? b : a));
+    const far = Math.max(0, ...withD.map((t) => t.d));
+    const minD = Math.min(POOR_MIN_M, far / 2);
+    const poorAll = withD.filter((t) => t.rank < poorRank && t.d >= minD);
+    const p = poorAll.length ? poorAll.reduce((a, b) => (b.d < a.d ? b : a)) : null;
+    const pick = (t: (typeof withD)[number] | null, kind: AnchorKind): AnchorPick | null => (t ? { kind, x: t.x, z: t.z, rank: r2(t.rank), distM: r2(t.d) } : null);
+    return { good: pick(g, 'good'), poor: pick(p, 'poor') };
+}

@@ -1,0 +1,484 @@
+// gen-quality (train 5, lane w1-gentest; grown from lane w1-diag's w1-diag-measure.ts): the course generator's test
+// system. One command lays courses over a fixed set of catalogue scans from fixed anchors, judges every gate against the
+// splats themselves (splat-rank.ts, never the generator's own quality), checks the thresholds of
+// tools/bench/gen-quality/thresholds.json, writes a table, a summary and pictures to the out folder, appends one ledger line
+// per scan and version to evidence/gen-quality/ledger.jsonl and exits 1 when a course of version 'head' breaks a threshold.
+// Each scan and version is planned in a child process with a per-job hang deadline (a hanging plan is killed, counted and
+// the child restarts after it) and resumes from its rows file. Node only, no browser. Reference: docs/gen-quality.md.
+//
+//   npx tsx src/gen-quality.ts --set quick|full [--versions head,ref:<sha>,old,dir:<path>] [--scans a,b] [--out DIR]
+//       [--no-ledger] [--hang-ms 150000] [--date YYYY-MM-DD] [--report-only]
+//   npx tsx src/gen-quality.ts --note "<scan> <text>"          (appends a finding to the ledger)
+//   (internal) --child <jobs file>
+import { spawn as spawnProc, execFileSync } from 'node:child_process';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { deflateSync, gunzipSync } from 'node:zlib';
+import { openVoxelCollision, placeStart, sphereOverlaps } from '@gsfpv/collision';
+import type { VoxelCollision, VoxelMetadata } from '@gsfpv/collision';
+import { compileParams } from '@gsfpv/sim-core';
+// the head generator and the page's path: what the page lays and shows (the judge below never reads them)
+import { coursePath, planCourse } from '@gsfpv/tracks';
+import type { CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
+import { loadScene, sceneSettings } from './scenes';
+import { REPO } from './evidence';
+import { judgeCourse, compareRun, findingOf, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from './gen-quality-core';
+import type { AnchorKind, Break, CourseNumbers, RunLine, Thresholds } from './gen-quality-core';
+import { densityMap, massAt, rankAt, rankedTiles, scannedSorted } from './splat-rank';
+import type { Density } from './splat-rank';
+
+function arg(name: string): string | null {
+    const i = process.argv.indexOf(name);
+    return i >= 0 && process.argv[i + 1] ? process.argv[i + 1]! : null;
+}
+const r2 = (n: number): number => Math.round(n * 100) / 100;
+type V3 = [number, number, number];
+const dist = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
+const flat = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0]! - b[0]!, a[2]! - b[2]!);
+
+const TEMP = 'U:/Temp/gsfpv-train4/w1-gentest';
+const BAKED = 'U:/Temp/gsfpv-train3/walls/release';
+const SET_FILE = join(REPO, 'tools/bench/gen-quality/set.json');
+const THRESHOLDS_FILE = join(REPO, 'tools/bench/gen-quality/thresholds.json');
+const LEDGER = join(REPO, 'evidence/gen-quality/ledger.jsonl');
+/** the site's catalogue (written at the site's build from /api/catalog): the pool of the full set's rotating scan */
+const CATALOGUE = join(REPO, 'apps/site/src/generated/catalog.json');
+/** the generator of the release of 2026-11-16 (main efd17add: qualityMap -> qualityBounds -> freeSpace -> fitCourse) */
+const OLD_SHA = 'efd17add';
+const LEVELS: CourseLevel[] = ['beginner', 'medium', 'pro'];
+const SPREADS: CourseSpread[] = ['compact', 'wide'];
+const T = [1, 0, 0, 0] as unknown as SceneTransform;
+const CREATED = '2026-11-26T00:00:00.000Z';
+/** the page's deadline (packages/tracks/src/fit.ts FIT_BUDGET_MS); the thresholds file holds the same number */
+const PAGE_DEADLINE_MS = 120_000;
+
+interface Walls { walls: VoxelCollision; meta: VoxelMetadata; version: number; flip: boolean; cam: V3; target: V3 }
+
+async function openWalls(id: string): Promise<Walls> {
+    if (existsSync(join(BAKED, id))) {
+        const dir = join(BAKED, id);
+        const v = Math.max(...readdirSync(dir).map((d) => Number(/^v(\d+)$/.exec(d)?.[1] ?? 0)));
+        const meta = JSON.parse(readFileSync(join(dir, `v${v}`, 'scene.voxel.json'), 'utf8')) as VoxelMetadata;
+        let bin: Uint8Array = readFileSync(join(dir, `v${v}`, 'scene.voxel.bin'));
+        if (bin[0] === 0x1f && bin[1] === 0x8b) bin = gunzipSync(bin);
+        const walls = openVoxelCollision(meta, bin);
+        const s = await sceneSettings(id, v);
+        return { walls, meta, version: v, flip: walls.flipXY, cam: s.position, target: s.target };
+    }
+    const s = await loadScene(id);
+    return { walls: s.collision, meta: s.metadata, version: 1, flip: s.collision.flipXY, cam: s.settings.position, target: s.settings.target };
+}
+
+// ------------------------------------------------------------------------------------------------------- versions
+
+/** a version of the generator: 'head' the work tree, 'ref:<sha>' packages/tracks of a commit, 'old' the 2026-11-16 flow
+ *  (efd17add), 'dir:<path>' a scratch copy holding packages/tracks/src (a negative control) */
+interface Version { name: string; file: string; src: string | null; flow: 'plan' | 'old' }
+
+/** packages/tracks of a commit as a scratch copy under the temp folder (git show per file: the repository is only read);
+ *  its node_modules is a junction to the work tree's, so it runs on today's collision */
+function extractTracks(sha: string, cache: string): string {
+    const short = execFileSync('git', ['rev-parse', '--short=8', `${sha}^{commit}`], { cwd: REPO }).toString().trim();
+    const root = join(cache, `ref-${short}`);
+    const tracks = join(root, 'packages/tracks');
+    if (!existsSync(join(tracks, 'src/index.ts'))) {
+        const files = execFileSync('git', ['ls-tree', '-r', '--name-only', short, 'packages/tracks/src', 'packages/tracks/package.json'], { cwd: REPO }).toString().split('\n').filter(Boolean);
+        for (const f of files) {
+            mkdirSync(dirname(join(root, f)), { recursive: true });
+            writeFileSync(join(root, f), execFileSync('git', ['show', `${short}:${f}`], { cwd: REPO, maxBuffer: 64 << 20 }));
+        }
+        if (!existsSync(join(tracks, 'node_modules'))) symlinkSync(join(REPO, 'packages/tracks/node_modules'), join(tracks, 'node_modules'), 'junction');
+    }
+    return root;
+}
+
+function resolveVersion(v: string, cache: string): Version {
+    if (v === 'head') return { name: 'head', file: 'head', src: null, flow: 'plan' };
+    if (v === 'old') return { name: 'old', file: 'old', src: join(extractTracks(OLD_SHA, cache), 'packages/tracks/src/index.ts'), flow: 'old' };
+    if (v.startsWith('ref:')) {
+        const root = extractTracks(v.slice(4), cache);
+        const short = root.slice(root.lastIndexOf('ref-') + 4);
+        return { name: `ref:${short}`, file: `ref-${short}`, src: join(root, 'packages/tracks/src/index.ts'), flow: 'plan' };
+    }
+    if (v.startsWith('dir:')) {
+        const p = v.slice(4).replace(/\\/g, '/').replace(/\/$/, '');
+        const base = p.slice(p.lastIndexOf('/') + 1);
+        return { name: `dir:${base}`, file: `dir-${base}`, src: join(p, 'packages/tracks/src/index.ts'), flow: 'plan' };
+    }
+    throw new Error(`unknown version ${v} (head, old, ref:<sha>, dir:<path>)`);
+}
+
+// ------------------------------------------------------------------------------------------------------- the child
+
+interface Job { key: string; anchor: AnchorKind; at: V3; level: CourseLevel | 'old'; spread: CourseSpread | 'old'; seed: number }
+interface JobsFile { scan: string; version: Version; spawn: V3; craftR: number; rows: string; jobs: Job[] }
+
+function gatesOf(track: { gates: readonly { pos: readonly number[] }[] } | null): V3[] {
+    return track ? track.gates.map((g) => [g.pos[0]!, g.pos[1]!, g.pos[2]!] as V3) : [];
+}
+
+const R_TEST = 0.05;
+/** does the segment a-b touch a wall, sampled every 0.2 m, leaving out `skip` m around each end (the gate's own opening) */
+function segmentHits(walls: VoxelCollision, a: readonly number[], b: readonly number[], skipA: number, skipB: number): boolean {
+    const L = dist(a, b);
+    const n = Math.max(2, Math.ceil(L / 0.2));
+    for (let k = 0; k <= n; k++) {
+        const s = (k / n) * L;
+        if (s < skipA || L - s < skipB) continue;
+        const f = k / n;
+        if (sphereOverlaps(walls, a[0]! + f * (b[0]! - a[0]!), a[1]! + f * (b[1]! - a[1]!), a[2]! + f * (b[2]! - a[2]!), R_TEST)) return true;
+    }
+    return false;
+}
+
+/** gates in walls, and legs through walls along straight lines gate to gate (the diagnosis' count: the middle 80 %) */
+function straightHits(walls: VoxelCollision, gates: V3[], closed: boolean): { gatesIn: number; legsIn: number } {
+    let gatesIn = 0, legsIn = 0;
+    for (const g of gates) if (sphereOverlaps(walls, g[0], g[1], g[2], R_TEST)) gatesIn++;
+    const legs = closed && gates.length > 2 ? gates.length : gates.length - 1;
+    for (let i = 0; i < legs; i++) {
+        const a = gates[i]!, b = gates[(i + 1) % gates.length]!;
+        const L = dist(a, b);
+        if (segmentHits(walls, a, b, 0.1 * L, 0.1 * L)) legsIn++;
+    }
+    return { gatesIn, legsIn };
+}
+
+/** legs through walls along coursePath (the beacon the page flies and the chevrons it draws): a leg runs from a gate's
+ *  checkpoint (or the start) to the next gate's; 0.3 m around each gate centre is the gate's own opening */
+function pathHits(walls: VoxelCollision, track: TrackFile): number {
+    let path: { pos: readonly number[]; stage?: number }[];
+    try { path = coursePath(track, T); } catch { return -1; }
+    let legs = 0, hit = false;
+    for (let i = 1; i < path.length; i++) {
+        const a = path[i - 1]!, b = path[i]!;
+        const aGate = a.stage !== undefined || i - 1 === 0 ? 0.3 : 0, bGate = b.stage !== undefined ? 0.3 : 0;
+        if (!hit && segmentHits(walls, a.pos, b.pos, aGate, bGate)) hit = true;
+        if (b.stage !== undefined || i === path.length - 1) { if (hit) legs++; hit = false; }
+    }
+    return legs;
+}
+
+type PlanFn = (input: Record<string, unknown>, hooks?: Record<string, unknown>) => { ok: boolean; track?: unknown; stats?: { closed?: boolean }; shrunk?: boolean; fitSize?: unknown };
+
+async function child(jobsFile: string): Promise<void> {
+    const J = JSON.parse(readFileSync(jobsFile, 'utf8')) as JobsFile;
+    const done = new Set(existsSync(J.rows) ? readFileSync(J.rows, 'utf8').split('\n').filter(Boolean).map((l) => (JSON.parse(l) as { key: string }).key) : []);
+    if (J.jobs.every((j) => done.has(j.key))) return;
+    const w = await openWalls(J.scan);
+    const mod = J.version.src ? await import(pathToFileURL(J.version.src).href) : null;
+    const plan: PlanFn = (mod?.planCourse ?? planCourse) as PlanFn;
+    for (const j of J.jobs) {
+        if (done.has(j.key)) continue;
+        console.log(`BEGIN ${j.key}`);
+        const t0 = performance.now();
+        const deadline = { at: t0 + PAGE_DEADLINE_MS, now: () => performance.now() };
+        let track: TrackFile | null = null, note = '';
+        if (J.version.flow === 'plan') {
+            // the page's request (apps/fly/src/course/course.ts generate): the session spawn, the anchor in whole metres
+            const anchor = j.at.map((v) => Math.round(v) + 0);
+            const r = plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor }, elements: true }, { deadline });
+            if (r.ok) { track = r.track as TrackFile; note = r.shrunk ? 'shrunk' : ''; } else note = `no-room fit ${String(r.fitSize)}`;
+        } else {
+            // the old worker's else branch (git show efd17add:apps/fly/src/course/worker.ts, lines 74-90); it grows from the
+            // place it is given, so the anchor is its spawn
+            const old = mod!;
+            const unitM = old.sceneUnitM(T);
+            const quality = old.qualityMap(w.walls, { unitM });
+            const box = old.qualityBounds(quality, j.at);
+            const freeOpts = { spawn: j.at, bounds: box ?? undefined, goodAt: box ? old.goodForGate(quality) : undefined, unitM };
+            const free = old.freeSpace(w.walls, freeOpts);
+            const got = old.fitCourse(free, w.walls, { seed: j.seed, scene: { id: J.scan, version: w.version }, transform: T, created: CREATED, quality: box ? quality : undefined, spawn: j.at, elements: true, craftRadiusM: J.craftR }, old.COURSE_DEFAULTS.gatesMin, old.generateCourse, deadline, (m: number) => old.freeAtMargin(w.walls, freeOpts, m));
+            track = got.track;
+            note = got.track ? (got.short ? 'short' : '') : 'refused';
+        }
+        const seconds = r2((performance.now() - t0) / 1000);
+        const gates = gatesOf(track);
+        const closed = !!track && (track.laps ?? 1) > 1;
+        const st = straightHits(w.walls, gates, closed);
+        const legsPath = track ? pathHits(w.walls, track) : 0;
+        appendFileSync(J.rows, JSON.stringify({ key: j.key, ok: !!track, note, seconds, gates, gatesIn: st.gatesIn, legsStraight: st.legsIn, legsPath }) + '\n');
+        console.log(`DONE ${j.key} ${gates.length} gates ${seconds} s ${note}`);
+    }
+}
+
+// ------------------------------------------------------------------------------------------------------------ parent
+
+/** one scan and version in a child; a job past hangMs is killed, counted as a hang and the child restarts after it */
+function runChild(label: string, jobsFile: string, rowsFile: string, hangMs: number): Promise<void> {
+    return new Promise((resolve) => {
+        let restarts = 0;
+        const start = (): void => {
+            const p = spawnProc(process.execPath, [...process.execArgv, '--max-old-space-size=8192', process.argv[1]!, '--child', jobsFile], { stdio: ['ignore', 'pipe', 'pipe'] });
+            let current = '', timer: NodeJS.Timeout | null = null, killed = false;
+            const arm = (): void => { if (timer) clearTimeout(timer); timer = setTimeout(() => { killed = true; p.kill(); }, hangMs); };
+            arm();
+            p.stdout.on('data', (b: Buffer) => { for (const l of b.toString().split('\n')) { const m = /^BEGIN (\S+)/.exec(l); if (m) { current = m[1]!; arm(); } else if (/^DONE /.test(l)) current = ''; if (l.trim()) console.log(`[${label}] ${l.trim()}`); } });
+            p.stderr.on('data', (b: Buffer) => console.error(`[${label}] ERR ${b.toString().trim().slice(0, 400)}`));
+            p.on('exit', (code) => {
+                if (timer) clearTimeout(timer);
+                if (current && restarts < 50) {
+                    // a hang (killed at the deadline) or a crash inside a job: count it, go on after it
+                    appendFileSync(rowsFile, JSON.stringify({ key: current, ok: false, hang: killed, note: killed ? 'hang' : `crash ${code}`, seconds: killed ? hangMs / 1000 : 0, gates: [] }) + '\n');
+                    console.log(`[${label}] ${killed ? 'HANG' : 'CRASH'} ${current}`);
+                    restarts++;
+                    start();
+                } else {
+                    if (code) console.log(`[${label}] exit ${code}`);
+                    resolve();
+                }
+            });
+        };
+        start();
+    });
+}
+
+async function pool<T>(items: T[], n: number, f: (t: T) => Promise<void>): Promise<void> {
+    let i = 0;
+    await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) await f(items[i++]!); }));
+}
+
+interface SetDef { scans: string[]; spawnSeeds: number[]; flown: Partial<Record<'good' | 'poor', number[]>>; rotate: boolean }
+interface AnchorRec { pos: V3; rank: number; distM?: number }
+interface ScanRec { spawn: AnchorRec; good: AnchorRec | null; poor: AnchorRec | null; found: string }
+interface SetFile { what: string; sets: Record<string, SetDef>; names: Record<string, string>; scans: Record<string, ScanRec> }
+
+function commitOf(): string {
+    const h = execFileSync('git', ['rev-parse', '--short=8', 'HEAD'], { cwd: REPO }).toString().trim();
+    const dirty = execFileSync('git', ['status', '--porcelain', '--', 'packages/tracks/src', 'apps/fly/src/course'], { cwd: REPO }).toString().trim();
+    return dirty ? `${h}+dirty` : h;
+}
+
+/** the pool of the rotating scan: the site's catalogue and the baked release walls */
+function cataloguePool(): string[] {
+    const ids: string[] = [];
+    if (existsSync(CATALOGUE)) for (const s of (JSON.parse(readFileSync(CATALOGUE, 'utf8')) as { scenes: { id: string }[] }).scenes) ids.push(s.id);
+    if (existsSync(BAKED)) for (const d of readdirSync(BAKED)) if (/^[0-9a-f]{8}$/.test(d)) ids.push(d);
+    return ids;
+}
+
+/** a flown anchor: placeStart at the tile's centre at the spawn's height (free of the walls, over the ground) */
+function placeAnchor(w: Walls, d: Density, sorted: number[], x: number, z: number, spawn: V3, craftR: number): AnchorRec {
+    const pos = placeStart(w.walls, [x, spawn[1], z], null, craftR + 0.03).pos.map(r2) as V3;
+    return { pos, rank: r2(rankAt(d, sorted, pos)), distM: r2(flat(pos, spawn)) };
+}
+
+async function parent(): Promise<void> {
+    const date = arg('--date') ?? new Date().toISOString().slice(0, 10);
+    const commit = commitOf();
+    const note = arg('--note');
+    if (note) {
+        mkdirSync(dirname(LEDGER), { recursive: true });
+        appendFileSync(LEDGER, ledgerText(findingOf(note, date, commit)) + '\n');
+        console.log(`finding appended to ${LEDGER}`);
+        return;
+    }
+    const setName = arg('--set') ?? 'quick';
+    const setFile = JSON.parse(readFileSync(SET_FILE, 'utf8')) as SetFile;
+    const th = JSON.parse(readFileSync(THRESHOLDS_FILE, 'utf8')) as Thresholds;
+    const set = setFile.sets[setName];
+    if (!set) throw new Error(`unknown set ${setName} (${Object.keys(setFile.sets).join(', ')})`);
+    const cache = join(TEMP, 'cache');
+    const outDir = arg('--out') ?? join(TEMP, `run-${setName}-${date}`);
+    mkdirSync(outDir, { recursive: true });
+    mkdirSync(cache, { recursive: true });
+    const hangMs = Number(arg('--hang-ms') ?? 150_000);
+    let ids = arg('--scans')?.split(',') ?? [...set.scans];
+    let rotated: string | null = null;
+    if (!arg('--scans') && set.rotate) {
+        rotated = rotatingScan(cataloguePool(), set.scans, new Date(`${date}T12:00:00Z`));
+        if (rotated) ids = [...ids, rotated];
+    }
+    const versions = (arg('--versions') ?? 'head').split(',').map((v) => resolveVersion(v, cache));
+    const preset = JSON.parse(readFileSync(join(REPO, 'packages/sim-core/presets/pavo20pro-3s.json'), 'utf8'));
+    const craftR = compileParams(preset).boundRadius; // the page's default drone (apps/fly/src/presets.ts DEFAULT_PRESET)
+
+    // the scans, their judge maps and their fixed anchors (found once, then read from set.json)
+    const scans: { id: string; w: Walls; d: Density; sorted: number[]; rec: ScanRec }[] = [];
+    let setChanged = false;
+    for (const id of ids) {
+        const w = await openWalls(id);
+        const d = await densityMap(id, w, cache);
+        const sorted = scannedSorted(d);
+        let rec = setFile.scans[id];
+        if (!rec) {
+            const spawn = placeStart(w.walls, w.cam, w.target, craftR + 0.03).pos.map(r2) as V3; // session findSpawn
+            const pick = pickAnchors(rankedTiles(d, sorted), spawn, th.poorRank.value);
+            rec = {
+                spawn: { pos: spawn, rank: r2(rankAt(d, sorted, spawn)) },
+                good: pick.good ? placeAnchor(w, d, sorted, pick.good.x, pick.good.z, spawn, craftR) : null,
+                poor: pick.poor ? placeAnchor(w, d, sorted, pick.poor.x, pick.poor.z, spawn, craftR) : null,
+                found: date
+            };
+            setFile.scans[id] = rec;
+            setChanged = true;
+        }
+        scans.push({ id, w, d, sorted, rec });
+        console.log(`${id} ${setFile.names[id] ?? (id === rotated ? 'rotating scan of the week' : '')}: ${d.splats} splats${d.level !== null ? ` (LOD ${d.level})` : ''}, tile ${r2(d.tileM)} m, frame ${d.frame.used} vs ${d.frame.other}; spawn rank ${rec.spawn.rank}, good ${rec.good ? `${rec.good.rank} at ${rec.good.distM} m` : 'none'}, poor ${rec.poor ? `${rec.poor.rank} at ${rec.poor.distM} m` : 'none'}`);
+    }
+    if (setChanged) writeFileSync(SET_FILE, JSON.stringify(setFile, null, 1) + '\n');
+
+    // the jobs: every level and spread; the spawn with the set's seeds, each flown anchor with its seeds
+    const work: { label: string; jobs: string; rows: string }[] = [];
+    for (const s of scans) for (const v of versions) {
+        const anchors: [AnchorKind, V3, number[]][] = [['spawn', s.rec.spawn.pos, set.spawnSeeds]];
+        for (const k of ['good', 'poor'] as const) if (set.flown[k] && s.rec[k]) anchors.push([k, s.rec[k]!.pos, set.flown[k]!]);
+        const jobs: Job[] = [];
+        for (const [anchor, at, seeds] of anchors) {
+            if (v.flow === 'old') for (const seed of seeds) jobs.push({ key: `${anchor}-old-old-${seed}`, anchor, at, level: 'old', spread: 'old', seed });
+            else for (const level of LEVELS) for (const spread of SPREADS) for (const seed of seeds) jobs.push({ key: `${anchor}-${level}-${spread}-${seed}`, anchor, at, level, spread, seed });
+        }
+        const rows = join(outDir, `rows-${s.id}-${v.file}.jsonl`), jf = join(outDir, `jobs-${s.id}-${v.file}.json`);
+        writeFileSync(jf, JSON.stringify({ scan: s.id, version: v, spawn: s.rec.spawn.pos, craftR, rows, jobs } satisfies JobsFile));
+        work.push({ label: `${s.id} ${v.name}`, jobs: jf, rows });
+    }
+    const t0 = performance.now();
+    if (!process.argv.includes('--report-only')) await pool(work, 6, (x) => runChild(x.label, x.jobs, x.rows, hangMs));
+    const wallMin = r2((performance.now() - t0) / 60_000);
+
+    // the report
+    const table: string[] = ['scan\tversion\tanchor\tlevel\tspread\tseed\tstatus\tgates\tmeanRank\tgoodShare\tpoorShare\tminRank\tgate1ToAnchorM\tgatesInWalls\tlegsInWallsPath\tlegsInWallsStraight\tseconds\tbreaks\tnote'];
+    const perScan: Record<string, unknown>[] = [];
+    const breaks: Break[] = [];
+    const otherBreaks: Record<string, number> = {};
+    const ledgerOld = existsSync(LEDGER) ? parseLedger(readFileSync(LEDGER, 'utf8')) : [];
+    const ledgerNew: RunLine[] = [];
+    for (const s of scans) {
+        const drawn: Record<string, Drawn[]> = {};
+        for (const v of versions) {
+            const J = JSON.parse(readFileSync(join(outDir, `jobs-${s.id}-${v.file}.json`), 'utf8')) as JobsFile;
+            const got = new Map<string, Record<string, unknown>>();
+            if (existsSync(J.rows)) for (const l of readFileSync(J.rows, 'utf8').split('\n').filter(Boolean)) { const r = JSON.parse(l) as Record<string, unknown>; got.set(String(r.key), r); }
+            const cs: CourseNumbers[] = [];
+            const vBreaks: Break[] = [];
+            for (const j of J.jobs) {
+                const r = got.get(j.key) ?? { ok: false, note: 'missing (the child ended before it)', seconds: 0, gates: [] };
+                const gs = (r.gates as V3[]) ?? [];
+                const ranks = gs.map((g) => rankAt(s.d, s.sorted, g));
+                const n = gs.length;
+                const anchorRank = r2(rankAt(s.d, s.sorted, j.at));
+                const c: CourseNumbers = {
+                    scan: s.id, version: v.name, anchor: j.anchor, level: j.level, spread: j.spread, seed: j.seed,
+                    status: r.hang ? 'hang' : r.ok ? 'ok' : 'refused', gates: n,
+                    meanRank: n ? r2(ranks.reduce((p, q) => p + q, 0) / n) : null,
+                    goodShare: n ? r2(gs.filter((g) => massAt(s.d, g) >= s.d.median).length / n) : null,
+                    poorShare: n ? r2(ranks.filter((k) => k < th.poorRank.value).length / n) : null,
+                    minRank: n ? r2(Math.min(...ranks)) : null,
+                    gate1ToAnchorM: n ? r2(flat(gs[0]!, j.at)) : null,
+                    gatesInWalls: Number(r.gatesIn ?? 0), legsInWallsPath: Number(r.legsPath ?? 0), legsInWallsStraight: Number(r.legsStraight ?? 0),
+                    seconds: Number(r.seconds ?? 0), anchorRank, gate1: n ? gs[0]! : null
+                };
+                const b = judgeCourse(c, th);
+                vBreaks.push(...b);
+                cs.push(c);
+                (drawn[v.name] ??= []).push({ anchor: j.anchor, level: j.level, gates: gs });
+                table.push([s.id, v.name, j.anchor, j.level, j.spread, j.seed, c.status, n, c.meanRank ?? '', c.goodShare ?? '', c.poorShare ?? '', c.minRank ?? '', c.gate1ToAnchorM ?? '', c.gatesInWalls, c.legsInWallsPath, c.legsInWallsStraight, c.seconds, b.map((x) => x.number).join(','), String(r.note ?? '')].join('\t'));
+            }
+            if (v.name === 'head') breaks.push(...vBreaks);
+            else otherBreaks[v.name] = (otherBreaks[v.name] ?? 0) + vBreaks.length;
+            const numbers = scanNumbers(cs, vBreaks.length);
+            const line: RunLine = { kind: 'run', date, commit, set: setName, scan: s.id, version: v.name, numbers, verdict: vBreaks.length ? 'fail' : 'pass' };
+            const change = compareRun(numbers, lastRun(ledgerOld, s.id, setName, v.name));
+            ledgerNew.push(line);
+            perScan.push({ scan: s.id, name: setFile.names[s.id] ?? null, version: v.name, verdict: line.verdict, numbers, change, breakNumbers: [...new Set(vBreaks.map((x) => x.number))] });
+            const changed = Object.entries(change).filter(([, c]) => c !== 'same').map(([k, c]) => `${k} ${c}`).join(', ');
+            console.log(`${s.id} ${v.name}: ${line.verdict.toUpperCase()} ${vBreaks.length} breaks; rank ${numbers.meanRank} good ${numbers.goodShare} poor ${numbers.poorShare} gate1->spawn ${numbers.medGate1ToSpawnM} m; vs last: ${changed || 'all same'}`);
+        }
+        picture(s.d, s.sorted, s.rec, drawn, th.poorRank.value, (v) => join(outDir, `top-${s.id}-${v.replace(/[:/]/g, '-')}.png`));
+    }
+    writeFileSync(join(outDir, 'table.tsv'), table.join('\n') + '\n');
+    const exit = breaks.length ? 1 : 0;
+    const summary = {
+        what: 'gen-quality: courses of the generator judged against the splats (tools/bench/gen-quality/thresholds.json); breaks = every threshold a course of head breaks',
+        set: setName, date, commit, versions: versions.map((v) => v.name), rotated, wallMinutes: wallMin,
+        scans: scans.map((s) => ({ id: s.id, name: setFile.names[s.id] ?? null, splats: s.d.splats, lod: s.d.level, tileM: r2(s.d.tileM), frame: s.d.frame, anchors: s.rec })),
+        perScan, exit, breaks, otherVersionsBreaks: otherBreaks
+    };
+    writeFileSync(join(outDir, 'summary.json'), JSON.stringify(summary, null, 1));
+    if (!process.argv.includes('--no-ledger')) {
+        mkdirSync(dirname(LEDGER), { recursive: true });
+        appendFileSync(LEDGER, ledgerNew.map(ledgerText).join('\n') + '\n');
+    }
+    const byNumber: Record<string, number> = {};
+    for (const b of breaks) byNumber[`${b.scan} ${b.number}`] = (byNumber[`${b.scan} ${b.number}`] ?? 0) + 1;
+    console.log(`GEN-QUALITY ${setName} ${exit ? 'FAIL' : 'PASS'}: head breaks ${breaks.length} ${JSON.stringify(byNumber)}; other versions ${JSON.stringify(otherBreaks)}; ${wallMin} min; ${outDir}${process.argv.includes('--no-ledger') ? '' : `; ledger +${ledgerNew.length}`}`);
+    process.exitCode = exit;
+}
+
+// ---------------------------------------------------------------------------------------------------------- picture
+
+function png(wd: number, ht: number, rgb: Uint8Array): Buffer {
+    const crcT = new Int32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
+    const crc = (b: Buffer): number => { let c = -1; for (const x of b) c = crcT[(c ^ x) & 255]! ^ (c >>> 8); return (c ^ -1) >>> 0; };
+    const chunk = (type: string, data: Buffer): Buffer => {
+        const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+        const td = Buffer.concat([Buffer.from(type), data]);
+        const c = Buffer.alloc(4); c.writeUInt32BE(crc(td));
+        return Buffer.concat([len, td, c]);
+    };
+    const raw = Buffer.alloc((wd * 3 + 1) * ht);
+    for (let y = 0; y < ht; y++) { raw[y * (wd * 3 + 1)] = 0; Buffer.from(rgb.buffer, rgb.byteOffset + y * wd * 3, wd * 3).copy(raw, y * (wd * 3 + 1) + 1); }
+    const ih = Buffer.alloc(13); ih.writeUInt32BE(wd, 0); ih.writeUInt32BE(ht, 4); ih[8] = 8; ih[9] = 2;
+    return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
+const COLORS: Record<string, V3> = { beginner: [40, 220, 60], medium: [250, 220, 30], pro: [240, 40, 40], old: [255, 140, 0] };
+
+/** one picture per scan and version, one panel per anchor kind (left to right spawn, good, poor), north up: the splat
+ *  mass in grey, poor tiles shaded red, good tiles tinted green; each course's gates joined in order in its level's
+ *  colour, gate 1 a large dot ringed black; the anchor a cyan ring, the spawn a small cyan dot */
+interface Drawn { anchor: AnchorKind; level: string; gates: V3[] }
+function picture(d: Density, sorted: number[], rec: ScanRec, byVersion: Record<string, Drawn[]>, poorRank: number, fileOf: (v: string) => string): void {
+    for (const [v, cs] of Object.entries(byVersion)) {
+        const kinds = (['spawn', 'good', 'poor'] as AnchorKind[]).filter((k) => cs.some((c) => c.anchor === k));
+        if (!kinds.length) continue;
+        const P = 520, scale = P / Math.max(d.nx, d.nz), pw = Math.ceil(d.nx * scale), ph = Math.ceil(d.nz * scale);
+        const W = pw * kinds.length + 10 * (kinds.length - 1), H = ph;
+        const img = new Uint8Array(W * H * 3);
+        const top = sorted[Math.floor(0.99 * (sorted.length - 1))] || 1;
+        const poorMass = sorted[Math.floor(poorRank * sorted.length)] ?? 0;
+        const put = (x0: number, x: number, y: number, c: V3): void => {
+            if (x < 0 || y < 0 || x >= pw || y >= H) return;
+            const o = (y * W + x0 + x) * 3; img[o] = c[0]; img[o + 1] = c[1]; img[o + 2] = c[2];
+        };
+        const dot = (x0: number, cx: number, cy: number, r: number, c: V3, ring = false): void => {
+            for (let y = Math.floor(cy - r - 1); y <= cy + r + 1; y++) for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
+                const e = Math.hypot(x - cx, y - cy);
+                if (ring ? Math.abs(e - r) <= 1 : e <= r) put(x0, x, y, c);
+            }
+        };
+        const line = (x0: number, ax: number, ay: number, bx: number, by: number, c: V3): void => {
+            const n = Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay)));
+            for (let k = 0; k <= n; k++) put(x0, Math.round(ax + ((bx - ax) * k) / Math.max(1, n)), Math.round(ay + ((by - ay) * k) / Math.max(1, n)), c);
+        };
+        const at = (p: readonly number[]): [number, number] => [((p[0]! - d.x0) / d.tileM) * scale, ((p[2]! - d.z0) / d.tileM) * scale];
+        kinds.forEach((k, i) => {
+            const x0 = i * (pw + 10);
+            for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) {
+                const t = Math.min(d.nz - 1, Math.floor(y / scale)) * d.nx + Math.min(d.nx - 1, Math.floor(x / scale));
+                const m = d.mass[t]!, g = Math.round(255 * Math.min(1, Math.log1p(m) / Math.log1p(top)));
+                const scanned = d.count[t]! > 0;
+                const poor = scanned && m < poorMass, good = scanned && m >= d.median;
+                put(x0, x, y, poor ? [Math.max(90, g), Math.round(g * 0.35), Math.round(g * 0.35)] : good ? [Math.round(g * 0.7), g, Math.round(g * 0.7)] : [g, g, g]);
+            }
+            const mine = cs.filter((q) => q.anchor === k);
+            for (const c of mine) {
+                const col = COLORS[c.level] ?? [255, 255, 255];
+                const ps = c.gates.map(at);
+                for (let g = 1; g < ps.length; g++) line(x0, ps[g - 1]![0], ps[g - 1]![1], ps[g]![0], ps[g]![1], col);
+                ps.forEach(([x, y], g) => dot(x0, x, y, g === 0 ? 2.5 : 2, col));
+            }
+            // gate 1 of every course on top: a large dot ringed black
+            for (const c of mine) if (c.gates[0]) { const [x, y] = at(c.gates[0]); dot(x0, x, y, 6, [0, 0, 0]); dot(x0, x, y, 4.5, COLORS[c.level] ?? [255, 255, 255]); }
+            const anchor = rec[k]?.pos ?? rec.spawn.pos;
+            const [ax, ay] = at(anchor); dot(x0, ax, ay, 9, [0, 220, 255], true); dot(x0, ax, ay, 8, [0, 220, 255], true);
+            const [sx, sy] = at(rec.spawn.pos); dot(x0, sx, sy, 3, [0, 220, 255]);
+        });
+        writeFileSync(fileOf(v), png(W, H, img));
+    }
+}
+
+if (process.argv.includes('--child')) {
+    void child(arg('--child')!).then(() => process.exit(0), (e) => { console.error(String(e?.stack ?? e)); process.exit(2); });
+} else void parent().catch((e) => { console.error(String(e?.stack ?? e)); process.exit(2); });
