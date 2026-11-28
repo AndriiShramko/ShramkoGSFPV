@@ -19,13 +19,15 @@ import { openVoxelCollision, placeStart, sphereOverlaps } from '@gsfpv/collision
 import type { VoxelCollision, VoxelMetadata } from '@gsfpv/collision';
 import { compileParams } from '@gsfpv/sim-core';
 // the head generator and the page's path: what the page lays and shows (the judge below never reads them)
-import { coursePath, planCourse } from '@gsfpv/tracks';
+import { coursePath, densityFromJson, planCourse } from '@gsfpv/tracks';
 import type { CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
 import { loadScene, sceneSettings } from './scenes';
 import { REPO } from './evidence';
 import { decidingVersions, tempDirOf, judgeCourse, compareRun, findingOf, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from './gen-quality-core';
 import type { AnchorKind, Break, CourseNumbers, RunLine, Thresholds } from './gen-quality-core';
 import { densityMap, massAt, rankAt, rankedTiles, scannedSorted } from './splat-rank';
+import { forbidMap, forbidMapFile } from './forbid-map';
+import type { ForbidMap } from './forbid-map';
 import { doneKeys, pool, runChild } from './job-runner';
 import type { Density } from './splat-rank';
 
@@ -128,7 +130,9 @@ function resolveVersion(v: string, cache: string): Version {
 // ------------------------------------------------------------------------------------------------------- the child
 
 interface Job { key: string; anchor: AnchorKind; at: V3; level: CourseLevel | 'old'; spread: CourseSpread | 'old'; seed: number }
-interface JobsFile { scan: string; version: Version; spawn: V3; craftR: number; rows: string; jobs: Job[] }
+/** density: lane w1-forbid, the cache file of the generator's own splat mass map (forbid-map.ts); a plan version is handed
+ *  it with forbid 'mass', as the page does; absent (--no-map, the old flow): the request names no filter */
+interface JobsFile { scan: string; version: Version; spawn: V3; craftR: number; rows: string; jobs: Job[]; density?: string }
 
 function gatesOf(track: { gates: readonly { pos: readonly number[] }[] } | null): V3[] {
     return track ? track.gates.map((g) => [g.pos[0]!, g.pos[1]!, g.pos[2]!] as V3) : [];
@@ -185,6 +189,7 @@ async function child(jobsFile: string): Promise<void> {
     const w = await openWalls(J.scan);
     const mod = J.version.src ? await import(pathToFileURL(J.version.src).href) : null;
     const plan: PlanFn = (mod?.planCourse ?? planCourse) as PlanFn;
+    const density = J.density ? densityFromJson((JSON.parse(readFileSync(J.density, 'utf8')) as { density: Parameters<typeof densityFromJson>[0] }).density) : null;
     for (const j of J.jobs) {
         if (done.has(j.key)) continue;
         console.log(`BEGIN ${j.key}`);
@@ -194,7 +199,7 @@ async function child(jobsFile: string): Promise<void> {
         if (J.version.flow === 'plan') {
             // the page's request (apps/fly/src/course/course.ts generate): the session spawn, the anchor in whole metres
             const anchor = j.at.map((v) => Math.round(v) + 0);
-            const r = plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor }, elements: true }, { deadline });
+            const r = plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor, ...(density ? { forbid: 'mass' } : {}) }, elements: true, ...(density ? { density } : {}) }, { deadline });
             if (r.ok) { track = r.track as TrackFile; note = r.shrunk ? 'shrunk' : ''; } else note = `no-room fit ${String(r.fitSize)}`;
         } else {
             // the old worker's else branch (git show efd17add:apps/fly/src/course/worker.ts, lines 74-90); it grows from the
@@ -280,7 +285,9 @@ async function parent(): Promise<void> {
     const craftR = compileParams(preset).boundRadius; // the page's default drone (apps/fly/src/presets.ts DEFAULT_PRESET)
 
     // the scans, their judge maps and their fixed anchors (found once, then read from set.json)
-    const scans: { id: string; w: Walls; d: Density; sorted: number[]; rec: ScanRec }[] = [];
+    const scans: { id: string; w: Walls; d: Density; sorted: number[]; rec: ScanRec; map: ForbidMap | null }[] = [];
+    // lane w1-forbid: the generator's own map of every scan (not the judge's), unless --no-map (the path of a page without it)
+    const noMap = process.argv.includes('--no-map');
     let setChanged = false;
     for (const id of ids) {
         const w = await openWalls(id);
@@ -299,7 +306,9 @@ async function parent(): Promise<void> {
             setFile.scans[id] = rec;
             setChanged = true;
         }
-        scans.push({ id, w, d, sorted, rec });
+        const map = noMap ? null : await forbidMap(id, cache);
+        if (map) console.log(`${id}: the generator's mass map ${map.hash}, ${map.density.splats} splats${map.level !== null ? ` (LOD ${map.level})` : ''}, ${map.density.nx} x ${map.density.nz} cells`);
+        scans.push({ id, w, d, sorted, rec, map });
         console.log(`${id} ${setFile.names[id] ?? (id === rotated ? 'rotating scan of the week' : '')}: ${d.splats} splats${d.level !== null ? ` (LOD ${d.level})` : ''}, tile ${r2(d.tileM)} m, frame ${d.frame.used} vs ${d.frame.other}; spawn rank ${rec.spawn.rank}, good ${rec.good ? `${rec.good.rank} at ${rec.good.distM} m` : 'none'}, poor ${rec.poor ? `${rec.poor.rank} at ${rec.poor.distM} m` : 'none'}`);
     }
     // arrays of plain values on one line: the file stays readable by a person
@@ -316,7 +325,8 @@ async function parent(): Promise<void> {
             else for (const level of LEVELS) for (const spread of SPREADS) for (const seed of seeds) jobs.push({ key: `${anchor}-${level}-${spread}-${seed}`, anchor, at, level, spread, seed });
         }
         const rows = join(outDir, `rows-${s.id}-${v.file}.jsonl`), jf = join(outDir, `jobs-${s.id}-${v.file}.json`);
-        writeFileSync(jf, JSON.stringify({ scan: s.id, version: v, spawn: s.rec.spawn.pos, craftR, rows, jobs } satisfies JobsFile));
+        const density = s.map && v.flow === 'plan' ? forbidMapFile(s.id, cache) : undefined;
+        writeFileSync(jf, JSON.stringify({ scan: s.id, version: v, spawn: s.rec.spawn.pos, craftR, rows, jobs, density } satisfies JobsFile));
         work.push({ label: `${s.id} ${v.name}`, jobs: jf, rows });
     }
     const t0 = performance.now();

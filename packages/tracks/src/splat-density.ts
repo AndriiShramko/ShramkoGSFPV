@@ -27,6 +27,24 @@ export const OPACITY_STEPS = 255;
  *  it on every scan of its set (2026-11-26: on the walls 0.96 to 1.0 of the opaque splats, 0 to 0.11 the other way) */
 export const DATA_X_SIGN = -1;
 
+/** the most splats the map reads: the finest LOD level of a streamed scan at or under it (the levels halve: eb5f51dc level 3 of
+ *  1.47 M, 2f1ddf5f level 7 of 2.02 M); a page reads it in a few seconds and about 150 MB */
+export const DENSITY_MAX_SPLATS = 2_500_000;
+
+/**
+ * The fixed part of a scan the map is read from, the same in every browser and in Node (never 'what has streamed so far'):
+ * for a streamed scan (lod-meta.json) the finest level whose count (`counts`, finest first) is at most DENSITY_MAX_SPLATS,
+ * else the coarsest; a meta without counts (887f27aa) its coarsest level (lodLevels - 1). A single file (meta.json): null,
+ * the whole file.
+ */
+export function densityLevel(meta: { readonly counts?: readonly number[]; readonly lodLevels?: number } | null): number | null {
+    if (!meta || !(Number(meta.lodLevels) > 0) && !meta.counts?.length) return null;
+    const counts = meta.counts ?? [];
+    const levels = Math.min(counts.length || Infinity, Number(meta.lodLevels) || Infinity);
+    const fit = counts.findIndex((n) => n <= DENSITY_MAX_SPLATS);
+    return fit >= 0 && fit < levels ? fit : levels - 1;
+}
+
 /** the splat columns the map reads, in the data table's frame and order (splat-transform: x, z, opacity) */
 export interface SplatColumns {
     readonly x: ArrayLike<number>;
