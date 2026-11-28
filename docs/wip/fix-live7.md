@@ -7,18 +7,30 @@ The release's logs: U:/Temp/gsfpv-train4/ship-car7/live.log and live/.
 
 - [x] S1 the diagnosis: each of scans-open, w1-dialog-where, n-save-dialog rerun once on live (LIVE_ONLY) and once on a
       local release build of origin/main; the table below (a09970e5 + this commit)
-- [ ] S2 the repairs (a CHECK repaired so it still tests what it says; a PAGE defect repaired with a unit test and NEG on
-      origin/main); proof on the local release build
+- [x] S2 the repairs (a CHECK repaired so it still tests what it says; a PAGE defect repaired with a unit test and NEG on
+      origin/main); proof on the local release build (c0b6127d, da00b119, 4fb5bad4, 4d6b8388, this commit)
       - [x] S2a scans-open: hot-sog3-scans.mjs names every 429 by host and path; a 429 of a host that is not the site is
         retried once after 60 s and said (`retried`, `firstTry`); ours or an unlisted one fails with its path; per-id
         picture rule `id@minlit`, a5d25fb4@0.005 in live-checks.sh (n-scan S4 rule for the object scan)
       - [x] S2b n-save-dialog: n-save-accept.mjs knows B by its own place (the lone-gate rule took A, under C on the
-        screen); the live form judges open, build, dialog and lists asIs.saved and later as not run; live-checks.sh follows
+        screen); the live form judges open, build, dialog and lists asIs.saved and later as not run; live-checks.sh follows.
+        Then the bury itself (seen once B was the right gate, live try s2/n-save-live-try.json: B rose 1.2, 0.9, then 0 m):
+        with the view circled to look down (for the pull of C) B's up arrow points DOWN the screen and the old 'down'
+        (a[1] < 0 ? -1 : 1) dragged along it, raising B until the screen edge held the drag; now always against the arrow.
+        Live try 2 (s2/n-save-live-try2.json): B down 2 m in one drag, into the floor; open, build, dialog PASS.
+        Why it passed locally before: the lone-gate rule picked gate 0 and gate 0 already stood in a wall (no drag at all).
       - [x] S2c w1-dialog Add here (PAGE): plan.ts ADD_NEAR_M 10, ADD_WALK_VARIANTS 6: a full Add here course with no new
         gate within 10 m of the drone walks the tier's other variants (up to 6) and a near full one is kept; none near: the
         far one stays. eb5f51dc replay (fix-live7-add-replay.ts --seeds 1..20): far 7 of 20 -> 1 of 20 (seed 16, 12.1 m).
         Test packages/tracks/test/add-here-near.test.ts; NEG OK on origin/main (13.29 m at (44, 2.5, 35) seed 1)
-      - [ ] S2d proof on the local release build
+      - [x] S2d proof on the local release build of 4d6b8388 (port 7800, walls of U:/Temp/gsfpv-train3/walls/release):
+        `SITE=http://localhost:7800 LIVE_ONLY=scans-open,w1-dialog-where,n-save-dialog bash deploy/live-checks.sh
+        U:/Temp/gsfpv-train4/fix-live7/local2`: LIVE CHECKS: PASS (scans-open 9 of 9 drawn, a5d25fb4 0.013 at its 0.005
+        rule, no 429; w1-dialog-where 6 of 6; n-save-dialog open, build, dialog PASS, asIs.saved listed not run). The
+        saving form `n-save-accept.mjs <dist> 70b50d42` (PORT 7801, API_PORT 7802, local API): 11 of 11 PASS
+        (s2/n-save-dist.json). npx vitest run packages/tracks: 243 of 248, the 5 failures all in size-flown.test.ts, which
+        imports @shramko/sonic-fpv: this copy's sound package stands at 53a56759, not origin/main's pin 9ac7876d (see Not
+        verified); plan.ts is not on their path. Dist removed, server stopped.
 - [ ] S3 the proof on live: each repaired CHECK 3 of 3 PASS through deploy/live-checks.sh LIVE_ONLY=<name>; gates; dist
       removed; tree clean; For the lead
 
@@ -56,15 +68,39 @@ Before the reruns (from the release's logs and Node replays):
 - scans-open: besides f924b0f5's 429, a5d25fb4 failed too ('picture empty: 1.2 %'). The console line names no host:
   hot-sog3-scans.mjs now lists every answer of 400 or more by host and path (`http`).
 
+## What the owner does
+
+After the next release: open a scan (for example /en/fly/?scene=eb5f51dc), press Shift+G, Here, Build; fly about 30 m
+away, Esc (pause), Shift+G, Add here, Build. He sees every old gate where it stood and new gates starting a few metres
+from the drone (at most 10 m whenever the place allows it), the ring closed. Nothing changes in the editor or in Save.
+
 ## Claims
 
-(none yet)
+1. Add here lays a new gate within 10 m of the drone whenever one of up to 6 walk variants of the tier can (the far one
+   stays when none can). `npx vitest run packages/tracks/test/add-here-near.test.ts`: 3 of 3 PASS; NEG OK on origin/main
+   (13.29 m). eb5f51dc replay `npx tsx tools/bench/src/fix-live7-add-replay.ts eb5f51dc
+   g2.mpy5a.mc.-9.6.-21_vje6yz.mc.17.15.-4 --seeds 1,...,20`: far 1 of 20 (was 7 of 20).
+2. n-save-dialog's live form ends PASS when open, build and dialog pass and nothing is saved; build buries the right gate
+   B. `node tools/bench/scripts/n-save-accept.mjs https://gsfpv.flyreelstudio.eu/en 70b50d42 <out>`: verdict PASS (live
+   try 2); the saving form on the local build: 11 of 11 PASS.
+3. scans-open names the host and path of a 429, retries once only a 429 of a host that is not the site and says so, and
+   judges the object scan a5d25fb4 by its own 0.5 % rule. Local build: `SITE=http://localhost:7800
+   LIVE_ONLY=scans-open,w1-dialog-where,n-save-dialog bash deploy/live-checks.sh <out>`: LIVE CHECKS: PASS.
 
 ## Not verified
 
 - No person, phone or real controller took part.
 - packages/sonic-fpv stands checked out at 53a56759 in this work copy (the pin of origin/main is 9ac7876d, not fetched
   here: the rule is not to touch that package). None of the three checks uses the sound package.
+  The local builds name sonic 53a5675 in release.json; the 5 failing tests of size-flown.test.ts come from it.
+- Whose 429 it was on the release run is not known: the old probe kept no address, and neither the rerun alone nor the
+  local build met one. The candidates are named for the lead; the next 429 is named by host and path in scans-open.json.
+- The retry path (a 429 of a host that is not the site) has not run: no 429 was met in any run since the repair.
+- w1-dialog step 1 (Here: gate 1 within 10 m) is seed-dependent too: local1 FAIL 10.8 m. Not repaired here (w1-anchor R3:
+  the quality rule pulls a course to rough tiles; w1-anchor-accept checks 15 m). Add here on an open field past the
+  village still lays 16-21 m off (add-here-near.test.ts holds that it is laid at all): R3 as well.
+- An Add here link made on the live site since car 7 (2026-11-28) whose first walk lay far lays another course after the
+  next release (a link names no generator version); links whose first walk lay near lay the same course.
 
 ## For the lead
 
@@ -74,3 +110,6 @@ Before the reruns (from the release's logs and Node replays):
 
 - S1: the Add here generator walk took the most replies; a Node replay of a course link on the baked walls answered in one
   command what three browser runs would not have.
+- S2: about 45 replies; most went to the n-save bury (two live tries to see B rise) and to finding a synthetic world
+  where the old planner lays far (one sweep over 8 anchors on old and new code answered it). A probe field that logs the
+  dragged gate's height change, and a sweep helper in packages/tracks/test, would have saved both.
