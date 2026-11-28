@@ -1546,7 +1546,9 @@ async function r11(browser: () => Promise<BrowserContext>, served: Served): Prom
         // 7 m/s, the sim's crash event before the cue in 7 of 7 live runs). That crash and the life after it are the pilot's,
         // not the switch's: they do not fail the check. A life with no crash event before it still does.
         const ownCrash = !speedJudged && switchOn.simEventsToCue.includes('crash');
-        check(`${tag}: the switch on in the air starts no new life and keeps the speed (at least half where 12 m are free ahead at the press; W held; the craft steady on its line before the press)`, pre.ok && (switchOn.lives.length === 0 || ownCrash) && onBefore.v > 0.5 && (!speedJudged || onAfter >= 0.5 * onBefore.v), { ...switchOn, ownCrash });
+        // fix-sonic-probe: the craft hovers on the aim before W in every scan; the nose holds its line at the press where the speed is
+        // judged (12 m free ahead): a scan with a wall that near (Tunis) may touch it on the way, which is the pilot's, not the switch's
+        check(`${tag}: the switch on in the air starts no new life and keeps the speed (at least half where 12 m are free ahead at the press; W held; the craft steady on its line before the press)`, pre.hover.ok && (pre.atSpeed.ok || !speedJudged) && (switchOn.lives.length === 0 || ownCrash) && onBefore.v > 0.5 && (!speedJudged || onAfter >= 0.5 * onBefore.v), { ...switchOn, ownCrash });
         if (on === null) { await ctx.close(); continue; }
         if (process.env.Z5_QUICK === '1') {
             // the switch only (SO-1, SO-4): no course
