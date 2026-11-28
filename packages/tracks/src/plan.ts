@@ -411,8 +411,12 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     const [ts, tx, , tz] = transform;
     // Add here walks up to ADD_WALK_VARIANTS per tier while its full course is far (past WALK_VARIANTS only then)
     const variants = keep ? ADD_WALK_VARIANTS : WALK_VARIANTS;
-    const nearOf = (track: TrackFile): boolean => !kept || track.gates.some((g) => !kept.has(g.pos.join(','))
-        && Math.hypot(ts * g.pos[0] + tx - anchor[0], ts * g.pos[2] + tz - anchor[2]) <= ADD_NEAR_M);
+    // squared flat distance: the generator uses only + - * / (the same course on every machine; check-architecture.mjs)
+    const nearOf = (track: TrackFile): boolean => !kept || track.gates.some((g) => {
+        if (kept.has(g.pos.join(','))) return false;
+        const dx = ts * g.pos[0] + tx - anchor[0], dz = ts * g.pos[2] + tz - anchor[2];
+        return dx * dx + dz * dz <= ADD_NEAR_M * ADD_NEAR_M;
+    });
     /** a full course (`need` gates) beats a short one; among full or among short ones a near one beats a far one, then more
      *  gates win (without a kept course every course is near: the old rule, more gates) */
     const beats = (gates: number, near: boolean): boolean => {

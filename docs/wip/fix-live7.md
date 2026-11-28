@@ -31,8 +31,22 @@ The release's logs: U:/Temp/gsfpv-train4/ship-car7/live.log and live/.
         (s2/n-save-dist.json). npx vitest run packages/tracks: 243 of 248, the 5 failures all in size-flown.test.ts, which
         imports @shramko/sonic-fpv: this copy's sound package stands at 53a56759, not origin/main's pin 9ac7876d (see Not
         verified); plan.ts is not on their path. Dist removed, server stopped.
-- [ ] S3 the proof on live: each repaired CHECK 3 of 3 PASS through deploy/live-checks.sh LIVE_ONLY=<name>; gates; dist
-      removed; tree clean; For the lead
+- [x] S3 the proof on live (this commit): `LIVE_ONLY=scans-open,n-save-dialog bash deploy/live-checks.sh
+      U:/Temp/gsfpv-train4/fix-live7/s3-live<i>` on https://gsfpv.flyreelstudio.eu (release 737cbf3e), i = 1, 2, 3:
+      LIVE CHECKS: PASS 3 of 3 (305 s, 361 s, 382 s). scans-open 9 of 9 each time, no 429 met (none retried),
+      a5d25fb4 PASS at its 0.005 rule; n-save-dialog open, build, dialog PASS, stopped at 'Warnings: 4. You can still save
+      the course as it is.', asIs.saved and later listed not run, its 3 POSTs to /api/e aborted by the probe (nothing
+      sent). w1-dialog-where is a PAGE repair: it can pass on live only after the next release (shown on the local build,
+      S2d). Gates `--only typecheck,vitest,architecture,i18n,b18,leaks` (logs U:/Temp/gsfpv-gates-20261128-231246):
+      i18n, b18, leaks PASS; architecture FAIL on S2c's own `Math.hypot` in plan.ts (the generator may use only + - * /):
+      REPAIRED in this commit by a squared distance (`node scripts/check-architecture.mjs`: ok; tracks typecheck ok;
+      `npx vitest run packages/tracks --exclude **/size-flown.test.ts` 227 of 227; NEG OK again on origin/main; the
+      eb5f51dc replay over seeds 1..20 unchanged: far 1 of 20, seed 16 12.1 m). typecheck FAIL (apps/fly only) and vitest
+      FAIL (15: size-flown, sonic-*, app-dji-rc2): all sonic errors name exports missing from the sound package at 53a56759
+      (MomentKey, GuideLevel, setAudible; see Not verified), none on a path of this lane's files; app-dji-rc2 (a 60 ms
+      timing test) 15 of 15 alone. The gates were not run again (the same sound checkout fails the same way). The S2d
+      local build had the hypot form; the replay shows the same courses. apps/fly/dist, apps/site/out and apps/site/.next of
+      the S2 build removed; no dist folder. The tree is clean but for packages/sonic-fpv's checkout (not touched).
 
 S1 table. Runs: release live U:/Temp/gsfpv-train4/ship-car7/live; rerun live (737cbf3e) fix-live7/live1; local release
 build of origin/main (a09970e5 = 737cbf3e + the probe's http list; port 7800) fix-live7/local1.
@@ -104,7 +118,17 @@ from the drone (at most 10 m whenever the place allows it), the ring closed. Not
 
 ## For the lead
 
-(at the end)
+- scans-open: CHECK. f924b0f5's 429 not reproduced alone (host unknown, old probe kept no URL); a5d25fb4 is an object scan
+  the 5 % rule misjudged. Pilot meets nothing. Repaired: tools/bench/scripts/hot-sog3-scans.mjs, deploy/live-checks.sh.
+- n-save-dialog: CHECK. The probe took the wrong gate for B and dragged it along its up arrow; the live form asked for a
+  save it must not do. Pilot meets nothing. Repaired: tools/bench/scripts/n-save-accept.mjs, deploy/live-checks.sh.
+- w1-dialog-where: PAGE. Add here's seed laid no new gate within 10 m in about 1 press in 3 by old gates (11-12 m): what
+  a pilot meets on live today. Repaired: packages/tracks/src/plan.ts + test/add-here-near.test.ts (NEG OK).
+- Our 429 limits if one returns: POST /api/e 120 a visitor / 10 min, /api/superspl/explore 60 a minute (server.py).
+- Deploy: page only. Live checks after it: scans-open, n-save-dialog, w1-dialog-where (and w1-anchor-* for plan.ts).
+- Not verified: the foreign-429 retry path never ran; w1 step 1 (Here) stays seed-dependent (R3); no person took part.
+- Gates here: typecheck/vitest FAIL only from this copy's sonic checkout 53a56759 (pin 9ac7876d); rerun them on the train.
+- Branch is 35 commits behind origin/main; `git merge-tree` with it is clean (live-checks.sh changed on both sides).
 
 ## Cost notes
 
@@ -113,3 +137,5 @@ from the drone (at most 10 m whenever the place allows it), the ring closed. Not
 - S2: about 45 replies; most went to the n-save bury (two live tries to see B rise) and to finding a synthetic world
   where the old planner lays far (one sweep over 8 anchors on old and new code answered it). A probe field that logs the
   dragged gate's height change, and a sweep helper in packages/tracks/test, would have saved both.
+- S3: about 20 replies; the three live runs (18 min in one background loop) took the time; a one-line summary per run
+  printed by live-checks.sh (429 count, retried, posts aborted) would replace the JSON digging.
