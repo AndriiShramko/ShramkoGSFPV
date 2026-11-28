@@ -5,7 +5,7 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
 
 ## Status
 
-- [x] S1 THE MERGE: `git merge --no-ff w1-forbid` onto n-route (branch n-route2 made from n-route a4e508b9). Lockfile
+- [x] S1 THE MERGE (merge commit c5f17990): `git merge --no-ff w1-forbid` onto n-route (branch n-route2 made from n-route a4e508b9). Lockfile
       changed: `pnpm install --frozen-lockfile` ran; `node --import tsx scripts/gen-catalog.ts` everything up to date.
       Typecheck of @gsfpv/tracks, @gsfpv/prefs, fly and tools/bench: 0 errors. `npx vitest run packages/tracks
       packages/prefs`: 55 files, 589 tests, 2 failed after the merge (both n-route's own expectations, fixed below), then
