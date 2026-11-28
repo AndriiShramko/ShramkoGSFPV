@@ -600,13 +600,16 @@ describe('with the real FlightSession in a lesson world', () => {
         expect(samples.length).toBe(250);
         expect(samples.at(-1)!.tick).toBe(r.sim.tick);
         // a new flight model (another drone while parked): a new runner, and the hook moves to it
+        // the session's own step hook (the latency pose ring, session/latency.ts) is put back, not dropped
         const before = s.runner;
         s.rebuildSim('pavo20pro-3s', {});
         expect(s.runner).not.toBe(before);
+        const own = s.runner.onStep;
+        expect(own).not.toBeNull();
         bridge.frame(); // the frame after it (the page also follows on the 'life' event the rebuild sends)
-        expect(before.onStep).toBeNull();
-        expect(s.runner.onStep).not.toBeNull();
+        expect(before.onStep).not.toBe(s.runner.onStep);
+        expect(s.runner.onStep).not.toBe(own);
         bridge.stop();
-        expect(s.runner.onStep).toBeNull();
+        expect(s.runner.onStep).toBe(own);
     });
 });

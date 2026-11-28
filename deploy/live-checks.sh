@@ -460,6 +460,11 @@ nsavedialog() {
   node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const ok=r.steps.dialog&&r.steps.dialog.ok&&JSON.stringify(r.fails)===JSON.stringify(["asIs.saved"])&&r.posts.every((p)=>!!p.aborted);console.log("dialog",!!(r.steps.dialog&&r.steps.dialog.ok),"fails",JSON.stringify(r.fails));process.exit(ok?0:1)' "$OUT/n-save-dialog.json"
 }
 run n-save-dialog nsavedialog
+# Train 5 (w6-latency). w6-latency-probe.mjs quick (about 20 s): render off, no GPU lock, a new throwaway browser context,
+# a simulated gamepad; read-only on any site (every request but GET, HEAD and OPTIONS is aborted and listed; the setting
+# lives only in that context). Settings, Camera, FPV link latency, DJI O3 by mouse; a yaw step reaches the flight model
+# 7 ms late and shows in the view 30 ms after the model (37 ms in all), Off adds 0. Exit 1 on a failed step.
+run w6-latency-quick node scripts/w6-latency-probe.mjs "$SITE/en" "$OUT/w6-latency-quick.json" quick
 
 if [ "$FAILED" = 0 ]; then echo "LIVE CHECKS: PASS"; exit 0; fi
 echo "LIVE CHECKS: FAIL"

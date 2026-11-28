@@ -3,7 +3,7 @@
  "schemaVersion": 2,
  "defaultDrone": "pavo20pro-3s",
  "counts": {
-  "settings": 79,
+  "settings": 82,
   "groups": 11,
   "drones": 11,
   "modes": 3,
@@ -332,6 +332,65 @@
        "keys": [],
        "advanced": false,
        "preset": true,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "camera.fpvLink",
+       "label": "FPV link latency",
+       "help": "Mimics the delay between the camera and your goggles, and between your sticks and the drone. Pick your FPV system to get used to its delay; Off adds none.",
+       "type": "enum",
+       "default": "Off",
+       "range": "Off / Analog (20 + 7 ms) / HDZero (15 + 7 ms) / Walksnail (25 + 7 ms) / DJI O3 (30 + 7 ms) / DJI O4 (28 + 7 ms) / Custom",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [
+        "Off",
+        "Analog (20 + 7 ms)",
+        "HDZero (15 + 7 ms)",
+        "Walksnail (25 + 7 ms)",
+        "DJI O3 (30 + 7 ms)",
+        "DJI O4 (28 + 7 ms)",
+        "Custom"
+       ],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "camera.linkVideoMs",
+       "label": "Video latency",
+       "help": "Camera to goggles: the view and the flight numbers on screen show the flight this long ago. A change here picks Custom.",
+       "type": "number",
+       "default": "0 ms",
+       "range": "0\u2013250 ms",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "camera.linkControlMs",
+       "label": "Control latency",
+       "help": "Sticks to drone: your sticks reach the drone this much later. A change here picks Custom.",
+       "type": "number",
+       "default": "0 ms",
+       "range": "0\u2013250 ms",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
        "options": [],
        "shown": [
         "settings"
@@ -2639,6 +2698,65 @@
        "shown": [
         "settings"
        ]
+      },
+      {
+       "id": "camera.fpvLink",
+       "label": "Latencia del enlace FPV",
+       "help": "Imita el retraso entre la c\u00e1mara y tus gafas, y entre tus sticks y el dron. Elige tu sistema FPV para acostumbrarte a su retraso; Apagado no a\u00f1ade ninguno.",
+       "type": "enum",
+       "default": "Apagado",
+       "range": "Apagado / Anal\u00f3gico (20 + 7 ms) / HDZero (15 + 7 ms) / Walksnail (25 + 7 ms) / DJI O3 (30 + 7 ms) / DJI O4 (28 + 7 ms) / Personalizado",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [
+        "Apagado",
+        "Anal\u00f3gico (20 + 7 ms)",
+        "HDZero (15 + 7 ms)",
+        "Walksnail (25 + 7 ms)",
+        "DJI O3 (30 + 7 ms)",
+        "DJI O4 (28 + 7 ms)",
+        "Personalizado"
+       ],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "camera.linkVideoMs",
+       "label": "Latencia de v\u00eddeo",
+       "help": "De la c\u00e1mara a las gafas: la vista y los datos del vuelo en pantalla muestran el vuelo con este retraso. Un cambio aqu\u00ed elige Personalizado.",
+       "type": "number",
+       "default": "0 ms",
+       "range": "0\u2013250 ms",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "camera.linkControlMs",
+       "label": "Latencia de control",
+       "help": "De los sticks al dron: tus sticks llegan al dron con este retraso. Un cambio aqu\u00ed elige Personalizado.",
+       "type": "number",
+       "default": "0 ms",
+       "range": "0\u2013250 ms",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
       }
      ]
     },
@@ -4942,6 +5060,65 @@
        "shown": [
         "settings"
        ]
+      },
+      {
+       "id": "camera.fpvLink",
+       "label": "Op\u00f3\u017anienie \u0142\u0105cza FPV",
+       "help": "Na\u015bladuje op\u00f3\u017anienie mi\u0119dzy kamer\u0105 a goglami oraz mi\u0119dzy dr\u0105\u017ckami a dronem. Wybierz sw\u00f3j system FPV, by przyzwyczai\u0107 si\u0119 do jego op\u00f3\u017anienia; Wy\u0142\u0105czone nie dodaje nic.",
+       "type": "enum",
+       "default": "Wy\u0142\u0105czone",
+       "range": "Wy\u0142\u0105czone / Analog (20 + 7 ms) / HDZero (15 + 7 ms) / Walksnail (25 + 7 ms) / DJI O3 (30 + 7 ms) / DJI O4 (28 + 7 ms) / W\u0142asne",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [
+        "Wy\u0142\u0105czone",
+        "Analog (20 + 7 ms)",
+        "HDZero (15 + 7 ms)",
+        "Walksnail (25 + 7 ms)",
+        "DJI O3 (30 + 7 ms)",
+        "DJI O4 (28 + 7 ms)",
+        "W\u0142asne"
+       ],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "camera.linkVideoMs",
+       "label": "Op\u00f3\u017anienie obrazu",
+       "help": "Od kamery do gogli: widok i dane lotu na ekranie pokazuj\u0105 lot sprzed tylu milisekund. Zmiana tutaj wybiera W\u0142asne.",
+       "type": "number",
+       "default": "0 ms",
+       "range": "0\u2013250 ms",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "camera.linkControlMs",
+       "label": "Op\u00f3\u017anienie sterowania",
+       "help": "Od dr\u0105\u017ck\u00f3w do drona: ruch dr\u0105\u017ck\u00f3w dociera do drona o tyle p\u00f3\u017aniej. Zmiana tutaj wybiera W\u0142asne.",
+       "type": "number",
+       "default": "0 ms",
+       "range": "0\u2013250 ms",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
       }
      ]
     },
@@ -7241,6 +7418,65 @@
        "keys": [],
        "advanced": false,
        "preset": true,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "camera.fpvLink",
+       "label": "\u0417\u0430\u0434\u0435\u0440\u0436\u043a\u0430 FPV-\u0441\u0432\u044f\u0437\u0438",
+       "help": "\u0418\u043c\u0438\u0442\u0438\u0440\u0443\u0435\u0442 \u0437\u0430\u0434\u0435\u0440\u0436\u043a\u0443 \u043c\u0435\u0436\u0434\u0443 \u043a\u0430\u043c\u0435\u0440\u043e\u0439 \u0438 \u043e\u0447\u043a\u0430\u043c\u0438 \u0438 \u043c\u0435\u0436\u0434\u0443 \u0441\u0442\u0438\u043a\u0430\u043c\u0438 \u0438 \u0434\u0440\u043e\u043d\u043e\u043c. \u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0441\u0432\u043e\u044e FPV-\u0441\u0438\u0441\u0442\u0435\u043c\u0443, \u0447\u0442\u043e\u0431\u044b \u043f\u0440\u0438\u0432\u044b\u043a\u043d\u0443\u0442\u044c \u043a \u0435\u0451 \u0437\u0430\u0434\u0435\u0440\u0436\u043a\u0435; \u00ab\u0412\u044b\u043a\u043b.\u00bb \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u0434\u043e\u0431\u0430\u0432\u043b\u044f\u0435\u0442.",
+       "type": "enum",
+       "default": "\u0412\u044b\u043a\u043b.",
+       "range": "\u0412\u044b\u043a\u043b. / \u0410\u043d\u0430\u043b\u043e\u0433 (20 + 7 \u043c\u0441) / HDZero (15 + 7 \u043c\u0441) / Walksnail (25 + 7 \u043c\u0441) / DJI O3 (30 + 7 \u043c\u0441) / DJI O4 (28 + 7 \u043c\u0441) / \u0421\u0432\u043e\u044f",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [
+        "\u0412\u044b\u043a\u043b.",
+        "\u0410\u043d\u0430\u043b\u043e\u0433 (20 + 7 \u043c\u0441)",
+        "HDZero (15 + 7 \u043c\u0441)",
+        "Walksnail (25 + 7 \u043c\u0441)",
+        "DJI O3 (30 + 7 \u043c\u0441)",
+        "DJI O4 (28 + 7 \u043c\u0441)",
+        "\u0421\u0432\u043e\u044f"
+       ],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "camera.linkVideoMs",
+       "label": "\u0417\u0430\u0434\u0435\u0440\u0436\u043a\u0430 \u0432\u0438\u0434\u0435\u043e",
+       "help": "\u041e\u0442 \u043a\u0430\u043c\u0435\u0440\u044b \u0434\u043e \u043e\u0447\u043a\u043e\u0432: \u043a\u0430\u0440\u0442\u0438\u043d\u043a\u0430 \u0438 \u0434\u0430\u043d\u043d\u044b\u0435 \u043f\u043e\u043b\u0451\u0442\u0430 \u043d\u0430 \u044d\u043a\u0440\u0430\u043d\u0435 \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u044e\u0442 \u043f\u043e\u043b\u0451\u0442 \u0441 \u044d\u0442\u043e\u0439 \u0437\u0430\u0434\u0435\u0440\u0436\u043a\u043e\u0439. \u0418\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435 \u0437\u0434\u0435\u0441\u044c \u0432\u044b\u0431\u0438\u0440\u0430\u0435\u0442 \u00ab\u0421\u0432\u043e\u044f\u00bb.",
+       "type": "number",
+       "default": "0 \u043c\u0441",
+       "range": "0\u2013250 \u043c\u0441",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "camera.linkControlMs",
+       "label": "\u0417\u0430\u0434\u0435\u0440\u0436\u043a\u0430 \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f",
+       "help": "\u041e\u0442 \u0441\u0442\u0438\u043a\u043e\u0432 \u0434\u043e \u0434\u0440\u043e\u043d\u0430: \u0434\u0432\u0438\u0436\u0435\u043d\u0438\u044f \u0441\u0442\u0438\u043a\u043e\u0432 \u0434\u043e\u0445\u043e\u0434\u044f\u0442 \u0434\u043e \u0434\u0440\u043e\u043d\u0430 \u0441 \u044d\u0442\u043e\u0439 \u0437\u0430\u0434\u0435\u0440\u0436\u043a\u043e\u0439. \u0418\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0435 \u0437\u0434\u0435\u0441\u044c \u0432\u044b\u0431\u0438\u0440\u0430\u0435\u0442 \u00ab\u0421\u0432\u043e\u044f\u00bb.",
+       "type": "number",
+       "default": "0 \u043c\u0441",
+       "range": "0\u2013250 \u043c\u0441",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
        "options": [],
        "shown": [
         "settings"

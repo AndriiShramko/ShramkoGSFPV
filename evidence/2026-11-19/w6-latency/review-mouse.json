@@ -1,0 +1,92 @@
+{
+  "base": "http://localhost:7620/en",
+  "viewport": "1536x730@1.25",
+  "steps": {
+    "default": {
+      "pass": true,
+      "link": "off",
+      "session": {
+        "videoMs": 0,
+        "controlMs": 0
+      },
+      "clockDelay": 0,
+      "drawnBehindMs": 0,
+      "paused": true
+    },
+    "walksnail-rows": {
+      "pass": true,
+      "select": "walksnail",
+      "videoMs": 25,
+      "controlMs": 7,
+      "inView": true,
+      "overlap": false
+    },
+    "custom-rows": {
+      "pass": false,
+      "select": "custom",
+      "videoMs": 125,
+      "controlMs": 7,
+      "inView": true,
+      "overlap": false
+    },
+    "custom-flies": {
+      "pass": false,
+      "link": "custom",
+      "session": {
+        "videoMs": 125,
+        "controlMs": 7
+      },
+      "clockDelay": 7,
+      "drawnBehindMs": 125,
+      "paused": false
+    },
+    "reload-custom": {
+      "pass": false,
+      "link": "custom",
+      "session": {
+        "videoMs": 125,
+        "controlMs": 7
+      },
+      "clockDelay": 7,
+      "drawnBehindMs": 125,
+      "paused": true
+    },
+    "off": {
+      "pass": true,
+      "rows": {
+        "select": "off",
+        "videoMs": 0,
+        "controlMs": 0,
+        "inView": true,
+        "overlap": false
+      },
+      "link": "off",
+      "session": {
+        "videoMs": 0,
+        "controlMs": 0
+      },
+      "clockDelay": 0,
+      "drawnBehindMs": 0,
+      "paused": false
+    },
+    "reload-off": {
+      "pass": true,
+      "link": "off",
+      "session": {
+        "videoMs": 0,
+        "controlMs": 0
+      },
+      "clockDelay": 0,
+      "drawnBehindMs": 0,
+      "paused": true
+    }
+  },
+  "browser": {
+    "kind": "system-chrome",
+    "version": "158.0.8127.37",
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "why": "installed"
+  },
+  "pageErrors": [],
+  "verdict": "FAIL"
+}

@@ -26,6 +26,8 @@ import type { VoxelController, VoxelMode, VoxelPrefs, VoxelStyle } from '../voxe
 import { PRESETS } from '../presets';
 import { PAYLOADS } from '../drones3d/payloads';
 import type { PayloadId } from '../drones3d/payloads';
+import { latencyOfLink } from '../session/latency';
+import type { LinkLatency } from '../session/latency';
 
 /**
  * Drone preset fields and the admin's per-scan values (public/showcase.json) for the store's
@@ -188,9 +190,51 @@ export function cameraFor(store: PrefsStore, drone: string): { fovDeg: number; u
 }
 
 /** Puts the store's camera of the drone flown on the session: no new flight model, the craft never moves. */
-export function applyCamera(session: { presetId: string; setCamera(fovDeg: number | null, uptiltDeg: number | null): void }, store: PrefsStore): void {
+export function applyCamera(session: { presetId: string; setCamera(fovDeg: number | null, uptiltDeg: number | null): void; setLatency(l: LinkLatency): void }, store: PrefsStore): void {
     const c = cameraFor(store, session.presetId);
     session.setCamera(c.fovDeg, c.uptiltDeg);
+    session.setLatency(latencyFor(store));
+}
+
+/** The FPV link's two delays the store says (Settings, Camera): a preset's own numbers, or Custom's two numbers. */
+export function latencyFor(store: PrefsStore): LinkLatency {
+    return latencyOfLink(store.get<string>('camera.fpvLink'), { videoMs: store.get<number>('camera.linkVideoMs'), controlMs: store.get<number>('camera.linkControlMs') });
+}
+
+/**
+ * Keeps the FPV link's three rows telling one story, after a change of `id` from anywhere: a picked preset writes
+ * its numbers into the two number rows (Off writes 0 and 0), so they show what the link adds and Custom starts from
+ * them; a number changed away from the preset's turns the link to Custom, so no number row is a control that does
+ * nothing. Returns what it changed ('custom' or 'numbers'), null when nothing.
+ */
+let linkSyncing = false;
+export function syncLinkLatency(store: PrefsStore, id: string): 'custom' | 'numbers' | null {
+    // its own writes come back through the store's onChange: they are part of this change, not a pilot's
+    if (linkSyncing) return null;
+    linkSyncing = true;
+    try {
+        return syncLink(store, id);
+    } finally {
+        linkSyncing = false;
+    }
+}
+
+function syncLink(store: PrefsStore, id: string): 'custom' | 'numbers' | null {
+    const link = store.get<string>('camera.fpvLink');
+    if (id === 'camera.fpvLink' && link !== 'custom') {
+        const l = latencyOfLink(link, null);
+        let wrote = false;
+        if (store.get<number>('camera.linkVideoMs') !== l.videoMs) { pilotSet(store, 'camera.linkVideoMs', l.videoMs); wrote = true; }
+        if (store.get<number>('camera.linkControlMs') !== l.controlMs) { pilotSet(store, 'camera.linkControlMs', l.controlMs); wrote = true; }
+        return wrote ? 'numbers' : null;
+    }
+    if ((id === 'camera.linkVideoMs' || id === 'camera.linkControlMs') && link !== 'custom') {
+        const l = latencyOfLink(link, null);
+        if (store.get<number>('camera.linkVideoMs') === l.videoMs && store.get<number>('camera.linkControlMs') === l.controlMs) return null;
+        pilotSet(store, 'camera.fpvLink', 'custom');
+        return 'custom';
+    }
+    return null;
 }
 
 /**

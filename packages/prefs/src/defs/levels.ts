@@ -27,6 +27,10 @@ export const LEVEL_TABLE: Readonly<Record<string, MenuLevel>> = {
     'tune.rates': 'sim',
     'tune.throttle': 'sim',
     'camera.fovDeg': 'sim',
+    // lane w6-latency: the FPV link's delays, a pilot of real goggles looks for them with the camera
+    'camera.fpvLink': 'sim',
+    'camera.linkVideoMs': 'sim',
+    'camera.linkControlMs': 'sim',
     'input.stickMode': 'sim',
     'input.throttleStyle': 'sim',
     'input.haptics': 'sim',
