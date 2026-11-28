@@ -9,8 +9,12 @@
 // The wizard uses the large drawing, the in-flight arm card a mini one.
 import './wizard.css';
 import { t } from '../i18n';
+import { knobsFrom, sideOf } from '@gsfpv/input';
+import type { StickMode, StickSide } from '@gsfpv/input';
 
-export type Side = 'L' | 'R';
+// which stick carries which function, by the pilot's stick mode: @gsfpv/input stick-mode.ts (one table for every drawing)
+export { knobsFrom, sideOf };
+export type Side = StickSide;
 type Fn4 = 'roll' | 'pitch' | 'throttle' | 'yaw';
 type Dir = 'up' | 'down' | 'right' | 'centre' | 'stir';
 /** How far a push has gone, as the wizard grades it (calib.ts Zone). */
@@ -20,7 +24,7 @@ export type GaugeZone = 'rest' | 'tiny' | 'almost' | 'enough' | 'two';
 export type ArtTarget = { side: Side | 'both'; dir: Dir } | { side: 'SW'; dir: 'flip' | 'on' | 'off' } | null;
 
 export interface ArtState {
-    mode: 1 | 2;
+    mode: StickMode;
     target: ArtTarget;
     /** A second instruction on one well, e.g. "leave the throttle down" while the sticks are let go. */
     also?: { side: Side; dir: 'down' } | null;
@@ -53,19 +57,6 @@ export interface RadioArt {
     set(s: ArtState): void;
 }
 
-/** Which stick carries a function. Mode 2: throttle and yaw left. Mode 1: pitch and yaw left. */
-export function sideOf(fn: Fn4, mode: 1 | 2): Side {
-    if (fn === 'yaw') return 'L';
-    if (fn === 'roll') return 'R';
-    return (fn === 'throttle') === (mode === 2) ? 'L' : 'R';
-}
-
-/** Knob positions from mapped channels (-1..1; throttle -1 = down). Unknown (NaN) sits at 0. */
-export function knobsFrom(m: Record<Fn4, number>, mode: 1 | 2): { L: [number, number]; R: [number, number] } {
-    const z = (v: number): number => (Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
-    const thrLeft = mode === 2;
-    return { L: [z(m.yaw), z(thrLeft ? m.throttle : m.pitch)], R: [z(m.roll), z(thrLeft ? m.pitch : m.throttle)] };
-}
 
 const NS = 'http://www.w3.org/2000/svg';
 const TRAVEL = 46; // knob travel radius in user units

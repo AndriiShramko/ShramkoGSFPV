@@ -8,8 +8,8 @@
 // use gets Recalibrate, Reverse channels and Switches (ui/switches.ts: which channel arms, sets the
 // flight mode or runs an action; v0.7) at the top, so none hides behind "connect a device".
 import './wizard.css';
-import { ArmLatch, CalibrationWizard, STEP_IDS, TUNING, channelOrder, keepOwnSetup, knownOffer, knownProfile, resolveInput } from '@gsfpv/input';
-import type { ArmSource, Fn, Hint, KnownMatch, Profile, RawFrame, StepResult, Verdict, WizardState } from '@gsfpv/input';
+import { ArmLatch, CalibrationWizard, STEP_IDS, TUNING, channelOrder, keepOwnSetup, knownOffer, knownProfile, profileInMode, resolveInput } from '@gsfpv/input';
+import type { ArmSource, Fn, Hint, KnownMatch, Profile, RawFrame, StepResult, StickMode, Verdict, WizardState } from '@gsfpv/input';
 import { h, clear } from './dom';
 import { t } from '../i18n';
 import { HidSource, hidDisplayName } from '../devices/hid';
@@ -167,7 +167,7 @@ export class RadioScreen {
     private gen = 0; // bumps on every screen change: stale frame callbacks and loops stop
     private raf = 0;
     private timer = 0;
-    private mode: 1 | 2 = getStickMode();
+    private mode: StickMode = getStickMode();
     private primary: HTMLButtonElement | null = null; // the big green button of the wizard screen
     private guardUntil = 0; // Enter / Space do nothing until then (KEY_GUARD_MS after a stage change)
     private wzBack: (() => void) | null = null; // Back of the wizard screen (Backspace)
@@ -610,7 +610,9 @@ export class RadioScreen {
      * recognised by name only, as an EdgeTX radio).
      */
     private open(key: string, name: string, sub: Subscribe, rate: DeviceRate, kind: SourceKind, match: KnownMatch | null): void {
-        const saved = profileFor(key);
+        // a game controller's saved sticks in the pilot's stick mode now (stick-mode.ts profileInMode), so the check screen draws what flies
+        const stored = profileFor(key);
+        const saved = stored ? profileInMode(stored, getStickMode()) : null;
         if (saved) { this.mount(CalibrationWizard.resume(saved), key, name, sub, rate, kind, saved, { match }); return; }
         const known = match ? knownProfile(match, key, name) : null;
         if (known && match) { this.mount(CalibrationWizard.resume(known), key, name, sub, rate, kind, known, { match, fresh: true }); return; }
@@ -759,7 +761,7 @@ export class RadioScreen {
         // a Mode 2 drawing pushes pitch where it says throttle, and no later screen can tell (the
         // channels look the same either way). Not blocking: the choice is remembered, so most see it
         // already answered.
-        const pickMode = (m: 1 | 2): void => { this.mode = m; setStickMode(m); setMode(); sig = ''; };
+        const pickMode = (m: StickMode): void => { this.mode = m; setStickMode(m); setMode(); sig = ''; };
         const modeOpts = ([2, 1] as const).map((m) => h('button', { type: 'button', class: 'btn', 'data-action': `wizard-mode-${m}`, 'aria-pressed': 'false' }, t(`wizard.mode.${m}`)));
         modeOpts.forEach((b, i) => b.addEventListener('click', (ev) => { pickMode(i === 0 ? 2 : 1); if (ev.detail > 0) focusPrimary(); }));
         const modeAsk = h('div', { class: 'wz-modeask', role: 'group', 'aria-labelledby': 'wz-modeask-q' },

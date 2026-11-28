@@ -19,6 +19,9 @@
 // The knob (devices/touch.ts) shows the stick's position on its pad, as a radio's gimbal would: it
 // is the value, not the finger.
 
+import { DEFAULT_STICK_MODE, STICK_LAYOUT } from '@gsfpv/input';
+import type { StickMode, StickPair, StickSide } from '@gsfpv/input';
+
 /** The knob's half size: full deflection is the pad's half width minus this (v0.7: 24 px). */
 export const KNOB_HALF_PX = 24;
 
@@ -89,4 +92,72 @@ export class PadGrab {
 /** v0.7's absolute pad (the pad's centre is the stick's centre): the tests' negative control. */
 export function absoluteRead(px: number, py: number, cx: number, cy: number, travel: number): [number, number] {
     return [clamp1((px - cx) / travel), clamp1(-(py - cy) / travel)];
+}
+
+/**
+ * The two on-screen sticks by function, laid out by the pilot's stick mode (lane w6-mode3, @gsfpv/input stick-mode.ts):
+ * which pad carries the throttle and which the pitch. Pure: devices/touch.ts feeds it the finger's readings and
+ * draws its knobs. The throttle stays where it is left (or, in easy play with the altitude help, `lift` flies
+ * up/down and springs back); the yaw, the roll and the pitch spring back to centre when the finger leaves.
+ */
+export class TouchPads {
+    roll = 0;
+    pitch = 0;
+    yaw = 0;
+    /** the own throttle 0..1 (pilot, and easy play without the altitude help) */
+    throttle = 0;
+    /** easy play with the help: the throttle stick's up/down, -1..1, springs back to 0 */
+    lift = 0;
+    /** the throttle stick flies the altitude help's up/down (it springs back), not a throttle */
+    climb = false;
+
+    constructor(public mode: StickMode = DEFAULT_STICK_MODE) {}
+
+    /** What the stick on `side` carries in the current mode. */
+    pair(side: StickSide): StickPair {
+        return STICK_LAYOUT[this.mode][side];
+    }
+
+    /** The stick that carries the throttle (Mode 2 and 4: the left one). */
+    throttleSide(): StickSide {
+        return STICK_LAYOUT[this.mode].L.y === 'throttle' ? 'L' : 'R';
+    }
+
+    /** The throttle stick's up/down as drawn: the help's up/down, else the throttle (-1 at the bottom). */
+    throttleY(): number {
+        return this.climb ? this.lift : this.throttle * 2 - 1;
+    }
+
+    /** The stick's position [x, y] (-1..1, up and right +1). */
+    at(side: StickSide): [number, number] {
+        const p = this.pair(side);
+        return [p.x === 'yaw' ? this.yaw : this.roll, p.y === 'throttle' ? this.throttleY() : this.pitch];
+    }
+
+    /** A finger moved the stick on `side` to [x, y]. */
+    set(side: StickSide, x: number, y: number): void {
+        const p = this.pair(side);
+        if (p.x === 'yaw') this.yaw = x;
+        else this.roll = x;
+        if (p.y === 'pitch') this.pitch = y;
+        else if (this.climb) this.lift = y;
+        else this.throttle = (y + 1) / 2;
+    }
+
+    /** The finger left the stick on `side`: its spring axes go back to centre, a throttle stays where it is. */
+    release(side: StickSide): void {
+        const p = this.pair(side);
+        if (p.x === 'yaw') this.yaw = 0;
+        else this.roll = 0;
+        if (p.y === 'pitch') this.pitch = 0;
+        else this.lift = 0;
+    }
+
+    /** roll, pitch, throttle (-1..1), yaw into ch[0..3], the order of every source. */
+    write(ch: Float32Array): void {
+        ch[0] = this.roll;
+        ch[1] = this.pitch;
+        ch[2] = this.throttle * 2 - 1;
+        ch[3] = this.yaw;
+    }
 }

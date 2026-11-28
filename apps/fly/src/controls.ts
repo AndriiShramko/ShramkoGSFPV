@@ -14,8 +14,8 @@
 // screen) decide the arm and the mode instead when it has them, and their action ranges run app
 // actions (onSwitchAction, wired to the key router by app/builtin/switches.ts).
 
-import { ArmGate, ArmLatch, SwitchActionWatch, armByRanges, inputName, knownDevice, mapFrame, profileArmLevel, radioSetsMode, readChannelTable, readSwitches, readThrottleRest, readThrottleStyle, validModeSwitch } from '@gsfpv/input';
-import type { ChannelTable, LinkStats, Profile, RawFrame, ArmBlock, RadioDevice, SwitchAction, SwitchInput } from '@gsfpv/input';
+import { ArmGate, ArmLatch, SwitchActionWatch, armByRanges, inputName, knownDevice, mapFrame, parseStickMode, profileArmLevel, profileInMode, radioSetsMode, readChannelTable, readSwitches, readThrottleRest, readThrottleStyle, validModeSwitch } from '@gsfpv/input';
+import type { ChannelTable, LinkStats, Profile, RawFrame, ArmBlock, RadioDevice, StickMode, SwitchAction, SwitchInput } from '@gsfpv/input';
 import { MODE_CHANNEL, modeFromChannel } from '@gsfpv/sim-core';
 import type { FlightMode } from '@gsfpv/sim-core';
 import { LEGACY_KEYS } from '@gsfpv/prefs';
@@ -67,12 +67,15 @@ export function saveLastInput(v: LastInput): void {
     storeOf()?.updateCollection('radioProfiles', (d) => { d.last = v.key ? { kind: v.kind, key: v.key } : { kind: v.kind }; });
 }
 
-/** Stick mode for the drawings only (which stick is the throttle); never used for mapping. */
-export function getStickMode(): 1 | 2 {
-    return storeOf()?.get('input.stickMode') === '1' ? 1 : 2;
+/**
+ * The pilot's stick mode (prefs input.stickMode, 1..4, default 2; @gsfpv/input stick-mode.ts): every drawing of the
+ * sticks, the on-screen sticks and a game controller's sticks follow it; a radio's channels stay by function.
+ */
+export function getStickMode(): StickMode {
+    return parseStickMode(storeOf()?.get('input.stickMode'));
 }
 
-export function setStickMode(m: 1 | 2): void {
+export function setStickMode(m: StickMode): void {
     storeOf()?.set('input.stickMode', String(m));
 }
 
@@ -191,7 +194,7 @@ export interface ArmView {
     presses: number;
     /** bumped by every new profile (Controls.profileGen): the arm card's offer starts again */
     profileGen: number;
-    mode: 1 | 2;
+    mode: StickMode;
     source: Controls['source'];
     /** easy play flies (touch or keyboard with prefs input.play 'easy', v0.8): no arming, the HUD says "take off" */
     easy: boolean;
@@ -357,8 +360,9 @@ export class Controls {
 
     /** A raw device frame through the current profile; then the actions whose switch it just turned on. */
     raw(f: RawFrame): void {
-        const p = this.profile;
-        if (!p) return;
+        if (!this.profile) return;
+        // a game controller's sticks follow the stick mode (the same profile object when nothing moves)
+        const p = profileInMode(this.profile, getStickMode());
         mapFrame(p, f, this.ch);
         const before = this.latch.on;
         this.ch[4] = profileArmLevel(p, f, this.latch) ? 1 : -1;
@@ -403,7 +407,7 @@ export class Controls {
             const known = a && a.kind === 'button' ? knownDevice(this.profile?.known)?.controls.find((c) => c.input.kind === 'button' && c.input.bit === a.bit) : undefined;
             if (known) v.armLabel = t(`controllers.control.${known.label}`);
         }
-        v.mode = this.profile?.mode ?? getStickMode();
+        v.mode = getStickMode();
         v.presses = this.armPresses;
         v.profileGen = this.profileGen;
         v.source = this.source;
