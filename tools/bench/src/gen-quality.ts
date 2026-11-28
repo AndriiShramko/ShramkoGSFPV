@@ -10,7 +10,7 @@
 //       [--no-ledger] [--hang-ms 150000] [--date YYYY-MM-DD] [--report-only]
 //   npx tsx src/gen-quality.ts --note "<scan> <text>"          (appends a finding to the ledger)
 //   (internal) --child <jobs file>
-import { spawn as spawnProc, execFileSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -23,9 +23,10 @@ import { coursePath, planCourse } from '@gsfpv/tracks';
 import type { CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
 import { loadScene, sceneSettings } from './scenes';
 import { REPO } from './evidence';
-import { judgeCourse, compareRun, findingOf, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from './gen-quality-core';
+import { decidingVersions, judgeCourse, compareRun, findingOf, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from './gen-quality-core';
 import type { AnchorKind, Break, CourseNumbers, RunLine, Thresholds } from './gen-quality-core';
 import { densityMap, massAt, rankAt, rankedTiles, scannedSorted } from './splat-rank';
+import { doneKeys, pool, runChild } from './job-runner';
 import type { Density } from './splat-rank';
 
 function arg(name: string): string | null {
@@ -106,7 +107,14 @@ function resolveVersion(v: string, cache: string): Version {
         const base = p.slice(p.lastIndexOf('/') + 1);
         return { name: `dir:${base}`, file: `dir-${base}`, src: join(p, 'packages/tracks/src/index.ts'), flow: 'plan' };
     }
-    throw new Error(`unknown version ${v} (head, old, ref:<sha>, dir:<path>)`);
+    if (v.startsWith('control:')) {
+        // a broken generator of tools/bench/src/gen-quality-controls: the negative control of one threshold
+        const name = v.slice(8);
+        const src = join(REPO, 'tools/bench/src/gen-quality-controls', `${name}.ts`);
+        if (!existsSync(src)) throw new Error(`no control ${name} (${readdirSync(dirname(src)).join(', ')})`);
+        return { name: v, file: `control-${name}`, src, flow: 'plan' };
+    }
+    throw new Error(`unknown version ${v} (head, old, ref:<sha>, dir:<path>, control:<name>)`);
 }
 
 // ------------------------------------------------------------------------------------------------------- the child
@@ -204,40 +212,6 @@ async function child(jobsFile: string): Promise<void> {
 }
 
 // ------------------------------------------------------------------------------------------------------------ parent
-
-/** one scan and version in a child; a job past hangMs is killed, counted as a hang and the child restarts after it */
-function runChild(label: string, jobsFile: string, rowsFile: string, hangMs: number): Promise<void> {
-    return new Promise((resolve) => {
-        let restarts = 0;
-        const start = (): void => {
-            const p = spawnProc(process.execPath, [...process.execArgv, '--max-old-space-size=8192', process.argv[1]!, '--child', jobsFile], { stdio: ['ignore', 'pipe', 'pipe'] });
-            let current = '', timer: NodeJS.Timeout | null = null, killed = false;
-            const arm = (): void => { if (timer) clearTimeout(timer); timer = setTimeout(() => { killed = true; p.kill(); }, hangMs); };
-            arm();
-            p.stdout.on('data', (b: Buffer) => { for (const l of b.toString().split('\n')) { const m = /^BEGIN (\S+)/.exec(l); if (m) { current = m[1]!; arm(); } else if (/^DONE /.test(l)) current = ''; if (l.trim()) console.log(`[${label}] ${l.trim()}`); } });
-            p.stderr.on('data', (b: Buffer) => console.error(`[${label}] ERR ${b.toString().trim().slice(0, 400)}`));
-            p.on('exit', (code) => {
-                if (timer) clearTimeout(timer);
-                if (current && restarts < 50) {
-                    // a hang (killed at the deadline) or a crash inside a job: count it, go on after it
-                    appendFileSync(rowsFile, JSON.stringify({ key: current, ok: false, hang: killed, note: killed ? 'hang' : `crash ${code}`, seconds: killed ? hangMs / 1000 : 0, gates: [] }) + '\n');
-                    console.log(`[${label}] ${killed ? 'HANG' : 'CRASH'} ${current}`);
-                    restarts++;
-                    start();
-                } else {
-                    if (code) console.log(`[${label}] exit ${code}`);
-                    resolve();
-                }
-            });
-        };
-        start();
-    });
-}
-
-async function pool<T>(items: T[], n: number, f: (t: T) => Promise<void>): Promise<void> {
-    let i = 0;
-    await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) await f(items[i++]!); }));
-}
 
 interface SetDef { scans: string[]; spawnSeeds: number[]; flown: Partial<Record<'good' | 'poor', number[]>>; rotate: boolean }
 interface AnchorRec { pos: V3; rank: number; distM?: number }
@@ -338,14 +312,20 @@ async function parent(): Promise<void> {
         work.push({ label: `${s.id} ${v.name}`, jobs: jf, rows });
     }
     const t0 = performance.now();
-    if (!process.argv.includes('--report-only')) await pool(work, 6, (x) => runChild(x.label, x.jobs, x.rows, hangMs));
+    // a hang (killed at the deadline) or a crash inside a job: its row says so and the child goes on after it
+    const lostRow = (rows: string) => (key: string, hang: boolean, code: number | null): void => {
+        appendFileSync(rows, JSON.stringify({ key, ok: false, hang, note: hang ? 'hang' : `crash ${code}`, seconds: hang ? hangMs / 1000 : 0, gates: [] }) + '\n');
+    };
+    if (!process.argv.includes('--report-only')) await pool(work, 6, async (x) => { await runChild({ label: x.label, args: [x.jobs], hangMs, lost: lostRow(x.rows), nodeArgs: ['--max-old-space-size=8192'] }); });
     const wallMin = r2((performance.now() - t0) / 60_000);
 
     // the report
     const table: string[] = ['scan\tversion\tanchor\tlevel\tspread\tseed\tstatus\tgates\tmeanRank\tgoodShare\tpoorShare\tminRank\tgate1ToAnchorM\tgatesInWalls\tlegsInWallsPath\tlegsInWallsStraight\tseconds\tbreaks\tnote'];
     const perScan: Record<string, unknown>[] = [];
     const breaks: Break[] = [];
-    const otherBreaks: Record<string, number> = {};
+    /** the versions whose breaks decide the exit code: head when it runs, else every version asked for (a control alone) */
+    const deciding = decidingVersions(versions.map((v) => v.name));
+    const otherBreaks: Record<string, Record<string, number>> = {};
     const ledgerOld = existsSync(LEDGER) ? parseLedger(readFileSync(LEDGER, 'utf8')) : [];
     const ledgerNew: RunLine[] = [];
     for (const s of scans) {
@@ -379,8 +359,8 @@ async function parent(): Promise<void> {
                 (drawn[v.name] ??= []).push({ anchor: j.anchor, level: j.level, gates: gs });
                 table.push([s.id, v.name, j.anchor, j.level, j.spread, j.seed, c.status, n, c.meanRank ?? '', c.goodShare ?? '', c.poorShare ?? '', c.minRank ?? '', c.gate1ToAnchorM ?? '', c.gatesInWalls, c.legsInWallsPath, c.legsInWallsStraight, c.seconds, b.map((x) => x.number).join(','), String(r.note ?? '')].join('\t'));
             }
-            if (v.name === 'head') breaks.push(...vBreaks);
-            else otherBreaks[v.name] = (otherBreaks[v.name] ?? 0) + vBreaks.length;
+            if (deciding.includes(v.name)) breaks.push(...vBreaks);
+            else for (const b of vBreaks) { const o = (otherBreaks[v.name] ??= {}); o[`${b.scan} ${b.number}`] = (o[`${b.scan} ${b.number}`] ?? 0) + 1; }
             const numbers = scanNumbers(cs, vBreaks.length);
             const line: RunLine = { kind: 'run', date, commit, set: setName, scan: s.id, version: v.name, numbers, verdict: vBreaks.length ? 'fail' : 'pass' };
             const change = compareRun(numbers, lastRun(ledgerOld, s.id, setName, v.name));
@@ -406,7 +386,7 @@ async function parent(): Promise<void> {
     }
     const byNumber: Record<string, number> = {};
     for (const b of breaks) byNumber[`${b.scan} ${b.number}`] = (byNumber[`${b.scan} ${b.number}`] ?? 0) + 1;
-    console.log(`GEN-QUALITY ${setName} ${exit ? 'FAIL' : 'PASS'}: head breaks ${breaks.length} ${JSON.stringify(byNumber)}; other versions ${JSON.stringify(otherBreaks)}; ${wallMin} min; ${outDir}${process.argv.includes('--no-ledger') ? '' : `; ledger +${ledgerNew.length}`}`);
+    console.log(`GEN-QUALITY ${setName} ${exit ? 'FAIL' : 'PASS'}: ${deciding.join('+')} breaks ${breaks.length} ${JSON.stringify(byNumber)}; other versions ${JSON.stringify(otherBreaks)}; ${wallMin} min; ${outDir}${process.argv.includes('--no-ledger') ? '' : `; ledger +${ledgerNew.length}`}`);
     process.exitCode = exit;
 }
 

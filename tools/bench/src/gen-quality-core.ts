@@ -231,6 +231,12 @@ export function rotatingScan(pool: readonly string[], fixed: readonly string[], 
     return ids[(year * 53 + week) % ids.length]!;
 }
 
+/** the versions whose breaks decide the exit code: 'head' when it is among them (another version is a comparison), else
+ *  every version asked for (a negative control or an old commit run alone must be able to fail the command) */
+export function decidingVersions(names: readonly string[]): string[] {
+    return names.includes('head') ? ['head'] : [...names];
+}
+
 // ------------------------------------------------------------------------------------------------------ anchor kinds
 
 /** a scanned tile of the judge's splat map: centre (flown x, z), rank */
