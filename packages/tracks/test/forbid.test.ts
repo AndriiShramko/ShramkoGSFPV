@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { FORBID_SHARE, addedLinkId, courseAnchor, allowedTiles, analyzeScan, anchorOf, courseLinkId, densityFromJson, densityHash, densityToJson, expDet, massAt, opacitySteps, parseCourseLink, planCourse, scanTile, splatDensity } from '../src';
 import type { CourseLevel, CourseRequest, CourseSpread, PlanInput, SplatColumns, SplatDensity, Vec3, VoxelCollision } from '../src';
 import { IDENTITY } from './worlds';
-import { densityFootprint } from '../src';
+import { densityFootprint, densityLevel, lodCounts } from '../src';
 import { FRINGE_SPAWN, fringeField, gatesHash } from './scan-worlds';
 
 const WHOOP_R = 0.0425;
@@ -60,6 +60,19 @@ describe('splat-density: the mass map', () => {
         // one splat more in the fringe changes it
         const more = splatDensity({ x: [...(cols.x as number[]), -90], z: [...(cols.z as number[]), 90], opacity: [...(cols.opacity as number[]), 3] }, FP);
         expect(densityHash(more)).not.toBe(densityHash(d));
+    });
+
+    it('the level: the finest at or under DENSITY_MAX_SPLATS, from counts or, without them, from the tree (never the coarsest by default)', () => {
+        const leaf = (n0: number): object => ({ lods: { 0: { count: n0 }, 1: { count: n0 / 2 }, 2: { count: n0 / 4 }, 3: { count: n0 / 8 } } });
+        // 7a475d38's shape: no counts, every leaf holds every level
+        const tree = { children: [{ children: [leaf(4_000_000), leaf(4_000_000)] }, leaf(8_000_000)] };
+        expect(lodCounts(tree)).toEqual([16_000_000, 8_000_000, 4_000_000, 2_000_000]);
+        expect(densityLevel({ lodLevels: 4, tree })).toBe(3);
+        expect(densityLevel({ lodLevels: 4, tree: { children: [leaf(3_000_000)] } })).toBe(1);
+        expect(densityLevel({ lodLevels: 8, counts: [11748234, 5874118, 2937061, 1468531, 734266] })).toBe(3);
+        expect(densityLevel({ lodLevels: 3 })).toBe(2);
+        expect(densityLevel({ lodLevels: 2, counts: [9e9, 8e9] })).toBe(1);
+        expect(densityLevel(null)).toBe(null);
     });
 
     it('the footprint is the walls\' own span (v1 gridded the splats\' extent): every scan tile lies on the map, splats off it count nothing', () => {

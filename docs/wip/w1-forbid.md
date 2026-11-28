@@ -45,7 +45,11 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
        version). Update forbid.test.ts / w1-forbid-page.test.ts callers.
     2. (done) Node: forbid-map.ts forbidMap(id, cache, walls) (cache forbid-v2-*). Page: sceneDensity(contentUrl, kind, footprint,
        ...) and the worker request carry the footprint of the session's walls (course.ts:817, :967, rooms/race-page.ts:176).
-    3. `--calibrate` again (cache has the judge maps), choose FORBID_SHARE with its measured reason in plan.ts.
+    3. (this commit, measure pending) `--calibrate` again: s3-calibrate-map2.json (v2 footprint) showed two more causes, fixed:
+       a lod-meta without counts read its coarsest level (12 % of 7a475d38's cells hold a splat): densityLevel now sums the
+       tree's leaves (lodCounts); the median over cells with a splat of their own sat in the dense core: now over cells with
+       any mass (the judge's scale). Offline from the cached maps (diag3.mjs): FORBID_SHARE 1 allows no poor tile on any scan.
+       LEFT: re-run --calibrate with fresh maps -> s3-calibrate-map3.json, confirm FORBID_SHARE 1.
     4. quick run, then ONE release build + the S2 probe again (hash changes: v2) with evidence; then `--set full` once.
 - [ ] S4 acceptance by mouse (1536x730 @1.25) on eb5f51dc, live negative control, gates, dist removed
 

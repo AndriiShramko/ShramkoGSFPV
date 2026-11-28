@@ -34,10 +34,12 @@ import type { SceneTransform, TrackFile, TrackGate, Vec3 } from './types';
 export const GOOD_Q = 0.5;
 /**
  * Lane w1-forbid (design w1-diag R3): a tile whose splat mass (splat-density.ts massAt at its centre) is under this share of
- * the scan's median mass takes no gate and is no territory for the compact zone. ESTIMATE until gen-quality's full set
- * calibrates it (docs/wip/w1-forbid.md, S3).
+ * the scan's median mass takes no gate and is no territory for the compact zone. MEASURED (gen-quality --calibrate on the
+ * full set, 2026-11-28, evidence/2026-11-19/w1-forbid/s3-calibrate-map3.json): at 1 no tile the judge calls poor (rank under
+ * 0.2) is allowed on any of the six scans, while the judge's good tiles (rank 0.5 and up) forbidden are 0.01 to 0.28
+ * (7a475d38 the most); at 0.75 eb5f51dc still allows 0.18 of its poor tiles (its dark field far from the camera).
  */
-export const FORBID_SHARE = 0.35;
+export const FORBID_SHARE = 1;
 /** the shares tried in turn while no course at all is laid (never a refusal): FORBID_SHARE x each; the last, 0, is 'no map' */
 export const FORBID_LADDER: readonly number[] = Object.freeze([1, 0.5, 0.25, 0]);
 /** cityAbove: a gate's centre stands at least this many m x unit over the ground (ESTIMATE, design: 4 m) */

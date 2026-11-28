@@ -5,7 +5,7 @@
 // turns them into walls (materializeToDataTable, position + geometric), then counts packages/tracks splat-density.ts over the walls' footprint (densityFootprint of the session's walls). Run in
 // density-worker.ts; the page keeps the answer for the session (density.ts).
 import { densityHash, densityLevel, splatDensity } from '@gsfpv/tracks';
-import type { DensityFootprint, SplatDensity } from '@gsfpv/tracks';
+import type { DensityFootprint, LodMeta, SplatDensity } from '@gsfpv/tracks';
 import { wholeFileSystem } from '../bake';
 
 /** the map of a scan and the part of the scan it was read from */
@@ -24,7 +24,7 @@ export type DensityStage = 'files' | 'splats' | 'count';
 export async function readSceneDensity(contentUrl: string, kind: 'meta' | 'lod-meta', footprint: DensityFootprint, onProgress: (stage: DensityStage, share: number) => void, f: (u: string) => Promise<Response> = fetch): Promise<SceneDensity> {
     const t0 = performance.now();
     onProgress('files', 0);
-    const level = kind === 'lod-meta' ? densityLevel((await (await f(contentUrl)).json()) as { counts?: number[]; lodLevels?: number }) : null;
+    const level = kind === 'lod-meta' ? densityLevel((await (await f(contentUrl)).json()) as LodMeta) : null;
     const st = await import('@playcanvas/splat-transform');
     st.WebPCodec.wasmUrl = (await import('@playcanvas/splat-transform/lib/webp.wasm?url')).default;
     const base = contentUrl.slice(0, contentUrl.lastIndexOf('/') + 1);

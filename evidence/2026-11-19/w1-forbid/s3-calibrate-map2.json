@@ -1,0 +1,510 @@
+{
+ "what": "gen-quality --calibrate: per scan and forbid share, poorAllowed = judge-poor tiles the generator map allows, goodForbidden = judge-good tiles (rank >= 0.5) it forbids, scannedForbidden = all judged tiles it forbids",
+ "poorRank": 0.2,
+ "rows": [
+  {
+   "scan": "70b50d42",
+   "share": 0.1,
+   "poorAllowed": 0,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.38
+  },
+  {
+   "scan": "70b50d42",
+   "share": 0.15,
+   "poorAllowed": 0,
+   "goodForbidden": 0.01,
+   "scannedForbidden": 0.43
+  },
+  {
+   "scan": "70b50d42",
+   "share": 0.2,
+   "poorAllowed": 0,
+   "goodForbidden": 0.02,
+   "scannedForbidden": 0.47
+  },
+  {
+   "scan": "70b50d42",
+   "share": 0.25,
+   "poorAllowed": 0,
+   "goodForbidden": 0.04,
+   "scannedForbidden": 0.5
+  },
+  {
+   "scan": "70b50d42",
+   "share": 0.3,
+   "poorAllowed": 0,
+   "goodForbidden": 0.06,
+   "scannedForbidden": 0.52
+  },
+  {
+   "scan": "70b50d42",
+   "share": 0.35,
+   "poorAllowed": 0,
+   "goodForbidden": 0.09,
+   "scannedForbidden": 0.54
+  },
+  {
+   "scan": "70b50d42",
+   "share": 0.4,
+   "poorAllowed": 0,
+   "goodForbidden": 0.11,
+   "scannedForbidden": 0.55
+  },
+  {
+   "scan": "70b50d42",
+   "share": 0.45,
+   "poorAllowed": 0,
+   "goodForbidden": 0.14,
+   "scannedForbidden": 0.57
+  },
+  {
+   "scan": "70b50d42",
+   "share": 0.5,
+   "poorAllowed": 0,
+   "goodForbidden": 0.16,
+   "scannedForbidden": 0.58
+  },
+  {
+   "scan": "70b50d42",
+   "share": 0.6,
+   "poorAllowed": 0,
+   "goodForbidden": 0.2,
+   "scannedForbidden": 0.6
+  },
+  {
+   "scan": "70b50d42",
+   "share": 0.75,
+   "poorAllowed": 0,
+   "goodForbidden": 0.25,
+   "scannedForbidden": 0.62
+  },
+  {
+   "scan": "70b50d42",
+   "share": 1,
+   "poorAllowed": 0,
+   "goodForbidden": 0.3,
+   "scannedForbidden": 0.65
+  },
+  {
+   "scan": "39e63ce9",
+   "share": 0.1,
+   "poorAllowed": 0,
+   "goodForbidden": 0.34,
+   "scannedForbidden": 0.67
+  },
+  {
+   "scan": "39e63ce9",
+   "share": 0.15,
+   "poorAllowed": 0,
+   "goodForbidden": 0.38,
+   "scannedForbidden": 0.69
+  },
+  {
+   "scan": "39e63ce9",
+   "share": 0.2,
+   "poorAllowed": 0,
+   "goodForbidden": 0.41,
+   "scannedForbidden": 0.7
+  },
+  {
+   "scan": "39e63ce9",
+   "share": 0.25,
+   "poorAllowed": 0,
+   "goodForbidden": 0.42,
+   "scannedForbidden": 0.71
+  },
+  {
+   "scan": "39e63ce9",
+   "share": 0.3,
+   "poorAllowed": 0,
+   "goodForbidden": 0.44,
+   "scannedForbidden": 0.72
+  },
+  {
+   "scan": "39e63ce9",
+   "share": 0.35,
+   "poorAllowed": 0,
+   "goodForbidden": 0.44,
+   "scannedForbidden": 0.72
+  },
+  {
+   "scan": "39e63ce9",
+   "share": 0.4,
+   "poorAllowed": 0,
+   "goodForbidden": 0.45,
+   "scannedForbidden": 0.73
+  },
+  {
+   "scan": "39e63ce9",
+   "share": 0.45,
+   "poorAllowed": 0,
+   "goodForbidden": 0.46,
+   "scannedForbidden": 0.73
+  },
+  {
+   "scan": "39e63ce9",
+   "share": 0.5,
+   "poorAllowed": 0,
+   "goodForbidden": 0.47,
+   "scannedForbidden": 0.73
+  },
+  {
+   "scan": "39e63ce9",
+   "share": 0.6,
+   "poorAllowed": 0,
+   "goodForbidden": 0.47,
+   "scannedForbidden": 0.74
+  },
+  {
+   "scan": "39e63ce9",
+   "share": 0.75,
+   "poorAllowed": 0,
+   "goodForbidden": 0.48,
+   "scannedForbidden": 0.74
+  },
+  {
+   "scan": "39e63ce9",
+   "share": 1,
+   "poorAllowed": 0,
+   "goodForbidden": 0.52,
+   "scannedForbidden": 0.76
+  },
+  {
+   "scan": "eb5f51dc",
+   "share": 0.1,
+   "poorAllowed": 0.83,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.04
+  },
+  {
+   "scan": "eb5f51dc",
+   "share": 0.15,
+   "poorAllowed": 0.74,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.06
+  },
+  {
+   "scan": "eb5f51dc",
+   "share": 0.2,
+   "poorAllowed": 0.66,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.07
+  },
+  {
+   "scan": "eb5f51dc",
+   "share": 0.25,
+   "poorAllowed": 0.59,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.09
+  },
+  {
+   "scan": "eb5f51dc",
+   "share": 0.3,
+   "poorAllowed": 0.53,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.1
+  },
+  {
+   "scan": "eb5f51dc",
+   "share": 0.35,
+   "poorAllowed": 0.46,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.11
+  },
+  {
+   "scan": "eb5f51dc",
+   "share": 0.4,
+   "poorAllowed": 0.38,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.13
+  },
+  {
+   "scan": "eb5f51dc",
+   "share": 0.45,
+   "poorAllowed": 0.29,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.15
+  },
+  {
+   "scan": "eb5f51dc",
+   "share": 0.5,
+   "poorAllowed": 0.22,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.16
+  },
+  {
+   "scan": "eb5f51dc",
+   "share": 0.6,
+   "poorAllowed": 0.02,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.2
+  },
+  {
+   "scan": "eb5f51dc",
+   "share": 0.75,
+   "poorAllowed": 0,
+   "goodForbidden": 0.03,
+   "scannedForbidden": 0.72
+  },
+  {
+   "scan": "eb5f51dc",
+   "share": 1,
+   "poorAllowed": 0,
+   "goodForbidden": 0.13,
+   "scannedForbidden": 0.75
+  },
+  {
+   "scan": "887f27aa",
+   "share": 0.1,
+   "poorAllowed": 0,
+   "goodForbidden": 0.01,
+   "scannedForbidden": 0.38
+  },
+  {
+   "scan": "887f27aa",
+   "share": 0.15,
+   "poorAllowed": 0,
+   "goodForbidden": 0.02,
+   "scannedForbidden": 0.43
+  },
+  {
+   "scan": "887f27aa",
+   "share": 0.2,
+   "poorAllowed": 0,
+   "goodForbidden": 0.03,
+   "scannedForbidden": 0.47
+  },
+  {
+   "scan": "887f27aa",
+   "share": 0.25,
+   "poorAllowed": 0,
+   "goodForbidden": 0.06,
+   "scannedForbidden": 0.51
+  },
+  {
+   "scan": "887f27aa",
+   "share": 0.3,
+   "poorAllowed": 0,
+   "goodForbidden": 0.08,
+   "scannedForbidden": 0.53
+  },
+  {
+   "scan": "887f27aa",
+   "share": 0.35,
+   "poorAllowed": 0,
+   "goodForbidden": 0.11,
+   "scannedForbidden": 0.55
+  },
+  {
+   "scan": "887f27aa",
+   "share": 0.4,
+   "poorAllowed": 0,
+   "goodForbidden": 0.14,
+   "scannedForbidden": 0.57
+  },
+  {
+   "scan": "887f27aa",
+   "share": 0.45,
+   "poorAllowed": 0,
+   "goodForbidden": 0.17,
+   "scannedForbidden": 0.58
+  },
+  {
+   "scan": "887f27aa",
+   "share": 0.5,
+   "poorAllowed": 0,
+   "goodForbidden": 0.2,
+   "scannedForbidden": 0.6
+  },
+  {
+   "scan": "887f27aa",
+   "share": 0.6,
+   "poorAllowed": 0,
+   "goodForbidden": 0.24,
+   "scannedForbidden": 0.62
+  },
+  {
+   "scan": "887f27aa",
+   "share": 0.75,
+   "poorAllowed": 0,
+   "goodForbidden": 0.28,
+   "scannedForbidden": 0.64
+  },
+  {
+   "scan": "887f27aa",
+   "share": 1,
+   "poorAllowed": 0,
+   "goodForbidden": 0.33,
+   "scannedForbidden": 0.67
+  },
+  {
+   "scan": "2f1ddf5f",
+   "share": 0.1,
+   "poorAllowed": 0.67,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.07
+  },
+  {
+   "scan": "2f1ddf5f",
+   "share": 0.15,
+   "poorAllowed": 0.54,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.09
+  },
+  {
+   "scan": "2f1ddf5f",
+   "share": 0.2,
+   "poorAllowed": 0.41,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.12
+  },
+  {
+   "scan": "2f1ddf5f",
+   "share": 0.25,
+   "poorAllowed": 0.28,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.15
+  },
+  {
+   "scan": "2f1ddf5f",
+   "share": 0.3,
+   "poorAllowed": 0.18,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.18
+  },
+  {
+   "scan": "2f1ddf5f",
+   "share": 0.35,
+   "poorAllowed": 0.1,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.21
+  },
+  {
+   "scan": "2f1ddf5f",
+   "share": 0.4,
+   "poorAllowed": 0.06,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.24
+  },
+  {
+   "scan": "2f1ddf5f",
+   "share": 0.45,
+   "poorAllowed": 0.03,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.27
+  },
+  {
+   "scan": "2f1ddf5f",
+   "share": 0.5,
+   "poorAllowed": 0.02,
+   "goodForbidden": 0,
+   "scannedForbidden": 0.3
+  },
+  {
+   "scan": "2f1ddf5f",
+   "share": 0.6,
+   "poorAllowed": 0,
+   "goodForbidden": 0.01,
+   "scannedForbidden": 0.36
+  },
+  {
+   "scan": "2f1ddf5f",
+   "share": 0.75,
+   "poorAllowed": 0,
+   "goodForbidden": 0.04,
+   "scannedForbidden": 0.44
+  },
+  {
+   "scan": "2f1ddf5f",
+   "share": 1,
+   "poorAllowed": 0,
+   "goodForbidden": 0.13,
+   "scannedForbidden": 0.54
+  },
+  {
+   "scan": "7a475d38",
+   "share": 0.1,
+   "poorAllowed": 0,
+   "goodForbidden": 0.43,
+   "scannedForbidden": 0.72
+  },
+  {
+   "scan": "7a475d38",
+   "share": 0.15,
+   "poorAllowed": 0,
+   "goodForbidden": 0.47,
+   "scannedForbidden": 0.73
+  },
+  {
+   "scan": "7a475d38",
+   "share": 0.2,
+   "poorAllowed": 0,
+   "goodForbidden": 0.5,
+   "scannedForbidden": 0.75
+  },
+  {
+   "scan": "7a475d38",
+   "share": 0.25,
+   "poorAllowed": 0,
+   "goodForbidden": 0.52,
+   "scannedForbidden": 0.76
+  },
+  {
+   "scan": "7a475d38",
+   "share": 0.3,
+   "poorAllowed": 0,
+   "goodForbidden": 0.54,
+   "scannedForbidden": 0.77
+  },
+  {
+   "scan": "7a475d38",
+   "share": 0.35,
+   "poorAllowed": 0,
+   "goodForbidden": 0.55,
+   "scannedForbidden": 0.78
+  },
+  {
+   "scan": "7a475d38",
+   "share": 0.4,
+   "poorAllowed": 0,
+   "goodForbidden": 0.56,
+   "scannedForbidden": 0.78
+  },
+  {
+   "scan": "7a475d38",
+   "share": 0.45,
+   "poorAllowed": 0,
+   "goodForbidden": 0.58,
+   "scannedForbidden": 0.79
+  },
+  {
+   "scan": "7a475d38",
+   "share": 0.5,
+   "poorAllowed": 0,
+   "goodForbidden": 0.6,
+   "scannedForbidden": 0.8
+  },
+  {
+   "scan": "7a475d38",
+   "share": 0.6,
+   "poorAllowed": 0,
+   "goodForbidden": 0.63,
+   "scannedForbidden": 0.81
+  },
+  {
+   "scan": "7a475d38",
+   "share": 0.75,
+   "poorAllowed": 0,
+   "goodForbidden": 0.65,
+   "scannedForbidden": 0.82
+  },
+  {
+   "scan": "7a475d38",
+   "share": 1,
+   "poorAllowed": 0,
+   "goodForbidden": 0.68,
+   "scannedForbidden": 0.84
+  }
+ ]
+}

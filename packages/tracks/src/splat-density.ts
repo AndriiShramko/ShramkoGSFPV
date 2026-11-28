@@ -33,16 +33,45 @@ export const DENSITY_MAX_SPLATS = 2_500_000;
 
 /**
  * The fixed part of a scan the map is read from, the same in every browser and in Node (never 'what has streamed so far'):
- * for a streamed scan (lod-meta.json) the finest level whose count (`counts`, finest first) is at most DENSITY_MAX_SPLATS,
- * else the coarsest; a meta without counts (887f27aa) its coarsest level (lodLevels - 1). A single file (meta.json): null,
- * the whole file.
+ * for a streamed scan (lod-meta.json) the finest level whose count (`counts`, finest first; a meta without them, as 887f27aa,
+ * 7a475d38 and 39e63ce9: the sums over its tree's leaves, lodCounts) is at most DENSITY_MAX_SPLATS, else the coarsest.
+ * (The coarsest level is no stand-in: on 7a475d38 it holds splats in 12 % of the walls' cells, s3-calibrate-map2.json.)
+ * A single file (meta.json): null, the whole file.
  */
-export function densityLevel(meta: { readonly counts?: readonly number[]; readonly lodLevels?: number } | null): number | null {
+export function densityLevel(meta: LodMeta | null): number | null {
     if (!meta || !(Number(meta.lodLevels) > 0) && !meta.counts?.length) return null;
-    const counts = meta.counts ?? [];
+    const counts = meta.counts?.length ? meta.counts : lodCounts(meta.tree);
     const levels = Math.min(counts.length || Infinity, Number(meta.lodLevels) || Infinity);
     const fit = counts.findIndex((n) => n <= DENSITY_MAX_SPLATS);
     return fit >= 0 && fit < levels ? fit : levels - 1;
+}
+
+/** the parts of a streamed scan's lod-meta.json the level is chosen from */
+export interface LodNode {
+    readonly children?: readonly LodNode[];
+    /** per level (its number as the key) the leaf's own splats */
+    readonly lods?: Readonly<Record<string, { readonly count?: number }>>;
+}
+export interface LodMeta {
+    readonly counts?: readonly number[];
+    readonly lodLevels?: number;
+    readonly tree?: LodNode;
+}
+
+/** the splats of every level (finest first), summed over the tree's leaves; [] without a tree */
+export function lodCounts(tree: LodNode | undefined): number[] {
+    const sum: number[] = [];
+    const stack: LodNode[] = tree ? [tree] : [];
+    while (stack.length) {
+        const n = stack.pop()!;
+        if (n.children?.length) for (const c of n.children) stack.push(c);
+        for (const [k, v] of Object.entries(n.lods ?? {})) {
+            const l = Number(k);
+            if (Number.isInteger(l) && l >= 0) sum[l] = (sum[l] ?? 0) + (Number(v?.count) || 0);
+        }
+    }
+    for (let l = 0; l < sum.length; l++) sum[l] ??= 0;
+    return sum;
 }
 
 /** the splat columns the map reads, in the data table's frame and order (splat-transform: x, z, opacity) */
@@ -65,7 +94,7 @@ export interface SplatDensity {
     readonly nz: number;
     /** per cell (row z, then x) the 3 x 3 sum of the quantized opacity, in steps of 1 / OPACITY_STEPS: whole numbers */
     readonly mass: Float64Array;
-    /** the median mass of the cells that hold a splat of their own */
+    /** the median mass of the cells with any mass (a splat in their 3 x 3): the scale gen-quality's judge ranks tiles on */
     readonly median: number;
     readonly splats: number;
 }
@@ -143,14 +172,12 @@ export function splatDensity(cols: SplatColumns, f: DensityFootprint, onProgress
     const cell = densityCell(f);
     const nx = Math.max(1, Math.ceil((f.x1 - f.x0) / cell - 1e-9)), nz = Math.max(1, Math.ceil((f.z1 - f.z0) / cell - 1e-9));
     const raw = new Float64Array(nx * nz);
-    const own = new Uint8Array(nx * nz);
     const step = 1 << 20;
     for (let i = 0; i < n; i++) {
         if (onProgress && i % step === 0) onProgress(i / n);
         const tx = Math.floor((DATA_X_SIGN * cols.x[i]! - xa) / cell), tz = Math.floor((cols.z[i]! - za) / cell);
         if (tx < 0 || tz < 0 || tx >= nx || tz >= nz) continue;
         raw[tz * nx + tx] += opacitySteps(cols.opacity[i]!, logit);
-        own[tz * nx + tx] = 1;
     }
     const mass = new Float64Array(nx * nz);
     for (let tz = 0; tz < nz; tz++)
@@ -164,7 +191,7 @@ export function splatDensity(cols: SplatColumns, f: DensityFootprint, onProgress
             mass[tz * nx + tx] = m;
         }
     const filled: number[] = [];
-    for (let t = 0; t < nx * nz; t++) if (own[t]) filled.push(mass[t]!);
+    for (let t = 0; t < nx * nz; t++) if (mass[t]! > 0) filled.push(mass[t]!);
     filled.sort((p, q) => p - q);
     onProgress?.(1);
     return { version: DENSITY_VERSION, x0: xa, z0: za, cell, nx, nz, mass, median: filled[Math.floor(filled.length / 2)] ?? 0, splats: n };
