@@ -1,0 +1,601 @@
+{
+ "what": "r11 Wroclaw 70b50d42 as the live check sonic-course-wroclaw runs it: the craft at the press of Backslash",
+ "spreads": {
+  "old": {
+   "n": 6,
+   "velXMin": -1.76,
+   "velXMax": 0.09,
+   "velXSpread": 1.85
+  },
+  "new": {
+   "n": 7,
+   "velXMin": 0.41,
+   "velXMax": 0.52,
+   "velXSpread": 0.11
+  }
+ },
+ "rows": [
+  {
+   "run": "new-1",
+   "site": "http://localhost:7740",
+   "git": "2c1defc3",
+   "release": "c2f719dc",
+   "velAtPress": [
+    0.49,
+    0.06,
+    -6.99
+   ],
+   "attAtPress": {
+    "headingDeg": 3.85,
+    "rollDeg": 0.05,
+    "yawRateDps": -0.02,
+    "sideMps": 0.02
+   },
+   "aimAtPress": 3.8499233102912624,
+   "turn": {
+    "stop": "on target",
+    "targetDeg": 3.15,
+    "aimMinusTargetDeg": 0.7,
+    "turnedS": 4.06
+   },
+   "preflight": {
+    "ok": true,
+    "hoverTicks": 34,
+    "hoverOk": true,
+    "wTicks": 1500,
+    "atSpeedTicks": 0,
+    "atSpeedOk": true,
+    "hoverAtt": {
+     "headingDeg": 3.82,
+     "rollDeg": 0.03,
+     "yawRateDps": 1.74,
+     "sideMps": 0
+    },
+    "hoverAimDeg": 3.8499233102912624
+   },
+   "freeAtPress": 40,
+   "speedBefore": 7.01,
+   "speedAtFirstCue": 7.7,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)",
+    "R11 70b50d42 5: the speed is kept on the switch off (at least half; the craft was moving)"
+   ]
+  },
+  {
+   "run": "new-2",
+   "site": "http://localhost:7740",
+   "git": "2c1defc3",
+   "release": "c2f719dc",
+   "velAtPress": [
+    0.43,
+    0.06,
+    -6.86
+   ],
+   "attAtPress": {
+    "headingDeg": 3.45,
+    "rollDeg": 0.06,
+    "yawRateDps": -0.01,
+    "sideMps": 0.02
+   },
+   "aimAtPress": 3.4550609263119245,
+   "turn": {
+    "stop": "on target",
+    "targetDeg": 3.15,
+    "aimMinusTargetDeg": 0.3,
+    "turnedS": 3.871
+   },
+   "preflight": {
+    "ok": true,
+    "hoverTicks": 0,
+    "hoverOk": true,
+    "wTicks": 1500,
+    "atSpeedTicks": 0,
+    "atSpeedOk": true,
+    "hoverAtt": {
+     "headingDeg": 3.34,
+     "rollDeg": 0,
+     "yawRateDps": 2.63,
+     "sideMps": 0
+    },
+    "hoverAimDeg": 3.4550609263119245
+   },
+   "freeAtPress": 40,
+   "speedBefore": 6.87,
+   "speedAtFirstCue": 7.73,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  },
+  {
+   "run": "new-3",
+   "site": "http://localhost:7740",
+   "git": "2c1defc3",
+   "release": "c2f719dc",
+   "velAtPress": [
+    0.41,
+    0.07,
+    -7.02
+   ],
+   "attAtPress": {
+    "headingDeg": 3.22,
+    "rollDeg": 0.04,
+    "yawRateDps": -0.02,
+    "sideMps": 0.01
+   },
+   "aimAtPress": 3.221915335536926,
+   "turn": {
+    "stop": "on target",
+    "targetDeg": 3.15,
+    "aimMinusTargetDeg": 0.07,
+    "turnedS": 3.884
+   },
+   "preflight": {
+    "ok": true,
+    "hoverTicks": 0,
+    "hoverOk": true,
+    "wTicks": 1500,
+    "atSpeedTicks": 0,
+    "atSpeedOk": true,
+    "hoverAtt": {
+     "headingDeg": 3.1,
+     "rollDeg": 0,
+     "yawRateDps": 0,
+     "sideMps": 0
+    },
+    "hoverAimDeg": 3.221915335536926
+   },
+   "freeAtPress": 40,
+   "speedBefore": 7.03,
+   "speedAtFirstCue": 7.71,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  },
+  {
+   "run": "new-4",
+   "site": "http://localhost:7740",
+   "git": "2c1defc3",
+   "release": "c2f719dc",
+   "velAtPress": [
+    0.5,
+    0.06,
+    -6.94
+   ],
+   "attAtPress": {
+    "headingDeg": 3.97,
+    "rollDeg": 0.05,
+    "yawRateDps": -0.02,
+    "sideMps": 0.02
+   },
+   "aimAtPress": 3.9744497287403298,
+   "turn": {
+    "stop": "on target",
+    "targetDeg": 3.15,
+    "aimMinusTargetDeg": 0.82,
+    "turnedS": 3.97
+   },
+   "preflight": {
+    "ok": true,
+    "hoverTicks": 0,
+    "hoverOk": true,
+    "wTicks": 1500,
+    "atSpeedTicks": 0,
+    "atSpeedOk": true,
+    "hoverAtt": {
+     "headingDeg": 3.86,
+     "rollDeg": 0,
+     "yawRateDps": 0,
+     "sideMps": 0
+    },
+    "hoverAimDeg": 3.9744497287403298
+   },
+   "freeAtPress": 40,
+   "speedBefore": 6.96,
+   "speedAtFirstCue": 7.84,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  },
+  {
+   "run": "new-5",
+   "site": "http://localhost:7740",
+   "git": "2c1defc3",
+   "release": "c2f719dc",
+   "velAtPress": [
+    0.48,
+    0.05,
+    -6.91
+   ],
+   "attAtPress": {
+    "headingDeg": 3.86,
+    "rollDeg": 0.07,
+    "yawRateDps": -0.02,
+    "sideMps": 0.02
+   },
+   "aimAtPress": 3.8613857178970092,
+   "turn": {
+    "stop": "on target",
+    "targetDeg": 3.15,
+    "aimMinusTargetDeg": 0.71,
+    "turnedS": 3.94
+   },
+   "preflight": {
+    "ok": true,
+    "hoverTicks": 0,
+    "hoverOk": true,
+    "wTicks": 1500,
+    "atSpeedTicks": 0,
+    "atSpeedOk": true,
+    "hoverAtt": {
+     "headingDeg": 3.78,
+     "rollDeg": 0,
+     "yawRateDps": 0.11,
+     "sideMps": 0
+    },
+    "hoverAimDeg": 3.8613857178970092
+   },
+   "freeAtPress": 40,
+   "speedBefore": 6.93,
+   "speedAtFirstCue": 7.73,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  },
+  {
+   "run": "new-6",
+   "site": "http://localhost:7740",
+   "git": "2c1defc3",
+   "release": "c2f719dc",
+   "velAtPress": [
+    0.44,
+    0.05,
+    -6.91
+   ],
+   "attAtPress": {
+    "headingDeg": 3.53,
+    "rollDeg": 0.06,
+    "yawRateDps": -0.02,
+    "sideMps": 0.02
+   },
+   "aimAtPress": 3.5336225166118655,
+   "turn": {
+    "stop": "on target",
+    "targetDeg": 3.15,
+    "aimMinusTargetDeg": 0.38,
+    "turnedS": 3.894
+   },
+   "preflight": {
+    "ok": true,
+    "hoverTicks": 0,
+    "hoverOk": true,
+    "wTicks": 1500,
+    "atSpeedTicks": 0,
+    "atSpeedOk": true,
+    "hoverAtt": {
+     "headingDeg": 3.42,
+     "rollDeg": 0,
+     "yawRateDps": 1.45,
+     "sideMps": 0
+    },
+    "hoverAimDeg": 3.5336225166118655
+   },
+   "freeAtPress": 40,
+   "speedBefore": 6.93,
+   "speedAtFirstCue": 7.83,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  },
+  {
+   "run": "new-n-1",
+   "site": "http://localhost:7740",
+   "git": "ec829dd9",
+   "release": "c2f719dc",
+   "velAtPress": [
+    0.52,
+    0.1,
+    -7.11
+   ],
+   "attAtPress": {
+    "headingDeg": 4.11,
+    "rollDeg": 0.02,
+    "yawRateDps": -0.02,
+    "sideMps": 0.01
+   },
+   "aimAtPress": 4.114691324573517,
+   "turn": {
+    "stop": "on target",
+    "targetDeg": 3.15,
+    "aimMinusTargetDeg": 0.96,
+    "turnedS": 4.166
+   },
+   "preflight": {
+    "ok": true,
+    "hoverTicks": 0,
+    "hoverOk": true,
+    "wTicks": 1532,
+    "atSpeedTicks": 0,
+    "atSpeedOk": true,
+    "hoverAtt": {
+     "headingDeg": 3.95,
+     "rollDeg": 0,
+     "yawRateDps": 0,
+     "sideMps": 0
+    },
+    "hoverAimDeg": 4.114691324573517
+   },
+   "freeAtPress": 40,
+   "speedBefore": 7.13,
+   "speedAtFirstCue": 7.86,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)",
+    "R11 70b50d42 5: the speed is kept on the switch off (at least half; the craft was moving)"
+   ]
+  },
+  {
+   "run": "old-1",
+   "site": "http://localhost:7740",
+   "git": "a09765b5",
+   "release": "c2f719dc",
+   "velAtPress": [
+    -1.19,
+    0.08,
+    -6.9
+   ],
+   "attAtPress": {
+    "headingDeg": -9.72,
+    "rollDeg": 0.08,
+    "yawRateDps": -0.04,
+    "sideMps": -0.01
+   },
+   "aimAtPress": null,
+   "turn": {
+    "stop": "free ahead",
+    "targetDeg": null,
+    "aimMinusTargetDeg": null,
+    "turnedS": 0.951
+   },
+   "preflight": null,
+   "freeAtPress": 28.9,
+   "speedBefore": 7,
+   "speedAtFirstCue": 7.75,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  },
+  {
+   "run": "old-2",
+   "site": "http://localhost:7740",
+   "git": "a09765b5",
+   "release": "c2f719dc",
+   "velAtPress": [
+    -1.48,
+    0.09,
+    -6.79
+   ],
+   "attAtPress": {
+    "headingDeg": -12.21,
+    "rollDeg": 0.15,
+    "yawRateDps": -0.05,
+    "sideMps": -0.01
+   },
+   "aimAtPress": null,
+   "turn": {
+    "stop": "free ahead",
+    "targetDeg": null,
+    "aimMinusTargetDeg": null,
+    "turnedS": 0.929
+   },
+   "preflight": null,
+   "freeAtPress": 28.5,
+   "speedBefore": 6.95,
+   "speedAtFirstCue": 7.73,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  },
+  {
+   "run": "old-3",
+   "site": "http://localhost:7740",
+   "git": "a09765b5",
+   "release": "c2f719dc",
+   "velAtPress": [
+    -1.76,
+    0.11,
+    -6.77
+   ],
+   "attAtPress": {
+    "headingDeg": -14.59,
+    "rollDeg": 0.18,
+    "yawRateDps": -0.08,
+    "sideMps": 0
+   },
+   "aimAtPress": null,
+   "turn": {
+    "stop": "free ahead",
+    "targetDeg": null,
+    "aimMinusTargetDeg": null,
+    "turnedS": 0.956
+   },
+   "preflight": null,
+   "freeAtPress": 28.4,
+   "speedBefore": 7,
+   "speedAtFirstCue": 7.7,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  },
+  {
+   "run": "old-4",
+   "site": "http://localhost:7740",
+   "git": "a09765b5",
+   "release": "c2f719dc",
+   "velAtPress": [
+    -1.75,
+    0.09,
+    -6.69
+   ],
+   "attAtPress": {
+    "headingDeg": -14.65,
+    "rollDeg": 0.2,
+    "yawRateDps": -0.04,
+    "sideMps": 0
+   },
+   "aimAtPress": null,
+   "turn": {
+    "stop": "free ahead",
+    "targetDeg": null,
+    "aimMinusTargetDeg": null,
+    "turnedS": 0.92
+   },
+   "preflight": null,
+   "freeAtPress": 28.8,
+   "speedBefore": 6.91,
+   "speedAtFirstCue": 7.76,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  },
+  {
+   "run": "old-5",
+   "site": "http://localhost:7740",
+   "git": "a09765b5",
+   "release": "c2f719dc",
+   "velAtPress": [
+    0.09,
+    0.1,
+    -7.18
+   ],
+   "attAtPress": {
+    "headingDeg": 0.57,
+    "rollDeg": 0.17,
+    "yawRateDps": -0.25,
+    "sideMps": 0.02
+   },
+   "aimAtPress": null,
+   "turn": {
+    "stop": "free ahead",
+    "targetDeg": null,
+    "aimMinusTargetDeg": null,
+    "turnedS": 0.797
+   },
+   "preflight": null,
+   "freeAtPress": 40,
+   "speedBefore": 7.18,
+   "speedAtFirstCue": 7.88,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)",
+    "R11 70b50d42 5: the speed is kept on the switch off (at least half; the craft was moving)"
+   ]
+  },
+  {
+   "run": "old-6",
+   "site": "http://localhost:7740",
+   "git": "a09765b5",
+   "release": "c2f719dc",
+   "velAtPress": [
+    -1.23,
+    0.07,
+    -6.81
+   ],
+   "attAtPress": {
+    "headingDeg": -10.15,
+    "rollDeg": 0.05,
+    "yawRateDps": -0.01,
+    "sideMps": -0.01
+   },
+   "aimAtPress": null,
+   "turn": {
+    "stop": "free ahead",
+    "targetDeg": null,
+    "aimMinusTargetDeg": null,
+    "turnedS": 0.938
+   },
+   "preflight": null,
+   "freeAtPress": 28.9,
+   "speedBefore": 6.92,
+   "speedAtFirstCue": 7.78,
+   "crashedAtCue": 0,
+   "items": {
+    "gives the free flight by sound": true,
+    "starts no new life and keeps the speed": true,
+    "makes a course": true
+   },
+   "otherFails": [
+    "R11 70b50d42 5: the course was flown to its end by the hum and counted (no fly.moving-on)"
+   ]
+  }
+ ]
+}
