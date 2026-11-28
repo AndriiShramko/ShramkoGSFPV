@@ -368,6 +368,27 @@ gate B18 for every lane; name a vault note by words, not by its Russian file nam
 - The Facebook item RR-2026-11-28-01 was still `open` at 17:36 UTC; look again; the limit is 2026-11-29 16:00 UTC.
 - The week: 67 % at 21:00 UTC; the plan stops at 80.
 
+### 2026-11-28 21:25 UTC: FIRST ACTIONS FOR THE NEXT LEAD (lead 3 stands at 41 % of its window; a new chat could not be started from a turn that a service began)
+
+1. Status (jobs not done and not held), the tail of events.log, limit_reserve.py status; `detach_session` self.
+2. The old lead's watcher still runs and wakes the heavy chat: freeze it with suspend_tree.ps1 (beside lead_watch.sh),
+   then start your own: `LEAD_WATCH_QUIET=1 bash lead_watch.sh 0 5`.
+3. fix-live7 and r-fix-live7: on SHIP nothing (car 9 takes it); on HOLD a repair lane by the left list. Read its 'For
+   the lead': when the PAGE is wrong, tell the owner in one line what a pilot meets on the live site today.
+4. After ship-car8: the tails of ship.log and live.log in U:/Temp/gsfpv-train4/ship-car8/ (exit 0 does NOT mean the
+   live checks passed: read the line LIVE CHECKS), the top item of STATE.md, a Daily line, a short report to the owner
+   with his path (docs/wip/train4-int.md, Car 8); then the pilot's line in the vault's FB groups area,
+   reports/feature-requests.md: `; shipped <date> <release>: <where the setting is and how to change it>`.
+5. Queue car 10 ahead: the level switch lane (the old n-level, designs/t7-plan.md section 5, written anew on car 7's
+   dialog and on n-route2's 'For the lead'), its check, car10 (--after r-n-route2, the new check, ship-car9),
+   ship-car10. A lane that stands on n-route2 also waits for reviews/n-route2.ship: add the line about that file to
+   t10-r-n-route2.md before that check starts.
+6. After ship-car9: the same as point 4 for car 9, and one line to the owner that the mouse turns the craft in Fly by
+   Sound, with what proved it on live (message 84).
+7. The Facebook item RR-2026-11-28-01: `sent` by 2026-11-29 16:00 UTC, else the fb-engage skill.
+8. Nothing runs for the Unreal Engine direction and for the physics of objects (messages 82, 83); w5-probes stays held.
+9. Hand over at 40 %, not at 50: the lead's own turns cost about 6 points of the week in 5 hours on the top model.
+
 ## How the lead works (the owner's economy rule; written into the skills on 2026-11-26, W4 done)
 
 - The lead runs on the top model (Fable); every worker is Opus or Sonnet. NEVER leave `model` out of an Agent call or
