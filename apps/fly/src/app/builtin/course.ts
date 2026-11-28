@@ -42,6 +42,8 @@ import { MAX_GATES_EDIT, REQUEST_DEFAULTS, canSave, courseLinkId, checkTrack, ed
 import type { CourseAsk, CourseRequest } from '@gsfpv/tracks';
 import { FROM_PILOT, pilotAnchor } from '../../course/anchor';
 import type { AnchorFrom } from '../../course/anchor';
+import { askedForbid, densityNow, densityState, densitySteps, sceneDensity, withMap } from '../../course/density';
+import type { SceneDensity } from '../../course/density';
 import { COURSE_LEVELS, DEFAULT_WHERE, GenerateDialog, pressAction, type GenerateFrom } from '../../course/generate-dialog';
 import { dialogOpen } from '../../devices/keyboard';
 import { CheckQueue, checkOnPage } from '../../course/editor/check-core';
@@ -436,6 +438,8 @@ export const course: Feature = {
             }
         });
         hook.box = () => box.model();
+        // lane w1-forbid: the scan's mass map (read on the first course asked with it, or when the dialog opens)
+        hook.density = () => (ctx.session.scene ? densityState(ctx.session.scene.contentUrl) : null);
         const showProgress = (): void => {
             if (!prog) return;
             const v = prog.view();
@@ -445,9 +449,11 @@ export const course: Feature = {
             box.show(progressBoxModel(v, t));
             if (pacer.due(v)) sayLine(spokenLine(v, t));
         };
-        const startProgress = (asked: boolean): void => {
+        /** `map`: lane w1-forbid, the course waits for the scan's mass map first (its own step, course/density.ts) */
+        const startProgress = (asked: boolean, map = false): void => {
             clearInterval(progTimer);
-            prog = new ProgressClock('course', asked ? planSteps(null) : courseSteps(null), () => performance.now());
+            const steps = asked ? planSteps(null) : courseSteps(null);
+            prog = new ProgressClock('course', map ? densitySteps(steps) : steps, () => performance.now());
             pacer = new SpeechPacer(() => performance.now());
             progTimer = window.setInterval(showProgress, PROGRESS_TICK_MS);
             showProgress();
@@ -774,11 +780,16 @@ export const course: Feature = {
             busy = true;
             hook.problem = null;
             box.close();
-            startProgress(how === 'request');
             pending = seed;
             // lane w1-anchor: the pilot's place is read now, after a resize and the walls (a size changes the flown frame)
             const anchor = from.kind === 'named' ? from.anchor : pilotAnchor(ctx.session.runner.sim.s, s.spawn);
-            hook.request = how === 'request' ? { seed, ...request, anchor } : undefined;
+            // lane w1-forbid: a course asked now is laid with the scan's mass map; a link's or a room's keeps the filter it names
+            const forbid = askedForbid(from.kind === 'named', request);
+            hook.request = how === 'request' ? { seed, ...request, anchor, ...(forbid ? { forbid } : {}) } : undefined;
+            const scan = s.scene;
+            const map = hook.request?.forbid === 'mass' ? densityNow(scan.contentUrl) : undefined;
+            const waitMap = hook.request?.forbid === 'mass' && map === undefined;
+            startProgress(how === 'request', waitMap);
             hook.plan = null;
             keepFor = how === 'request' ? keep : null;
             const msg: CourseJob = {
@@ -795,8 +806,17 @@ export const course: Feature = {
                 request: hook.request,
                 keep: keepFor ?? undefined
             };
-            ensureWorker().postMessage(msg, [w.nodes.buffer, w.leaf.buffer]);
-            arm(GENERATE_LIMIT_MS);
+            const post = (got: SceneDensity | null): void => {
+                if (hook.request) hook.request = withMap(hook.request, got);
+                ensureWorker().postMessage({ ...msg, request: hook.request, density: got?.density }, [w.nodes.buffer, w.leaf.buffer]);
+                arm(GENERATE_LIMIT_MS);
+            };
+            if (!waitMap) return post(map ?? null);
+            // the map is read once a scene (its own progress step); Cancel ends the wait, the read goes on for the next course
+            const mine = job;
+            void sceneDensity(scan.contentUrl, scan.contentKind).then((got) => {
+                if (mine === job) post(got);
+            });
         };
 
         /** A course on the screen proven again on the walls and scale of now (lane review TR-5); hidden until it holds. */
@@ -943,6 +963,8 @@ export const course: Feature = {
             // int4 car 3: from 'editor' the Course menu's own question (edit4b life.ts) has named the unsaved changes and the
             // pilot said yes (edit4s kept a draft): the dialog does not warn a second time
             const unsaved = from !== 'editor' && !!ed && edChanged;
+            // lane w1-forbid: the map's read starts while the pilot chooses (the course then need not wait for it)
+            if (ctx.session.scene) void sceneDensity(ctx.session.scene.contentUrl, ctx.session.scene.contentKind);
             genDialog.open({ level: r.level, where: DEFAULT_WHERE, voxelsOnly: r.anyQuality, shownGates: run?.gates.length ?? 0, unsaved });
         };
         hook.generateDialog = (from) => openGenerateDialog(from);

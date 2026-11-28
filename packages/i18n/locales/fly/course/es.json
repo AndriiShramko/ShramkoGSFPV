@@ -226,6 +226,7 @@
   "course.gen.cancel": "Cancelar",
   "course.gen.enter": "tecla Enter",
   "progress.step.analyse": "buscando la parte mejor escaneada",
+  "progress.step.density": "leyendo dónde el escaneo tiene más detalle",
   "course.gen.progressTitle": "Creando el circuito",
   "course.gen.stepOf": "Paso {n} de {m}",
   "course.gen.left": "Quedan unos {left}",
