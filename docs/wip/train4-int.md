@@ -354,7 +354,11 @@ the full check, Deploy order, Live checks and the hand-over cover what changed s
       latency.png (Settings, Camera: FPV link latency 'DJI O3 (30 + 7 ms)', Video latency 30 ms under it; no overlap,
       nothing wider than the view), int4-car8-large-text-stickmode.png (Settings, Controls: Stick mode, the four modes in
       two lines, Mode 4 on the second; no overlap). dist stays for S3.
-- [ ] S3 the hand-over.
+- [ ] S3 the hand-over. `git fetch origin` found 340e9f89 (STATE.md, docs/wip/train5-lead.md: notes only), merged
+      (29c21f1e); no rebuild needed. Live check w6-mode3 added (e857410a; the probe got the read-only request guard),
+      PASS with w6-latency-quick on the S2 build, both FAIL on the live site before the release (the negative control).
+      Deploy order (page only), Live checks, What the owner should try (with the part for the answer to the pilot), Not
+      verified written. Left: the gates once on the final tree, int4-car8.json, dist deleted.
 
 ## Progress
 
@@ -799,6 +803,21 @@ only; origin/main had no new commit at S3's fetch, so the hand-over's sha is thi
    Champion), prefs, tracks, scenes, render-pc, i18n; the site and the generated catalogue), built with packages/sonic-fpv
    at 9ac7876d. Old replays of sim-core/0.2.0 refuse cleanly (the version check), they do not diverge.
 
+Car 8 (what changed since origin/main 737cbf3e, which car 7's head 867e354c9478edda3a35e2d21aa08ef2174f3d75 is in:
+`git diff 737cbf3e HEAD -- apps/api apps/rooms deploy packages/sonic-fpv nginx compose*` gives deploy/live-checks.sh
+only; S3's fetch found 340e9f89 on origin/main (STATE.md and docs/wip/train5-lead.md: notes only, merged, the gates
+enough), so the hand-over's sha is the merged head)
+
+1. Walls: no new walls (no held gap lane; the S2 build used the nine release walls); deploy/release-walls.sh need not run.
+2. The sound package: nothing. The pin of packages/sonic-fpv stays 9ac7876dee42b8a874e51e6d46eb7cf8d70c3a48 (already
+   live: release.json of the site says sonic 9ac7876); package_sha is empty.
+3. The API files: none (apps/api unchanged). Nothing restarts.
+4. Rooms: no (apps/rooms and apps/api/rooms unchanged).
+5. nginx: no (deploy/nginx.conf unchanged).
+6. The page: one release of this head (apps/fly with w6-mode3 and w6-latency; packages input, prefs, i18n; the site's
+   generated catalogue), built with packages/sonic-fpv at 9ac7876d. sim-core untouched (SIM_CORE_VERSION stays
+   sim-core/0.3.0, a6-reference.test.ts unchanged); both settings are off or unchanged by default (Mode 2, latency Off).
+
 ## Live checks
 
 Car 1. After the release and the nginx reload: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names
@@ -1007,6 +1026,37 @@ live_only (int4-car7.json, one line): accept-fly,w1-anchor-accept,gen4-generate-
 gap-gen-asked-course,one-course,sonic-course-wroclaw,n-share-sound-link,tutor-air-first-flight,menu4-first-minute,
 scans-open,n-save-dialog,w2-pilot-accept,w3-model-wash
 
+Car 8. After the page: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names below (the hand-over's
+live_only), then the whole file as usual.
+
+In deploy/live-checks.sh (read-only, render off, no GPU lock, new throwaway browser contexts; every request but GET,
+HEAD and OPTIONS is aborted and listed; each honours LIVE_ONLY through run(); a failed step exits non-zero):
+- w6-latency-quick (w6-latency's named check, the lane's line): Settings, Camera, FPV link latency, DJI O3 by mouse; a
+  yaw step reaches the model 7 ms late and the view 30 ms after it; Off adds 0.
+- w6-mode3 (new in car 8, e857410a; w6-mode3 names w6-mode3-probe.mjs against the live site; the probe got the
+  read-only request guard for it): a simulated standard gamepad, Settings, Controls, Stick mode, Mode 3 by mouse: left
+  stick up is pitch, right stick up is throttle, the craft tilts forward in flight, a reload keeps Mode 3, Mode 2 gives
+  the old sticks back. Its flight wants a quiet machine (Seams, car 8): run it again alone before calling one failure a
+  finding.
+- accept-v08-play T1 (w6-mode3 names it: its touch hint now reads "Right stick: forward, back, left and right.") is not
+  a line of deploy/live-checks.sh (not added: a phone-size harness, not read-only by a request guard); the lane
+  changed its expected hint, and the words are pinned in tools/bench/test/w6-stick-words.test.ts (vitest gate PASS).
+Positive side: both PASS against the release build of S2 (0ea73940; the product code is the head's, only tools/bench,
+evidence and notes changed since) on :6180 (S3; U:/Temp/gsfpv-train4/int4/logs-car8-s3/local; evidence/2026-11-28/
+int4-car8/s3-*-local.json): w6-mode3 8/8, w6-latency-quick 3/3. The guard aborted 10 POSTs to /api/e (the page's usage
+counter) in w6-mode3, none in w6-latency-quick.
+Negative side against the live site before the release (release 737cbf3e, sonic 9ac7876; logs-car8-s3/live,
+s3-*-live-neg.json): both FAIL: w6-mode3 set3, left3, right3, fly3, reload3, fly2same FAIL (6 of 8: no Stick mode row on
+the old page; base and back2 are Mode 2, as before), w6-latency-quick base, setO3, o3 FAIL (no FPV link latency row).
+
+Existing names that cover what changed: accept-fly (B6-B16: the radio path with the default Mode 2 and latency Off;
+B6-B16 PASS on the S2 build), w1-anchor-accept, one-course, sonic-course-wroclaw (the sound mode beside the delayed
+view: the sound follows the real craft), tutor-air-first-flight (the first flight with the touch hint and arm line that
+now follow the stick mode); all PASS on the S2 build (LIVE_ONLY against :6180).
+
+live_only (int4-car8.json, one line): accept-fly,w1-anchor-accept,one-course,sonic-course-wroclaw,
+tutor-air-first-flight,w6-latency-quick,w6-mode3
+
 ## What the owner should try
 
 Car 1, in the order of his messages (tails4: train 2's leftovers; menu4: brief line 373; head4: the head tracking plan;
@@ -1187,6 +1237,48 @@ flown FPV before?" and can be changed in Settings, Display, Menu):
 - The dialog's three choices: key Shift+G or the pause menu's course item: Here (the default, round the drone), Whole
   scan (from the drone over the scan), Add here (only when a course is already flown: keeps it and adds round the drone).
 
+Car 8 (by lane; the site is https://gsfpv.flyreelstudio.eu after the release; both new settings are on the menu levels
+Sim and Expert: if Settings do not show them, Settings, Display, Menu, pick Sim)
+
+w6-mode3, stick modes 1 to 4:
+1. Plug in a game controller (an Xbox or PlayStation pad), open /en/fly/?scene=39e63ce9. Nothing changed: Mode 2, the
+   left stick is throttle and yaw.
+2. Key O (Settings), Controls on the left, "Stick mode", pick Mode 3. Close Settings. Now the left stick is pitch and
+   roll, the right stick throttle and yaw: arm, lift off with the right stick, push the left stick forward and the drone
+   tilts and flies forward. The drawn sticks on the screen and the hint lines say the same.
+3. Reload the page: Mode 3 is still there. Pick Mode 2 again: the old sticks are back.
+4. On a phone the touch sticks follow the mode too. A real radio (USB or Bluetooth) is not remapped: it sends by the
+   mode set in the radio itself; the setting only changes the drawings. The radio setup wizard asks for the mode on its
+   first screen.
+w6-latency, the FPV link's delay:
+5. In flight, key O (or Esc, then Settings), Camera on the left, "FPV link latency": Off by default. Pick "DJI O3 (30 +
+   7 ms)". The two rows under it read Video latency 30 ms and Control latency 7 ms. Close Settings and fly a quick yaw
+   turn: the picture follows a moment late, as in goggles.
+6. Change Video latency to 100 ms: the choice above turns to Custom and the lag is easy to feel. Off puts it all back to
+   0; a reload keeps the choice.
+7. With a delay on: the gates are passed by the real drone, the sounds of the sound mode follow the real drone, and a
+   replay plays as flown (the sticks the drone got); the crash and course cameras are not delayed.
+
+For the answer to the pilot (he flies Mode 3 and asked for latency options; plain words he can follow):
+- Stick mode: in the simulator press O (or Esc, then Settings), then Controls on the left, then "Stick mode", and pick
+  Mode 3. Mode 3 puts pitch and roll on the left stick and throttle and yaw on the right. It works for a game controller
+  and the on-screen touch sticks. With a real radio, set Mode 3 in the radio as usual: the simulator reads its channels
+  as they come and only redraws the sticks to match. The first setup of a radio or controller asks for the mode too.
+- Latency: press O (or Esc, then Settings), then Camera on the left, then "FPV link latency", and pick your system. Each
+  preset adds two delays: video (camera to goggles: the picture and the on-screen numbers lag) plus control (sticks to
+  drone):
+  - Off: 0 + 0 ms (the default)
+  - Analog: 20 + 7 ms
+  - HDZero: 15 + 7 ms
+  - Walksnail: 25 + 7 ms
+  - DJI O3: 30 + 7 ms
+  - DJI O4: 28 + 7 ms
+  - Custom: set Video latency and Control latency yourself, 0 to 250 ms each (changing either row picks Custom).
+  The video numbers come from DJI's O3 page and HDZero's latency white paper (the makers), Oscar Liang's measurements
+  (Analog, DJI O4) and his Walksnail review (community); the 7 ms of control is an estimate from the ExpressLRS packet interval, not an end-to-end
+  measurement, so set your own in Custom if you know it.
+- If you do not see these settings: Settings, Display, Menu, pick Sim (they are hidden on the first-flight level).
+
 ## Not verified
 
 Car 1
@@ -1289,6 +1381,18 @@ Car 7
 - n-scan: scans-open's drawn half was not run in car 7; the 163 MB PLY c67edb74 was not timed on a slow line.
 - w2-pilot's open point: after a crash with the automatic respawn (the default) the toast names only N and Shift+F;
   "Choose a scan" is one Enter away (the crash card) or Escape.
+
+Car 8
+- No person, no real radio, no real gamepad in a hand, no phone and no goggles took part: the gamepad was a simulated
+  standard-mapping pad on the Gamepad API, the radio of accept-fly a fake WebHID radio, every step a headless probe
+  (Chromium only, render off but the two large-text pictures) or a unit test. The pilot who asked is the real check.
+- The latency presets' video numbers rest on the sources in w6-latency's "## Estimates"; no one compared them with real
+  goggles side by side. The 7 ms of control in every preset is an estimate (ExpressLRS packet interval).
+- Headless timing runs at about 30 fps: the view's delay is measured in whole frames of the probe's page hooks, not as
+  photons (tools/latency was not run).
+- w6-mode3-probe's flight needs a quiet machine: twice, while other servers and a build shared the machine, the model did
+  not step at all on both builds (Seams, car 8). A single failure of the w6-mode3 live check is not yet a finding.
+- accept-v08-play T1 (the touch hint) is not run against the live site (not a line of deploy/live-checks.sh).
 
 ## Cost notes
 

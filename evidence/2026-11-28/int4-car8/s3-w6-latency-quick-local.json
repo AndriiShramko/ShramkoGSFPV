@@ -1,0 +1,83 @@
+{
+  "what": "FPV link latency: yaw step timing by the page hooks (w6-latency-probe.mjs; simulated gamepad, no real controller)",
+  "base": "http://localhost:6180/en",
+  "viewport": "1536x730@1.25",
+  "mode": "quick",
+  "steps": {
+    "base": {
+      "pass": true,
+      "modelMs": 2.3,
+      "queuedMs": 0,
+      "lagMs": 0.5,
+      "viewMs": 2.8,
+      "responseMs": 2.3,
+      "addedMs": 0.5,
+      "lagFrames": 9,
+      "frameMs": 33.3,
+      "frames": 22,
+      "block": null,
+      "link": "off",
+      "session": {
+        "videoMs": 0,
+        "controlMs": 0
+      },
+      "expected": {
+        "videoMs": 0,
+        "controlMs": 0
+      }
+    },
+    "setO3": {
+      "pass": true,
+      "rows": {
+        "videoMs": 30,
+        "controlMs": 7,
+        "shown": true
+      },
+      "link": "djiO3",
+      "session": {
+        "videoMs": 30,
+        "controlMs": 7
+      },
+      "err": null
+    },
+    "o3": {
+      "pass": true,
+      "modelMs": 20.1,
+      "queuedMs": 7,
+      "lagMs": 30,
+      "viewMs": 50.1,
+      "responseMs": 13.1,
+      "addedMs": 37,
+      "lagFrames": 11,
+      "frameMs": 33.4,
+      "frames": 22,
+      "block": null,
+      "expected": {
+        "videoMs": 30,
+        "controlMs": 7,
+        "addedMs": 37
+      },
+      "toleranceMs": {
+        "part": 3,
+        "whole": 16.7
+      }
+    }
+  },
+  "browser": {
+    "kind": "system-chrome",
+    "version": "158.0.8127.37",
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "why": "installed"
+  },
+  "pageErrors": [],
+  "blockedRequests": [
+    "POST http://localhost:6180/api/e",
+    "POST http://localhost:6180/api/e",
+    "POST http://localhost:6180/api/e",
+    "POST http://localhost:6180/api/e",
+    "POST http://localhost:6180/api/e",
+    "POST http://localhost:6180/api/e",
+    "POST http://localhost:6180/api/e"
+  ],
+  "pass": true
+}
