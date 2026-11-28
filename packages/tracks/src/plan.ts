@@ -155,10 +155,15 @@ export const LOOSEST_TIER = 3;
 /**
  * Lane w1-forbid: which tiles a request keeps off (request.ts CourseForbid).
  *   rough  the roughness filter of tiers 0 and 2 (a.quality < GOOD_Q), an old link's own path, unchanged
- *   mass   `allowed[t]` 0: a tile under the share of the median splat mass; it is kept off at every tier
+ *   mass   `allowed[t]` 0: a tile under the share of the median splat mass; it is kept off at every tier; and a point of
+ *          an allowed tile whose own mass is under `min` (a tile at the scan's edge is dense at its centre and empty in a
+ *          corner: 7a475d38's spawn medium seed 2 laid a gate in such a corner, mass 0, judge rank 0.05)
  *   none   nothing is kept off
  */
-export type ZoneFilter = { readonly by: 'rough' } | { readonly by: 'mass'; readonly allowed: Uint8Array; readonly share: number } | { readonly by: 'none' };
+export type ZoneFilter =
+    | { readonly by: 'rough' }
+    | { readonly by: 'mass'; readonly allowed: Uint8Array; readonly share: number; readonly density: SplatDensity; readonly transform: SceneTransform; readonly min: number }
+    | { readonly by: 'none' };
 export const ROUGH_FILTER: ZoneFilter = Object.freeze({ by: 'rough' });
 const NO_FILTER: ZoneFilter = Object.freeze({ by: 'none' });
 
@@ -174,9 +179,12 @@ export function allowedTiles(a: ScanAnalysis, d: SplatDensity, transform: SceneT
     return out;
 }
 
-/** the filter's verdict on tile t (t >= 0); `tier` matters only for 'rough' */
-function keptOff(f: ZoneFilter, a: ScanAnalysis, t: number, tier: number, request: CourseRequest): boolean {
-    if (f.by === 'mass') return f.allowed[t] !== 1;
+/** the filter's verdict on point p of tile t (t >= 0); `tier` matters only for 'rough' */
+function keptOff(f: ZoneFilter, a: ScanAnalysis, t: number, tier: number, request: CourseRequest, p: Vec3): boolean {
+    if (f.by === 'mass') {
+        const s = f.transform[0];
+        return f.allowed[t] !== 1 || massAt(f.density, (p[0] - f.transform[1]) / s, (p[2] - f.transform[3]) / s) < f.min;
+    }
     return f.by === 'rough' && (tier === 0 || tier === 2) && !request.anyQuality && a.quality[t]! < GOOD_Q;
 }
 
@@ -196,7 +204,7 @@ export function zoneAt(a: ScanAnalysis, request: CourseRequest, rules: PlanRules
         if (!insideAt(a, p, half, openingM)) return false;
         if (compact && flat2(p, anchor) > r2) return false;
         const t = scanTile(a, p);
-        if (keptOff(filter, a, t, tier, request)) return false;
+        if (keptOff(filter, a, t, tier, request, p)) return false;
         if (tier >= 2) return true;
         const g = a.groundTop[t]!;
         switch (a.kind) {
@@ -441,7 +449,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     const forbid = forbidOf(input);
     const shares = forbid === 'mass' ? FORBID_LADDER.map((f) => f * FORBID_SHARE) : [0];
     const filterAt = (share: number): ZoneFilter =>
-        forbid === 'rough' ? ROUGH_FILTER : forbid === 'mass' && share > 0 ? { by: 'mass', allowed: allowedTiles(a, input.density!, transform, share), share } : NO_FILTER;
+        forbid === 'rough' ? ROUGH_FILTER : forbid === 'mass' && share > 0 ? { by: 'mass', allowed: allowedTiles(a, input.density!, transform, share), share, density: input.density!, transform, min: share * input.density!.median } : NO_FILTER;
     let filter = filterAt(shares[0]!);
     const allowedOf = (f: ZoneFilter): Uint8Array | null => (f.by === 'mass' ? f.allowed : null);
     // lane w1-anchor: every start, the compact zone and its box grow from the pilot's place, never the core (an old link: the core)

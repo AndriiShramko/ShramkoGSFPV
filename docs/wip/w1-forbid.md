@@ -84,7 +84,16 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
     e. (measured after d: 70b50d42 poor gate1ToAnchorM 15.9-16.5 m, gate1ToUsableM breaks 4 of 6) gate1ToUsableM at the poor anchor: 70b50d42 medium 14.99 / 15.14 m, eb5f51dc pro 21.46 m (limit 10). Find whether
        anchorOf's allowed tile (the generator's map) is not the judge's nearest usable tile (rank >= 0.2), or gate 1 is one
        long leg from the start (gate1ToAnchorM breaks at spawn/good: 36 before -> 45 now, 9 of them Add here).
-    f. 7a475d38 gates on judge-poor tiles: spawn medium compact/wide seed 2 (poorShare 0.13) and poor medium wide (0.10,
+       RESULT of e (904867e8, --anchors poor on all six scans, U:/Temp/gsfpv-train4/w1-forbid/e-poor): refusals 0, max
+       7.74 s, poorShare 0 everywhere; gate1ToUsableM breaks 7: 70b50d42 beginner/medium 13.2-14.2 m (the nearest allowed
+       street tile is 12.4 m from the anchor, the judge's usable spot 2-3 m: the map's allowed line, the median, lies
+       further in than the judge's poor line, rank 0.2), eb5f51dc pro 21.46 m (gate 1 of a pro walk, other levels pass),
+       7a475d38 pro wide 16.97 m (a 1-gate course). Not met by this lane: under 'For the lead'; threshold kept.
+    f. (done, this commit) Cause: the map was read only at the tile's centre (7a475d38 tiles 3.3 m); the poor gate of spawn
+       medium seed 2 stood in an allowed edge tile's empty corner (its own mass 0, judge rank 0.05; centre 20 x median;
+       U:/Temp/gsfpv-train4/w1-forbid/zz-diag-f.ts). The 'mass' filter now also keeps off a point whose own mass is under
+       share x median (ZoneFilter carries the map); forbid.test.ts asserts it on the 18 fixture courses, NEG OK.
+       7a475d38 gates on judge-poor tiles: spawn medium compact/wide seed 2 (poorShare 0.13) and poor medium wide (0.10,
        min rank 0.05): print those gates' tiles with both maps' values (FORBID_SHARE 1 allowed them).
     g. mean rank under the 5ad0ff45 line: 70b50d42 0.95 -> 0.93, 887f27aa 0.94 -> 0.92; read again after d-f.
     h. Add here (w1-dialog's join, not the map until shown): refusals 16 (70b50d42 6, 887f27aa 5, 7a475d38 3, 39e63ce9 2),

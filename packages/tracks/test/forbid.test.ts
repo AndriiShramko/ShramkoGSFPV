@@ -123,6 +123,8 @@ describe('planCourse with the splat mass map: no gate on a forbidden tile', () =
                     expect(r.ok).toBe(true);
                     if (!r.ok) return;
                     expect(r.track.gates.filter((g) => forbidden(g.pos)).length).toBe(0);
+                    // and no gate in the thin corner of an allowed tile: the gate's own place holds the mass too
+                    expect(r.track.gates.filter((g) => massAt(d, g.pos[0]!, g.pos[2]!) < FORBID_SHARE * d.median).length).toBe(0);
                     expect(r.track.id).toBe(`${courseLinkId(req(level, spread, seed, FRINGE_SPAWN))}.m2`);
                     expect(parseCourseLink(r.track.id)).toEqual({ kind: 'request', request: req(level, spread, seed, courseAnchor(FRINGE_SPAWN) as Vec3, 'mass'), adds: [] });
                 });
