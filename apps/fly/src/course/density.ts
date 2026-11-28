@@ -9,8 +9,8 @@ import type { Step } from './progress';
 
 export type { SceneDensity } from './density-read';
 
-/** ESTIMATE (S1: 1.47 M splats of eb5f51dc level 3 read in a few seconds in Node): the progress step of the map's read */
-export const DENSITY_MS = 8_000;
+/** ESTIMATE (S2: eb5f51dc level 3, 1.47 M splats: 19.5 s cold in headless Chrome on the lane's PC, 4-7 s from the HTTP cache) */
+export const DENSITY_MS = 20_000;
 /** ESTIMATE: a read that takes longer is stopped and the course is laid without the map (never a dead end) */
 export const DENSITY_LIMIT_MS = 120_000;
 

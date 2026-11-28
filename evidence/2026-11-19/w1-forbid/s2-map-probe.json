@@ -1,0 +1,159 @@
+{
+ "probe": "w1-forbid-map",
+ "base": "http://localhost:7661/en",
+ "steps": [
+  {
+   "step": 1,
+   "name": "eb5f51dc sameHash",
+   "pass": true,
+   "detail": {
+    "a": {
+     "state": "ready",
+     "hash": "1:3982448b",
+     "level": 3,
+     "splats": 1468531,
+     "ms": 6462,
+     "why": null
+    },
+    "b": {
+     "state": "ready",
+     "hash": "1:3982448b",
+     "level": 3,
+     "splats": 1468531,
+     "ms": 4307,
+     "why": null
+    },
+    "readS": [
+     7.2,
+     4.6
+    ]
+   }
+  },
+  {
+   "step": 2,
+   "name": "eb5f51dc nodeHash",
+   "pass": true,
+   "detail": {
+    "page": "1:3982448b",
+    "node": "1:3982448b"
+   }
+  },
+  {
+   "step": 3,
+   "name": "887f27aa sameHash",
+   "pass": true,
+   "detail": {
+    "a": {
+     "state": "ready",
+     "hash": "1:85c76352",
+     "level": 6,
+     "splats": 667803,
+     "ms": 9439,
+     "why": null
+    },
+    "b": {
+     "state": "ready",
+     "hash": "1:85c76352",
+     "level": 6,
+     "splats": 667803,
+     "ms": 3495,
+     "why": null
+    },
+    "readS": [
+     9.7,
+     4.1
+    ]
+   }
+  },
+  {
+   "step": 4,
+   "name": "887f27aa nodeHash",
+   "pass": true,
+   "detail": {
+    "page": "1:85c76352",
+    "node": "1:85c76352"
+   }
+  },
+  {
+   "step": 5,
+   "name": "scans differ",
+   "pass": true,
+   "detail": {
+    "hashes": [
+     "1:3982448b",
+     "1:85c76352"
+    ]
+   }
+  }
+ ],
+ "reads": [
+  {
+   "scene": "eb5f51dc",
+   "state": {
+    "state": "ready",
+    "hash": "1:3982448b",
+    "level": 3,
+    "splats": 1468531,
+    "ms": 6462,
+    "why": null
+   },
+   "openS": 2.7,
+   "readS": 7.2
+  },
+  {
+   "scene": "eb5f51dc",
+   "state": {
+    "state": "ready",
+    "hash": "1:3982448b",
+    "level": 3,
+    "splats": 1468531,
+    "ms": 4307,
+    "why": null
+   },
+   "openS": 1.9,
+   "readS": 4.6
+  },
+  {
+   "scene": "887f27aa",
+   "state": {
+    "state": "ready",
+    "hash": "1:85c76352",
+    "level": 6,
+    "splats": 667803,
+    "ms": 9439,
+    "why": null
+   },
+   "openS": 2.3,
+   "readS": 9.7
+  },
+  {
+   "scene": "887f27aa",
+   "state": {
+    "state": "ready",
+    "hash": "1:85c76352",
+    "level": 6,
+    "splats": 667803,
+    "ms": 3495,
+    "why": null
+   },
+   "openS": 2.5,
+   "readS": 4.1
+  }
+ ],
+ "blocked": [
+  "POST http://localhost:7661/api/e",
+  "POST http://localhost:7661/api/e",
+  "POST http://localhost:7661/api/e",
+  "POST http://localhost:7661/api/e",
+  "POST http://localhost:7661/api/e",
+  "POST http://localhost:7661/api/e",
+  "POST http://localhost:7661/api/e",
+  "POST http://localhost:7661/api/e",
+  "POST http://localhost:7661/api/e",
+  "POST http://localhost:7661/api/e",
+  "POST http://localhost:7661/api/e",
+  "POST http://localhost:7661/api/e"
+ ],
+ "errors": [],
+ "verdict": "PASS"
+}
