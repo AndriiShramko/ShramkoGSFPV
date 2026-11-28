@@ -11,16 +11,16 @@
 // the engine's own). Pure: no DOM, no clock, no Math.random. This is the generator's own count: gen-quality's judge
 // (tools/bench/src/splat-rank.ts) counts the same thing on its own and neither imports the other.
 
-/** the version of the map's rule; a course link laid with the map names it (request.ts '.m<version>') */
-export const DENSITY_VERSION = 1;
-/** cells over the longer side of the footprint (the judge uses 100 over the walls' footprint) */
+/** the version of the map's rule; a course link laid with the map names it (request.ts '.m<version>'). 2: the grid covers the
+ *  walls' footprint (densityFootprint); version 1 gridded the trimmed splat extent, which missed the walls on 3 of the 6 scans
+ *  of gen-quality's full set (s3-calibrate-map1.json) and never shipped */
+export const DENSITY_VERSION = 2;
+/** cells over the longer side of the footprint (the judge uses 100 over the walls' footprint) ... */
 export const DENSITY_CELLS = 128;
-/** splat centres read for the footprint's bounds (every n-th, in stored order) */
-export const DENSITY_SAMPLE = 65536;
-/** share of the sampled centres left outside the bounds on each side: a few floaters km out do not stretch the grid */
-export const DENSITY_TRIM = 0.005;
-/** the bounds grow by this share of their span on each side (the trimmed fringe stays on the map, thin) */
-export const DENSITY_PAD = 0.05;
+/** ... unless a cell would be wider than this (scene units): a long scan gets more cells, ... */
+export const DENSITY_CELL_MAX = 3;
+/** ... at most this many over the longer side */
+export const DENSITY_CELLS_MAX = 512;
 /** one splat's linear opacity in whole steps of 1 / OPACITY_STEPS (the byte of a SOG file) */
 export const OPACITY_STEPS = 255;
 /** the data table's x to the walls' frame: SuperSplat's data is (-x, -y, z) in the scene; gen-quality's frame check measured
@@ -96,30 +96,52 @@ export function opacitySteps(o: number, logit: boolean): number {
     return Math.round(lin * OPACITY_STEPS);
 }
 
-function trimmed(v: ArrayLike<number>, sign: number, stride: number): [number, number] {
-    const m = Math.ceil(v.length / stride);
-    const s = new Float64Array(m);
-    for (let i = 0, j = 0; i < v.length; i += stride, j++) s[j] = sign * v[i]!;
-    s.sort();
-    const lo = s[Math.floor(DENSITY_TRIM * (m - 1))]!, hi = s[Math.ceil((1 - DENSITY_TRIM) * (m - 1))]!;
-    const pad = DENSITY_PAD * Math.max(hi - lo, 1e-6);
-    return [lo - pad, hi + pad];
+/** the rectangle the map covers, in the walls' frame (scene units): the walls' own horizontal span */
+export interface DensityFootprint {
+    readonly x0: number;
+    readonly z0: number;
+    readonly x1: number;
+    readonly z1: number;
 }
 
-/** the map of a scan's splats; `onProgress(share)` is called about every million splats (a worker posts it on) */
-export function splatDensity(cols: SplatColumns, onProgress?: (share: number) => void): SplatDensity {
+/** the fields of a voxel grid the footprint needs (a VoxelCollision has them) */
+export interface DensityWalls {
+    readonly flipXY: boolean;
+    readonly gridMinX: number;
+    readonly gridMinZ: number;
+    readonly voxelResolution: number;
+    readonly numVoxelsX: number;
+    readonly numVoxelsZ: number;
+}
+
+/** the walls' horizontal span exactly as scan.ts analyzeScan frames its tiles (whole 4-voxel blocks; a legacy grid stores x
+ *  negated), with no trim: every tile the generator can lay a gate on lies on the map */
+export function densityFootprint(w: DensityWalls): DensityFootprint {
+    const blockM = 4 * w.voxelResolution;
+    const sx = Math.ceil(w.numVoxelsX / 4) * blockM, sz = Math.ceil(w.numVoxelsZ / 4) * blockM;
+    const x0 = (w.flipXY ? -(w.gridMinX + sx) : w.gridMinX) + 0; // + 0: never -0
+    return { x0, z0: w.gridMinZ, x1: x0 + sx, z1: w.gridMinZ + sz };
+}
+
+/** the side of a cell over a footprint: DENSITY_CELLS over the longer side, at most DENSITY_CELL_MAX wide unless that needs
+ *  more than DENSITY_CELLS_MAX cells */
+export function densityCell(f: DensityFootprint): number {
+    const span = Math.max(f.x1 - f.x0, f.z1 - f.z0, 1e-6);
+    return Math.max(span / DENSITY_CELLS_MAX, Math.min(span / DENSITY_CELLS, DENSITY_CELL_MAX));
+}
+
+/** the map of a scan's splats over the walls' footprint `f` (densityFootprint); splats outside it are not counted;
+ *  `onProgress(share)` is called about every million splats (a worker posts it on) */
+export function splatDensity(cols: SplatColumns, f: DensityFootprint, onProgress?: (share: number) => void): SplatDensity {
     const n = Math.min(cols.x.length, cols.z.length, cols.opacity.length);
-    if (n === 0) return { version: DENSITY_VERSION, x0: 0, z0: 0, cell: 1, nx: 1, nz: 1, mass: new Float64Array(1), median: 0, splats: 0 };
     let logit = false;
     for (let i = 0; i < n && !logit; i++) {
         const o = cols.opacity[i]!;
         if (o < 0 || o > 1) logit = true;
     }
-    const stride = Math.max(1, Math.floor(n / DENSITY_SAMPLE));
-    const [xa, xb] = trimmed(cols.x, DATA_X_SIGN, stride);
-    const [za, zb] = trimmed(cols.z, 1, stride);
-    const cell = Math.max(xb - xa, zb - za) / DENSITY_CELLS;
-    const nx = Math.max(1, Math.ceil((xb - xa) / cell)), nz = Math.max(1, Math.ceil((zb - za) / cell));
+    const xa = f.x0, za = f.z0;
+    const cell = densityCell(f);
+    const nx = Math.max(1, Math.ceil((f.x1 - f.x0) / cell - 1e-9)), nz = Math.max(1, Math.ceil((f.z1 - f.z0) / cell - 1e-9));
     const raw = new Float64Array(nx * nz);
     const own = new Uint8Array(nx * nz);
     const step = 1 << 20;

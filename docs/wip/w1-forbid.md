@@ -33,13 +33,17 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
     0.84 already at share 0.1; eb5f51dc covers x -77..541 of the walls' -894..359: goodForbidden 0.77 at 0.1. Only 887f27aa
     and 39e63ce9 fit (poorAllowed 0). Frames agree (the identity lookup separates: eb5f51dc gen mass at judge-good tiles
     73800 vs 205 at poor; U:/Temp/gsfpv-train4/w1-forbid/diag.mjs). No FORBID_SHARE can work on this map.
+  - [x] (this commit) items 1 and 2 below: DENSITY_VERSION 2 (links '.m2'; a '.m1' link parses null), densityFootprint +
+    densityCell, splatDensity(cols, footprint); forbid-map.ts takes the walls (cache forbid-v2-*); the page's sceneDensity /
+    densityNow / the worker request carry the footprint of ctx.session.collision (rooms: the room's walls); tracks exports
+    './splat-density' (race-page imports it alone). Tests, NEG OK on 7e8a9e4e; `vitest --changed HEAD` 477 files pass.
   - [ ] LEFT (next run, in this order):
-    1. splat-density.ts: `splatDensity(cols, footprint, onProgress?)` with `DensityFootprint {x0,z0,x1,z1}` (walls' frame)
+    1. (done) splat-density.ts: `splatDensity(cols, footprint, onProgress?)` with `DensityFootprint {x0,z0,x1,z1}` (walls' frame)
        from a pure `densityFootprint(walls: VoxelCollision)` = the voxel grid's x/z span exactly as scan.ts analyzeScan
        (wx0 = flip ? -(gridMinX + nbx*blockM) : gridMinX; blockDims), no trim; cell = max(span/512, min(span/128, 3));
        median over own cells inside it. DENSITY_VERSION 2 (links '.m2'; '.m1' never shipped: parses null like any other
        version). Update forbid.test.ts / w1-forbid-page.test.ts callers.
-    2. Node: forbid-map.ts forbidMap(id, cache, walls) (cache forbid-v2-*). Page: sceneDensity(contentUrl, kind, footprint,
+    2. (done) Node: forbid-map.ts forbidMap(id, cache, walls) (cache forbid-v2-*). Page: sceneDensity(contentUrl, kind, footprint,
        ...) and the worker request carry the footprint of the session's walls (course.ts:817, :967, rooms/race-page.ts:176).
     3. `--calibrate` again (cache has the judge maps), choose FORBID_SHARE with its measured reason in plan.ts.
     4. quick run, then ONE release build + the S2 probe again (hash changes: v2) with evidence; then `--set full` once.

@@ -4,8 +4,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DENSITY_VERSION, densityFromJson, densityHash, densityLevel, densityToJson, splatDensity } from '@gsfpv/tracks';
-import type { SplatDensity } from '@gsfpv/tracks';
+import { DENSITY_VERSION, densityFootprint, densityFromJson, densityHash, densityLevel, densityToJson, splatDensity } from '@gsfpv/tracks';
+import type { DensityWalls, SplatDensity } from '@gsfpv/tracks';
 import { REPO } from './evidence';
 
 const CDN = 'https://d28zzqy0iyovbz.cloudfront.net';
@@ -28,8 +28,8 @@ export function forbidMapFile(id: string, cacheDir: string): string {
     return join(cacheDir, `forbid-v${DENSITY_VERSION}-${id}.json`);
 }
 
-/** the map of scan `id`, cached in forbidMapFile (the splats are read once) */
-export async function forbidMap(id: string, cacheDir: string): Promise<ForbidMap> {
+/** the map of scan `id` over the footprint of its walls `walls` (as the page: densityFootprint), cached in forbidMapFile (the splats are read once) */
+export async function forbidMap(id: string, cacheDir: string, walls: DensityWalls): Promise<ForbidMap> {
     const file = forbidMapFile(id, cacheDir);
     if (existsSync(file)) {
         const j = JSON.parse(readFileSync(file, 'utf8')) as { density: Parameters<typeof densityFromJson>[0]; level: number | null; url: string };
@@ -46,7 +46,7 @@ export async function forbidMap(id: string, cacheDir: string): Promise<ForbidMap
     const t = await st.materializeToDataTable(src, st.createChunkDataPool(), new Set(['position', 'geometric']));
     for (const s of sources) await s.close();
     const col = (n: string): Float32Array => t.getColumnByName(n).data;
-    const density = splatDensity({ x: col('x'), z: col('z'), opacity: col('opacity') });
+    const density = splatDensity({ x: col('x'), z: col('z'), opacity: col('opacity') }, densityFootprint(walls));
     writeFileSync(file, JSON.stringify({ density: densityToJson(density), level, url: c.url }));
     return { density, hash: densityHash(density), level, url: c.url };
 }

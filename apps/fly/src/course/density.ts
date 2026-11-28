@@ -2,7 +2,7 @@
 // worker (density-worker.ts, from the fixed part of the scan density-read.ts names), and kept for the session: every course of
 // the scene, the dialog's, a link's and a room's, is laid on the same map. A course asked with the map (CourseForbid 'mass')
 // waits for it with its own progress step; a map that cannot be read lays the course without one, and its link says so ('.n').
-import type { CourseAsk, CourseForbid, CourseRequest } from '@gsfpv/tracks';
+import type { CourseAsk, CourseForbid, CourseRequest, DensityFootprint } from '@gsfpv/tracks';
 import type { SceneDensity } from './density-read';
 import type { DensityReply, DensityRequest } from './density-worker';
 import type { Step } from './progress';
@@ -48,6 +48,13 @@ interface Entry {
     state: DensityState['state'];
     why: string | null;
     readonly listeners: Set<(share: number) => void>;
+    /** footKey of the walls' footprint the map covers */
+    readonly foot: string;
+}
+
+/** the footprint as a key: a map read over other walls is not this scan's map */
+function footKey(f: DensityFootprint): string {
+    return `${f.x0},${f.z0},${f.x1},${f.z1}`;
 }
 
 export type MakeWorker = () => Pick<Worker, 'postMessage' | 'terminate'> & { onmessage: ((ev: MessageEvent<DensityReply>) => void) | null; onerror: ((ev: ErrorEvent) => void) | null };
@@ -64,12 +71,14 @@ function shareOf(m: Extract<DensityReply, { type: 'progress' }>): number {
 }
 
 /**
- * The map of the scan at `contentUrl`: read on the first ask, the same promise after it. `onProgress(share)` follows the read.
+ * The map of the scan at `contentUrl` over the walls' footprint `footprint` (tracks densityFootprint of the session's walls):
+ * read on the first ask, the same promise after it (other walls: read again). `onProgress(share)` follows the read.
  * Resolves null when the map cannot be read (a worker error, no splat content, DENSITY_LIMIT_MS).
  */
-export function sceneDensity(contentUrl: string, kind: 'meta' | 'lod-meta', onProgress?: (share: number) => void, make: MakeWorker = defaultWorker, limitMs = DENSITY_LIMIT_MS): Promise<SceneDensity | null> {
+export function sceneDensity(contentUrl: string, kind: 'meta' | 'lod-meta', footprint: DensityFootprint, onProgress?: (share: number) => void, make: MakeWorker = defaultWorker, limitMs = DENSITY_LIMIT_MS): Promise<SceneDensity | null> {
+    const foot = footKey(footprint);
     const had = maps.get(contentUrl);
-    if (had) {
+    if (had && had.foot === foot) {
         if (onProgress && had.state === 'reading') had.listeners.add(onProgress);
         return had.promise;
     }
@@ -84,7 +93,7 @@ export function sceneDensity(contentUrl: string, kind: 'meta' | 'lod-meta', onPr
             entry.state = map ? 'ready' : 'failed';
             entry.why = why;
             listeners.clear();
-            if (!map) { maps.delete(contentUrl); failures.set(contentUrl, why ?? 'failed'); } else failures.delete(contentUrl);
+            if (!map) { if (maps.get(contentUrl) === entry) maps.delete(contentUrl); failures.set(contentUrl, why ?? 'failed'); } else failures.delete(contentUrl);
             if (why) console.warn('scan density map not read:', why);
             resolve(map);
         };
@@ -104,17 +113,17 @@ export function sceneDensity(contentUrl: string, kind: 'meta' | 'lod-meta', onPr
             ev.preventDefault?.();
             end(null, String(ev.message || 'worker error'));
         };
-        w.postMessage({ contentUrl, kind } satisfies DensityRequest);
+        w.postMessage({ contentUrl, kind, footprint } satisfies DensityRequest);
     });
-    entry = { promise, map: null, state: 'reading', why: null, listeners };
+    entry = { promise, map: null, state: 'reading', why: null, listeners, foot };
     maps.set(contentUrl, entry);
     return promise;
 }
 
-/** the map of `contentUrl` when it is read already (a course asked now need not wait), else undefined */
-export function densityNow(contentUrl: string): SceneDensity | undefined {
+/** the map of `contentUrl` over `footprint` when it is read already (a course asked now need not wait), else undefined */
+export function densityNow(contentUrl: string, footprint: DensityFootprint): SceneDensity | undefined {
     const e = maps.get(contentUrl);
-    return e?.state === 'ready' && e.map ? e.map : undefined;
+    return e?.state === 'ready' && e.map && e.foot === footKey(footprint) ? e.map : undefined;
 }
 
 /** the hook's view of the map of `contentUrl`; null before it was asked for */

@@ -7,9 +7,12 @@ import { describe, expect, it } from 'vitest';
 import { FORBID_SHARE, addedLinkId, courseAnchor, allowedTiles, analyzeScan, anchorOf, courseLinkId, densityFromJson, densityHash, densityToJson, expDet, massAt, opacitySteps, parseCourseLink, planCourse, scanTile, splatDensity } from '../src';
 import type { CourseLevel, CourseRequest, CourseSpread, PlanInput, SplatColumns, SplatDensity, Vec3, VoxelCollision } from '../src';
 import { IDENTITY } from './worlds';
+import { densityFootprint } from '../src';
 import { FRINGE_SPAWN, fringeField, gatesHash } from './scan-worlds';
 
 const WHOOP_R = 0.0425;
+/** the map covers the fringe world's walls (densityFootprint, the frame of analyzeScan) */
+const FP = densityFootprint(fringeField());
 const input = (walls: VoxelCollision, request: CourseRequest, density: SplatDensity | null): PlanInput => ({
     walls, transform: IDENTITY, spawn: [0, 1, 0], scene: { id: 'abcdef12', version: 1 }, created: '2026-11-19T00:00:00.000Z', craftRadiusM: WHOOP_R, request, elements: true, density
 });
@@ -33,7 +36,7 @@ function fringeSplats(): SplatColumns {
 
 describe('splat-density: the mass map', () => {
     const cols = fringeSplats();
-    const d = splatDensity(cols);
+    const d = splatDensity(cols, FP);
 
     it('expDet is e^x to 1e-14 (by + - x / only) and opacitySteps quantizes logit and linear alike', () => {
         for (const v of [-20, -7.3, -1, -0.1, 0, 0.4, 2, 9.9, 20]) expect(Math.abs(expDet(v) / Math.exp(v) - 1)).toBeLessThan(1e-14);
@@ -48,22 +51,42 @@ describe('splat-density: the mass map', () => {
         expect(massAt(d, 20, 20)).toBeGreaterThanOrEqual(d.median);
         expect(massAt(d, 85, 85)).toBeLessThan(FORBID_SHARE * d.median);
         expect(massAt(d, 1e6, 0)).toBe(0);
-        const again = splatDensity({ x: Float32Array.from(cols.x), z: Float32Array.from(cols.z), opacity: Float32Array.from(cols.opacity) });
+        const again = splatDensity({ x: Float32Array.from(cols.x), z: Float32Array.from(cols.z), opacity: Float32Array.from(cols.opacity) }, FP);
         expect(densityHash(again)).toBe(densityHash(d));
         expect(densityHash(densityFromJson(JSON.parse(JSON.stringify(densityToJson(d)))))).toBe(densityHash(d));
         // a linear column of the same opacities gives the same map
-        const lin = splatDensity({ ...cols, opacity: (cols.opacity as number[]).map((o) => 1 / (1 + Math.exp(-o))) });
+        const lin = splatDensity({ ...cols, opacity: (cols.opacity as number[]).map((o) => 1 / (1 + Math.exp(-o))) }, FP);
         expect(densityHash(lin)).toBe(densityHash(d));
         // one splat more in the fringe changes it
-        const more = splatDensity({ x: [...(cols.x as number[]), -90], z: [...(cols.z as number[]), 90], opacity: [...(cols.opacity as number[]), 3] });
+        const more = splatDensity({ x: [...(cols.x as number[]), -90], z: [...(cols.z as number[]), 90], opacity: [...(cols.opacity as number[]), 3] }, FP);
         expect(densityHash(more)).not.toBe(densityHash(d));
+    });
+
+    it('the footprint is the walls\' own span (v1 gridded the splats\' extent): every scan tile lies on the map, splats off it count nothing', () => {
+        const scan = analyzeScan(fringeField(), IDENTITY);
+        // the tiles of the scan's footprint (its walls); analyzeScan pads its grid by empty tiles beyond the walls
+        let on = 0;
+        for (let t = 0; t < scan.nx * scan.nz; t++) {
+            if (scan.footprint[t] !== 1) continue;
+            const cx = scan.x0 + ((t % scan.nx) + 0.5) * scan.tileM, cz = scan.z0 + (Math.floor(t / scan.nx) + 0.5) * scan.tileM;
+            expect(cx > FP.x0 && cx < FP.x1 && cz > FP.z0 && cz < FP.z1).toBe(true);
+            on++;
+        }
+        expect(on).toBeGreaterThan(50);
+        expect([d.x0, d.z0]).toEqual([FP.x0, FP.z0]);
+        // a far floater neither stretches the grid nor counts
+        const far = splatDensity({ x: [...(cols.x as number[]), -5000], z: [...(cols.z as number[]), 5000], opacity: [...(cols.opacity as number[]), 3] }, FP);
+        expect(densityHash(far)).toBe(densityHash(d));
+        // a flipped (legacy) grid stores x negated: the same span in the walls' frame
+        const flipped = densityFootprint({ flipXY: true, gridMinX: -100, gridMinZ: 0, voxelResolution: 0.25, numVoxelsX: 400, numVoxelsZ: 400 });
+        expect(flipped).toEqual({ x0: 0, z0: 0, x1: 100, z1: 100 });
     });
 });
 
 describe('planCourse with the splat mass map: no gate on a forbidden tile', () => {
     const field = fringeField();
     const scan = analyzeScan(field, IDENTITY);
-    const d = splatDensity(fringeSplats());
+    const d = splatDensity(fringeSplats(), FP);
     const allowed = allowedTiles(scan, d, IDENTITY, FORBID_SHARE);
     const forbidden = (p: readonly number[]): boolean => allowed[scanTile(scan, p as Vec3)] !== 1;
     const req = (level: CourseLevel, spread: CourseSpread, seed: number, anchor: Vec3 | null, forbid?: CourseRequest['forbid']): CourseRequest => ({ seed, level, spread, anyQuality: false, anchor, ...(forbid ? { forbid } : {}) });
@@ -81,12 +104,12 @@ describe('planCourse with the splat mass map: no gate on a forbidden tile', () =
     for (const level of ['beginner', 'medium', 'pro'] as CourseLevel[])
         for (const spread of ['compact', 'wide'] as CourseSpread[])
             for (const seed of [1, 2, 3])
-                it(`${level} ${spread} seed ${seed} at the camera: every gate on an allowed tile, the link says m1`, () => {
+                it(`${level} ${spread} seed ${seed} at the camera: every gate on an allowed tile, the link says m2`, () => {
                     const r = planCourse(input(field, req(level, spread, seed, FRINGE_SPAWN, 'mass'), d));
                     expect(r.ok).toBe(true);
                     if (!r.ok) return;
                     expect(r.track.gates.filter((g) => forbidden(g.pos)).length).toBe(0);
-                    expect(r.track.id).toBe(`${courseLinkId(req(level, spread, seed, FRINGE_SPAWN))}.m1`);
+                    expect(r.track.id).toBe(`${courseLinkId(req(level, spread, seed, FRINGE_SPAWN))}.m2`);
                     expect(parseCourseLink(r.track.id)).toEqual({ kind: 'request', request: req(level, spread, seed, courseAnchor(FRINGE_SPAWN) as Vec3, 'mass'), adds: [] });
                 });
 
@@ -123,13 +146,13 @@ describe('planCourse with the splat mass map: no gate on a forbidden tile', () =
         });
 
     it('a map that forbids the whole footprint relaxes down to no map: never a refusal, the course of no map', () => {
-        const away = splatDensity({ x: [-500, -501, -502], z: [500, 501, 502], opacity: [3, 3, 3] });
+        const away = splatDensity({ x: [-500, -501, -502], z: [500, 501, 502], opacity: [3, 3, 3] }, FP);
         const r = planCourse(input(field, req('medium', 'compact', 2, FRINGE_SPAWN, 'mass'), away));
         const none = planCourse(input(field, req('medium', 'compact', 2, FRINGE_SPAWN, 'none'), null));
         expect(r.ok && none.ok).toBe(true);
         if (r.ok && none.ok) {
             expect(gatesHash(r.track.gates)).toBe(gatesHash(none.track.gates));
-            expect(r.track.id.endsWith('.m1')).toBe(true);
+            expect(r.track.id.endsWith('.m2')).toBe(true);
             expect(none.track.id.endsWith('.n')).toBe(true);
         }
     });
@@ -147,7 +170,7 @@ describe('planCourse with the splat mass map: no gate on a forbidden tile', () =
     it('Add here: the added part names its map too', () => {
         const base = courseLinkId(req('medium', 'compact', 1, FRINGE_SPAWN, 'mass'));
         const id = addedLinkId(base, req('pro', 'wide', 5, [30, 2, 30], 'mass'))!;
-        expect(id).toBe('g2.1.mc.22.3.22.m1_5.pw.30.2.30.m1');
+        expect(id).toBe('g2.1.mc.22.3.22.m2_5.pw.30.2.30.m2');
         const back = parseCourseLink(id);
         expect(back?.kind === 'request' && back.adds[0]!.forbid).toBe('mass');
     });
@@ -158,7 +181,7 @@ describe('course links of the map', () => {
     it('round trip with the map marker, without a map, and the older forms without a marker (rough)', () => {
         for (const forbid of ['mass', 'none'] as const) {
             const id = courseLinkId({ ...r, forbid });
-            expect(id.endsWith(forbid === 'mass' ? '.m1' : '.n')).toBe(true);
+            expect(id.endsWith(forbid === 'mass' ? '.m2' : '.n')).toBe(true);
             expect(parseCourseLink(id)).toEqual({ kind: 'request', request: { ...r, forbid }, adds: [] });
         }
         // a w1-anchor link and an older one hold no marker: forbid absent, the roughness path
@@ -168,7 +191,9 @@ describe('course links of the map', () => {
         // 'rough' is written as no marker; a marker without an anchor and a map of another version are no link
         expect(courseLinkId({ ...r, forbid: 'rough' })).toBe(courseLinkId(r));
         expect(courseLinkId({ ...r, anchor: null, forbid: 'mass' })).toBe(`g2.${(1234567).toString(36)}.pw`);
-        expect(parseCourseLink('g2.abc.mc.m1')).toBe(null);
-        expect(parseCourseLink('g2.abc.mc.1.2.3.m2')).toBe(null);
+        expect(parseCourseLink('g2.abc.mc.m2')).toBe(null);
+        // version 1 of the map (the trimmed splat extent) never shipped: its links lay nothing this page can repeat
+        expect(parseCourseLink('g2.1.mc.22.3.22.m1')).toBe(null);
+        expect(parseCourseLink('g2.abc.mc.1.2.3.m3')).toBe(null);
     });
 });

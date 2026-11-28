@@ -11,6 +11,7 @@ import { CourseRun } from '../course/run';
 import { CourseStore } from '../course/store';
 import { CourseStage } from '../course/view';
 import type { CourseGrid, CourseJob, FromCourseWorker } from '../course/worker';
+import { densityFootprint } from '@gsfpv/tracks/splat-density';
 import { sceneDensity, withMap } from '../course/density';
 import { Countdown, RaceLaps, courseFor, parseCourse, raceLine, secs } from './race';
 import type { CourseNow, RaceMsg } from './race';
@@ -173,7 +174,7 @@ export class RacePage {
         // lane w1-forbid: the host's course laid with the scan's mass map is laid on the same map here (course/density.ts)
         const asked = msg.request;
         if (asked?.forbid === 'mass')
-            return sceneDensity(s.scene.contentUrl, s.scene.contentKind).then((got) => this.post({ ...msg, request: withMap(asked, got), density: got?.density }, nodes, leaf));
+            return sceneDensity(s.scene.contentUrl, s.scene.contentKind, densityFootprint(col)).then((got) => this.post({ ...msg, request: withMap(asked, got), density: got?.density }, nodes, leaf));
         return this.post(msg, nodes, leaf);
     }
 

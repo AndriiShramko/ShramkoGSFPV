@@ -317,7 +317,7 @@ async function parent(): Promise<void> {
             setFile.scans[id] = rec;
             setChanged = true;
         }
-        const map = noMap ? null : await forbidMap(id, cache);
+        const map = noMap ? null : await forbidMap(id, cache, w.walls);
         if (map) console.log(`${id}: the generator's mass map ${map.hash}, ${map.density.splats} splats${map.level !== null ? ` (LOD ${map.level})` : ''}, ${map.density.nx} x ${map.density.nz} cells`);
         scans.push({ id, w, d, sorted, rec, map, usable: rankedTiles(d, sorted).filter((t) => t.rank >= th.poorRank.value) });
         console.log(`${id} ${setFile.names[id] ?? (id === rotated ? 'rotating scan of the week' : '')}: ${d.splats} splats${d.level !== null ? ` (LOD ${d.level})` : ''}, tile ${r2(d.tileM)} m, frame ${d.frame.used} vs ${d.frame.other}; spawn rank ${rec.spawn.rank}, good ${rec.good ? `${rec.good.rank} at ${rec.good.distM} m` : 'none'}, poor ${rec.poor ? `${rec.poor.rank} at ${rec.poor.distM} m` : 'none'}`);

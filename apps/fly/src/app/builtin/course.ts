@@ -38,7 +38,7 @@ import { sayVia } from '../say-via';
 import type { CueEvent } from '@shramko/sonic-fpv';
 import { soundCourseSeed } from './sonic-flight';
 import { S } from '@gsfpv/sim-core';
-import { MAX_GATES_EDIT, REQUEST_DEFAULTS, canSave, courseLinkId, checkTrack, edit, flownCollision, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
+import { MAX_GATES_EDIT, REQUEST_DEFAULTS, canSave, courseLinkId, checkTrack, densityFootprint, edit, flownCollision, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
 import type { CourseAsk, CourseRequest } from '@gsfpv/tracks';
 import { FROM_PILOT, pilotAnchor } from '../../course/anchor';
 import type { AnchorFrom } from '../../course/anchor';
@@ -787,7 +787,9 @@ export const course: Feature = {
             const forbid = askedForbid(from.kind === 'named', request);
             hook.request = how === 'request' ? { seed, ...request, anchor, ...(forbid ? { forbid } : {}) } : undefined;
             const scan = s.scene;
-            const map = hook.request?.forbid === 'mass' ? densityNow(scan.contentUrl) : undefined;
+            // the map covers the flown walls' footprint (tracks densityFootprint; the walls are there: w above)
+            const foot = ctx.session.collision ? densityFootprint(ctx.session.collision) : null;
+            const map = hook.request?.forbid === 'mass' && foot ? densityNow(scan.contentUrl, foot) : undefined;
             const waitMap = hook.request?.forbid === 'mass' && map === undefined;
             startProgress(how === 'request', waitMap);
             hook.plan = null;
@@ -814,7 +816,8 @@ export const course: Feature = {
             if (!waitMap) return post(map ?? null);
             // the map is read once a scene (its own progress step); Cancel ends the wait, the read goes on for the next course
             const mine = job;
-            void sceneDensity(scan.contentUrl, scan.contentKind).then((got) => {
+            if (!foot) return post(null);
+            void sceneDensity(scan.contentUrl, scan.contentKind, foot).then((got) => {
                 if (mine === job) post(got);
             });
         };
@@ -964,7 +967,7 @@ export const course: Feature = {
             // pilot said yes (edit4s kept a draft): the dialog does not warn a second time
             const unsaved = from !== 'editor' && !!ed && edChanged;
             // lane w1-forbid: the map's read starts while the pilot chooses (the course then need not wait for it)
-            if (ctx.session.scene) void sceneDensity(ctx.session.scene.contentUrl, ctx.session.scene.contentKind);
+            if (ctx.session.scene && ctx.session.collision) void sceneDensity(ctx.session.scene.contentUrl, ctx.session.scene.contentKind, densityFootprint(ctx.session.collision));
             genDialog.open({ level: r.level, where: DEFAULT_WHERE, voxelsOnly: r.anyQuality, shownGates: run?.gates.length ?? 0, unsaved });
         };
         hook.generateDialog = (from) => openGenerateDialog(from);
