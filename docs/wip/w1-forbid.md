@@ -22,6 +22,27 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
     evidence/2026-11-19/w1-forbid/s2-map-probe.json; course-progress key count 19 -> 20; int4-car6-seams expectations take
     w1-dialog's `adds: []` (a seam of the S1 merge, failing before S2)
 - [ ] S3 point 6 (gen-quality passes the map, Add here as a case), calibration, --set full once, ledger
+  - [x] 5693a80d gen-quality: the Add here case (set flown.add: Add here at the good anchor over the course laid Here at
+    the spawn, same seed/level/spread; its gate 1 = the new gate nearest the anchor; base plan not timed), gate1ToUsableM
+    (poor anchor: gate 1 within 10 m of the nearest judge tile of rank >= 0.2; threshold gate1ToUsableMaxM), poorShare 0
+    from EVERY anchor (the poor one too), `--calibrate` (generator map vs judge ranks per share, no planning); tests, NEG OK
+    (gen-quality.test.ts fails on 16567592's core + thresholds)
+  - [x] (this commit) FINDING of `--calibrate` on the map of S1/S2 (evidence/2026-11-19/w1-forbid/s3-calibrate-map1.json):
+    the map's FOOTPRINT is wrong. splatDensity grids the 0.5 %-trimmed splat extent, not the scan's walls: 70b50d42 1618 m
+    wide (cell 13 m, walls 297 m): poorAllowed 0.95 even at share 1; 7a475d38 14 x 35 m (walls 162 x 123 m): goodForbidden
+    0.84 already at share 0.1; eb5f51dc covers x -77..541 of the walls' -894..359: goodForbidden 0.77 at 0.1. Only 887f27aa
+    and 39e63ce9 fit (poorAllowed 0). Frames agree (the identity lookup separates: eb5f51dc gen mass at judge-good tiles
+    73800 vs 205 at poor; U:/Temp/gsfpv-train4/w1-forbid/diag.mjs). No FORBID_SHARE can work on this map.
+  - [ ] LEFT (next run, in this order):
+    1. splat-density.ts: `splatDensity(cols, footprint, onProgress?)` with `DensityFootprint {x0,z0,x1,z1}` (walls' frame)
+       from a pure `densityFootprint(walls: VoxelCollision)` = the voxel grid's x/z span exactly as scan.ts analyzeScan
+       (wx0 = flip ? -(gridMinX + nbx*blockM) : gridMinX; blockDims), no trim; cell = max(span/512, min(span/128, 3));
+       median over own cells inside it. DENSITY_VERSION 2 (links '.m2'; '.m1' never shipped: parses null like any other
+       version). Update forbid.test.ts / w1-forbid-page.test.ts callers.
+    2. Node: forbid-map.ts forbidMap(id, cache, walls) (cache forbid-v2-*). Page: sceneDensity(contentUrl, kind, footprint,
+       ...) and the worker request carry the footprint of the session's walls (course.ts:817, :967, rooms/race-page.ts:176).
+    3. `--calibrate` again (cache has the judge maps), choose FORBID_SHARE with its measured reason in plan.ts.
+    4. quick run, then ONE release build + the S2 probe again (hash changes: v2) with evidence; then `--set full` once.
 - [ ] S4 acceptance by mouse (1536x730 @1.25) on eb5f51dc, live negative control, gates, dist removed
 
 ## Design notes (S1)
@@ -95,3 +116,6 @@ medium wide 12 m with the map, 12-20 m on four courses without it.
   SNAP switch in the test before editing saved a scratch copy. neg_control.py needs `npx.cmd` (not `npx`) on Windows.
 - S2: most replies went into the probe's page set-up (the radio screen blocks the dialog: copy w1-anchor-accept.mjs's
   openPage at once next time) and finding the page's splat reader; the release build took 2.6 min.
+- S3 (run 1): reading gen-quality.ts whole (517 lines) to wire the Add here case; the calibration paid off at once: it
+  showed the S1 map's footprint is wrong on 3 of 6 scans. A calibrate step in S1 (both maps on the full set) would have
+  caught it before the page was built on it.
