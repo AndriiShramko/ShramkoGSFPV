@@ -6,6 +6,8 @@
 import type { SceneTransform, TrackFile, Vec3, VoxelCollision } from './types';
 import type { ElementKind } from './elements';
 import type { FitDeadline } from './fit';
+import { DENSITY_VERSION } from './splat-density';
+import type { SplatDensity } from './splat-density';
 
 export type CourseLevel = 'beginner' | 'medium' | 'pro';
 export type CourseSpread = 'compact' | 'wide';
@@ -21,7 +23,18 @@ export interface CourseRequest {
     /** lane w1-anchor: where the course grows from, the pilot's place (courseAnchor: flown m, whole metres); null only for an
      *  old 'g2.' link that names none, which keeps laying the course it laid before (from the analysis core, plan.ts anchorOf) */
     readonly anchor: CourseAnchor | null;
+    /** lane w1-forbid: what keeps the gates off the badly scanned part (CourseForbid); absent: 'rough', an old link */
+    readonly forbid?: CourseForbid;
 }
+/**
+ * lane w1-forbid (design w1-diag R3): how a course keeps off the badly scanned part.
+ *   rough  the voxel roughness filter (scan.ts quality, plan.ts GOOD_Q tiers): every link made before this lane, which lays
+ *          exactly the course it laid (its link holds no marker)
+ *   mass   the splat mass map (splat-density.ts, PlanInput.density): a tile under a share of the median takes no gate; the
+ *          link says '.m<DENSITY_VERSION>' and its opener waits for the map before it lays the course
+ *   none   no map could be read: nothing is forbidden, no roughness filter (the link says '.n')
+ */
+export type CourseForbid = 'rough' | 'mass' | 'none';
 /** a course's anchor, flown world m rounded to whole metres (a link carries it, so the page lays the rounded place too) */
 export type CourseAnchor = readonly [number, number, number];
 /** the pilot's choice in the 'Generate a course' dialog: a request without its seed and its anchor (the page adds both) */
@@ -66,7 +79,11 @@ export const ADD_SEP = '_';
 const LEVEL_CODE: Readonly<Record<CourseLevel, string>> = { beginner: 'b', medium: 'm', pro: 'p' };
 const CODE_LEVEL: Readonly<Record<string, CourseLevel>> = { b: 'beginner', m: 'medium', p: 'pro' };
 const LEGACY_RE = /^g1\.([0-9a-z]{1,7})$/;
-const REQUEST_RE = /^g2\.([0-9a-z]{1,7})\.([bmp])([cwv])(?:\.(-?\d{1,6})\.(-?\d{1,6})\.(-?\d{1,6}))?$/;
+const REQUEST_RE = /^g2\.([0-9a-z]{1,7})\.([bmp])([cwv])(?:\.(-?\d{1,6})\.(-?\d{1,6})\.(-?\d{1,6})(?:\.(m\d{1,3}|n))?)?$/;
+/** lane w1-forbid: a link's marker of its CourseForbid (none for 'rough': the links made before) */
+function forbidMark(f: CourseForbid | undefined): string {
+    return f === 'mass' ? `.m${DENSITY_VERSION}` : f === 'none' ? '.n' : '';
+}
 
 /** the anchor of a flown place: whole metres (-0 as 0), the one form a link holds and planCourse is given */
 export function courseAnchor(p: ArrayLike<number>): CourseAnchor {
@@ -79,11 +96,12 @@ function seedOf(s36: string): number | null {
     return Number.isFinite(seed) && seed >= 0 && seed <= 0xffffffff ? seed : null;
 }
 
-/** 'g2.<seed36>.<b|m|p><c|w|v>[.<x>.<y>.<z>]'; v: the voxels-only view (anyQuality, which always spreads over the whole
- *  scan); x y z: the anchor, flown whole metres (lane w1-anchor; a link without them is an old one: anchor null) */
+/** 'g2.<seed36>.<b|m|p><c|w|v>[.<x>.<y>.<z>[.m<version>|.n]]'; v: the voxels-only view (anyQuality, which always spreads
+ *  over the whole scan); x y z: the anchor, flown whole metres (lane w1-anchor; a link without them is an old one: anchor
+ *  null); m<version> / n: laid with the splat mass map of that version / without a map (lane w1-forbid; neither: 'rough') */
 export function courseLinkId(r: CourseRequest): string {
     const spread = r.anyQuality ? 'v' : r.spread === 'wide' ? 'w' : 'c';
-    const at = r.anchor ? `.${courseAnchor(r.anchor).join('.')}` : '';
+    const at = r.anchor ? `.${courseAnchor(r.anchor).join('.')}${forbidMark(r.forbid)}` : '';
     return `g2.${(r.seed >>> 0).toString(36)}.${LEVEL_CODE[r.level]}${spread}${at}`;
 }
 
@@ -100,10 +118,14 @@ function requestOf(m: RegExpExecArray, at: number): CourseRequest | null {
     if (seed === null) return null;
     const s = m[at + 2]!;
     const anchor: CourseAnchor | null = m[at + 3] !== undefined ? [Number(m[at + 3]) + 0, Number(m[at + 4]) + 0, Number(m[at + 5]) + 0] : null;
-    return { seed, level: CODE_LEVEL[m[at + 1]!]!, spread: s === 'c' ? 'compact' : 'wide', anyQuality: s === 'v', anchor };
+    const mark = m[at + 6];
+    // a map of another version cannot be read here: the link names no course this page can lay again
+    if (mark !== undefined && mark !== 'n' && mark !== `m${DENSITY_VERSION}`) return null;
+    const base: CourseRequest = { seed, level: CODE_LEVEL[m[at + 1]!]!, spread: s === 'c' ? 'compact' : 'wide', anyQuality: s === 'v', anchor };
+    return mark === undefined ? base : { ...base, forbid: mark === 'n' ? 'none' : 'mass' };
 }
 
-const ADD_RE = /^([0-9a-z]{1,7})\.([bmp])([cwv])\.(-?\d{1,6})\.(-?\d{1,6})\.(-?\d{1,6})$/;
+const ADD_RE = /^([0-9a-z]{1,7})\.([bmp])([cwv])\.(-?\d{1,6})\.(-?\d{1,6})\.(-?\d{1,6})(?:\.(m\d{1,3}|n))?$/;
 
 /** the course a link's `course=` value names, or null when it names no generated course */
 export function parseCourseLink(id: string): CourseLink | null {
@@ -152,6 +174,9 @@ export interface PlanInput {
     /** lane w1-dialog, Add here: the course shown now, laid on these walls. Its gates stay gate for gate; the request's
      *  course is laid round its anchor away from them and spliced into the ring (extend.ts joinCourses). Absent: a new course. */
     readonly keep?: TrackFile | null;
+    /** lane w1-forbid: the scan's splat mass map (splat-density.ts), read only by a request with forbid 'mass'; absent (the
+     *  page could not read the splats, a Node tool that passes none): such a request is laid as 'none' */
+    readonly density?: SplatDensity | null;
 }
 /** the measured placement, for the page hook, the probes and the Node audit (placementStats) */
 export interface PlanStats {

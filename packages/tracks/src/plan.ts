@@ -21,14 +21,25 @@ import type { FreeSpace } from './freespace';
 import { flownStart } from './check';
 import { MAX_LEG_M } from './server';
 import { analyzeScan, scanTile } from './scan';
+import { massAt } from './splat-density';
+import type { SplatDensity } from './splat-density';
 import type { ScanAnalysis } from './scan';
 import { LEVELS, VOXEL_VIEW_GATES, addedLinkId, courseLinkId } from './request';
 import { addRoom, joinCourses, occupiedOf } from './extend';
-import type { CourseLevel, CourseRequest, LevelRules, PlanAnswer, PlanHooks, PlanInput, PlanStats } from './request';
+import type { CourseForbid, CourseLevel, CourseRequest, LevelRules, PlanAnswer, PlanHooks, PlanInput, PlanStats } from './request';
 import type { SceneTransform, TrackFile, TrackGate, Vec3 } from './types';
 
-/** a tile is well scanned from this share of the scan's best tenth (ESTIMATE, design section 3) */
+/** a tile is well scanned from this share of the scan's best tenth (ESTIMATE, design section 3). Lane w1-forbid: read only
+ *  by an old link's 'rough' path (ZoneFilter) and the stats' goodShare: it is the voxels' roughness, not the capture */
 export const GOOD_Q = 0.5;
+/**
+ * Lane w1-forbid (design w1-diag R3): a tile whose splat mass (splat-density.ts massAt at its centre) is under this share of
+ * the scan's median mass takes no gate and is no territory for the compact zone. ESTIMATE until gen-quality's full set
+ * calibrates it (docs/wip/w1-forbid.md, S3).
+ */
+export const FORBID_SHARE = 0.35;
+/** the shares tried in turn while no course at all is laid (never a refusal): FORBID_SHARE x each; the last, 0, is 'no map' */
+export const FORBID_LADDER: readonly number[] = Object.freeze([1, 0.5, 0.25, 0]);
 /** cityAbove: a gate's centre stands at least this many m x unit over the ground (ESTIMATE, design: 4 m) */
 export const CITY_LOW_M = 4;
 /** candidates per wanted gate below which a zone rule is dropped (ESTIMATE: generate.ts BAND_CANDS_PER_GATE) */
@@ -140,10 +151,39 @@ function insideAt(a: ScanAnalysis, p: Vec3, half: number, openingM: number): boo
 /** the loosest zone tier: the territory only (zoneAt) */
 export const LOOSEST_TIER = 3;
 
+/**
+ * Lane w1-forbid: which tiles a request keeps off (request.ts CourseForbid).
+ *   rough  the roughness filter of tiers 0 and 2 (a.quality < GOOD_Q), an old link's own path, unchanged
+ *   mass   `allowed[t]` 0: a tile under the share of the median splat mass; it is kept off at every tier
+ *   none   nothing is kept off
+ */
+export type ZoneFilter = { readonly by: 'rough' } | { readonly by: 'mass'; readonly allowed: Uint8Array; readonly share: number } | { readonly by: 'none' };
+export const ROUGH_FILTER: ZoneFilter = Object.freeze({ by: 'rough' });
+const NO_FILTER: ZoneFilter = Object.freeze({ by: 'none' });
+
+/** a tile is allowed (1) when its centre's splat mass, read in the walls' frame (the flight's transform undone), is at least
+ *  `share` x the map's median */
+export function allowedTiles(a: ScanAnalysis, d: SplatDensity, transform: SceneTransform, share: number): Uint8Array {
+    const out = new Uint8Array(a.nx * a.nz);
+    const s = transform[0], min = share * d.median;
+    for (let t = 0; t < out.length; t++) {
+        const cx = a.x0 + ((t % a.nx) + 0.5) * a.tileM, cz = a.z0 + (Math.floor(t / a.nx) + 0.5) * a.tileM;
+        out[t] = massAt(d, (cx - transform[1]) / s, (cz - transform[3]) / s) >= min ? 1 : 0;
+    }
+    return out;
+}
+
+/** the filter's verdict on tile t (t >= 0); `tier` matters only for 'rough' */
+function keptOff(f: ZoneFilter, a: ScanAnalysis, t: number, tier: number, request: CourseRequest): boolean {
+    if (f.by === 'mass') return f.allowed[t] !== 1;
+    return f.by === 'rough' && (tier === 0 || tier === 2) && !request.anyQuality && a.quality[t]! < GOOD_Q;
+}
+
 /** the zone's rules, strictest first; `tier` 0 all, 1 without the quality rule, 2 without the kind rule (the quality rule
  *  kept: Forest Floor at x1 has no whoop gate under its leaves, and its courses then left the good tiles: goodShare
- *  0.4-0.6), 3 (LOOSEST_TIER) without both */
-export function zoneAt(a: ScanAnalysis, request: CourseRequest, rules: PlanRules, openingM: number, tier: number, anchor: Vec3): (p: Vec3) => boolean {
+ *  0.4-0.6), 3 (LOOSEST_TIER) without both. Lane w1-forbid: 'the quality rule' is the filter's (ZoneFilter): the roughness
+ *  of an old link at tiers 0 and 2, the splat mass map at every tier, none without a map */
+export function zoneAt(a: ScanAnalysis, request: CourseRequest, rules: PlanRules, openingM: number, tier: number, anchor: Vec3, filter: ZoneFilter = ROUGH_FILTER): (p: Vec3) => boolean {
     const k = openingM / RING_DIAMETER_M;
     const half = (SQUARE_SIDE_M / 2 + SQUARE_BAR_M) * k;
     const u = a.unitM;
@@ -155,7 +195,7 @@ export function zoneAt(a: ScanAnalysis, request: CourseRequest, rules: PlanRules
         if (!insideAt(a, p, half, openingM)) return false;
         if (compact && flat2(p, anchor) > r2) return false;
         const t = scanTile(a, p);
-        if ((tier === 0 || tier === 2) && !request.anyQuality && a.quality[t]! < GOOD_Q) return false;
+        if (keptOff(filter, a, t, tier, request)) return false;
         if (tier >= 2) return true;
         const g = a.groundTop[t]!;
         switch (a.kind) {
@@ -218,13 +258,15 @@ function zoneCount(free: FreeSpace, k: number, at: (p: Vec3) => boolean): number
 }
 
 /** the free-space box: the zone's tiles, from the lowest ground to the highest roof plus two openings */
-function zoneBox(a: ScanAnalysis, request: CourseRequest, rules: PlanRules, openingM: number, anchor: Vec3): { min: Vec3; max: Vec3 } | null {
+function zoneBox(a: ScanAnalysis, request: CourseRequest, rules: PlanRules, openingM: number, anchor: Vec3, allowed: Uint8Array | null): { min: Vec3; max: Vec3 } | null {
     const compact = request.spread === 'compact' && !request.anyQuality;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (let tz = 0; tz < a.nz; tz++)
         for (let tx = 0; tx < a.nx; tx++) {
             const t = tz * a.nx + tx;
             if (a.footprint[t] !== 1 || !Number.isFinite(a.groundTop[t]!)) continue;
+            // lane w1-forbid: a forbidden tile is no territory of the zone
+            if (allowed && allowed[t] !== 1) continue;
             const lx = a.x0 + tx * a.tileM, lz = a.z0 + tz * a.tileM;
             const c: Vec3 = [lx + a.tileM / 2, 0, lz + a.tileM / 2];
             if (compact && Math.sqrt(flat2(c, anchor)) > rules.zoneR + a.tileM) continue;
@@ -318,14 +360,17 @@ const usableTile = (a: ScanAnalysis, t: number): boolean => t >= 0 && a.footprin
  * old 'g2.' link: the analysis core, the course that link laid before this lane (a.core = the detail-richest window of the
  * voxels, which on eb5f51dc lies 485 m from the author's camera in a badly captured field: w1-diag Cause).
  */
-export function anchorOf(input: PlanInput, a: ScanAnalysis): Vec3 {
+export function anchorOf(input: PlanInput, a: ScanAnalysis, allowed: Uint8Array | null = null): Vec3 {
     const p = input.request.anchor;
-    if (!p) return a.core;
-    const at: Vec3 = [p[0], p[1], p[2]];
-    if (usableTile(a, scanTile(a, at))) return at;
+    // lane w1-forbid: with the splat mass map a forbidden tile is no usable tile either (the anchor, or an old core, moves
+    // to the nearest allowed one by the same rule)
+    const usable = (t: number): boolean => usableTile(a, t) && (!allowed || allowed[t] === 1);
+    if (!p && !allowed) return a.core;
+    const at: Vec3 = p ? [p[0], p[1], p[2]] : a.core;
+    if (usable(scanTile(a, at))) return at;
     let best = -1, bestD = Infinity;
     for (let t = 0; t < a.nx * a.nz; t++) {
-        if (!usableTile(a, t)) continue;
+        if (!usable(t)) continue;
         const cx = a.x0 + ((t % a.nx) + 0.5) * a.tileM, cz = a.z0 + (Math.floor(t / a.nx) + 0.5) * a.tileM;
         const d = (cx - at[0]) * (cx - at[0]) + (cz - at[2]) * (cz - at[2]);
         if (d < bestD) {
@@ -357,6 +402,12 @@ function startsOf(a: ScanAnalysis, openingM: number, anchor: Vec3): Vec3[] {
     return Number.isFinite(r) && r + openingM > s[1] + openingM ? [s, [anchor[0], r + openingM, anchor[2]]] : [s];
 }
 
+/** lane w1-forbid: the filter a plan lays by: the request's (absent: 'rough', an old link); 'mass' without a map is 'none' */
+export function forbidOf(input: PlanInput): CourseForbid {
+    const f = input.request.forbid ?? 'rough';
+    return f === 'mass' && !input.density ? 'none' : f;
+}
+
 /** the version letters of a request (request.ts courseLinkId: 'g2.<seed>.<letters>') */
 function letters(r: CourseRequest): string {
     return courseLinkId(r).split('.')[2] ?? '';
@@ -372,8 +423,16 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     const late = (): boolean => !!hooks.deadline && hooks.deadline.now() + longest >= hooks.deadline.at;
     hooks.onStep?.('analyse', 0);
     const a = analyzeScan(walls, transform);
+    // lane w1-forbid: what keeps the gates off the poorly scanned part. An old link keeps the roughness filter; a request with the
+    // map forbids by it, its share relaxed step by step (FORBID_LADDER) while no course at all is laid; without the map nothing
+    const forbid = forbidOf(input);
+    const shares = forbid === 'mass' ? FORBID_LADDER.map((f) => f * FORBID_SHARE) : [0];
+    const filterAt = (share: number): ZoneFilter =>
+        forbid === 'rough' ? ROUGH_FILTER : forbid === 'mass' && share > 0 ? { by: 'mass', allowed: allowedTiles(a, input.density!, transform, share), share } : NO_FILTER;
+    let filter = filterAt(shares[0]!);
+    const allowedOf = (f: ZoneFilter): Uint8Array | null => (f.by === 'mass' ? f.allowed : null);
     // lane w1-anchor: every start, the compact zone and its box grow from the pilot's place, never the core (an old link: the core)
-    const anchor = anchorOf(input, a);
+    let anchor = anchorOf(input, a, allowedOf(filter));
     const craftR = input.craftRadiusM || SMALLEST_DRONE_RADIUS_M;
     const rules = planRules(request, craftR, a);
     // lane w1-dialog, Add here: the kept course's places are taken, the walk lays at most the gates the server has room for,
@@ -413,11 +472,17 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     // already bounds the scanned part, while a bare room's floor or the table under a skull reads as poor detail, so there
     // the quality rule is dropped at the same opening (the room's beginner course shrank, the skull's pro course kept 1
     // gate over the skull instead of 3 round it)
-    const passes: readonly LadderPass[] = a.kind === 'room' || a.kind === 'object'
-        ? [{ tiers: [0, 1], always: true }, { tiers: [2, LOOSEST_TIER], always: false }]
-        : strictKind
-          ? [{ tiers: [0], always: true }, { tiers: [1], always: false }, { tiers: [2], always: false }, { tiers: [LOOSEST_TIER], always: false }]
-          : [{ tiers: [0, 2], always: true }, { tiers: [1, LOOSEST_TIER], always: false }];
+    // Lane w1-forbid: without the roughness filter tier 1 is tier 0 and tier 3 is tier 2 (the mass map holds at every tier), so
+    // those passes are not walked twice (walked, they would lay nothing new: the same walks, the same gates)
+    const passes: readonly LadderPass[] = forbid !== 'rough'
+        ? a.kind === 'room' || a.kind === 'object' || strictKind
+            ? [{ tiers: [0], always: true }, { tiers: [2], always: false }]
+            : [{ tiers: [0, 2], always: true }]
+        : a.kind === 'room' || a.kind === 'object'
+          ? [{ tiers: [0, 1], always: true }, { tiers: [2, LOOSEST_TIER], always: false }]
+          : strictKind
+            ? [{ tiers: [0], always: true }, { tiers: [1], always: false }, { tiers: [2], always: false }, { tiers: [LOOSEST_TIER], always: false }]
+            : [{ tiers: [0, 2], always: true }, { tiers: [1, LOOSEST_TIER], always: false }];
     /** the opening ladder of one level: `asks` at each opening, the passes in turn, until `want` gates */
     const ladder = (asks: Ask[], want: number, tierOk: ((t: number) => boolean) | null = null): void => {
         const enough = (): boolean => bestGates() >= want;
@@ -436,10 +501,10 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
                 for (const ask of asks) {
                     if (late() || enough()) break;
                     const R = ask.rules;
-                    const box = zoneBox(a, ask.req, R, opening, anchor);
+                    const box = zoneBox(a, ask.req, R, opening, anchor, allowedOf(filter));
                     if (!box) continue;
                     hooks.onStep?.('free', 0);
-                    const zone2 = zoneAt(a, ask.req, R, opening, LOOSEST_TIER, anchor);
+                    const zone2 = zoneAt(a, ask.req, R, opening, LOOSEST_TIER, anchor, filter);
                     const { walkR, boxR } = walkReach(R, shrink);
                     const freeFrom = (spawn: Vec3): FreeSpace => freeAtMargin(walls, { spawn, bounds: clipBox(box, spawn, boxR, opening, walls.voxelResolution), unitM: a.unitM, kind: a.kind === 'room' ? 'indoor' : 'auto', goodAt: zone2, enclosureMin: 0 }, p.marginM);
                     let start = starts[0]!;
@@ -455,12 +520,12 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
                             start = starts[si]!;
                         }
                     }
-                    if (oi === openings.length - 1) ratio = Math.max(ratio, roomRatio(free, k, zoneAt(a, ask.req, R, opening, LOOSEST_TIER, anchor)));
+                    if (oi === openings.length - 1) ratio = Math.max(ratio, roomRatio(free, k, zoneAt(a, ask.req, R, opening, LOOSEST_TIER, anchor, filter)));
                     const params = { ...p, legMinM: R.legMinM * shrink, legMaxM: R.legMaxM * shrink, spacingM: R.legMinM * shrink, turnCosMin: R.level.turnCosMin, axisCosMin: R.level.axisCosMin, gatesMin: R.level.gatesMin, gatesMax: Math.max(R.gates, R.level.gatesMax) };
                     // a zone with enough cells can still be a broken sheet (Wroclaw's eye band over 7.2 m tiles at 0.4 m cells:
                     // every walk stopped at 1-2 gates): the pass's looser tier is walked at the same opening before it shrinks
                     const lay = (t: number, v: number): void => {
-                        const place: CoursePlace = { at: zoneAt(a, ask.req, R, opening, t, anchor), start, reachM: walkR, gates: Math.min(R.gates, room), maxGates: Math.min(R.level.gatesMax, room), climbMax: R.level.climbMax, version: v ? `${version}.w${v}` : version, kinds: R.level.elements, occupied };
+                        const place: CoursePlace = { at: zoneAt(a, ask.req, R, opening, t, anchor, filter), start, reachM: walkR, gates: Math.min(R.gates, room), maxGates: Math.min(R.level.gatesMax, room), climbMax: R.level.climbMax, version: v ? `${version}.w${v}` : version, kinds: R.level.elements, occupied };
                         hooks.onStep?.('lay', lastMs);
                         const t0 = now ? now() : 0;
                         const walked = generateCourse(free, walls, { seed: walkSeed(request.seed, v), scene: input.scene, transform, created: input.created, spawn: start, params, place, elements, craftRadiusM: input.craftRadiusM });
@@ -474,7 +539,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
                     // a tier with too few cells is not walked unless it is the pass's last; each tier's derived seeds are walked
                     // before the tier loosens
                     const last = pass.tiers[pass.tiers.length - 1]!;
-                    const sparse = (t: number): boolean => t !== last && zoneCount(free, k, zoneAt(a, ask.req, R, opening, t, anchor)) < ZONE_CANDS_PER_GATE * R.gates;
+                    const sparse = (t: number): boolean => t !== last && zoneCount(free, k, zoneAt(a, ask.req, R, opening, t, anchor, filter)) < ZONE_CANDS_PER_GATE * R.gates;
                     for (const t of pass.tiers) {
                         if (late() || enough()) break;
                         if (sparse(t) || (tierOk && !tierOk(t))) continue;
@@ -489,10 +554,18 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     // an ask already walked (a compact fallback's own whole-scan ask is the asked wide one) is not walked again
     const walked = new Set<string>();
     const keyOf = (x: FallbackAsk): string => `${x.req.spread}.${x.req.anyQuality}.${x.walk}`;
-    for (let i = 0; i < chain.length && !best && !late(); i++) {
-        const asks = asksOf(chain[i]!.req, chain[i]!.walk).filter((x) => !walked.has(keyOf(x)));
-        for (const x of asks) walked.add(keyOf(x));
-        if (asks.length) ladder(asks, need);
+    for (let si = 0; si < shares.length && !best && !late(); si++) {
+        // lane w1-forbid: the next share of the ladder; the anchor moves with it (a tile allowed now may be nearer)
+        if (si > 0) {
+            filter = filterAt(shares[si]!);
+            anchor = anchorOf(input, a, allowedOf(filter));
+            walked.clear();
+        }
+        for (let i = 0; i < chain.length && !best && !late(); i++) {
+            const asks = asksOf(chain[i]!.req, chain[i]!.walk).filter((x) => !walked.has(keyOf(x)));
+            for (const x of asks) walked.add(keyOf(x));
+            if (asks.length) ladder(asks, need);
+        }
     }
     // a course under gatesMin is walked once more by the next harder walk (walkedBy) down the asked level's openings, in the
     // passes a course already laid skips too, but in no tier looser than the short course's own (G3: a short course in the
@@ -504,7 +577,9 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     if (!best && keep) return { ok: false, reason: 'no-join', kind: a.kind, fitSize: null };
     if (!best) return { ok: false, reason: 'no-room', kind: a.kind, fitSize: fitSizeFor(transform[0], ratio) };
     // Add here: the kept course's link with this part (the kept id when it is no 'g2.' link: such a course has no link)
-    const track: TrackFile = keep ? { ...best.track, id: addedLinkId(keep.id, request) ?? keep.id, title: keep.title } : { ...best.track, id: courseLinkId(request), title: courseTitle(request.seed) };
+    // lane w1-forbid: the link names the filter the course was laid by (a map asked for but not given: 'none')
+    const laid: CourseRequest = forbid === 'rough' ? request : { ...request, forbid };
+    const track: TrackFile = keep ? { ...best.track, id: addedLinkId(keep.id, laid) ?? keep.id, title: keep.title } : { ...best.track, id: courseLinkId(laid), title: courseTitle(request.seed) };
     const start = flownStart(track, transform) ?? { pos: anchor, yawDeg: 0 };
     // eased: laid nearer the core than asked or by a sharper walk than the level's (fallbackAsks, the short course's walk)
     const b = best.ask;

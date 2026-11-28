@@ -2,7 +2,7 @@
 // Shared by scan.test.ts (the analysis) and plan.test.ts (the placement).
 import { analyticCollision } from '@gsfpv/collision';
 import type { VoxelCollision } from '@gsfpv/collision';
-import type { Vec3 } from '../src/types';
+import type { TrackGate, Vec3 } from '../src/types';
 
 const inBox = (x: number, y: number, z: number, lo: readonly number[], hi: readonly number[]): boolean =>
     x >= lo[0]! && x < hi[0]! && y >= lo[1]! && y < hi[1]! && z >= lo[2]! && z < hi[2]!;
@@ -102,4 +102,12 @@ export function plantTray(): VoxelCollision {
         }
         return false;
     });
+}
+
+/** lane w1-forbid: FNV-1a 32 of a course's gates as stored ('<count>:<hash>'), to compare courses gate for gate */
+export function gatesHash(gates: readonly TrackGate[]): string {
+    const s = JSON.stringify(gates);
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+    return `${gates.length}:${h.toString(16)}`;
 }
