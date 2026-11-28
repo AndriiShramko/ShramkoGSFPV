@@ -335,7 +335,23 @@ the full check, Deploy order, Live checks and the hand-over cover what changed s
       `git diff 867e354c HEAD -- packages/sonic-fpv apps/api apps/rooms deploy/nginx* pnpm-lock.yaml` is empty
       (package_sha '', api [], rooms and nginx false). gen-catalog after each merge; prefs tests 17 files / 260 PASS;
       pnpm -r typecheck rc 0 on 8ae827ef. Held: none.
-- [ ] S2 the seams and the one full check.
+- [x] S2 the seams and the one full check. Seam test 0ea73940 (int4-car8-seams.test.ts, 5 tests, NEG OK against
+      origin/main 737cbf3e); no product change was needed (see Seams). Release build of 0ea73940 (1951 files,
+      int4/logs-car8/build.log) with the nine walls in dist/walls, served on :6180 (int4/probes-car8.sh, logs-car8,
+      summary.txt; evidence 2026-11-28/int4-car8): w6-latency-probe 5/5 PASS (DJI O3: control 6.9 ms at the model, view
+      30 ms behind it, 36.9 in all against 37 expected; Off 0; reload keeps it), w6-mode3-review-probe 6/6 PASS,
+      w6-mode3-probe first 6/8 (fly3, fly2same: the probe's climb went into the scan, see Seams; the probe repaired in
+      58b6954e, the product untouched), then 8/8 PASS in 5 of 5 runs on the same build; live checks against the build
+      (LIVE_ONLY): w1-anchor-accept, one-course, sonic-course-wroclaw, tutor-air-first-flight, w6-latency-quick PASS;
+      accept-fly B6 B7 B9 B10 B11 B12 B13 B14 B15 B16 all PASS; the package's tests 82 files / 1474 PASS (4 skipped).
+      a6-reference.test.ts unchanged since car 7 (blob cf51847a; sim-core untouched by both lanes), PASS in the vitest
+      gate. Gates: first round FAIL vitest, api-unittest, leaks for want of `python` on the shell's PATH; second round
+      FAIL only api-unittest test_ideas_store ...take_turns (a lock wait of 0.75 s against 0.5 s under the load of the
+      run; alone 3 of 3 OK; apps/api unchanged since car 7); the final round is the next line.
+      Pictures (2, each looked at once; 768x365 at device scale 2, the large-text moment): int4-car8-large-text-
+      latency.png (Settings, Camera: FPV link latency 'DJI O3 (30 + 7 ms)', Video latency 30 ms under it; no overlap,
+      nothing wider than the view), int4-car8-large-text-stickmode.png (Settings, Controls: Stick mode, the four modes in
+      two lines, Mode 4 on the second; no overlap). dist stays for S3.
 - [ ] S3 the hand-over.
 
 ## Progress
