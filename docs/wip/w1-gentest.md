@@ -5,10 +5,13 @@ Branch w1-gentest from origin/main ddc1a19e (the work copy's old branch n-route 
 
 ## Status
 
-- [ ] S1 the command (points 1-5): `tools/bench/src/gen-quality.ts` (w1-diag-measure.ts moved into it, git mv),
-      `gen-quality-core.ts` (pure: verdict, scan numbers, ledger, rotating scan, anchor kinds), `splat-rank.ts` (the
-      judge, moved), `tools/bench/gen-quality/{set,thresholds}.json`, `.gitattributes` union merge for the ledger, unit
-      tests `tools/bench/test/gen-quality.test.ts` (14 pass); left: the first `--set quick` run and its ledger line
+- [x] S1 the command (points 1-5), 9ab30fe5 + this commit: `tools/bench/src/gen-quality.ts` (w1-diag-measure.ts moved
+      into it, git mv), `gen-quality-core.ts` (pure: verdict, scan numbers, ledger, rotating scan, anchor kinds),
+      `splat-rank.ts` (the judge, moved), `tools/bench/gen-quality/{set,thresholds}.json` (anchors of eb5f51dc and
+      887f27aa found and fixed), `.gitattributes` union merge for the ledger, tests `tools/bench/test/gen-quality.test.ts`
+      (14 pass, NEG OK). `--set quick` runs in 1.4 min, exit 1 (see Claims 2); ledger 4 run lines + 1 finding.
+      Anchor placement: the first try used placeStart, which slid the poor anchors onto rank 0.88-0.99 tiles; the
+      anchor now climbs over its own tile and never slides (quick2 is the run that counts)
 - [ ] S2 negative controls of the system (ref:078805f0 on eb5f51dc; a scratch generator on poor tiles), `--eye`, the
       gen4-place-audit hang (point 7), `--set full` once
 - [ ] S3 docs/gen-quality.md + agent-map line, gates, dist removed, clean tree
@@ -19,7 +22,13 @@ Nothing by hand: this lane has no screen. An agent runs `cd tools/bench && npx t
 
 ## Claims
 
-(filled as the stages finish)
+1. The pure parts judge right and each fires on its bad case: `npx vitest run tools/bench/test/gen-quality.test.ts`
+   -> 14 passed; neg_control.py against origin/main -> NEG OK.
+2. `--set quick` runs through in under 5 min with cached splats and names its breaks: `cd tools/bench && npx tsx
+   src/gen-quality.ts --set quick` -> 1.39 min, exit 1, `GEN-QUALITY quick FAIL: head breaks 6
+   {"eb5f51dc gate1ToAnchorM":2,"887f27aa gate1ToAnchorM":4}` (eb5f51dc beginner at the good anchor 12.45 m; Tunis
+   medium at the spawn 11.97 / 17.32 m, pro wide 20 m with ONE gate, pro compact at the good anchor 20.41 m). Mean rank
+   0.99 / 0.96, poor share 0, gates and path legs in walls 0, refusals and hangs 0.
 
 ## Not verified
 
@@ -31,3 +40,4 @@ Nothing by hand: this lane has no screen. An agent runs `cd tools/bench && npx t
 
 ## Cost notes
 
+- S1: the most replies went to writing the runner whole (one big Write, then fixing the picture); a smaller first cut of the picture would have been cheaper. The neg_control script needs `npx.cmd` on Windows.

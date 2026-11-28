@@ -258,9 +258,12 @@ function cataloguePool(): string[] {
     return ids;
 }
 
-/** a flown anchor: placeStart at the tile's centre at the spawn's height (free of the walls, over the ground) */
+/** a flown anchor: the drone hovering over the tile's centre at the spawn's height, climbing in 0.5 m steps while it
+ *  would touch a wall (it never slides sideways: the anchor keeps the tile it was chosen for) */
 function placeAnchor(w: Walls, d: Density, sorted: number[], x: number, z: number, spawn: V3, craftR: number): AnchorRec {
-    const pos = placeStart(w.walls, [x, spawn[1], z], null, craftR + 0.03).pos.map(r2) as V3;
+    let y = spawn[1];
+    for (let k = 0; k < 80 && sphereOverlaps(w.walls, x, y, z, craftR + 0.03); k++) y += 0.5;
+    const pos = [r2(x), r2(y), r2(z)] as V3;
     return { pos, rank: r2(rankAt(d, sorted, pos)), distM: r2(flat(pos, spawn)) };
 }
 
@@ -317,7 +320,8 @@ async function parent(): Promise<void> {
         scans.push({ id, w, d, sorted, rec });
         console.log(`${id} ${setFile.names[id] ?? (id === rotated ? 'rotating scan of the week' : '')}: ${d.splats} splats${d.level !== null ? ` (LOD ${d.level})` : ''}, tile ${r2(d.tileM)} m, frame ${d.frame.used} vs ${d.frame.other}; spawn rank ${rec.spawn.rank}, good ${rec.good ? `${rec.good.rank} at ${rec.good.distM} m` : 'none'}, poor ${rec.poor ? `${rec.poor.rank} at ${rec.poor.distM} m` : 'none'}`);
     }
-    if (setChanged) writeFileSync(SET_FILE, JSON.stringify(setFile, null, 1) + '\n');
+    // arrays of plain values on one line: the file stays readable by a person
+    if (setChanged) writeFileSync(SET_FILE, JSON.stringify(setFile, null, 1).replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, inner: string) => `[${inner.split(/,\s*/).join(', ')}]`) + '\n');
 
     // the jobs: every level and spread; the spawn with the set's seeds, each flown anchor with its seeds
     const work: { label: string; jobs: string; rows: string }[] = [];

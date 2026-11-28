@@ -1,9 +1,65 @@
 {
  "what": "gen-quality sets. 'scans' holds per scan the spawn (session findSpawn: placeStart of the author's camera, craft pavo20pro-3s) and the two flown anchors, found once by gen-quality from the splat ranks (pickAnchors) and then fixed: a scan without them gets them on its first run and the file is rewritten; commit it.",
  "sets": {
-  "quick": { "scans": ["eb5f51dc", "887f27aa"], "spawnSeeds": [1], "flown": { "good": [1] }, "rotate": false },
-  "full": { "scans": ["70b50d42", "39e63ce9", "eb5f51dc", "887f27aa", "2f1ddf5f"], "spawnSeeds": [1, 2, 3], "flown": { "good": [1], "poor": [1] }, "rotate": true }
+  "quick": {
+   "scans": ["eb5f51dc", "887f27aa"],
+   "spawnSeeds": [1],
+   "flown": {
+    "good": [1]
+   },
+   "rotate": false
+  },
+  "full": {
+   "scans": ["70b50d42", "39e63ce9", "eb5f51dc", "887f27aa", "2f1ddf5f"],
+   "spawnSeeds": [1, 2, 3],
+   "flown": {
+    "good": [1],
+    "poor": [1]
+   },
+   "rotate": true
+  }
  },
- "names": { "70b50d42": "street (Wroclaw)", "39e63ce9": "room (Modlinek)", "eb5f51dc": "wide open place", "887f27aa": "Tunis", "2f1ddf5f": "city (Lublin)" },
- "scans": {}
+ "names": {
+  "70b50d42": "street (Wroclaw)",
+  "39e63ce9": "room (Modlinek)",
+  "eb5f51dc": "wide open place",
+  "887f27aa": "Tunis",
+  "2f1ddf5f": "city (Lublin)"
+ },
+ "scans": {
+  "eb5f51dc": {
+   "spawn": {
+    "pos": [-8.59, 5.89, -21.18],
+    "rank": 1
+   },
+   "good": {
+    "pos": [13.1, 10.89, 25.3],
+    "rank": 1,
+    "distM": 51.29
+   },
+   "poor": {
+    "pos": [-25.9, 5.89, -34.7],
+    "rank": 0.15,
+    "distM": 21.96
+   },
+   "found": "2026-11-28"
+  },
+  "887f27aa": {
+   "spawn": {
+    "pos": [0, 2, 0],
+    "rank": 1
+   },
+   "good": {
+    "pos": [35.47, 2, 30.4],
+    "rank": 1,
+    "distM": 46.71
+   },
+   "poor": {
+    "pos": [-10.84, 2, -10.95],
+    "rank": 0.04,
+    "distM": 15.41
+   },
+   "found": "2026-11-28"
+  }
+ }
 }
