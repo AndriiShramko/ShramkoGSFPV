@@ -362,6 +362,26 @@ the full check, Deploy order, Live checks and the hand-over cover what changed s
       architecture, i18n, catalog, b18, leaks). A second fetch found nothing new on origin/main.
       U:/Temp/gsfpv-train4/int4-car8.json written for this head (held: none); dist deleted.
 
+Car 9 (job int4-car9, train 5, work copy C:/dev/gsfpv-v13-int, branch train4 on car 8's head
+1048aa99b806e99bffeaacc0e9bfc77fd0efdbaa (the `sha` of int4-car8.json, held: none) and origin/main 387dd0d1 (fast
+forward: the lead's release merge d279c1d4 of 1048aa99, lead notes 83026029 and ab7ad81a (STATE.md,
+docs/wip/train5-lead.md), 387dd0d1 README.md 'Related projects' link: notes only). Lanes: w1-gentest (the course
+generator's test system), w1-forbid (the forbid map from the splats; holds w1-gentest), fix-sonic-probe, fix-sonic-mouse
+(the mouse turns the craft in Fly by Sound, the owner's message 84), fix-live7. The seams, the full check, Deploy order,
+Live checks and the hand-over cover what changed since origin/main 387dd0d1.)
+
+- [x] S1 the merges: 15785a63 w1-gentest, 04d35a4e w1-forbid, 16518c9f seam w1-forbid x n-scan (sceneDensity took only
+      the SOG kinds; car 6's n-scan added ContentKind 'ply': the typecheck failed in course.ts and race-page.ts; now a
+      compressed PLY scan gives no map at once, named failed with NO_MAP_PLY; test in w1-forbid-page.test.ts, NEG OK),
+      82a833f6 fix-sonic-probe, df74eda0 fix-sonic-mouse, 6749fc8e fix-live7 (all five reviews 'Verdict: SHIP' when S1
+      started). Every lane head is an ancestor of HEAD. `git diff 387dd0d1 HEAD -- packages/sonic-fpv apps/api apps/rooms
+      deploy/nginx* pnpm-lock.yaml packages/sim-core tools/bench/test/a6-reference.test.ts` is empty (package_sha '', api
+      [], rooms and nginx false, the physics untouched). gen-catalog: everything up to date; pnpm -r typecheck rc 0 on
+      6749fc8e. Held: none.
+- [ ] S2 the seams and the one full check (gen-quality --set full once, the lanes' probes on one release build,
+      accept-fly B6-B16, gates once).
+- [ ] S3 the hand-over (int4-car9.json).
+
 ## Progress
 
 Car 1 (one line a lane, in the merge order)
@@ -425,6 +445,15 @@ Car 8 (job int4-car8, on car 7's head 867e354c and origin/main 737cbf3e; one lin
 
 - w6-mode3: merged 62b6fa1d (review SHIP, head 7c58c88c); only docs/settings.md conflicted (generated): ours, then gen-catalog
 - w6-latency: merged 8ae827ef (review SHIP, head 0c0d5e3b, holds w6-mode3); generated files ours, then gen-catalog; deploy/live-checks.sh both blocks (car 7's, then w6-latency-quick); packages/prefs/test/defs.test.ts both new ids (w2-pilot's physics.vCrashGround and the three camera.* of w6-latency), 88 + 3 = 91 settings; levels.test.ts: camera.uptiltDeg stays at level first (w2-pilot's review), so SIM takes only the three new ids: 12 / 38 / 82; prefs 260 tests PASS; pnpm -r typecheck rc 0
+- held: none
+
+Car 9 (job int4-car9, on car 8's head 1048aa99 and origin/main 387dd0d1; one line a lane, in the merge order)
+
+- w1-gentest: merged 15785a63 (review SHIP, head 4e078875), no conflict
+- w1-forbid: merged 04d35a4e (review SHIP, head 6d51e5f8, holds w1-gentest); course.ts import line: both sides (car 7's courseWarnings, fixAll, saveVerdict and the types FixWalls, SaveVerdict, StoreBlocker, plus densityFootprint; the lane's canSave is unused there); evidence/2026-11-28/b-repo-b18.json ours (generated); then the seam 16518c9f (ContentKind 'ply')
+- fix-sonic-probe: merged 82a833f6 (review SHIP, head 28e1afd3), no conflict
+- fix-sonic-mouse: merged df74eda0 (review SHIP, head 58afdbf2), no conflict; packages/sonic-fpv not touched
+- fix-live7: merged 6749fc8e (review SHIP, head 614cce15); evidence/2026-11-28/b-repo-b18.json ours (generated)
 - held: none
 
 ## Seams
@@ -1462,3 +1491,6 @@ Car 8
 - Car 8 S3 (about 30 calls): the most turns went to waiting on the live-site negative control and the gates (both in
   the background) and to checking the owner's text against the lanes (levels, sources); cheaper: a lane's 'For the
   lead' that names its live check as a ready line of deploy/live-checks.sh, read-only guard included.
+- Car 9 S1 (about 25 calls): the most turns went to the w1-forbid x n-scan seam (ContentKind 'ply' unknown to the
+  forbid map's reader), found only by the typecheck after the merge; cheaper: lanes rebased on the last car's head
+  before their review, so such a type seam shows in the lane.
