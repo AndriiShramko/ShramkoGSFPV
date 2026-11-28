@@ -30,6 +30,7 @@
   "play.game.fullscreen": "full screen",
   "play.game.pause": "pause (frees the mouse)",
   "play.game.clickHint": "Click to fly with the mouse",
+  "play.game.nothingToSteer": "This lesson is for listening: the craft stays still, there is nothing to steer.",
   "play.game.angleOnly": "The game keys fly in angle mode. For horizon or acro use the pilot keys (Settings, Controls).",
   "play.keys.toggle": "show the How to fly card",
   "play.keys.pilotNote": "Pilot keys as on a radio (Mode 2, Space arms): Settings → Controls.",

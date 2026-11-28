@@ -13,6 +13,7 @@ import { AutoArm } from './assist';
 import { GameAssist } from './game';
 import type { GameKeys, GameSpeed } from './game';
 import { GroundCache, groundClearance } from './ground';
+import type { LessonPilot } from './lesson-pilot';
 
 /** What the game scheme reads around it: the flight on screen now (a scene switch replaces it) and the speed setting. */
 export interface GameEnv {
@@ -40,6 +41,12 @@ export class GamePilot {
      * intents (strafe, forward, lift, turn on the stick channels) for the lesson pilot to fly; nothing is flown here.
      */
     intents = false;
+    /**
+     * The lesson pilot while a lesson runs (set with `intents` by app/input.ts setLesson), else null. It flies the craft with
+     * its own GameAssist, so the mouse goes there (look()) and the camera follows that one's aim and gimbal (aimer); before
+     * lane fix-sonic-mouse the mouse turned this pilot's idle GameAssist and the craft never turned (the owner's message 84).
+     */
+    lesson: LessonPilot | null = null;
 
     constructor(controls: Controls, env: GameEnv) {
         this.controls = controls;
@@ -66,9 +73,19 @@ export class GamePilot {
         this.throttleSent = 0;
     }
 
-    /** Mouse movement in degrees (play/game.ts mouseToAim): the aim turns, the camera gimbal tilts. */
-    look(yawDeg: number, pitchDeg: number): void {
+    /**
+     * Mouse movement in degrees (play/game.ts mouseToAim): the aim of the assist that flies turns, the camera gimbal tilts.
+     * Returns false when a lesson that holds the craft still did not take it (LessonPilot.look).
+     */
+    look(yawDeg: number, pitchDeg: number): boolean {
+        if (this.lesson) return this.lesson.look(yawDeg, pitchDeg);
         this.game.look(yawDeg, pitchDeg);
+        return true;
+    }
+
+    /** The GameAssist that flies the keyboard's intents now, whose aim and gimbal the camera follows: the lesson pilot's, else this one. */
+    get aimer(): GameAssist {
+        return this.lesson ? this.lesson.game : this.game;
     }
 
     /** The clearance above the ground below, looked at no more often than PROBE_EVERY_MS. */

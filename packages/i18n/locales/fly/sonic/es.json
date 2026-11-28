@@ -139,7 +139,7 @@
   "sonic.say.helpFlyDown": "Shift: bajar. Mantenlo pulsado para descender y aterrizar.",
   "sonic.say.helpFlyMove": "W o la flecha arriba: adelante. S o la flecha abajo: atrás.",
   "sonic.say.helpFlySide": "A y D: de lado, a la izquierda y a la derecha.",
-  "sonic.say.helpFlyTurn": "Flechas izquierda y derecha, o Q y E: girar sobre el sitio.",
+  "sonic.say.helpFlyTurn": "Mueve el ratón a la izquierda o a la derecha, o las flechas izquierda y derecha, o la tecla Q y la tecla E: girar sobre el sitio.",
   "sonic.say.helpFlyStop": "Suelta todas las teclas y el dron se detiene y se queda quieto en el aire.",
   "sonic.keysList.heading": "Teclas",
   "sonic.keysList.more": "En una lección, pulsa K para oír todas las teclas del modo."

@@ -139,7 +139,7 @@
   "sonic.say.helpFlyDown": "Shift: down. Hold it to descend and land.",
   "sonic.say.helpFlyMove": "W or the Up arrow: forward. S or the Down arrow: back.",
   "sonic.say.helpFlySide": "A and D: sideways, left and right.",
-  "sonic.say.helpFlyTurn": "Left and Right arrows, or Q and E: turn on the spot.",
+  "sonic.say.helpFlyTurn": "Move the mouse left or right, or the Left and Right arrows, or key Q and key E: turn on the spot.",
   "sonic.say.helpFlyStop": "Let go of all keys and the drone stops and hovers where it is.",
   "sonic.keysList.heading": "Keys",
   "sonic.keysList.more": "In a lesson, press K to hear all the keys of the mode."

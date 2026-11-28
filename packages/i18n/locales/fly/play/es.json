@@ -30,6 +30,7 @@
   "play.game.fullscreen": "pantalla completa",
   "play.game.pause": "pausa (libera el ratón)",
   "play.game.clickHint": "Haz clic para volar con el ratón",
+  "play.game.nothingToSteer": "Esta lección es para escuchar: el dron se queda quieto, no hay nada que dirigir.",
   "play.game.angleOnly": "Las teclas de juego vuelan en modo angle. Para horizon o acro usa las teclas de piloto (Ajustes, Controles).",
   "play.keys.toggle": "mostrar la tarjeta Cómo volar",
   "play.keys.pilotNote": "Teclas de piloto como en una emisora (Modo 2, Espacio arma): Ajustes → Controles.",

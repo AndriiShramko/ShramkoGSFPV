@@ -30,6 +30,7 @@
   "play.game.fullscreen": "pełny ekran",
   "play.game.pause": "pauza (zwalnia mysz)",
   "play.game.clickHint": "Kliknij, aby lecieć z myszą",
+  "play.game.nothingToSteer": "Ta lekcja jest do słuchania: dron stoi w miejscu, nie ma czym sterować.",
   "play.game.angleOnly": "Klawisze jak w grze latają w trybie angle. Horizon lub acro wymagają klawiszy pilota (Ustawienia, Sterowanie).",
   "play.keys.toggle": "pokaż kartę Jak latać",
   "play.keys.pilotNote": "Klawisze pilota jak w aparaturze (Mode 2, Spacja uzbraja): Ustawienia → Sterowanie.",

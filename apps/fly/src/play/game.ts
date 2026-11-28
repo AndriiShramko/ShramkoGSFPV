@@ -27,8 +27,10 @@ export const GAME_SPEED_IDS: readonly GameSpeed[] = ['slow', 'normal', 'fast'];
 
 /**
  * Numeric caps in place of a speed setting (v0.12 Fly by Sound: a lesson's LessonAssists maxSpeedMps, maxClimbMps,
- * maxYawDps; play/lesson-pilot.ts): horizontal and vertical speed targets at full input, m/s, and the turn rate,
- * degrees per second, which also bounds the yaw rate the heading loop asks for.
+ * maxYawDps; play/lesson-pilot.ts): horizontal and vertical speed targets at full input, m/s, and the rate the turn KEYS
+ * move the aim at, degrees per second. It does not bound the heading loop: the mouse moves the aim as fast as the hand,
+ * and the craft follows it as in the game scheme (lane fix-sonic-mouse, the owner's message 84). A lesson that holds the
+ * craft still takes no mouse at all (play/lesson-pilot.ts lessonHoldsStill).
  */
 export interface GameCaps { horizontal: number; vertical: number; yawDps: number }
 
@@ -427,8 +429,8 @@ export class GameAssist {
 
         // ---- heading: P on the error to the aim -> a yaw rate -> a stick through the rate curve
         const err = wrap180(this.aimYawDeg - heading);
-        // a lesson's cap bounds the turn the loop asks for too (the aim never moves faster than it)
-        const rate = caps ? Math.max(-caps.yawDps, Math.min(caps.yawDps, this.yawGain * err)) : this.yawGain * err;
+        // never bounded by a lesson's cap (GameCaps): it bounds the turn keys' aim; the mouse's aim is followed as it moves
+        const rate = this.yawGain * err;
         const yaw = Math.sign(rate) * curves.yaw.stickFor(Math.abs(rate));
 
         // ---- height: Space / Shift ramp to a vertical speed; none holds the height
