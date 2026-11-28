@@ -11,7 +11,7 @@
 //   npx tsx src/gen-quality.ts --note "<scan> <text>"          (appends a finding to the ledger)
 //   (internal) --child <jobs file>
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { deflateSync, gunzipSync } from 'node:zlib';
@@ -78,7 +78,8 @@ async function openWalls(id: string): Promise<Walls> {
 interface Version { name: string; file: string; src: string | null; flow: 'plan' | 'old' }
 
 /** packages/tracks of a commit as a scratch copy under the temp folder (git show per file: the repository is only read);
- *  its node_modules is a junction to the work tree's, so it runs on today's collision */
+ *  its node_modules holds one junction a dependency, to the work tree's package (Node's ESM resolver does not follow a
+ *  junction of the whole node_modules folder across drives), so it runs on today's collision and sound package */
 function extractTracks(sha: string, cache: string): string {
     const short = execFileSync('git', ['rev-parse', '--short=8', `${sha}^{commit}`], { cwd: REPO }).toString().trim();
     const root = join(cache, `ref-${short}`);
@@ -89,7 +90,14 @@ function extractTracks(sha: string, cache: string): string {
             mkdirSync(dirname(join(root, f)), { recursive: true });
             writeFileSync(join(root, f), execFileSync('git', ['show', `${short}:${f}`], { cwd: REPO, maxBuffer: 64 << 20 }));
         }
-        if (!existsSync(join(tracks, 'node_modules'))) symlinkSync(join(REPO, 'packages/tracks/node_modules'), join(tracks, 'node_modules'), 'junction');
+    }
+    const pkg = JSON.parse(readFileSync(join(tracks, 'package.json'), 'utf8')) as { dependencies?: Record<string, string> };
+    for (const dep of Object.keys(pkg.dependencies ?? {})) {
+        const link = join(tracks, 'node_modules', dep);
+        const target = [join(REPO, 'packages/tracks/node_modules', dep), join(REPO, 'node_modules', dep)].find((p) => existsSync(p));
+        if (existsSync(link) || !target) continue;
+        mkdirSync(dirname(link), { recursive: true });
+        symlinkSync(realpathSync(target), link, 'junction');
     }
     return root;
 }
@@ -314,7 +322,7 @@ async function parent(): Promise<void> {
     const t0 = performance.now();
     // a hang (killed at the deadline) or a crash inside a job: its row says so and the child goes on after it
     const lostRow = (rows: string) => (key: string, hang: boolean, code: number | null): void => {
-        appendFileSync(rows, JSON.stringify({ key, ok: false, hang, note: hang ? 'hang' : `crash ${code}`, seconds: hang ? hangMs / 1000 : 0, gates: [] }) + '\n');
+        appendFileSync(rows, JSON.stringify({ key, ok: false, hang, crash: !hang, note: hang ? 'hang' : `crash ${code}`, seconds: hang ? hangMs / 1000 : 0, gates: [] }) + '\n');
     };
     if (!process.argv.includes('--report-only')) await pool(work, 6, async (x) => { await runChild({ label: x.label, args: [x.jobs], hangMs, lost: lostRow(x.rows), nodeArgs: ['--max-old-space-size=8192'] }); });
     const wallMin = r2((performance.now() - t0) / 60_000);
@@ -337,14 +345,14 @@ async function parent(): Promise<void> {
             const cs: CourseNumbers[] = [];
             const vBreaks: Break[] = [];
             for (const j of J.jobs) {
-                const r = got.get(j.key) ?? { ok: false, note: 'missing (the child ended before it)', seconds: 0, gates: [] };
+                const r = got.get(j.key) ?? { ok: false, crash: true, note: 'missing (the child ended before it: see the ERR lines of the log)', seconds: 0, gates: [] };
                 const gs = (r.gates as V3[]) ?? [];
                 const ranks = gs.map((g) => rankAt(s.d, s.sorted, g));
                 const n = gs.length;
                 const anchorRank = r2(rankAt(s.d, s.sorted, j.at));
                 const c: CourseNumbers = {
                     scan: s.id, version: v.name, anchor: j.anchor, level: j.level, spread: j.spread, seed: j.seed,
-                    status: r.hang ? 'hang' : r.ok ? 'ok' : 'refused', gates: n,
+                    status: r.hang ? 'hang' : r.ok ? 'ok' : r.crash ? 'crash' : 'refused', gates: n,
                     meanRank: n ? r2(ranks.reduce((p, q) => p + q, 0) / n) : null,
                     goodShare: n ? r2(gs.filter((g) => massAt(s.d, g) >= s.d.median).length / n) : null,
                     poorShare: n ? r2(ranks.filter((k) => k < th.poorRank.value).length / n) : null,

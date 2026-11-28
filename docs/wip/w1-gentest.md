@@ -12,12 +12,20 @@ Branch w1-gentest from origin/main ddc1a19e (the work copy's old branch n-route 
       (14 pass, NEG OK). `--set quick` runs in 1.4 min, exit 1 (see Claims 2); ledger 4 run lines + 1 finding.
       Anchor placement: the first try used placeStart, which slid the poor anchors onto rank 0.88-0.99 tiles; the
       anchor now climbs over its own tile and never slides (quick2 is the run that counts)
-- [ ] S2 negative controls of the system (ref:078805f0 on eb5f51dc; a scratch generator on poor tiles, as
-      `--versions dir:<temp copy>`), `--eye`, the gen4-place-audit hang (point 7), `--set full` once.
-      Notes for S2: legsInWallsPath (coursePath) was 0 on every quick course while straight legs counted 1-2: prove
-      it can fire (a scratch track whose leg crosses a wall) before trusting the 0. `packages/sonic-fpv` shows as
-      modified (the copy's old submodule checkout, not this lane's change): never stage it; S3 gates may need
-      `git submodule update --init`.
+- [ ] S2 negative controls of the system, `--eye`, the gen4-place-audit hang (point 7), `--set full` once.
+  - [x] eb864541 + next commit: one hang-safe runner `tools/bench/src/job-runner.ts` (gen-quality and
+        gen4-place-audit both use it); control generators `tools/bench/src/gen-quality-controls/{poor-tiles,wall-leg}.ts`
+        run as `--versions control:<name>`; a run without `head` lets its own versions decide the exit code
+        (`decidingVersions`); a child that dies before or inside a job is a `crash` (threshold crashesMax), never a
+        refusal; the ref copy links each dependency by its own junction (a whole-folder junction across drives did
+        not resolve: the first ref run lost every job).
+  - [x] ref:078805f0 (no `anchorOf` yet; it has planCourse, so no older commit was needed): alone exit 1,
+        `eb5f51dc gate1ToAnchorM` 12 of 12 (488.8-491.5 m), poorShare 8, Tunis gate1 12; head 2 / 4 in the same run.
+  - [x] controls: `--versions control:poor-tiles,control:wall-leg` exit 1: poorShare 12 + 12, legsInWallsPath
+        18 + 15 (so the path-leg count does fire: its 0 on head is a real 0).
+  - [ ] point 7 proof, `--eye`, `--set full`.
+      `packages/sonic-fpv` shows as modified (the copy's old submodule checkout, not this lane's change): never
+      stage it; S3 gates may need `git submodule update --init`.
 - [ ] S3 docs/gen-quality.md + agent-map line, gates, dist removed, clean tree
 
 ## What the owner does

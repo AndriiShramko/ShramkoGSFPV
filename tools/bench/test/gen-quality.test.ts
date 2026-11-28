@@ -49,6 +49,8 @@ describe('judgeCourse', () => {
         expect(judgeCourse(course({ gatesInWalls: 1, legsInWallsPath: 2, seconds: 121 }), TH).map((b) => b.number).sort()).toEqual(['gatesInWalls', 'legsInWallsPath', 'seconds']);
         expect(judgeCourse(course({ status: 'refused', gates: 0, meanRank: null, gate1ToAnchorM: null }), TH).map((b) => b.number)).toEqual(['refusal']);
         expect(judgeCourse(course({ status: 'hang', gates: 0, seconds: 150 }), TH).map((b) => b.number)).toEqual(['hang', 'seconds']);
+        // a child that died (a broken import) is a crash, never a quiet refusal
+        expect(judgeCourse(course({ status: 'crash', gates: 0, seconds: 0 }), TH).map((b) => b.number)).toEqual(['crash']);
         // straight legs through walls are a second column, never a break
         expect(judgeCourse(course({ legsInWallsStraight: 5 }), TH)).toEqual([]);
     });

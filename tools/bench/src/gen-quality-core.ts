@@ -15,7 +15,8 @@ export interface CourseNumbers {
     level: string;
     spread: string;
     seed: number;
-    status: 'ok' | 'refused' | 'hang';
+    /** crash: the child died inside the job or before it (a load error, a broken import): no answer at all */
+    status: 'ok' | 'refused' | 'hang' | 'crash';
     gates: number;
     /** mean splat rank of the gates (0 the poorest scanned tile, 1 the richest) */
     meanRank: number | null;
@@ -46,6 +47,7 @@ export interface Thresholds {
     legsInWallsPathMax: Threshold;
     refusalsMax: Threshold;
     hangsMax: Threshold;
+    crashesMax: Threshold;
     secondsMax: Threshold;
     poorShareMax: Threshold;
     /** 1: at the poor anchor every gate stands on a better tile than the anchor's own */
@@ -79,6 +81,7 @@ export function judgeCourse(c: CourseNumbers, t: Thresholds): Break[] {
     };
     if (c.status === 'hang') brk('hang', 1, t.hangsMax.value);
     if (c.status === 'refused') brk('refusal', 1, t.refusalsMax.value);
+    if (c.status === 'crash') brk('crash', 1, t.crashesMax.value);
     if (c.seconds > t.secondsMax.value) brk('seconds', c.seconds, t.secondsMax.value);
     if (c.status !== 'ok') return out;
     if (c.gatesInWalls > t.gatesInWallsMax.value) brk('gatesInWalls', c.gatesInWalls, t.gatesInWallsMax.value);
@@ -107,6 +110,7 @@ export interface ScanNumbers {
     maxSeconds: number;
     refusals: number;
     hangs: number;
+    crashes: number;
     /** the widest spread of gate 1 over the spawn courses (m): small means every seed and level starts at one place */
     spawnStartSpreadM: number | null;
     breaks: number;
@@ -115,7 +119,7 @@ export interface ScanNumbers {
 /** for each ledger number: 1 higher is better, -1 lower is better, 0 informative only */
 export const NUMBER_SENSE: Record<keyof ScanNumbers, 1 | -1 | 0> = {
     courses: 0, meanRank: 1, goodShare: 1, poorShare: -1, medGate1ToSpawnM: -1, medGate1ToGoodM: -1, medGate1ToPoorM: 0,
-    gatesInWalls: -1, legsInWallsPath: -1, legsInWallsStraight: -1, maxSeconds: -1, refusals: -1, hangs: -1, spawnStartSpreadM: 0, breaks: -1
+    gatesInWalls: -1, legsInWallsPath: -1, legsInWallsStraight: -1, maxSeconds: -1, refusals: -1, hangs: -1, crashes: -1, spawnStartSpreadM: 0, breaks: -1
 };
 
 const median = (a: number[]): number | null => (a.length ? r2([...a].sort((p, q) => p - q)[Math.floor(a.length / 2)]!) : null);
@@ -145,6 +149,7 @@ export function scanNumbers(cs: readonly CourseNumbers[], breaks: number): ScanN
         maxSeconds: r2(Math.max(0, ...cs.map((c) => c.seconds))),
         refusals: cs.filter((c) => c.status === 'refused').length,
         hangs: cs.filter((c) => c.status === 'hang').length,
+        crashes: cs.filter((c) => c.status === 'crash').length,
         spawnStartSpreadM: spread === null ? null : r2(spread),
         breaks
     };
