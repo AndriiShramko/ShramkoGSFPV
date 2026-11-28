@@ -68,7 +68,7 @@ const hold = async (l, r, ms = 400, buttons) => {
         const h = window.__gsfpv, c = h.controls;
         const ch = Array.from((c.ch ?? c.view?.().ch ?? []).slice(0, 4)).map((v) => Math.round(v * 100) / 100);
         const kn = [...document.querySelectorAll('.rb-mini .rb-kg')].map((k) => { const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(k.getAttribute('transform') ?? ''); return m ? [Number(m[1]), Number(m[2])] : null; });
-        return { ch: { roll: ch[0], pitch: ch[1], throttle: ch[2], yaw: ch[3] }, knobs: kn, mode: h.prefs?.get?.('input.stickMode') ?? null, source: c.source };
+        return { ch: { roll: ch[0], pitch: ch[1], throttle: ch[2], yaw: ch[3] }, knobs: kn, mode: h.prefs?.get?.('input.stickMode') ?? null, source: c.source, arm: c.ch?.[4] ?? null, block: c.block ?? null, paused: h.session?.paused ?? null, dialog: !!document.querySelector('.screen, .pause-menu:not(.hidden)') };
     });
 };
 const simState = () => page.evaluate(() => { const s = window.__gsfpv?.session?.runner?.sim?.s; return s ? { p: [s[0], s[1], s[2]], q: [s[6], s[7], s[8], s[9]] } : null; });
@@ -81,11 +81,32 @@ const pickMode = async (m) => {
     await row.scrollIntoViewIfNeeded({ timeout: 5000 });
     await row.locator('label', { hasText: `Mode ${m}` }).click({ timeout: 5000 });
     const shown = await row.isVisible();
-    await page.keyboard.press('Escape');
+    // the panel's own cross, by mouse
+    await page.locator('[data-action="settings-close"]').click({ timeout: 5000 });
     await wait(300);
-    if (await page.locator('[data-action="pause.settings"]').isVisible().catch(() => false)) await page.keyboard.press('Escape');
+    // back to the flight by mouse: the pause menu's Continue, when the menu is up
+    const cont = page.locator('[data-action="pause.continue"]');
+    if (await cont.isVisible().catch(() => false)) await cont.click();
     await wait(500);
     return shown;
+};
+
+/**
+ * A short flight: throttle down, arm (button 0), lift off, then the pitch stick up for 400 ms. `thr` / `pit`: the stick
+ * that carries each ('L' / 'R'). Returns the tilt of the craft's up axis over the pitch push (its horizontal change, world).
+ */
+const flyPitch = async (thr, pit) => {
+    const st = (t, p) => { const l = [0, 0], r = [0, 0]; (thr === 'L' ? l : r)[1] = t; (pit === 'L' ? l : r)[1] = p; return [l, r]; };
+    await hold(...st(-1, 0), 400, 0); await hold(...st(-1, 0), 400, 1); await hold(...st(-1, 0), 400, 0);
+    await hold(...st(0.3, 0), 500); await hold(...st(0.1, 0), 300);
+    const s0 = await simState();
+    const fl = await hold(...st(0.1, 1), 400);
+    const s1 = await simState();
+    await hold(...st(-1, 0), 300, 1); await hold(...st(-1, 0), 300, 0);
+    // the up axis (0, 1, 0) of a craft at q = (w, x, y, z), in the world
+    const up = (q) => { const [w, x, y, z] = q; return [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)]; };
+    const tilt = s0 && s1 ? [up(s1.q)[0] - up(s0.q)[0], up(s1.q)[2] - up(s0.q)[2]].map((v) => Math.round(v * 100) / 100) : null;
+    return { ch: fl.ch, block: fl.block, tilt, size: tilt ? Math.round(Math.hypot(...tilt) * 100) / 100 : 0 };
 };
 
 try {
@@ -118,23 +139,8 @@ try {
     const r1 = await hold([0, 0], [0, 1]);
     ok('right3', r1.ch.throttle > 0.9 && Math.abs(r1.ch.pitch) < 0.05, { up: r1 });
 
-    // fly: throttle down, arm (button 0), lift off on the right stick, then the left stick up
-    await hold([0, 0], [0, -1], 300, 0);
-    await hold([0, 0], [0, -1], 300, 1);
-    await hold([0, 0], [0, -1], 300, 0);
-    await hold([0, 0], [0, 0.4], 1500);
-    const s0 = await simState();
-    const fl = await hold([0, 1], [0, 0.4], 700);
-    const s1 = await simState();
-    let turned = null, moved = null;
-    if (s0 && s1) {
-        const d = Math.abs(s0.q.reduce((n, v, i) => n + v * s1.q[i], 0));
-        turned = Math.round((2 * Math.acos(Math.min(1, d)) * 180) / Math.PI);
-        moved = Math.round(Math.hypot(s1.p[0] - s0.p[0], s1.p[2] - s0.p[2]) * 100) / 100;
-    }
-    ok('fly3', fl.ch.pitch > 0.9 && turned !== null && turned >= 10, { ch: fl.ch, attitudeChangeDeg: turned, horizontalMoveM: moved, s0, s1 });
-    await hold([0, 0], [0, -1], 300, 1);
-    await hold([0, 0], [0, -1], 300, 0);
+    const f3 = await flyPitch('R', 'L');
+    ok('fly3', f3.ch.pitch > 0.9 && f3.block !== 'crashed' && f3.size >= 0.1, f3);
 
     await page.reload({ waitUntil: 'load' });
     await ready();
@@ -146,6 +152,9 @@ try {
     try { await pickMode(2); } catch (e) { err2 = String(e.message).slice(0, 200); }
     await hold([0, -1], [0, 0]);
     const a = await hold([0, 1], [0, 0]);
+    const f2 = await flyPitch('L', 'R');
+    const same = f3.tilt && f2.tilt ? (f3.tilt[0] * f2.tilt[0] + f3.tilt[1] * f2.tilt[1]) / ((f3.size * f2.size) || 1) : -1;
+    ok('fly2same', f2.ch.pitch > 0.9 && f2.block !== 'crashed' && f2.size >= 0.1 && same > 0.7, { mode2RightStickUp: f2, mode3LeftStickUp: f3.tilt, cosine: Math.round(same * 100) / 100 });
     ok('back2', a.mode === '2' && a.ch.throttle > 0.9 && Math.abs(a.ch.pitch) < 0.05 && JSON.stringify(a.ch) === JSON.stringify(b.ch), { up: a, base: b.ch, err: err2 });
 } catch (e) {
     ok('run', false, { error: String(e.message).slice(0, 300) });
