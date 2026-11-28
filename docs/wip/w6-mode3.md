@@ -77,3 +77,14 @@ Screenshot looked at once (U:/Temp/gsfpv-train4/shots/w6-mode3-after-set.png): t
 
 - S1: the most replies went to finding that a gamepad has no built-in layout (the wizard maps it), which decided the remap design; a line in docs/agent-map.md on "stick mode" would have saved four greps.
 - S2: the most replies went to the acceptance probe (the settings panel stays open on key Esc while an option has the focus, which kept the flight paused; and a clean measure of "pitches forward"); a shared probe helper that opens and closes Settings by mouse would make the next lane cheaper.
+- Review (r-w6-mode3): the most turns went to the wizard's save path (where Profile.mode is written and what the check screen's state holds) and the two release builds; a note in the lane's status on every place that writes Profile.mode would have saved four reads.
+
+## Review
+
+Verdict: SHIP (independent check r-w6-mode3, 2026-11-28; full text in the reviewer's file reviews/w6-mode3.md).
+
+- PROVEN, repaired (ed7a7f3a): a mode picked with the wizard's header button on its check screen saved the Mode 2 axes labelled with the new mode, so a game controller kept flying Mode 2 while the setting and every drawing said Mode 3. Now `profileToSave` (packages/input stick-mode.ts) moves the sticks from the mode they were found in (`axesMode` in ui/radio.ts mount) on Fly and Export. Unit test in packages/input/test/stick-mode.test.ts, NEG OK; page probe tools/bench/scripts/w6-mode3-review-probe.mjs (Modes 1, 4, reload, Mode 2 again, the wizard header): before 5/6 (wizardHeader3 FAIL), after 6/6 PASS, evidence/2026-11-19/w6-mode3/review-*.json.
+- PROVEN, not repaired, not worse than live: right after a mode change on the check screen, that screen draws the old axes under the new labels until Fly (the live site does the same for Modes 1/2).
+- DOUBT: a radio exposed by a browser as a standard-mapping gamepad would be remapped; a pre-mode-field profile drawn in Mode 1 would read as Mode 2.
+- Gates on the review tree: typecheck, architecture, i18n, b18, leaks PASS; vitest exit 1 from worker timeouts on the loaded machine (9 files, 10 tests, "Test timed out in 120000ms" / "Timeout waiting for worker"); the same 9 files run alone: 182 passed.
+- For the lead: the review adds ui/radio.ts and packages/input stick-mode.ts changes; still page only.
