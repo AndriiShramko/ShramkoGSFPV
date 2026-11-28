@@ -7,7 +7,7 @@ Branch w6-latency, made from w6-mode3 (stick modes; both touch the input path).
 
 - [x] S1 Design, the two delays, unit tests, negative control (commit 64c79eaa)
 - [x] S2 presets (Off, Analog, HDZero, Walksnail, DJI O3, DJI O4, Custom), the setting, locale texts, recordings note, gates (commit 7722d79e)
-- [x] S3 acceptance at 1536x730 scale 1.25 on a local release build (DJI O3 by mouse, yaw step timing by page hooks, Off, reload), live-check probe, For the lead (commits 044c58b3, and the S3 done commit)
+- [x] S3 acceptance at 1536x730 scale 1.25 on a local release build (DJI O3 by mouse, yaw step timing by page hooks, Off, reload), live-check probe, For the lead (commits 044c58b3, fb0100c8)
 
 ## Design
 
