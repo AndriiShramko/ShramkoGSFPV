@@ -226,6 +226,7 @@
   "course.gen.cancel": "Anuluj",
   "course.gen.enter": "klawisz Enter",
   "progress.step.analyse": "szukanie najlepiej zeskanowanej części",
+  "progress.step.density": "odczyt, gdzie skan ma najwięcej szczegółów",
   "course.gen.progressTitle": "Budowanie toru",
   "course.gen.stepOf": "Krok {n} z {m}",
   "course.gen.left": "Zostało około {left}",

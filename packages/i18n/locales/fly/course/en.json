@@ -226,6 +226,7 @@
   "course.gen.cancel": "Cancel",
   "course.gen.enter": "key Enter",
   "progress.step.analyse": "finding the best scanned part",
+  "progress.step.density": "reading where the scan holds the most detail",
   "course.gen.progressTitle": "Building the course",
   "course.gen.stepOf": "Step {n} of {m}",
   "course.gen.left": "About {left} left",

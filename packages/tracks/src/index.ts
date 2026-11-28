@@ -18,5 +18,6 @@ export * from './autofix';
 export * from './pieces';
 export * from './request';
 export * from './scan';
+export * from './splat-density';
 export * from './plan';
 export * from './extend';

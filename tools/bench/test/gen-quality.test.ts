@@ -1,10 +1,12 @@
 // Lane w1-gentest (train 5): the pure parts of gen-quality (tools/bench/src/gen-quality-core.ts). Each part has a case
 // that must fire (the negative control inside the test) beside the case that must pass. Negative control of the file:
 // origin/main has no gen-quality-core.ts.
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FIT_BUDGET_MS } from '@gsfpv/tracks';
+import { runChild } from '../src/job-runner';
 import { compareRun, decidingVersions, DEFAULT_TEMP, tempDirOf, findingOf, isoWeek, judgeCourse, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from '../src/gen-quality-core';
 import type { CourseNumbers, RankedTile, RunLine, Thresholds } from '../src/gen-quality-core';
 
@@ -39,11 +41,19 @@ describe('judgeCourse', () => {
     it('gate 1 far from an unusable (poor) anchor is not a gate1 break', () => {
         expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.05, gate1ToAnchorM: 80, minRank: 0.3 }), TH)).toEqual([]);
     });
-    it('poor tiles: spawn and good anchors allow none; the poor anchor needs every gate better than its own tile', () => {
+    it('poor tiles: no anchor allows any (lane w1-forbid: the poor anchor and Add here too); the poor anchor needs every gate better than its own tile', () => {
         expect(judgeCourse(course({ poorShare: 0.1 }), TH).map((b) => b.number)).toEqual(['poorShare']);
         expect(judgeCourse(course({ anchor: 'good', poorShare: 0.1 }), TH).map((b) => b.number)).toEqual(['poorShare']);
-        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, poorShare: 0.5, minRank: 0.12, gate1ToAnchorM: 50 }), TH)).toEqual([]);
-        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, poorShare: 0.5, minRank: 0.05, gate1ToAnchorM: 50 }), TH).map((b) => b.number)).toEqual(['minRankAtPoorAnchor']);
+        expect(judgeCourse(course({ anchor: 'add', poorShare: 0.1 }), TH).map((b) => b.number)).toEqual(['poorShare']);
+        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, poorShare: 0, minRank: 0.3, gate1ToAnchorM: 50 }), TH)).toEqual([]);
+        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, poorShare: 0.5, minRank: 0.12, gate1ToAnchorM: 50 }), TH).map((b) => b.number)).toEqual(['poorShare']);
+        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, poorShare: 0.5, minRank: 0.05, gate1ToAnchorM: 50 }), TH).map((b) => b.number)).toEqual(['poorShare', 'minRankAtPoorAnchor']);
+    });
+    it('lane w1-forbid: asked on a poor tile, gate 1 within 10 m of the nearest usable tile, else gate1ToUsableM breaks', () => {
+        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, minRank: 0.3, gate1ToAnchorM: 14, gate1ToUsableM: 4 }), TH)).toEqual([]);
+        expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, minRank: 0.3, gate1ToAnchorM: 40, gate1ToUsableM: 31 }), TH).map((b) => b.number)).toEqual(['gate1ToUsableM']);
+        // a usable anchor is judged by gate1ToAnchorM alone
+        expect(judgeCourse(course({ gate1ToAnchorM: 3, gate1ToUsableM: 31 }), TH)).toEqual([]);
     });
     it('walls, path legs, seconds, refusal and hang each break', () => {
         expect(judgeCourse(course({ gatesInWalls: 1, legsInWallsPath: 2, seconds: 121 }), TH).map((b) => b.number).sort()).toEqual(['gatesInWalls', 'legsInWallsPath', 'seconds']);
@@ -66,6 +76,12 @@ describe('scan numbers and the ledger', () => {
         expect(n.spawnStartSpreadM).toBe(5);
         expect(n.refusals).toBe(1);
         expect(n.breaks).toBe(2);
+    });
+    it('lane w1-forbid: the Add here case and the poor anchor\'s distance to the nearest usable tile have their medians', () => {
+        const m = scanNumbers([...cs, course({ anchor: 'add', gate1ToAnchorM: 6 }), course({ anchor: 'poor', anchorRank: 0.1, gate1ToAnchorM: 20, gate1ToUsableM: 4 })], 0);
+        expect(m.medGate1ToAddM).toBe(6);
+        expect(m.medGate1ToUsableAtPoorM).toBe(4);
+        expect(n.medGate1ToAddM).toBeNull();
     });
     const last: RunLine = { kind: 'run', date: '2026-11-27', commit: 'aaaa', set: 'quick', scan: 'eb5f51dc', version: 'head', numbers: { ...n, meanRank: 0.5, refusals: 0, hangs: 0 }, verdict: 'fail' };
     it('compares number by number with the last line of the same scan, set and version', () => {
@@ -162,6 +178,26 @@ describe('the one hang-safe runner', () => {
             expect(src, f).not.toMatch(/\/\^BEGIN|killed = true/);
         }
     });
+
+    it('a PREP set-up has a clock of its own: Add here\'s base course does not eat the job\'s deadline (7a475d38: 45 s + 120 s > 150 s)', async () => {
+        // job a, then job b's set-up (PREP), then job b (BEGIN), each 0.6 of the deadline: a's clock running on over b's set-up kills it
+        const dir = mkdtempSync(join(tmpdir(), 'w1-forbid-runner-'));
+        const child = join(dir, 'child.mjs');
+        const doneB = join(dir, 'done-b');
+        writeFileSync(child, [
+            "import { writeFileSync } from 'node:fs';",
+            'const wait = (ms) => new Promise((r) => setTimeout(r, ms));',
+            "console.log('BEGIN a'); await wait(900); console.log('DONE a');",
+            `console.log('PREP b'); await wait(900); console.log('BEGIN b'); await wait(900); writeFileSync(${JSON.stringify(doneB)}, 'b'); console.log('DONE b');`
+        ].join('\n'));
+        const lost: (string | null)[] = [];
+        const n = await runChild({ label: 'test', args: [], hangMs: 1500, script: child, maxLost: 1, lost: (k) => lost.push(k) });
+        const finished = existsSync(doneB);
+        rmSync(dir, { recursive: true, force: true });
+        expect(finished).toBe(true);
+        expect(lost).toEqual([]);
+        expect(n).toBe(0);
+    }, 20_000);
 });
 
 describe('the judge stays independent of the generator', () => {

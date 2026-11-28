@@ -3,9 +3,11 @@
 // full set, and the rule that picks the two flown anchors from the splat ranks. tools/bench/src/gen-quality.ts runs them.
 
 /** where a course was asked to grow from: the author's camera (parked drone), a well scanned place 30-60 m out, a poor
- *  fringe tile (rank under the poor line) */
-export type AnchorKind = 'spawn' | 'good' | 'poor';
-export const ANCHOR_KINDS: readonly AnchorKind[] = ['spawn', 'good', 'poor'];
+ *  fringe tile (rank under the poor line); 'add' (lane w1-forbid): the dialog's Add here at the good anchor over the course
+ *  laid Here at the spawn (same seed, level and spread), judged on the whole joined course, its gate 1 the new gate nearest
+ *  the anchor */
+export type AnchorKind = 'spawn' | 'good' | 'poor' | 'add';
+export const ANCHOR_KINDS: readonly AnchorKind[] = ['spawn', 'good', 'poor', 'add'];
 
 /** one course's numbers (a refused or hung plan has no gates: its gate numbers are null) */
 export interface CourseNumbers {
@@ -28,6 +30,9 @@ export interface CourseNumbers {
     minRank: number | null;
     /** horizontal metres from gate 1 to the anchor the course was asked for */
     gate1ToAnchorM: number | null;
+    /** lane w1-forbid: horizontal metres from gate 1 to the nearest usable tile (judge's rank at least the poor line) to the
+     *  anchor: the anchor itself when its tile is usable */
+    gate1ToUsableM?: number | null;
     gatesInWalls: number;
     /** legs (gate to gate, along coursePath: the beacon and chevrons the page shows) that touch a wall */
     legsInWallsPath: number;
@@ -43,6 +48,7 @@ export interface Threshold { value: number; why: string }
 export interface Thresholds {
     poorRank: Threshold;
     gate1ToAnchorMaxM: Threshold;
+    gate1ToUsableMaxM: Threshold;
     gatesInWallsMax: Threshold;
     legsInWallsPathMax: Threshold;
     refusalsMax: Threshold;
@@ -88,7 +94,10 @@ export function judgeCourse(c: CourseNumbers, t: Thresholds): Break[] {
     if (c.legsInWallsPath > t.legsInWallsPathMax.value) brk('legsInWallsPath', c.legsInWallsPath, t.legsInWallsPathMax.value);
     if (anchorUsable(c.anchorRank, t) && c.gate1ToAnchorM !== null && c.gate1ToAnchorM > t.gate1ToAnchorMaxM.value)
         brk('gate1ToAnchorM', c.gate1ToAnchorM, t.gate1ToAnchorMaxM.value);
-    if (c.anchor !== 'poor' && c.poorShare !== null && c.poorShare > t.poorShareMax.value) brk('poorShare', c.poorShare, t.poorShareMax.value);
+    if (!anchorUsable(c.anchorRank, t) && c.gate1ToUsableM != null && c.gate1ToUsableM > t.gate1ToUsableMaxM.value)
+        brk('gate1ToUsableM', c.gate1ToUsableM, t.gate1ToUsableMaxM.value);
+    // lane w1-forbid: no gate on a poor tile from ANY anchor (the poor anchor too: the map forbids, the course leaves the fringe)
+    if (c.poorShare !== null && c.poorShare > t.poorShareMax.value) brk('poorShare', c.poorShare, t.poorShareMax.value);
     if (c.anchor === 'poor' && t.poorAnchorGatesBetter.value && c.minRank !== null && c.minRank <= c.anchorRank)
         brk('minRankAtPoorAnchor', c.minRank, `> ${c.anchorRank}`);
     return out;
@@ -104,6 +113,9 @@ export interface ScanNumbers {
     medGate1ToSpawnM: number | null;
     medGate1ToGoodM: number | null;
     medGate1ToPoorM: number | null;
+    /** lane w1-forbid: median gate 1 to the nearest usable tile at the poor anchor; the add case's new gate 1 to its anchor */
+    medGate1ToUsableAtPoorM?: number | null;
+    medGate1ToAddM?: number | null;
     gatesInWalls: number;
     legsInWallsPath: number;
     legsInWallsStraight: number;
@@ -119,6 +131,7 @@ export interface ScanNumbers {
 /** for each ledger number: 1 higher is better, -1 lower is better, 0 informative only */
 export const NUMBER_SENSE: Record<keyof ScanNumbers, 1 | -1 | 0> = {
     courses: 0, meanRank: 1, goodShare: 1, poorShare: -1, medGate1ToSpawnM: -1, medGate1ToGoodM: -1, medGate1ToPoorM: 0,
+    medGate1ToUsableAtPoorM: -1, medGate1ToAddM: -1,
     gatesInWalls: -1, legsInWallsPath: -1, legsInWallsStraight: -1, maxSeconds: -1, refusals: -1, hangs: -1, crashes: -1, spawnStartSpreadM: 0, breaks: -1
 };
 
@@ -143,6 +156,8 @@ export function scanNumbers(cs: readonly CourseNumbers[], breaks: number): ScanN
         goodShare: gates ? r2(good / gates) : null,
         poorShare: gates ? r2(poor / gates) : null,
         medGate1ToSpawnM: g1('spawn'), medGate1ToGoodM: g1('good'), medGate1ToPoorM: g1('poor'),
+        medGate1ToUsableAtPoorM: median(cs.filter((c) => c.anchor === 'poor' && c.gate1ToUsableM != null).map((c) => c.gate1ToUsableM!)),
+        medGate1ToAddM: g1('add'),
         gatesInWalls: cs.reduce((s, c) => s + c.gatesInWalls, 0),
         legsInWallsPath: cs.reduce((s, c) => s + c.legsInWallsPath, 0),
         legsInWallsStraight: cs.reduce((s, c) => s + c.legsInWallsStraight, 0),

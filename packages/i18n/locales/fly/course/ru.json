@@ -226,6 +226,7 @@
   "course.gen.cancel": "Отмена",
   "course.gen.enter": "клавиша Enter",
   "progress.step.analyse": "поиск лучше всего отсканированной части",
+  "progress.step.density": "чтение, где в скане больше всего деталей",
   "course.gen.progressTitle": "Строится трасса",
   "course.gen.stepOf": "Шаг {n} из {m}",
   "course.gen.left": "Осталось около {left}",

@@ -1,6 +1,6 @@
 // The one hang-safe job runner of tools/bench (lane w1-gentest, point 7): a plan is synchronous JavaScript, so a plan that
 // never ends can only be cut from outside. The parent starts the script again as a child (`<script> --child <args>`); the
-// child prints `BEGIN <key>` before a job and `DONE <key>` after it and writes its own rows (resuming by key). A job that
+// child prints `BEGIN <key>` before a job (`PREP <key>` before its untimed set-up, with a clock of its own) and `DONE <key>` after it and writes its own rows (resuming by key). A job that
 // runs past `hangMs`, or a child that dies inside a job, is killed, handed to `lost` (the caller writes its row: a hang or
 // a crash) and the child starts again after it. Used by gen-quality.ts and gen4-place-audit.ts; never copy it.
 import { spawn } from 'node:child_process';
@@ -22,6 +22,8 @@ export interface ChildRun {
     lost: (key: string | null, hang: boolean, code: number | null) => void;
     /** at most this many lost jobs before the runner gives up on the child (default 50) */
     maxLost?: number;
+    /** the child script (default: the calling script, process.argv[1]) */
+    script?: string;
     /** extra node flags for the child */
     nodeArgs?: string[];
 }
@@ -31,13 +33,14 @@ export function runChild(o: ChildRun): Promise<number> {
     return new Promise((resolve) => {
         let lostN = 0;
         const start = (): void => {
-            const p = spawn(process.execPath, [...process.execArgv, ...(o.nodeArgs ?? []), process.argv[1]!, '--child', ...o.args], { stdio: ['ignore', 'pipe', 'pipe'] });
+            const p = spawn(process.execPath, [...process.execArgv, ...(o.nodeArgs ?? []), o.script ?? process.argv[1]!, '--child', ...o.args], { stdio: ['ignore', 'pipe', 'pipe'] });
             let current = '', timer: NodeJS.Timeout | null = null, killed = false, began = false;
             const arm = (ms: number): void => { if (timer) clearTimeout(timer); timer = setTimeout(() => { killed = true; p.kill(); }, ms); };
             arm(o.loadMs ?? Math.max(o.hangMs, 300_000));
             p.stdout.on('data', (b: Buffer) => {
                 for (const l of b.toString().split('\n')) {
-                    const m = /^BEGIN (\S+)/.exec(l);
+                    // PREP: a job's untimed set-up (gen-quality's Add here first lays the course it adds to): its own clock
+                    const m = /^(?:BEGIN|PREP) (\S+)/.exec(l);
                     if (m) { current = m[1]!; began = true; arm(o.hangMs); } else if (/^DONE /.test(l)) current = '';
                     if (l.trim()) console.log(`[${o.label}] ${l.trim()}`);
                 }
