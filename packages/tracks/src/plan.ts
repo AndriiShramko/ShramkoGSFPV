@@ -41,7 +41,18 @@ export const GOOD_Q = 0.5;
  */
 export const FORBID_SHARE = 1;
 /** the shares tried in turn while no course at all is laid (never a refusal): FORBID_SHARE x each; the last, 0, is 'no map' */
-export const FORBID_LADDER: readonly number[] = Object.freeze([1, 0.5, 0.25, 0]);/** cityAbove: a gate's centre stands at least this many m x unit over the ground (ESTIMATE, design: 4 m) */
+export const FORBID_LADDER: readonly number[] = Object.freeze([1, 0.5, 0.25, 0]);
+/** the share of a plan's deadline kept for the ladder's last step, 'no map' (never a refusal). MEASURED (gen-quality
+ *  --set full, 2026-11-28): a course with no map took at most 17 s on the set but 7a475d38 (60 s); even slices of the
+ *  deadline (30 s a step) cut 7a475d38's first share short and laid its good anchor at share 0.25 (a gate at judge rank
+ *  0.19); a quarter (30 s of 120) leaves the first share 90 s */
+export const FORBID_RESERVE = 0.25;
+
+/** the deadline of step `si` of `n` of the share ladder, for a plan begun at `begun` with deadline `at`: every step but the
+ *  last stops FORBID_RESERVE of the plan's time before the deadline; the last step has the deadline itself */
+export function shareStepAt(si: number, n: number, begun: number, at: number): number {
+    return si < n - 1 ? at - (at - begun) * FORBID_RESERVE : at;
+}/** cityAbove: a gate's centre stands at least this many m x unit over the ground (ESTIMATE, design: 4 m) */
 export const CITY_LOW_M = 4;
 /** candidates per wanted gate below which a zone rule is dropped (ESTIMATE: generate.ts BAND_CANDS_PER_GATE) */
 export const ZONE_CANDS_PER_GATE = 8;
@@ -437,10 +448,11 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     /** the longest lay so far, ms: a lay that would end past the deadline is not started (fit.ts fitCourse's rule, review
      *  T2-6 / CV-5: the page's watchdog ends a worker that runs on past FIT_BUDGET_MS and the pilot gets only a failure) */
     let longest = 0;
-    /** the deadline of the present share step (lane w1-forbid: each step of the share ladder gets its slice of what is left,
-     *  so the last step, 'no map', always runs: on 70b50d42's poor anchor the first share walked the whole opening ladder
-     *  to the 120 s deadline and the pilot got a refusal); after the ladder, the request's own deadline */
+    /** the deadline of the present share step (lane w1-forbid: the steps of the share ladder stop FORBID_RESERVE of the
+     *  time before the deadline, so the last step, 'no map', always runs: on 70b50d42's poor anchor the first share walked
+     *  the whole opening ladder to the 120 s deadline and the pilot got a refusal); after the ladder, the request's own */
     let stepAt = hooks.deadline?.at ?? Infinity;
+    const begun = hooks.deadline ? hooks.deadline.now() : 0;
     const late = (): boolean => !!hooks.deadline && hooks.deadline.now() + longest >= stepAt;
     hooks.onStep?.('analyse', 0);
     const a = analyzeScan(walls, transform);
@@ -583,8 +595,8 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
             anchor = anchorOf(input, a, allowedOf(filter));
             walked.clear();
         }
-        // this step's slice: what is left, shared evenly by the steps left (a step that ends early leaves its time to the next)
-        stepAt = hooks.deadline ? hooks.deadline.now() + (deadlineAt - hooks.deadline.now()) / (shares.length - si) : Infinity;
+        // this step's slice: what is left but the reserve of the last step ('no map' alone may use it)
+        stepAt = shareStepAt(si, shares.length, begun, deadlineAt);
         if (late()) {
             if (hooks.deadline!.now() >= deadlineAt) break;
             continue;

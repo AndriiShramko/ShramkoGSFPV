@@ -105,7 +105,14 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
        seconds 5, hangs 2 (7a475d38 add beginner/medium compact ran to the runner's 150 s: planCourse overran its own
        120 s deadline). Attribute with diag-join.ts `nomap` at each scan's good anchor (jobs-*.json); a hang is a page
        risk (the worker's watchdog) for 'For the lead'.
-    i. `--set full` once more; numbers into the table; then S4.
+    i. (run on 7a691131, ledger +6 committed here) `--set full`: 24.06 min, exit 1, 72 breaks (80 before): refusals
+       outside Add here 0 (2), hangs 0 (2), max seconds outside Add here 68.94 (39e63ce9), mean ranks 0.94 / 0.70 / 0.99 /
+       0.93 / 0.92 / 0.83 (none under the ledger's last line); breaks: gate1ToAnchorM 42 (spawn 19, good 15, add 8),
+       Add here refusals 19 + seconds 1, gate1ToUsableM 8, poorShare 2 (7a475d38 good medium wide 0.13, add medium wide
+       0.09). Cause of the good one: the even slices of d cut 7a475d38's first share (courses 40-60 s) to 30 s and the
+       course was laid at share 0.25 (gate mass 0.26 x median, judge rank 0.19). Fixed (this commit): shareStepAt, every
+       step but 'no map' may use the deadline minus FORBID_RESERVE (a quarter): the first share gets 90 s. Test, tracks 270.
+    j. LEFT: `--scans 7a475d38 --anchors good,add --no-ledger` to confirm j; then the before/after table; then S4.
 - [ ] S4 acceptance by mouse (1536x730 @1.25) on eb5f51dc, live negative control, gates, dist removed
 
 ## Design notes (S1)

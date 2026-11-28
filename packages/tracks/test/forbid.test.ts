@@ -4,7 +4,7 @@
 // Negative control: on the base there is no splat-density module and no PlanInput.density (the gates stand where the
 // roughness pulls them: in the fringe).
 import { describe, expect, it } from 'vitest';
-import { FORBID_SHARE, addedLinkId, courseAnchor, allowedTiles, analyzeScan, anchorOf, courseLinkId, densityFromJson, densityHash, densityToJson, expDet, massAt, opacitySteps, parseCourseLink, planCourse, scanTile, splatDensity } from '../src';
+import { FORBID_SHARE, shareStepAt, addedLinkId, courseAnchor, allowedTiles, analyzeScan, anchorOf, courseLinkId, densityFromJson, densityHash, densityToJson, expDet, massAt, opacitySteps, parseCourseLink, planCourse, scanTile, splatDensity } from '../src';
 import type { CourseLevel, CourseRequest, CourseSpread, PlanInput, SplatColumns, SplatDensity, Vec3, VoxelCollision } from '../src';
 import { IDENTITY } from './worlds';
 import { analyticCollision } from '@gsfpv/collision';
@@ -243,6 +243,15 @@ describe('planCourse with the splat mass map: no gate on a forbidden tile', () =
             expect(r.track.id.endsWith('.m2')).toBe(true);
         }
         expect(t).toBeLessThanOrEqual(clock.at + 40_000);
+    });
+
+    it('the share steps: the first may use three quarters of the deadline, only no map the last quarter', () => {
+        // even slices (30 s of 120 a step) cut 7a475d38's first share short (its courses take 40-60 s): its good anchor was
+        // laid at share 0.25 with a gate at judge rank 0.19
+        expect(shareStepAt(0, 4, 0, 120_000)).toBe(90_000);
+        expect(shareStepAt(2, 4, 0, 120_000)).toBe(90_000);
+        expect(shareStepAt(3, 4, 0, 120_000)).toBe(120_000);
+        expect(shareStepAt(0, 1, 5_000, 125_000)).toBe(125_000);
     });
 
     it('the map asked for but not given lays the course of no map, and its link says so', () => {
