@@ -59,7 +59,9 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
        medium wide 14 x 8 = 112), all are under MAX_LEG_M 60 m and NONE has both new legs free of walls (`swept 0`;
        U:/Temp/gsfpv-train4/w1-forbid/diag-join.ts, with and without the map). So it is w1-dialog's no-join, and the ladder
        walks on to the 120 s deadline before it says so: named under 'For the lead'; refusalsMax not softened.
-    b. ONE release build + the S2 probe w1-forbid-map.mjs again (the hash is v2 now) -> evidence s2-map-probe.json.
+    b. (done) ONE release build of 9607671b + the S2 probe w1-forbid-map.mjs again: PASS 5/5, eb5f51dc 2:dee595df (LOD 3,
+       1468531 splats, 4.2-4.6 s), 887f27aa 2:6895c81e (LOD 5, 1337414, 5.1-10.6 s), page = Node, equal in two fresh
+       contexts -> evidence s2-map-probe.json; dist removed.
     c. `--set full` once (one blocking command, commit first), ledger line committed, numbers before/after here.
 - [ ] S4 acceptance by mouse (1536x730 @1.25) on eb5f51dc, live negative control, gates, dist removed
 

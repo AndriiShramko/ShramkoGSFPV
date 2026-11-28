@@ -9,23 +9,23 @@
    "detail": {
     "a": {
      "state": "ready",
-     "hash": "1:3982448b",
+     "hash": "2:dee595df",
      "level": 3,
      "splats": 1468531,
-     "ms": 6462,
+     "ms": 4170,
      "why": null
     },
     "b": {
      "state": "ready",
-     "hash": "1:3982448b",
+     "hash": "2:dee595df",
      "level": 3,
      "splats": 1468531,
-     "ms": 4307,
+     "ms": 4641,
      "why": null
     },
     "readS": [
-     7.2,
-     4.6
+     4.6,
+     5.1
     ]
    }
   },
@@ -34,8 +34,8 @@
    "name": "eb5f51dc nodeHash",
    "pass": true,
    "detail": {
-    "page": "1:3982448b",
-    "node": "1:3982448b"
+    "page": "2:dee595df",
+    "node": "2:dee595df"
    }
   },
   {
@@ -45,23 +45,23 @@
    "detail": {
     "a": {
      "state": "ready",
-     "hash": "1:85c76352",
-     "level": 6,
-     "splats": 667803,
-     "ms": 9439,
+     "hash": "2:6895c81e",
+     "level": 5,
+     "splats": 1337414,
+     "ms": 10582,
      "why": null
     },
     "b": {
      "state": "ready",
-     "hash": "1:85c76352",
-     "level": 6,
-     "splats": 667803,
-     "ms": 3495,
+     "hash": "2:6895c81e",
+     "level": 5,
+     "splats": 1337414,
+     "ms": 5094,
      "why": null
     },
     "readS": [
-     9.7,
-     4.1
+     11.3,
+     5.6
     ]
    }
   },
@@ -70,8 +70,8 @@
    "name": "887f27aa nodeHash",
    "pass": true,
    "detail": {
-    "page": "1:85c76352",
-    "node": "1:85c76352"
+    "page": "2:6895c81e",
+    "node": "2:6895c81e"
    }
   },
   {
@@ -80,8 +80,8 @@
    "pass": true,
    "detail": {
     "hashes": [
-     "1:3982448b",
-     "1:85c76352"
+     "2:dee595df",
+     "2:6895c81e"
     ]
    }
   }
@@ -91,53 +91,53 @@
    "scene": "eb5f51dc",
    "state": {
     "state": "ready",
-    "hash": "1:3982448b",
+    "hash": "2:dee595df",
     "level": 3,
     "splats": 1468531,
-    "ms": 6462,
+    "ms": 4170,
     "why": null
    },
-   "openS": 2.7,
-   "readS": 7.2
+   "openS": 2.5,
+   "readS": 4.6
   },
   {
    "scene": "eb5f51dc",
    "state": {
     "state": "ready",
-    "hash": "1:3982448b",
+    "hash": "2:dee595df",
     "level": 3,
     "splats": 1468531,
-    "ms": 4307,
+    "ms": 4641,
     "why": null
    },
-   "openS": 1.9,
-   "readS": 4.6
+   "openS": 2,
+   "readS": 5.1
   },
   {
    "scene": "887f27aa",
    "state": {
     "state": "ready",
-    "hash": "1:85c76352",
-    "level": 6,
-    "splats": 667803,
-    "ms": 9439,
+    "hash": "2:6895c81e",
+    "level": 5,
+    "splats": 1337414,
+    "ms": 10582,
     "why": null
    },
-   "openS": 2.3,
-   "readS": 9.7
+   "openS": 2.9,
+   "readS": 11.3
   },
   {
    "scene": "887f27aa",
    "state": {
     "state": "ready",
-    "hash": "1:85c76352",
-    "level": 6,
-    "splats": 667803,
-    "ms": 3495,
+    "hash": "2:6895c81e",
+    "level": 5,
+    "splats": 1337414,
+    "ms": 5094,
     "why": null
    },
-   "openS": 2.5,
-   "readS": 4.1
+   "openS": 4.6,
+   "readS": 5.6
   }
  ],
  "blocked": [
