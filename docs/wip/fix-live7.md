@@ -139,3 +139,15 @@ from the drone (at most 10 m whenever the place allows it), the ring closed. Not
   dragged gate's height change, and a sweep helper in packages/tracks/test, would have saved both.
 - S3: about 20 replies; the three live runs (18 min in one background loop) took the time; a one-line summary per run
   printed by live-checks.sh (429 count, retried, posts aborted) would replace the JSON digging.
+- Review: about 30 tool calls; the builds and the three run sets (live, local, scratch negative) took the time; running
+  the unit negative control while the release build ran forced a second simulator build (never swap files under a build).
+
+## Review
+
+Verdict: SHIP (independent check, 2026-11-28; full text U:/Temp/gsfpv-train4/reviews/fix-live7.md).
+- Live (737cbf3e) and a local release build of cafeec1d, `LIVE_ONLY=scans-open,w1-dialog-where,n-save-dialog`: LIVE
+  CHECKS: PASS on both (live: no 429 among 60 answers of 400 or more; local: Add here kept 14, added 14, nearest 3.6 m).
+- Negative control of the reviewer: a scratch build where Add here drops the old gates: w1-dialog-where FAIL (kept 0 of
+  14). Unit NEG on 737cbf3e for add-here-near.test.ts: NEG OK.
+- No PROVEN finding, nothing repaired. DOUBT: the 429 retry does not compare console 429 lines with listed answers;
+  Add here on an all-far place walks up to 6 variants a tier (not timed); old Add here links may lay another course.
