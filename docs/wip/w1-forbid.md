@@ -62,7 +62,26 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
     b. (done) ONE release build of 9607671b + the S2 probe w1-forbid-map.mjs again: PASS 5/5, eb5f51dc 2:dee595df (LOD 3,
        1468531 splats, 4.2-4.6 s), 887f27aa 2:6895c81e (LOD 5, 1337414, 5.1-10.6 s), page = Node, equal in two fresh
        contexts -> evidence s2-map-probe.json; dist removed.
-    c. `--set full` once (one blocking command, commit first), ledger line committed, numbers before/after here.
+    c. (done, this commit) `--set full` on 747e9229: 24.28 min, exit 1, 80 breaks, ledger +6 (committed); table 'full set'
+       under Measurements. The BEFORE reference of every later full run is the 5ad0ff45 lines (w1-gentest), not these:
+       the ledger's last line is now this run's, so a later run must be read against the table, not 'vs last'.
+    LEFT (next run, in this order; each item a unit test that fails on 747e9229, then `--set quick` or a scan-only run):
+    d. THE MAP'S DOING, 'never a refusal' broken: 70b50d42 poor anchor beginner compact and wide lay nothing after 120 s
+       (before: refusals 0, max 7.33 s). The share ladder (FORBID_LADDER 1, 0.5, 0.25, 0) walks the whole opening ladder
+       at each share, so the deadline ends it before 'no map'. Fix in plan.ts: choose the share step from the allowed room
+       before walking (allowed tiles within the walk's reach of the moved anchor vs `need`), or give each share its slice
+       of the deadline so the last step always runs; a plan test with a short deadline on a fringe world.
+    e. gate1ToUsableM at the poor anchor: 70b50d42 medium 14.99 / 15.14 m, eb5f51dc pro 21.46 m (limit 10). Find whether
+       anchorOf's allowed tile (the generator's map) is not the judge's nearest usable tile (rank >= 0.2), or gate 1 is one
+       long leg from the start (gate1ToAnchorM breaks at spawn/good: 36 before -> 45 now, 9 of them Add here).
+    f. 7a475d38 gates on judge-poor tiles: spawn medium compact/wide seed 2 (poorShare 0.13) and poor medium wide (0.10,
+       min rank 0.05): print those gates' tiles with both maps' values (FORBID_SHARE 1 allowed them).
+    g. mean rank under the 5ad0ff45 line: 70b50d42 0.95 -> 0.93, 887f27aa 0.94 -> 0.92; read again after d-f.
+    h. Add here (w1-dialog's join, not the map until shown): refusals 16 (70b50d42 6, 887f27aa 5, 7a475d38 3, 39e63ce9 2),
+       seconds 5, hangs 2 (7a475d38 add beginner/medium compact ran to the runner's 150 s: planCourse overran its own
+       120 s deadline). Attribute with diag-join.ts `nomap` at each scan's good anchor (jobs-*.json); a hang is a page
+       risk (the worker's watchdog) for 'For the lead'.
+    i. `--set full` once more; numbers into the table; then S4.
 - [ ] S4 acceptance by mouse (1536x730 @1.25) on eb5f51dc, live negative control, gates, dist removed
 
 ## Design notes (S1)
@@ -114,6 +133,22 @@ v2 maps (s3-calibrate-map3.json): 70b50d42 2:cb3f2029 (LOD 5), 39e63ce9 2:4e7539
 320 cells of 3 m), 887f27aa 2:6895c81e (LOD 5), 2f1ddf5f 2:16cb519e (LOD 7), 7a475d38 2:7d5b8486 (LOD 3). eb5f51dc's 4 breaks
 are gate1ToAnchorM (the good anchor; 2 of them in the v1 runs too).
 
+gen-quality --set full (6 scans x 30 courses + 6 Add here), before = ledger lines of 5ad0ff45 (no map, roughness filter),
+after = 747e9229 (v2 map, FORBID_SHARE 1), out U:/Temp/gsfpv-train4/w1-forbid/full:
+
+| scan | mean rank | poor share | refusals | hangs | max s | breaks |
+|---|---|---|---|---|---|---|
+| 70b50d42 | 0.95 -> 0.93 | 0 -> 0 | 0 -> 8 (6 Add here, 2 poor) | 0 -> 0 | 7.33 -> 120.78 | 4 -> 22 |
+| 39e63ce9 | 0.60 -> 0.70 | 0.12 -> 0 | 0 -> 2 (Add here) | 0 -> 0 | 17 -> 62.57 | 6 -> 2 |
+| eb5f51dc | 0.99 -> 0.99 | 0 -> 0 | 0 -> 0 | 0 -> 0 | 4.94 -> 5.5 | 2 -> 6 |
+| 887f27aa | 0.94 -> 0.92 | 0 -> 0 | 0 -> 5 (Add here) | 0 -> 0 | 15.16 -> 120.14 | 7 -> 14 |
+| 2f1ddf5f | 0.91 -> 0.92 | 0 -> 0 | 0 -> 0 | 0 -> 0 | 6.97 -> 3.76 | 6 -> 12 |
+| 7a475d38 | 0.76 -> 0.82 | 0.03 -> 0.01 | 0 -> 3 (Add here) | 0 -> 2 (Add here) | 60.46 -> 150 | 11 -> 24 |
+
+The before run had no Add here case and no gate1ToUsableM; breaks after: gate1ToAnchorM 45 (spawn 19, good 17, add 9),
+Add here 23 (refusal 16, seconds 5, hang 2), poor anchor 8 (refusal 2, seconds 2, gate1ToUsableM 4), poorShare 3 +
+minRankAtPoorAnchor 1 (7a475d38).
+
 Maps (v1): eb5f51dc 1:3982448b (LOD 3, 1468531 splats, 128 x 64 cells); 887f27aa 1:85c76352 (LOD 6, 667803 splats, 128 x 85).
 Every break is gate1ToAnchorM: eb5f51dc good anchor beginner 12.45 m in both runs (not the map's doing); 887f27aa spawn
 medium wide 12 m with the map, 12-20 m on four courses without it.
@@ -153,3 +188,6 @@ medium wide 12 m with the map, 12-20 m on four courses without it.
 - S3 (run 2): an offline calibrate from the cached maps (U:/Temp/gsfpv-train4/w1-forbid/diag3.mjs, seconds) found the level
   and median causes without re-reading splats; the two quick runs cost 17 min, mostly Add here jobs running to the 120 s
   limit. Next time: run a new case (Add here) once with --no-map before reading it as the map's result.
+- S3 (run 3): the full run (24 min) and its two waits; the Add here join diagnosis was cheap with a scratch script that
+  only sweeps the splice legs (seconds). Next time: run the poor anchor of the scan with the widest fringe (70b50d42)
+  alone before the full set: it showed the share ladder's 120 s refusal that the quick set does not reach.
