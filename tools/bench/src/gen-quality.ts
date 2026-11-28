@@ -7,7 +7,7 @@
 // the child restarts after it) and resumes from its rows file. Node only, no browser. Reference: docs/gen-quality.md.
 //
 //   npx tsx src/gen-quality.ts --set quick|full [--versions head,ref:<sha>,old,dir:<path>] [--scans a,b] [--out DIR]
-//       [--no-ledger] [--hang-ms 150000] [--date YYYY-MM-DD] [--report-only] [--eye [--eye-port 7620]]
+//       [--temp DIR] [--no-ledger] [--hang-ms 150000] [--date YYYY-MM-DD] [--report-only] [--eye [--eye-port 7620]]
 //   npx tsx src/gen-quality.ts --note "<scan> <text>"          (appends a finding to the ledger)
 //   (internal) --child <jobs file>
 import { execFileSync, spawn as spawnServer, spawnSync } from 'node:child_process';
@@ -23,7 +23,7 @@ import { coursePath, planCourse } from '@gsfpv/tracks';
 import type { CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
 import { loadScene, sceneSettings } from './scenes';
 import { REPO } from './evidence';
-import { decidingVersions, judgeCourse, compareRun, findingOf, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from './gen-quality-core';
+import { decidingVersions, tempDirOf, judgeCourse, compareRun, findingOf, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from './gen-quality-core';
 import type { AnchorKind, Break, CourseNumbers, RunLine, Thresholds } from './gen-quality-core';
 import { densityMap, massAt, rankAt, rankedTiles, scannedSorted } from './splat-rank';
 import { doneKeys, pool, runChild } from './job-runner';
@@ -38,7 +38,7 @@ type V3 = [number, number, number];
 const dist = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
 const flat = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0]! - b[0]!, a[2]! - b[2]!);
 
-const TEMP = 'U:/Temp/gsfpv-train4/w1-gentest';
+const TEMP = tempDirOf(process.argv);
 const BAKED = 'U:/Temp/gsfpv-train3/walls/release';
 const SET_FILE = join(REPO, 'tools/bench/gen-quality/set.json');
 const THRESHOLDS_FILE = join(REPO, 'tools/bench/gen-quality/thresholds.json');

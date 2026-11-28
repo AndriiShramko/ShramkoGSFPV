@@ -13,6 +13,10 @@ npx tsx src/gen-quality.ts --set quick --scans eb5f51dc --out <dir> [--report-on
 npx tsx src/gen-quality.ts --note "<scan> <text>"             # append a finding to the ledger
 ```
 
+`--temp <dir>`: your own temp folder for the cache (splat maps, ref copies) and the default out folder; without it the
+run writes under U:/Temp/gsfpv-train4/w1-gentest. A new `--temp` starts with an empty cache: copy the `density-*.json`
+of that folder's `cache/` into `<dir>/cache/` to skip reading the splats again.
+
 Sets live in `tools/bench/gen-quality/set.json`. `quick`: eb5f51dc and 887f27aa (Tunis). `full`: the five scans of the
 diagnosis plus one more from the site's catalogue, chosen by the ISO week (`rotatingScan`): the set meets new scans
 without a person choosing. Every level (beginner, medium, pro) and spread (compact, wide) on each anchor.

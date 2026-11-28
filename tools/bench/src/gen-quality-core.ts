@@ -236,6 +236,14 @@ export function rotatingScan(pool: readonly string[], fixed: readonly string[], 
     return ids[(year * 53 + week) % ids.length]!;
 }
 
+/** the folder of the cache (splat maps, ref copies) and the default out folder: `--temp <dir>` (each lane its own temp
+ *  folder, so a run never writes into another lane's), else the folder the system was built in */
+export const DEFAULT_TEMP = 'U:/Temp/gsfpv-train4/w1-gentest';
+export function tempDirOf(argv: readonly string[]): string {
+    const i = argv.indexOf('--temp');
+    return i >= 0 && argv[i + 1] ? argv[i + 1]!.replace(/\\/g, '/').replace(/\/$/, '') : DEFAULT_TEMP;
+}
+
 /** the versions whose breaks decide the exit code: 'head' when it is among them (another version is a comparison), else
  *  every version asked for (a negative control or an old commit run alone must be able to fail the command) */
 export function decidingVersions(names: readonly string[]): string[] {

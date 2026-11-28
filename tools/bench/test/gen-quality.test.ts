@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FIT_BUDGET_MS } from '@gsfpv/tracks';
-import { compareRun, decidingVersions, findingOf, isoWeek, judgeCourse, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from '../src/gen-quality-core';
+import { compareRun, decidingVersions, DEFAULT_TEMP, tempDirOf, findingOf, isoWeek, judgeCourse, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from '../src/gen-quality-core';
 import type { CourseNumbers, RankedTile, RunLine, Thresholds } from '../src/gen-quality-core';
 
 const ROOT = join(import.meta.dirname, '../../..');
@@ -133,6 +133,14 @@ describe('the anchor kinds', () => {
         // negative control: a poor tile next to the spawn is not the fringe
         const near = [...room, { x: 1, z: 1, rank: 0.05 }, { x: 9, z: 0, rank: 0.05 }];
         expect(pickAnchors(near, [0, 1, 0], TH.poorRank.value).poor!.x).toBe(9);
+    });
+});
+
+describe('the temp folder', () => {
+    it('--temp gives the run its own folder; without it the default', () => {
+        expect(tempDirOf(['node', 'gen-quality.ts', '--set', 'quick', '--temp', 'U:\\Temp\\mine\\'])).toBe('U:/Temp/mine');
+        expect(tempDirOf(['node', 'gen-quality.ts', '--set', 'quick'])).toBe(DEFAULT_TEMP);
+        expect(readFileSync(join(ROOT, 'tools/bench/src/gen-quality.ts'), 'utf8')).toMatch(/const TEMP = tempDirOf\(process\.argv\)/);
     });
 });
 
