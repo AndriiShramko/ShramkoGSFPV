@@ -149,3 +149,24 @@ dead at 120 as at 0.
 - S3: the most time went to the release build failing on the default Node 20.10 (rolldown needs node:util styleText) and to
   accept-fly writing its JPGs into evidence/<today>; cheaper: put C:/Users/andri/node-v22 first on PATH before the build and
   move accept-fly's output straight after the run.
+- Review: the most replies went to two release builds (head and base, about 4 min each); cheaper: one shared base build per train for every lane's negative control.
+
+## Review
+
+
+
+Verdict: SHIP (independent check, 2026-11-28, head f8c45c35). Own runs on release builds of the head and of the base 6d57d2c4,
+
+headless, 1536x730 at scale 1.25, pointer lock by a click, key W held, a 30 degree mouse turn inside the lock: head turns 30 of 30
+
+in the free flight (cap 120), hover-height (cap 60) and corridor (cap 90), gimbal 5; the base turns 0 in all three (aim none, gimbal
+
+5: the owner's fault). The lane's probe: head pass true (6 of 6), base pass false (the five sound places). No flyable lesson has
+
+maxYawDps 0 (only the five ears-*, held still). No test of the game scheme changed; app-game, app-play, sonic-*, a6-reference: 86
+
+passed. packages/sonic-fpv untouched; texts only in the locales, four languages. No proven finding, nothing repaired.
+
+DOUBT (not proven): the heading loop is no longer clamped in a lesson for a radio or gamepad pilot either; the aim still moves at
+
+the cap, so only a transient differs.
