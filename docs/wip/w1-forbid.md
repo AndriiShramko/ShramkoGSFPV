@@ -294,4 +294,27 @@ medium wide 12 m with the map, 12-20 m on four courses without it.
   alone before the full set: it showed the share ladder's 120 s refusal that the quick set does not reach.
 - S3 (run 4): the slow 70b50d42 poor anchor took a scratch planCourse sweep per share (minutes each); the cause (a roof
   tile) showed only when the tile heights were printed: print the moved anchor's tile (ground, roof) first next time.
+- Review: the most turns went into a mouse probe for a second scan (the lane's probe is tied to eb5f51dc and shares the
+  Whole scan course, not the Here one). A probe that takes the scan, spot and spawn as arguments would make it cheaper.
 - S4: the most replies went into the drone's spot: the first (107 m west) passed on both live and head, so the drawn run was spent on a spot that proved nothing. Next time: sweep the old rule against the new in Node (zz-s4-sweep.ts, seconds a spot) BEFORE the build and the drawn run, and check the picture's pause state in a render=off run first.
+
+## Review
+
+Verdict: SHIP (independent check of ef1af92e against base 16567592). Nothing repaired.
+
+All claims (a)-(h) were checked against the diff and hold.
+- Old links: forbid-old.test.ts was run with the base's plan/request files in place. Its 'rough' hashes equal the
+  snapshots, so old links lay the base's courses gate for gate.
+- gen-quality --set quick --no-ledger: poor share 0 on both scans. The breaks are Add here no-join and gate1ToAnchorM.
+- d10c5638 (never calibrated on, seed 5), head vs base: rank 0.75 vs 0.56, poor share 0 vs 0.12.
+- Counted by hand on d10c5638 poor-medium-wide-5: 0 of 10 gates on a poor tile.
+- By mouse on 70b50d42 (1536x730 @1.25, local release build) from the poor edge: Here, Share, fresh context, then Whole
+  scan. PASS 3/3; the map 2:cb3f2029 is the same on the page and in Node.
+
+DOUBT, not held:
+- The first course on a scan waits for the map: 70b50d42 cold 35.7 s, against the 20 s estimate.
+- A '.m2' link depends on the time slice of each share step.
+- Memory and data on a phone were not measured.
+- At 70b50d42's poor edge the live site was also clean.
+
+Full findings: U:/Temp/gsfpv-train4/reviews/w1-forbid.md.
