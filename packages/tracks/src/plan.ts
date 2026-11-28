@@ -61,6 +61,13 @@ export const COMPACT_LEGS = 3;
 /** gen4a A3: walks per zone tier (the asked seed, then seeds derived from it) while the course stays under gatesMin (a
  *  street walk turns corners and no late gate sees the start: Wroclaw beginner seed 1 closed at 1 gate) */
 export const WALK_VARIANTS = 3;
+/** lane fix-live7: Add here (PlanInput.keep) wants a new gate at most this far from the drone, flat flown m (the dialog's
+ *  promise: new gates round the drone, one within 10 m). A walk whose full course has none is followed by the tier's other
+ *  walk variants, and a full course with one is kept over it; when no variant has one the far course stays (no refusal).
+ *  Eb5f51dc by 14 old gates: 7 of 20 seeds began 11-12 m away */
+export const ADD_NEAR_M = 10;
+/** the walks per tier on Add here while its full course has no new gate within ADD_NEAR_M (WALK_VARIANTS otherwise) */
+export const ADD_WALK_VARIANTS = 6;
 /** one walk down planCourse's opening ladder: the zone tiers tried at each opening; `always` false: a pass that drops a
  *  rule (quality, or the kind rule of a room, cityAbove or plants), run only when no pass before laid a course at all */
 interface LadderPass {
@@ -489,8 +496,28 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     };
     const version = `${GENERATOR_VERSION_PLAN}.${letters(request)}`;
     // set inside `lay` (a closure): the cast keeps TypeScript from narrowing it to null here
-    let best = null as { track: TrackFile; opening: number; ask: FallbackAsk; tier: number } | null;
+    let best = null as { track: TrackFile; opening: number; ask: FallbackAsk; tier: number; near: boolean } | null;
     const bestGates = (): number => best?.track.gates.length ?? 0;
+    // Add here: is a new gate (one not of the kept course) within ADD_NEAR_M of the drone? Always true without a kept course
+    const kept = keep ? new Set(keep.gates.map((g) => g.pos.join(','))) : null;
+    const [ts, tx, , tz] = transform;
+    // Add here walks up to ADD_WALK_VARIANTS per tier while its full course is far (past WALK_VARIANTS only then)
+    const variants = keep ? ADD_WALK_VARIANTS : WALK_VARIANTS;
+    // squared flat distance: the generator uses only + - * / (the same course on every machine; check-architecture.mjs)
+    const nearOf = (track: TrackFile): boolean => !kept || track.gates.some((g) => {
+        if (kept.has(g.pos.join(','))) return false;
+        const dx = ts * g.pos[0] + tx - anchor[0], dz = ts * g.pos[2] + tz - anchor[2];
+        return dx * dx + dz * dz <= ADD_NEAR_M * ADD_NEAR_M;
+    });
+    /** a full course (`need` gates) beats a short one; among full or among short ones a near one beats a far one, then more
+     *  gates win (without a kept course every course is near: the old rule, more gates) */
+    const beats = (gates: number, near: boolean): boolean => {
+        if (!best) return true;
+        const full = gates >= need, bestFull = bestGates() >= need;
+        if (full !== bestFull) return full;
+        if (near !== best.near) return near;
+        return gates > bestGates();
+    };
     let lastMs = 0;
     /** the 4 D gate's room at this size (fitSize of a no-room answer) */
     let ratio = 0;
@@ -567,7 +594,10 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
                             lastMs = now() - t0;
                             longest = Math.max(longest, lastMs);
                         }
-                        if (track && track.gates.length > 0 && track.gates.length > bestGates() && legsWithinServer(track)) best = { track, opening, ask, tier: t };
+                        if (track && track.gates.length > 0 && legsWithinServer(track)) {
+                            const near = nearOf(track);
+                            if (beats(track.gates.length, near)) best = { track, opening, ask, tier: t, near };
+                        }
                     };
                     // a tier with too few cells is not walked unless it is the pass's last; each tier's derived seeds are walked
                     // before the tier loosens
@@ -576,7 +606,8 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
                     for (const t of pass.tiers) {
                         if (late() || enough()) break;
                         if (sparse(t) || (tierOk && !tierOk(t))) continue;
-                        for (let v = 0; v < WALK_VARIANTS && !late() && !enough(); v++) lay(t, v);
+                        // past WALK_VARIANTS only a full course that is far walks on (Add here)
+                        for (let v = 0; v < variants && !late() && !(enough() && best!.near) && (v < WALK_VARIANTS || enough()); v++) lay(t, v);
                     }
                 }
                 if (enough()) break;

@@ -14,7 +14,8 @@
 //   node tools/bench/scripts/n-save-accept.mjs <dist|https://live/en> <scan> <out.json>
 // With a dist folder the probe serves it (serve-csp.mjs, port PORT or 6902) and starts the local API (apps/api/server.py,
 // port API_PORT or 6903, a fresh DATA_DIR under TEMP_DIR). With an https address (the live site, the negative control) every
-// request to /api/ but GET is aborted and the probe stops at the dialog step: nothing is saved there. ?render=off.
+// request to /api/ but GET is aborted and the probe stops at the dialog step: nothing is saved there; its verdict is
+// open, build and dialog, the later steps are listed under notRun (fix-live7). ?render=off.
 // Prints one JSON verdict, exit 1 when a step fails.
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -187,16 +188,17 @@ try {
             const tip = await arrowTip(s, 'y');
             if (!tip) { tries.push({ n, tip: null }); break; }
             const x0 = tip.x, y0 = tip.y, r = Math.round(tip.along);
-            // the arrow points up on the screen; down is against it
-            const down = a[1] < 0 ? -1 : 1;
+            // down in the scan is against the up arrow, whichever way it points on the screen (with the view circled to look
+            // down, as for the pull of C, a gate below the middle has its up arrow pointing down the screen: a drag "down the
+            // screen" raised it until the screen's edge stopped the drag)
             await page.mouse.move(x0, y0, { steps: 3 });
             await sleep(120);
             await page.mouse.down();
-            await page.mouse.move(x0 + down * a[0] * 90, Math.min(H - 5, y0 + down * a[1] * 90), { steps: 10 });
+            await page.mouse.move(Math.max(5, Math.min(W - 5, x0 - a[0] * 90)), Math.max(5, Math.min(H - 5, y0 - a[1] * 90)), { steps: 10 });
             await page.mouse.up();
             await sleep(600);
             const t = await snap();
-            tries.push({ n, r, moved: Math.round(dist3(s.egates?.[i], t.egates?.[i]) * 1000) / 1000 });
+            tries.push({ n, r, moved: Math.round(dist3(s.egates?.[i], t.egates?.[i]) * 1000) / 1000, up: s.egates?.[i] && t.egates?.[i] ? Math.round((t.egates[i][1] - s.egates[i][1]) * 1000) / 1000 : null });
         }
         const s = await snap();
         return { ok: !!s.problems?.some((p) => p.gate === i && WALL.includes(p.code)), tries };
@@ -363,6 +365,8 @@ try {
     const aPos = s0.egates?.[0] ?? null;
     added.push(await addAt(W * 0.25, H * 0.68));
     s0 = await snap();
+    // B is known by its own place: the pull below moves only C, and C goes in after the nearest leg, so B's index shifts
+    const bPos = added[1] !== null ? s0.egates?.[added[1]] ?? null : null;
     const aNow = s0.egates ? s0.egates.findIndex((p) => dist3(p, aPos) < 1e-6) : -1;
     const aScr = (aNow >= 0 ? s0.gates?.[aNow] : null) ?? [W * 0.5, H * 0.5];
     const c = await addAt(aScr[0], aScr[1]);
@@ -390,9 +394,10 @@ try {
         }
     }
     const pull = aPos && c !== null && cOff.apart >= 0.25 && s0.selected === c ? { look, ...(await pullOnto(c, aPos, 0.25)) } : { ok: cOff.apart !== null && cOff.apart < 0.25, skipped: true };
-    // gate B selected by a click on it (its place on the page), then pulled down (a drag that misses the arrow circles the view)
+    // gate B (by its place, not as "the lone gate": with A and C 2 m apart every gate is lone and A, under C on the screen,
+    // was taken for B) selected by a click on it, then pulled down (a drag that misses the arrow circles the view)
     let s = await snap();
-    const bAt = s.egates ? s.egates.findIndex((p, i) => s.egates.every((q, j) => j === i || dist3(p, q) > 0.5)) : -1;
+    const bAt = s.egates && bPos ? s.egates.findIndex((p) => dist3(p, bPos) < 1e-6) : -1;
     const bScr = bAt >= 0 ? s.gates?.[bAt] : null;
     if (bScr && s.selected !== bAt) await click(bScr[0], bScr[1], 700);
     const bury = bAt >= 0 && (await snap()).selected === bAt ? await buryByGizmo(bAt) : { ok: false, tries: [], bAt, selected: (await snap()).selected };
@@ -419,9 +424,11 @@ try {
     if (d1.dialog) await shot('dialog');
     judge('dialog', !!d1.dialog && JSON.stringify(d1.dialog.order) === JSON.stringify(IDS) && /\d/.test(d1.dialog.text), { ...d1, kinds: (await snap()).fix?.kinds ?? null });
     if (LIVE) {
-        // the negative control: the old page refuses Save; the probe stops before anything could be stored
-        judge('asIs.saved', false, { why: d1.dialog ? 'the dialog came' : 'no Save dialog: the page refused the save', line: d1.line, said: (await snap()).said, aborted: res.posts });
-        res.notRun.push('asIs.reload', 'showMe', 'fixAll', 'fixAll.undo', 'reload');
+        // read-only: the probe stops before anything could be stored. Its verdict is the steps before Save (open, build,
+        // dialog); every step from Save as it is on is listed as not run, none is judged (a step that cannot pass there is
+        // no check). On a page that refuses the save the dialog step fails.
+        res.stopped = { why: d1.dialog ? 'the dialog came; stopped before Save as it is' : 'no Save dialog: the page refused the save', line: d1.line, said: (await snap()).said, aborted: res.posts };
+        res.notRun.push('asIs.saved', 'asIs.reload', 'showMe', 'fixAll', 'fixAll.undo', 'reload');
         throw new Error('LIVE: stopped before any save');
     }
     const asIsB = await clickSel('[data-testid="save-as-is"]', 400);
