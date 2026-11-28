@@ -104,6 +104,16 @@ export function lessonCaps(a: LessonAssists): GameCaps {
     };
 }
 
+/**
+ * The lesson holds the craft still on purpose (the ears-* lessons: listening only): no auto-arm and every cap 0, so nothing
+ * flies it. Such a lesson takes no mouse (LessonPilot.look): neither the aim nor the gimbal moves, the view stays as the
+ * craft stands, and the page says once that there is nothing to steer (app/builtin/play.ts). Any other lesson is flown by
+ * the pilot and its mouse turns the craft (lane fix-sonic-mouse).
+ */
+export function lessonHoldsStill(a: LessonAssists): boolean {
+    return !a.autoArm && a.maxSpeedMps === 0 && a.maxClimbMps === 0 && a.maxYawDps === 0;
+}
+
 /** A source's channels (roll, pitch, throttle, yaw) as the pilot's intents, each with the deadband taken out. */
 export function intentsOf(ch: ArrayLike<number>): GameKeys {
     const c = (v: number): number => applyDeadband(Math.max(-1, Math.min(1, v)), STICK_DEADBAND);
@@ -146,10 +156,28 @@ export class LessonPilot {
     /** The lesson's assists now (a new lesson, the next step of one): caps and arming apply from the next frame. */
     setAssists(a: LessonAssists): void {
         this.assists = a;
+        // a lesson that holds still starts from the craft's own heading and a level view (a tilt of the lesson before is not kept)
+        if (lessonHoldsStill(a)) this.game.reset();
     }
 
     get current(): LessonAssists {
         return this.assists;
+    }
+
+    /** The lesson holds the craft still (lessonHoldsStill): the mouse is not taken. */
+    get holdsStill(): boolean {
+        return lessonHoldsStill(this.assists);
+    }
+
+    /**
+     * The mouse while a lesson runs (play/game-pilot.ts GamePilot.look passes it on), already in degrees: the aim of the
+     * GameAssist that flies the craft turns and its gimbal tilts, as the game scheme's do; the craft follows the aim. A lesson
+     * that holds the craft still takes neither axis. Returns whether it was taken.
+     */
+    look(yawDeg: number, pitchDeg: number): boolean {
+        if (this.holdsStill) return false;
+        this.game.look(yawDeg, pitchDeg);
+        return true;
     }
 
     /** A new life or a new scene: the loops start again from the craft's new state; the motors' wish stays. */

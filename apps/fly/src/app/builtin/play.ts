@@ -95,12 +95,23 @@ export const play: Feature = {
         ctx.ui.append(hint, reminder);
         const mouse = new MouseLook({
             target: ctx.canvas,
-            onMove: (dx, dy) => ctx.input.keyboard.mouse(dx, dy),
+            onMove: (dx, dy) => { ctx.input.keyboard.mouse(dx, dy); noteStill(); },
             // Esc (the browser's own release), alt-tab, leaving full screen: the flight pauses into the menu
             onLost: () => { if (gameOn() && !ctx.session.paused) ctx.menu.open(); syncHint(); },
             // a window that needs the cursor wins: a lock that lands while one is up is let go (play/mouse-look.ts)
             held: () => needsCursor()
         });
+        /**
+         * A lesson that holds the craft still (play/lesson-pilot.ts lessonHoldsStill: listening only) takes no mouse: the first
+         * movement in each such lesson says so, so the view standing still is not taken for a fault (lane fix-sonic-mouse).
+         */
+        let stillNoted: object | null = null;
+        const noteStill = (): void => {
+            const lp = ctx.input.lessonPilot;
+            if (!lp || !lp.holdsStill || stillNoted === lp.current) return;
+            stillNoted = lp.current;
+            ctx.hud.flash(t('play.game.nothingToSteer'));
+        };
         /** A screen that needs the cursor is up (the pause menu counts: it is a panel). */
         const needsCursor = (): boolean => ctx.menu.isOpen || dialogOpen() || cursorWindowOpen();
         function syncHint(): void {
@@ -133,7 +144,8 @@ export const play: Feature = {
         // the camera: the stabilised gimbal along the pilot's aim; the drone's own camera for anything else
         const aim = (): CameraAim | null => {
             if (!gameOn()) return null;
-            const g = gamePilot.game;
+            // the assist that flies: the lesson pilot's while a lesson runs (GamePilot.aimer)
+            const g = gamePilot.aimer;
             return { yawDeg: g.aimYawDeg ?? headingDeg(ctx.session.sim.s), pitchDeg: g.gimbalDeg };
         };
         const attachAim = (s: FlightSession): void => { s.cameraAim = aim; };
@@ -279,7 +291,7 @@ export const play: Feature = {
         ctx.hook.play = () => {
             const ez = ctx.input.easy;
             const gp = gamePilot;
-            const g = gp.game;
+            const g = gp.aimer;
             return {
                 profile: playProfile(ctx), arm: ez.arm.state, want: ez.arm.want, helpActive: ez.helpActive(), throttle: ez.throttleSent, target: ez.help.target, step: schoolStep(ctx), school: last,
                 game: gameOn() ? {

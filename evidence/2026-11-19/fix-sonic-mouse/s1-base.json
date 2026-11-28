@@ -1,0 +1,728 @@
+{
+  "probe": "fix-sonic-mouse",
+  "base": "http://localhost:7821",
+  "scene": "39e63ce9",
+  "viewport": "1536x730@1.25",
+  "asked": {
+    "yawDeg": 30,
+    "pitchDeg": 5,
+    "settleS": 1.5,
+    "tolDeg": 6
+  },
+  "pass": false,
+  "rows": [
+    {
+      "place": "game",
+      "cap": null,
+      "askYaw": 30,
+      "askPitch": 5,
+      "before": {
+        "heading": -100.4,
+        "aim": -107.2,
+        "gimbal": 0,
+        "armed": true,
+        "crashed": false
+      },
+      "trail": [
+        [
+          -101.6,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -101.4,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -100.2,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -86.4,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -71.4,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -44.2,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -16.8,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -27.1,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -51.6,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -72.9,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.9,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -76.7,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -76.8,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.5,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -82.3,
+          -77.2,
+          5,
+          "A"
+        ]
+      ],
+      "stray": {
+        "n": 0,
+        "px": 0
+      },
+      "locked": true,
+      "arm": "on",
+      "phase": null,
+      "headingChange": 20.3,
+      "aimChange": 30,
+      "gimbalChange": 5,
+      "turn": 27.1,
+      "verdict": "PASS"
+    },
+    {
+      "place": "free",
+      "cap": 120,
+      "askYaw": 30,
+      "askPitch": 5,
+      "phaseAtStart": "flying",
+      "lesson": "scan-free",
+      "before": {
+        "heading": -107.2,
+        "aim": null,
+        "gimbal": 0,
+        "armed": true,
+        "crashed": false
+      },
+      "trail": [
+        [
+          -107.2,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -107.2,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -107.2,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -107.2,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -107.2,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -106.5,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -106.3,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -107,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -107.3,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -107.2,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -107.2,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -107.2,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -107.2,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -107.2,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -107.2,
+          null,
+          5,
+          "A"
+        ]
+      ],
+      "stray": {
+        "n": 0,
+        "px": 0
+      },
+      "locked": true,
+      "arm": "off",
+      "phase": "flying",
+      "headingChange": 0,
+      "aimChange": null,
+      "gimbalChange": 5,
+      "turn": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "place": "ears-walls",
+      "cap": 0,
+      "askYaw": 30,
+      "askPitch": 5,
+      "phaseAtStart": "flying",
+      "lesson": "ears-walls",
+      "before": {
+        "heading": 0,
+        "aim": null,
+        "gimbal": 0,
+        "armed": false,
+        "crashed": false
+      },
+      "trail": [
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ],
+        [
+          0,
+          null,
+          5,
+          "-"
+        ]
+      ],
+      "stray": {
+        "n": 0,
+        "px": 0
+      },
+      "locked": true,
+      "arm": "off",
+      "phase": "flying",
+      "headingChange": 0,
+      "aimChange": null,
+      "gimbalChange": 5,
+      "turn": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "place": "move-speed",
+      "cap": 60,
+      "askYaw": 30,
+      "askPitch": 5,
+      "phaseAtStart": "flying",
+      "lesson": "move-speed",
+      "before": {
+        "heading": 0,
+        "aim": null,
+        "gimbal": 0,
+        "armed": true,
+        "crashed": false
+      },
+      "trail": [
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ]
+      ],
+      "stray": {
+        "n": 0,
+        "px": 0
+      },
+      "locked": true,
+      "arm": "off",
+      "phase": "flying",
+      "headingChange": 0,
+      "aimChange": null,
+      "gimbalChange": 5,
+      "turn": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "place": "hover-turn",
+      "cap": 90,
+      "askYaw": 30,
+      "askPitch": 5,
+      "phaseAtStart": "flying",
+      "lesson": "hover-turn",
+      "before": {
+        "heading": 0,
+        "aim": null,
+        "gimbal": 0,
+        "armed": true,
+        "crashed": false
+      },
+      "trail": [
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ],
+        [
+          0,
+          null,
+          5,
+          "A"
+        ]
+      ],
+      "stray": {
+        "n": 8,
+        "px": 143
+      },
+      "locked": true,
+      "arm": "off",
+      "phase": "flying",
+      "headingChange": 0,
+      "aimChange": null,
+      "gimbalChange": 5,
+      "turn": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "place": "free-garden",
+      "cap": 120,
+      "askYaw": 30,
+      "askPitch": 5,
+      "phaseAtStart": "flying",
+      "lesson": "free-garden",
+      "before": {
+        "heading": -180,
+        "aim": null,
+        "gimbal": 0,
+        "armed": true,
+        "crashed": false
+      },
+      "trail": [
+        [
+          -180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          -180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          180,
+          null,
+          5,
+          "A"
+        ],
+        [
+          180,
+          null,
+          5,
+          "A"
+        ]
+      ],
+      "stray": {
+        "n": 0,
+        "px": 0
+      },
+      "locked": true,
+      "arm": "off",
+      "phase": "flying",
+      "headingChange": 0,
+      "aimChange": null,
+      "gimbalChange": 5,
+      "turn": 0,
+      "verdict": "FAIL"
+    }
+  ],
+  "errors": []
+}

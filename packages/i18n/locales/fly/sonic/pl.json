@@ -139,7 +139,7 @@
   "sonic.say.helpFlyDown": "Shift: w dół. Przytrzymaj, aby opadać i lądować.",
   "sonic.say.helpFlyMove": "W albo strzałka w górę: do przodu. S albo strzałka w dół: do tyłu.",
   "sonic.say.helpFlySide": "A i D: bokiem w lewo i w prawo.",
-  "sonic.say.helpFlyTurn": "Strzałki w lewo i w prawo albo Q i E: obrót w miejscu.",
+  "sonic.say.helpFlyTurn": "Mysz w lewo lub w prawo: obrót w miejscu. Albo strzałki w lewo i w prawo, albo Q i E.",
   "sonic.say.helpFlyStop": "Puść wszystkie klawisze, a dron zatrzyma się i zawiśnie w miejscu.",
   "sonic.keysList.heading": "Klawisze",
   "sonic.keysList.more": "W lekcji naciśnij K, aby usłyszeć wszystkie klawisze trybu."

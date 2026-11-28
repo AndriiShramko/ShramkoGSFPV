@@ -187,6 +187,7 @@ export class InputHost {
             c.assist = null;
             c.forcedMode = null;
             this.game.intents = false;
+            this.game.lesson = null;
             this.easy.intents = false;
             // the controller's own throttle style flies again (the centred pilot from the ground: motors off)
             this.centre?.reset();
@@ -211,6 +212,7 @@ export class InputHost {
         c.assist = (ch, out, t) => p.apply(ch, out, t);
         c.forcedMode = lessonMode(assists);
         this.game.intents = true;
+        this.game.lesson = p;
         this.easy.intents = true;
     }
 
