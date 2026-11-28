@@ -12,7 +12,8 @@ The release's logs: U:/Temp/gsfpv-train4/ship-car7/live.log and live/.
       - [x] S2a scans-open: hot-sog3-scans.mjs names every 429 by host and path; a 429 of a host that is not the site is
         retried once after 60 s and said (`retried`, `firstTry`); ours or an unlisted one fails with its path; per-id
         picture rule `id@minlit`, a5d25fb4@0.005 in live-checks.sh (n-scan S4 rule for the object scan)
-      - [ ] S2b n-save-dialog: B by its own place; live form ends PASS before Save
+      - [x] S2b n-save-dialog: n-save-accept.mjs knows B by its own place (the lone-gate rule took A, under C on the
+        screen); the live form judges open, build, dialog and lists asIs.saved and later as not run; live-checks.sh follows
       - [ ] S2c w1-dialog Add here: the page (packages/tracks plan.ts), unit test + NEG
       - [ ] S2d proof on the local release build
 - [ ] S3 the proof on live: each repaired CHECK 3 of 3 PASS through deploy/live-checks.sh LIVE_ONLY=<name>; gates; dist

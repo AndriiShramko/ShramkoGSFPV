@@ -454,11 +454,12 @@ run w2-pilot-accept node scripts/w2-pilot-accept.mjs "$SITE" "$OUT/w2-pilot-acce
 run w3-model-wash node scripts/w3-model-wash-probe.mjs "$SITE/en" "$OUT/w3-model-wash.json"
 # n-save-accept.mjs with an address (not a dist folder) runs its read-only form: by the mouse in the course editor two
 # gates on one spot and one in a wall, Save: the dialog names the count and offers Fix all automatically, Save as it is,
-# Show me (the old page refused the save). It stops there, before any save; its step asIs.saved is judged false on
-# purpose in that form, so the check passes when that is the only failed step and the dialog step passed.
+# Show me (the old page refused the save). It stops there, before any save: its verdict is open, build and dialog, the
+# steps from Save as it is on are listed as not run (fix-live7); the check passes when no step failed, build and dialog
+# passed, asIs.saved is listed as not run and every request but GET to /api/ was aborted.
 nsavedialog() {
   node scripts/n-save-accept.mjs "$SITE/en" 70b50d42 "$OUT/n-save-dialog.json"
-  node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const ok=r.steps.dialog&&r.steps.dialog.ok&&JSON.stringify(r.fails)===JSON.stringify(["asIs.saved"])&&r.posts.every((p)=>!!p.aborted);console.log("dialog",!!(r.steps.dialog&&r.steps.dialog.ok),"fails",JSON.stringify(r.fails));process.exit(ok?0:1)' "$OUT/n-save-dialog.json"
+  node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));const ok=r.fails.length===0&&!!(r.steps.build&&r.steps.build.ok)&&!!(r.steps.dialog&&r.steps.dialog.ok)&&r.notRun.includes("asIs.saved")&&r.posts.every((p)=>!!p.aborted);console.log("build",!!(r.steps.build&&r.steps.build.ok),"dialog",!!(r.steps.dialog&&r.steps.dialog.ok),"fails",JSON.stringify(r.fails),"notRun",JSON.stringify(r.notRun));process.exit(ok?0:1)' "$OUT/n-save-dialog.json"
 }
 run n-save-dialog nsavedialog
 
