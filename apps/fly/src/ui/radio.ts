@@ -8,8 +8,8 @@
 // use gets Recalibrate, Reverse channels and Switches (ui/switches.ts: which channel arms, sets the
 // flight mode or runs an action; v0.7) at the top, so none hides behind "connect a device".
 import './wizard.css';
-import { ArmLatch, CalibrationWizard, STEP_IDS, TUNING, channelOrder, keepOwnSetup, knownOffer, knownProfile, resolveInput } from '@gsfpv/input';
-import type { ArmSource, Fn, Hint, KnownMatch, Profile, RawFrame, StepResult, Verdict, WizardState } from '@gsfpv/input';
+import { ArmLatch, CalibrationWizard, STEP_IDS, STICK_MODES, TUNING, channelOrder, keepOwnSetup, knownOffer, knownProfile, profileInMode, profileToSave, resolveInput } from '@gsfpv/input';
+import type { ArmSource, Fn, Hint, KnownMatch, Profile, RawFrame, StepResult, StickMode, Verdict, WizardState } from '@gsfpv/input';
 import { h, clear } from './dom';
 import { t } from '../i18n';
 import { HidSource, hidDisplayName } from '../devices/hid';
@@ -167,7 +167,7 @@ export class RadioScreen {
     private gen = 0; // bumps on every screen change: stale frame callbacks and loops stop
     private raf = 0;
     private timer = 0;
-    private mode: 1 | 2 = getStickMode();
+    private mode: StickMode = getStickMode();
     private primary: HTMLButtonElement | null = null; // the big green button of the wizard screen
     private guardUntil = 0; // Enter / Space do nothing until then (KEY_GUARD_MS after a stage change)
     private wzBack: (() => void) | null = null; // Back of the wizard screen (Backspace)
@@ -610,7 +610,9 @@ export class RadioScreen {
      * recognised by name only, as an EdgeTX radio).
      */
     private open(key: string, name: string, sub: Subscribe, rate: DeviceRate, kind: SourceKind, match: KnownMatch | null): void {
-        const saved = profileFor(key);
+        // a game controller's saved sticks in the pilot's stick mode now (stick-mode.ts profileInMode), so the check screen draws what flies
+        const stored = profileFor(key);
+        const saved = stored ? profileInMode(stored, getStickMode()) : null;
         if (saved) { this.mount(CalibrationWizard.resume(saved), key, name, sub, rate, kind, saved, { match }); return; }
         const known = match ? knownProfile(match, key, name) : null;
         if (known && match) { this.mount(CalibrationWizard.resume(known), key, name, sub, rate, kind, known, { match, fresh: true }); return; }
@@ -759,18 +761,23 @@ export class RadioScreen {
         // a Mode 2 drawing pushes pitch where it says throttle, and no later screen can tell (the
         // channels look the same either way). Not blocking: the choice is remembered, so most see it
         // already answered.
-        const pickMode = (m: 1 | 2): void => { this.mode = m; setStickMode(m); setMode(); sig = ''; };
-        const modeOpts = ([2, 1] as const).map((m) => h('button', { type: 'button', class: 'btn', 'data-action': `wizard-mode-${m}`, 'aria-pressed': 'false' }, t(`wizard.mode.${m}`)));
-        modeOpts.forEach((b, i) => b.addEventListener('click', (ev) => { pickMode(i === 0 ? 2 : 1); if (ev.detail > 0) focusPrimary(); }));
+        // the mode whose drawings the pilot followed while the axes were found (a saved setup: opened in this.mode); a mode
+        // picked on the check screen leaves it, and Fly / Export move a game controller's sticks to the new mode (profileToSave)
+        let axesMode: StickMode = this.mode;
+        const pickMode = (m: StickMode): void => { if (wz.state.id !== 'check') axesMode = m; this.mode = m; setStickMode(m); setMode(); sig = ''; };
+        // all four modes (lane w6-mode3), each named by what its left stick does; the header's button names the mode
+        // short and steps to the next one; the setting's place (Settings, Controls, Stick mode) is said under the question
+        const modeOpts = STICK_MODES.map((m) => h('button', { type: 'button', class: 'btn', 'data-action': `wizard-mode-${m}`, 'aria-pressed': 'false' }, t(`wizard.mode.${m}`)));
+        modeOpts.forEach((b, i) => b.addEventListener('click', (ev) => { pickMode(STICK_MODES[i]); if (ev.detail > 0) focusPrimary(); }));
         const modeAsk = h('div', { class: 'wz-modeask', role: 'group', 'aria-labelledby': 'wz-modeask-q' },
-            h('p', { id: 'wz-modeask-q' }, t('wizard.modeAsk')), h('div', { class: 'wz-modeask-btns' }, ...modeOpts));
+            h('p', { id: 'wz-modeask-q' }, t('wizard.modeAsk')), h('div', { class: 'wz-modeask-btns' }, ...modeOpts), h('p', { class: 'wz-modewhere' }, t('wizard.modeWhere')));
         const setMode = (): void => {
-            modeBtn.textContent = t(`wizard.mode.${this.mode}`);
+            modeBtn.textContent = t(`set.input.stickMode.opt.${this.mode}`);
             modeBtn.setAttribute('aria-label', `${t('wizard.mode.change')}: ${t(`wizard.mode.${this.mode}`)}`);
-            modeOpts.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 2 : 1) === this.mode)));
+            modeOpts.forEach((b, i) => b.setAttribute('aria-pressed', String(STICK_MODES[i] === this.mode)));
         };
         setMode();
-        modeBtn.addEventListener('click', () => pickMode(this.mode === 2 ? 1 : 2));
+        modeBtn.addEventListener('click', () => pickMode(STICK_MODES[STICK_MODES.indexOf(this.mode) + 1] ?? STICK_MODES[0]));
 
         const armLevel = (st: WizardState): boolean | null => {
             const p = st.profile;
@@ -893,7 +900,7 @@ export class RadioScreen {
             let prim: HTMLButtonElement | null = null;
             if (st.id === 'check' && st.profile) {
                 const p = st.profile;
-                prim = btn(t('common.fly'), 'wizard-done', () => { p.mode = this.mode; saveProfile(p); this.finish(kind, p); }, { primary: true, big: true, disabled: !can.fly });
+                prim = btn(t('common.fly'), 'wizard-done', () => { const out = profileToSave(p, axesMode, this.mode); saveProfile(out); this.finish(kind, out); }, { primary: true, big: true, disabled: !can.fly });
             } else if (!wz.auto && st.stage === 'ready') {
                 prim = btn(t('wizard.btn.start'), 'wizard-start', () => exec(() => wz.begin(performance.now())), { primary: true, big: true, disabled: !can.begin });
             } else if (!wz.auto && st.stage === 'active') {
@@ -1071,7 +1078,7 @@ export class RadioScreen {
                 h('ul', { class: 'wz-checks', 'aria-live': 'off' }, rThr, rArm, rCen),
                 h('p', { class: 'wz-summary' }, t('wizard.summary', { order: channelOrder(p), arm: armText(st.armSource) })),
                 h('div', { class: 'wz-files' },
-                    btn(t('wizard.export'), 'wizard-export', () => { p.mode = this.mode; downloadProfile(p); }),
+                    btn(t('wizard.export'), 'wizard-export', () => { downloadProfile(profileToSave(p, axesMode, this.mode)); }),
                     btn(t('wizard.import'), 'wizard-import', () => fileIn.click()), fileIn));
             // a recognised controller: every control of it, live, with where its layout comes from
             const m = known.match;

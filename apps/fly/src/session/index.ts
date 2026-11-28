@@ -36,6 +36,8 @@ import { measureTwr, dropTest, tunnelSelfTest } from './selftest';
 import { IDENTITY, f32, filteredWalls, isIdentity, packed, pointMap, pushOut, sameTransform, scaledCollision, sceneWalls } from './world';
 import type { SceneTransform } from './world';
 import type { WindSpec } from './wind-source';
+import { NO_LATENCY, PoseDelay, cleanLatency } from './latency';
+import type { DelayedPose, LinkLatency } from './latency';
 
 export type { LoadStage, LoadPart, LoadProgress, LoadView } from './loader';
 export { FlyNow } from './reveal';
@@ -257,6 +259,12 @@ export class FlightSession {
     /** the pilot's camera, render-only (setCamera); null = the drone preset's value */
     private camFovDeg: number | null = null;
     private camUptiltDeg: number | null = null;
+    /** the FPV link's two delays (setLatency); render and input only, never the model's numbers */
+    private latency: LinkLatency = NO_LATENCY;
+    /** the camera poses and OSD numbers of the last physics ticks, filled after every step (buildSim) */
+    readonly poses = new PoseDelay();
+    /** the pose the view was last drawn from by frame() (the delayed one while the video is delayed), for the page hooks */
+    lastDrawn: DelayedPose | null = null;
     /** page clock -> sim clock (pauses, restarts, skipped stalls) and the inputs not yet stepped */
     readonly clock = new SimClock();
     frames = 0;
@@ -613,6 +621,10 @@ export class FlightSession {
         this.runner.onLife = (life) => this.lifeStarted(life);
         // a world record (E.7): the walls under the new transform are built already (setTransform)
         this.runner.onWorld = () => { this.runner.sim.world = this.flightWorld; };
+        // the delayed view's history (session/latency.ts); a new model starts it again. The sound bridge chains onto this hook.
+        this.poses.reset();
+        const poses = this.poses;
+        this.runner.onStep = (sim) => poses.record(sim);
         // while paused (menu, settings, drone pick) sim time 0 is the moment the flight resumes
         this.clock.restart(performance.now());
         this.evIdx = 0;
@@ -665,6 +677,32 @@ export class FlightSession {
         this.camFovDeg = fovDeg;
         this.camUptiltDeg = uptiltDeg;
         this.renderer.setFov(this.cameraFovDeg);
+    }
+
+    /**
+     * The FPV link's delays (session/latency.ts): the view and the OSD show the flight videoMs late, the sticks
+     * reach the model controlMs late (SimClock.delayMs). Neither rebuilds the model; 0 and 0 is the flight
+     * without them, bit for bit.
+     */
+    setLatency(l: Partial<LinkLatency> | null): void {
+        this.latency = cleanLatency(l);
+        this.clock.delayMs = this.latency.controlMs;
+    }
+
+    get linkLatency(): Readonly<LinkLatency> {
+        return this.latency;
+    }
+
+    /**
+     * Where the view stands at page time `now`: the pose `videoMs` before the sim time of that moment (paused: of
+     * the last step), from the pose ring. Null when the video is not delayed or nothing is recorded yet.
+     */
+    delayedPose(now: number): DelayedPose | null {
+        const ms = this.latency.videoMs;
+        if (ms <= 0 || !this.runner) return null;
+        const lastUs = this.sim.tick * 1000;
+        const simNow = this.paused ? lastUs : Math.min(this.toSimUs(now), lastUs + 1000);
+        return this.poses.poseAt(simNow - ms * 1000);
     }
 
     get cameraFovDeg(): number {
@@ -879,7 +917,19 @@ export class FlightSession {
             ev.splice(0, this.evIdx);
             this.evIdx = 0;
         }
-        if (!this.cameraOverride) {
+        const late = this.cameraOverride ? null : this.delayedPose(now);
+        if (late) {
+            // video latency: the world as the camera saw it videoMs ago (the gimbal of the game scheme turns at once)
+            const p = late.pos, q = late.quat;
+            const aim = this.cameraAim?.() ?? null;
+            if (aim) {
+                const g = gimbalQuat(aim);
+                this.renderer.setPose(p[0], p[1], p[2], g[0], g[1], g[2], g[3], 0);
+            } else {
+                this.renderer.setPose(p[0], p[1], p[2], q[0], q[1], q[2], q[3], this.cameraUptiltDeg);
+            }
+            this.lastDrawn = late;
+        } else if (!this.cameraOverride) {
             const s = this.sim.s;
             const frac = this.paused ? 0 : Math.max(0, Math.min(0.001, (this.toSimUs(now) - this.sim.tick * 1000) / 1e6));
             const aim = this.cameraAim?.() ?? null;
@@ -889,6 +939,7 @@ export class FlightSession {
             } else {
                 this.renderer.setPose(s[S.px] + s[S.vx] * frac, s[S.py] + s[S.vy] * frac, s[S.pz] + s[S.vz] * frac, s[S.qw], s[S.qx], s[S.qy], s[S.qz], this.cameraUptiltDeg);
             }
+            this.lastDrawn = { tUs: this.sim.tick * 1000 + frac * 1e6, pos: [s[S.px] + s[S.vx] * frac, s[S.py] + s[S.vy] * frac, s[S.pz] + s[S.vz] * frac], quat: [s[S.qw], s[S.qx], s[S.qy], s[S.qz]] };
         }
         if (this.lagFrames > 0) {
             this.lagQueue.push(this.runner.lastAppliedId);
@@ -1191,6 +1242,25 @@ export class FlightSession {
     hud(): { armed: boolean; crashed: boolean; throttlePct: number; speed: number; altitude: number; timeS: number; crashes: number; volts: number; roll: number; pitch: number } {
         const sim = this.shownSim;
         const s = sim.s;
+        // video latency: the OSD comes down the same video link, so it shows the tick the view shows (not in a replay)
+        const late = !this.replay && this.latency.videoMs > 0 ? this.delayedOsd() : null;
+        if (late) {
+            const q = new Float64Array(S.qz + 1);
+            q[S.qw] = late.quat[0]; q[S.qx] = late.quat[1]; q[S.qy] = late.quat[2]; q[S.qz] = late.quat[3];
+            const la = attitude(q);
+            return {
+                armed: late.armed,
+                crashed: late.crashed,
+                throttlePct: Math.round(((late.thr + 1) / 2) * 100),
+                speed: late.speed,
+                altitude: late.py - this.spawn[1],
+                timeS: Math.max(0, late.tick - this.flightStartTick) / 1000,
+                crashes: this.crashes,
+                volts: late.volts,
+                roll: la.roll,
+                pitch: la.pitch
+            };
+        }
         const a = attitude(s);
         return {
             armed: s[S.armed] > 0,
@@ -1204,6 +1274,12 @@ export class FlightSession {
             roll: a.roll,
             pitch: a.pitch
         };
+    }
+
+    /** the OSD numbers of the tick the delayed view shows now (delayedPose's moment, whole ticks) */
+    private delayedOsd(): ReturnType<PoseDelay['osdAt']> {
+        const p = this.delayedPose(performance.now());
+        return p ? this.poses.osdAt(p.tUs) : null;
     }
 
     frameStats(): { p50: number; p99: number; hz: number } {

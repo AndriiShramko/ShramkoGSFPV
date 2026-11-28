@@ -248,7 +248,7 @@ for (const size of ONLY === 'K' ? [] : SIZES) {
     const lc = { x: Lb.x + Lb.width / 2, y: Lb.y + Lb.height / 2 }, rc = { x: Rb.x + Rb.width / 2, y: Rb.y + Rb.height / 2 };
     const travel = Lb.width / 2 - 24;
     const ui = await p.evaluate(`(() => { const a = document.querySelector('.touch-arm'); return { armShown: !!a && getComputedStyle(a).display !== 'none' && !a.hidden, hint: document.querySelector('.touch-hint')?.textContent, gate: document.querySelector('.gate-msg')?.textContent }; })()`) as Any;
-    check(`T1-${size.name} easy play: no ARM button, the hint says what the sticks do, "touch a stick to take off"`, !ui.armShown && ui.hint === EN['play.touch.hint.climb'] && ui.gate === EN['play.gate.touch'], { ...ui, padPx: Lb.width, travelPx: travel });
+    check(`T1-${size.name} easy play: no ARM button, the hint says what the sticks do, "touch a stick to take off"`, !ui.armShown && ui.hint === EN['stick.line'].replace('{l}', EN['stick.pair.climb.yaw']).replace('{r}', EN['stick.pair.pitch.roll']) && ui.gate === EN['play.gate.touch'], { ...ui, padPx: Lb.width, travelPx: travel });
     await p.screenshot({ path: join(SHOTS, `t-${size.name}-ground.jpg`), quality: 80 });
     await p.evaluate(TOUCH_FRAMES);
     // a touch-down off-centre moves no stick (v0.7's absolute pad: the control, by geometry)

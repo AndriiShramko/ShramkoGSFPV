@@ -1,0 +1,275 @@
+{
+  "what": "stick modes with a simulated standard gamepad (w6-mode3-probe.mjs; no real controller)",
+  "base": "http://localhost:6180/en",
+  "viewport": "1536x730@1.25",
+  "steps": {
+    "base": {
+      "pass": true,
+      "down": {
+        "ch": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            46
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "mode": "2",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "switch",
+        "paused": false,
+        "dialog": false
+      },
+      "up": {
+        "ch": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": 1,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            -46
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "mode": "2",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "throttle",
+        "paused": false,
+        "dialog": false
+      }
+    },
+    "set3": {
+      "pass": true,
+      "stored": "3",
+      "rowShown": true,
+      "err": null
+    },
+    "left3": {
+      "pass": true,
+      "centre": {
+        "ch": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            46
+          ]
+        ],
+        "mode": "3",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "switch",
+        "paused": false,
+        "dialog": false
+      },
+      "up": {
+        "ch": {
+          "roll": 0,
+          "pitch": 1,
+          "throttle": -1,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            -46
+          ],
+          [
+            0,
+            46
+          ]
+        ],
+        "mode": "3",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "switch",
+        "paused": false,
+        "dialog": false
+      },
+      "hudLeftKnobUp": true
+    },
+    "right3": {
+      "pass": true,
+      "up": {
+        "ch": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": 1,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -46
+          ]
+        ],
+        "mode": "3",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "throttle",
+        "paused": false,
+        "dialog": false
+      }
+    },
+    "fly3": {
+      "pass": true,
+      "ch": {
+        "roll": 0,
+        "pitch": 1,
+        "throttle": 0.1,
+        "yaw": 0
+      },
+      "block": null,
+      "tilt": [
+        1,
+        -0.06
+      ],
+      "size": 1,
+      "height": [
+        1.65,
+        1.94
+      ],
+      "ticks": [
+        5485,
+        5652
+      ],
+      "armed": [
+        true,
+        true
+      ],
+      "paused": false
+    },
+    "reload3": {
+      "pass": true,
+      "up": {
+        "ch": {
+          "roll": 0,
+          "pitch": 1,
+          "throttle": -1,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            -46
+          ],
+          [
+            0,
+            46
+          ]
+        ],
+        "mode": "3",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "switch",
+        "paused": false,
+        "dialog": false
+      }
+    },
+    "fly2same": {
+      "pass": true,
+      "mode2RightStickUp": {
+        "ch": {
+          "roll": 0,
+          "pitch": 1,
+          "throttle": 0.1,
+          "yaw": 0
+        },
+        "block": null,
+        "tilt": [
+          0.96,
+          0.15
+        ],
+        "size": 0.97,
+        "height": [
+          1.67,
+          1.93
+        ],
+        "ticks": [
+          4771,
+          4938
+        ],
+        "armed": [
+          true,
+          true
+        ],
+        "paused": false
+      },
+      "mode3LeftStickUp": [
+        1,
+        -0.06
+      ],
+      "cosine": 0.98
+    },
+    "back2": {
+      "pass": true,
+      "up": {
+        "ch": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": 1,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            -46
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "mode": "2",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "throttle",
+        "paused": false,
+        "dialog": false
+      },
+      "base": {
+        "roll": 0,
+        "pitch": 0,
+        "throttle": 1,
+        "yaw": 0
+      },
+      "err": null
+    }
+  },
+  "browser": {
+    "kind": "system-chrome",
+    "version": "158.0.8127.37",
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "why": "installed"
+  },
+  "pageErrors": [],
+  "pass": true
+}

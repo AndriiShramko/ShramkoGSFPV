@@ -1,0 +1,124 @@
+{
+  "what": "FPV link latency: yaw step timing by the page hooks (w6-latency-probe.mjs; simulated gamepad, no real controller)",
+  "base": "http://localhost:7600/en",
+  "viewport": "1536x730@1.25",
+  "mode": "full",
+  "steps": {
+    "base": {
+      "pass": true,
+      "modelMs": 4.3,
+      "queuedMs": 0,
+      "lagMs": 0.4,
+      "viewMs": 4.7,
+      "responseMs": 4.3,
+      "addedMs": 0.4,
+      "lagFrames": 9,
+      "frameMs": 33.4,
+      "frames": 21,
+      "block": null,
+      "link": "off",
+      "session": {
+        "videoMs": 0,
+        "controlMs": 0
+      },
+      "expected": {
+        "videoMs": 0,
+        "controlMs": 0
+      }
+    },
+    "setO3": {
+      "pass": true,
+      "rows": {
+        "videoMs": 30,
+        "controlMs": 7,
+        "shown": true
+      },
+      "link": "djiO3",
+      "session": {
+        "videoMs": 30,
+        "controlMs": 7
+      },
+      "err": null
+    },
+    "o3": {
+      "pass": true,
+      "modelMs": 11.7,
+      "queuedMs": 7,
+      "lagMs": 30,
+      "viewMs": 41.7,
+      "responseMs": 4.7,
+      "addedMs": 37,
+      "lagFrames": 10,
+      "frameMs": 33.3,
+      "frames": 21,
+      "block": null,
+      "expected": {
+        "videoMs": 30,
+        "controlMs": 7,
+        "addedMs": 37
+      },
+      "toleranceMs": {
+        "part": 3,
+        "whole": 16.7
+      }
+    },
+    "reload": {
+      "pass": true,
+      "link": "djiO3",
+      "session": {
+        "videoMs": 30,
+        "controlMs": 7
+      },
+      "settingsOpen": false
+    },
+    "off": {
+      "pass": true,
+      "modelMs": 6.6,
+      "queuedMs": 0,
+      "lagMs": 0.3,
+      "viewMs": 6.9,
+      "responseMs": 6.6,
+      "addedMs": 0.3,
+      "lagFrames": 11,
+      "frameMs": 33.3,
+      "frames": 22,
+      "block": null,
+      "rows": {
+        "videoMs": 0,
+        "controlMs": 0,
+        "shown": true
+      },
+      "link": "off",
+      "session": {
+        "videoMs": 0,
+        "controlMs": 0
+      },
+      "expected": {
+        "videoMs": 0,
+        "controlMs": 0
+      },
+      "err": null
+    }
+  },
+  "browser": {
+    "kind": "system-chrome",
+    "version": "158.0.8127.37",
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "why": "installed"
+  },
+  "pageErrors": [],
+  "blockedRequests": [
+    "POST http://localhost:7600/api/e",
+    "POST http://localhost:7600/api/e",
+    "POST http://localhost:7600/api/e",
+    "POST http://localhost:7600/api/e",
+    "POST http://localhost:7600/api/e",
+    "POST http://localhost:7600/api/e",
+    "POST http://localhost:7600/api/e",
+    "POST http://localhost:7600/api/e",
+    "POST http://localhost:7600/api/e",
+    "POST http://localhost:7600/api/e",
+    "POST http://localhost:7600/api/e"
+  ],
+  "pass": true
+}

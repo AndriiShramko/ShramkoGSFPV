@@ -1,0 +1,286 @@
+{
+  "what": "stick modes with a simulated standard gamepad (w6-mode3-probe.mjs; no real controller)",
+  "base": "https://gsfpv.flyreelstudio.eu/en",
+  "viewport": "1536x730@1.25",
+  "steps": {
+    "base": {
+      "pass": true,
+      "down": {
+        "ch": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": -1,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            46
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "mode": "2",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "switch",
+        "paused": false,
+        "dialog": false
+      },
+      "up": {
+        "ch": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": 1,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            -46
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "mode": "2",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "throttle",
+        "paused": false,
+        "dialog": false
+      }
+    },
+    "set3": {
+      "pass": false,
+      "stored": "2",
+      "rowShown": false,
+      "err": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"setting-input.stickMode\"]').locator('label').filter({ hasText: 'Mode 3' })\u001b[22m\n"
+    },
+    "left3": {
+      "pass": false,
+      "centre": {
+        "ch": {
+          "roll": 0,
+          "pitch": -1,
+          "throttle": 0,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            46
+          ]
+        ],
+        "mode": "2",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "throttle",
+        "paused": true,
+        "dialog": false
+      },
+      "up": {
+        "ch": {
+          "roll": 0,
+          "pitch": -1,
+          "throttle": 1,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            -46
+          ],
+          [
+            0,
+            46
+          ]
+        ],
+        "mode": "2",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "throttle",
+        "paused": true,
+        "dialog": false
+      },
+      "hudLeftKnobUp": true
+    },
+    "right3": {
+      "pass": false,
+      "up": {
+        "ch": {
+          "roll": 0,
+          "pitch": 1,
+          "throttle": 0,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -46
+          ]
+        ],
+        "mode": "2",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "throttle",
+        "paused": true,
+        "dialog": false
+      }
+    },
+    "fly3": {
+      "pass": false,
+      "ch": {
+        "roll": 0,
+        "pitch": 0.08,
+        "throttle": 1,
+        "yaw": 0
+      },
+      "block": "throttle",
+      "tilt": [
+        0,
+        0
+      ],
+      "size": 0,
+      "height": [
+        1.58,
+        1.58
+      ],
+      "ticks": [
+        2006,
+        2006
+      ],
+      "armed": [
+        false,
+        false
+      ],
+      "paused": true
+    },
+    "reload3": {
+      "pass": false,
+      "up": {
+        "ch": {
+          "roll": 0,
+          "pitch": -1,
+          "throttle": 1,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            -46
+          ],
+          [
+            0,
+            46
+          ]
+        ],
+        "mode": "2",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "throttle",
+        "paused": false,
+        "dialog": false
+      }
+    },
+    "fly2same": {
+      "pass": false,
+      "mode2RightStickUp": {
+        "ch": {
+          "roll": 0,
+          "pitch": 1,
+          "throttle": 0.1,
+          "yaw": 0
+        },
+        "block": null,
+        "tilt": [
+          0.97,
+          0.13
+        ],
+        "size": 0.98,
+        "height": [
+          1.67,
+          1.93
+        ],
+        "ticks": [
+          4708,
+          4875
+        ],
+        "armed": [
+          true,
+          true
+        ],
+        "paused": false
+      },
+      "mode3LeftStickUp": [
+        0,
+        0
+      ],
+      "cosine": 0
+    },
+    "back2": {
+      "pass": true,
+      "up": {
+        "ch": {
+          "roll": 0,
+          "pitch": 0,
+          "throttle": 1,
+          "yaw": 0
+        },
+        "knobs": [
+          [
+            0,
+            -46
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "mode": "2",
+        "source": "gamepad",
+        "arm": -1,
+        "block": "throttle",
+        "paused": false,
+        "dialog": false
+      },
+      "base": {
+        "roll": 0,
+        "pitch": 0,
+        "throttle": 1,
+        "yaw": 0
+      },
+      "err": null
+    }
+  },
+  "browser": {
+    "kind": "system-chrome",
+    "version": "158.0.8127.37",
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "why": "installed"
+  },
+  "pageErrors": [],
+  "blocked": [
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e"
+  ],
+  "pass": false
+}

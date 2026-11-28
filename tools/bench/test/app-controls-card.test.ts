@@ -148,8 +148,8 @@ describe('what each card says', () => {
     it('the touch card draws two pads and says what the left one does by the altitude help', () => {
         const climb = cardModel('touch', env('en', { altitudeHelp: true }));
         const thr = cardModel('touch', env('en', { altitudeHelp: false }));
-        expect(climb.pads?.leftText).toBe(DICTS.en['play.card.padLeftClimb']);
-        expect(thr.pads?.leftText).toBe(DICTS.en['play.card.padLeftThrottle']);
+        expect(climb.pads?.leftText).toBe(DICTS.en['stick.pair.climb.yaw']);
+        expect(thr.pads?.leftText).toBe(DICTS.en['stick.pair.throttle.yaw']);
         expect(climb.pads?.leftText).not.toBe(thr.pads?.leftText);
         expect(climb.rows).toEqual([]);
         expect(climb.note).toBe(DICTS.en['play.gate.touch']);

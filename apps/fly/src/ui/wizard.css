@@ -167,7 +167,8 @@ svg.rb-mini .rb-dim { opacity: .5; }
 .wz-extra { margin-top: 10px; }
 .wz-modeask { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); }
 .wz-modeask p { margin: 0 0 8px; }
-.wz-modeask-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.wz-modeask-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wz-modeask .wz-modewhere { margin: 8px 0 0; font-size: 14px; color: var(--muted, inherit); }
 .wz-modeask .btn { min-height: 40px; padding: 6px 14px; font-size: 14px; }
 .wz-modeask .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .wz-howto { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); }

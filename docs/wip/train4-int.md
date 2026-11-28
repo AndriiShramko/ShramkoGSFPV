@@ -324,6 +324,44 @@ w1-dialog. The seams, the full check, Deploy order, Live checks and the hand-ove
       verified written; gates b18 on the final tree; U:/Temp/gsfpv-train4/int4-car7.json written for this head; dist
       deleted.
 
+Car 8 (job int4-car8, train 5, work copy C:/dev/gsfpv-v13-int, branch train4 on car 7's head
+867e354c9478edda3a35e2d21aa08ef2174f3d75 (the `sha` of int4-car7.json) and origin/main 737cbf3e (the lead's release
+merge of 867e354c and the lead note 7d961d41 on the owner's message 84: docs/wip/train5-lead.md only). Car 7 held no
+lane. Lanes: w6-mode3 (stick modes 1 to 4), w6-latency (the FPV link's latency; its branch holds w6-mode3). The seams,
+the full check, Deploy order, Live checks and the hand-over cover what changed since origin/main 737cbf3e.)
+
+- [x] S1 the merges: origin/main 737cbf3e (merge, notes only); 62b6fa1d w6-mode3, 8ae827ef w6-latency (both reviews
+      'Verdict: SHIP' when S1 started). Every lane head is an ancestor of HEAD (w6-mode3 7c58c88c, w6-latency 0c0d5e3b).
+      `git diff 867e354c HEAD -- packages/sonic-fpv apps/api apps/rooms deploy/nginx* pnpm-lock.yaml` is empty
+      (package_sha '', api [], rooms and nginx false). gen-catalog after each merge; prefs tests 17 files / 260 PASS;
+      pnpm -r typecheck rc 0 on 8ae827ef. Held: none.
+- [x] S2 the seams and the one full check. Seam test 0ea73940 (int4-car8-seams.test.ts, 5 tests, NEG OK against
+      origin/main 737cbf3e); no product change was needed (see Seams). Release build of 0ea73940 (1951 files,
+      int4/logs-car8/build.log) with the nine walls in dist/walls, served on :6180 (int4/probes-car8.sh, logs-car8,
+      summary.txt; evidence 2026-11-28/int4-car8): w6-latency-probe 5/5 PASS (DJI O3: control 6.9 ms at the model, view
+      30 ms behind it, 36.9 in all against 37 expected; Off 0; reload keeps it), w6-mode3-review-probe 6/6 PASS,
+      w6-mode3-probe first 6/8 (fly3, fly2same: the probe's climb went into the scan, see Seams; the probe repaired in
+      58b6954e, the product untouched), then 8/8 PASS in 5 of 5 runs on the same build; live checks against the build
+      (LIVE_ONLY): w1-anchor-accept, one-course, sonic-course-wroclaw, tutor-air-first-flight, w6-latency-quick PASS;
+      accept-fly B6 B7 B9 B10 B11 B12 B13 B14 B15 B16 all PASS; the package's tests 82 files / 1474 PASS (4 skipped).
+      a6-reference.test.ts unchanged since car 7 (blob cf51847a; sim-core untouched by both lanes), PASS in the vitest
+      gate. Gates: first round FAIL vitest, api-unittest, leaks for want of `python` on the shell's PATH; second round
+      FAIL only api-unittest test_ideas_store ...take_turns (a lock wait of 0.75 s against 0.5 s under the load of the
+      run; alone 3 of 3 OK; apps/api unchanged since car 7); the final round is the next line.
+      Final round on 9e5dec3e: `gates.py` exit 0 (typecheck, vitest 498 files / 6047 tests, api-unittest 493,
+      architecture, i18n, catalog, b18, leaks).
+      Pictures (2, each looked at once; 768x365 at device scale 2, the large-text moment): int4-car8-large-text-
+      latency.png (Settings, Camera: FPV link latency 'DJI O3 (30 + 7 ms)', Video latency 30 ms under it; no overlap,
+      nothing wider than the view), int4-car8-large-text-stickmode.png (Settings, Controls: Stick mode, the four modes in
+      two lines, Mode 4 on the second; no overlap). dist stays for S3.
+- [x] S3 the hand-over. `git fetch origin` found 340e9f89 (STATE.md, docs/wip/train5-lead.md: notes only), merged
+      (29c21f1e); no rebuild needed. Live check w6-mode3 added (e857410a; the probe got the read-only request guard),
+      PASS with w6-latency-quick on the S2 build, both FAIL on the live site before the release (the negative control).
+      Deploy order (page only), Live checks, What the owner should try (with the part for the answer to the pilot), Not
+      verified written. Gates once on the final tree (b1c4b293): `gates.py` exit 0 (typecheck, vitest, api-unittest,
+      architecture, i18n, catalog, b18, leaks). A second fetch found nothing new on origin/main.
+      U:/Temp/gsfpv-train4/int4-car8.json written for this head (held: none); dist deleted.
+
 ## Progress
 
 Car 1 (one line a lane, in the merge order)
@@ -381,6 +419,12 @@ Car 7 (job int4-car7, on car 6's head 94727c6c and origin/main 6d57d2c4; one lin
 - w2-pilot: merged 2e74c78d (review SHIP), no conflict
 - w3-model: merged 7790d21c (branch w3-wash, review reviews/w3-model.md SHIP); only generated files conflicted (README.md, llms.txt, apps/site/public/llms.txt, apps/site/src/generated/features.json, docs/settings.md): ours, then gen-catalog; pnpm -r typecheck rc 0
 - w1-dialog: merged 795ab8a7 (review SHIP), no conflict; pnpm -r typecheck rc 0
+- held: none
+
+Car 8 (job int4-car8, on car 7's head 867e354c and origin/main 737cbf3e; one line a lane, in the merge order)
+
+- w6-mode3: merged 62b6fa1d (review SHIP, head 7c58c88c); only docs/settings.md conflicted (generated): ours, then gen-catalog
+- w6-latency: merged 8ae827ef (review SHIP, head 0c0d5e3b, holds w6-mode3); generated files ours, then gen-catalog; deploy/live-checks.sh both blocks (car 7's, then w6-latency-quick); packages/prefs/test/defs.test.ts both new ids (w2-pilot's physics.vCrashGround and the three camera.* of w6-latency), 88 + 3 = 91 settings; levels.test.ts: camera.uptiltDeg stays at level first (w2-pilot's review), so SIM takes only the three new ids: 12 / 38 / 82; prefs 260 tests PASS; pnpm -r typecheck rc 0
 - held: none
 
 ## Seams
@@ -618,6 +662,41 @@ Car 7 (since origin/main 6d57d2c4; car 6's head 94727c6c is in it)
   331): the row of Cancel and the main button is half under the dialog's lower edge until a scroll or Tab (a scroll
   container brings the focused button into view). w1-dialog's own layout, not a seam: for the lead, not repaired here.
 
+Car 8
+
+- The input path (w6-mode3's stick mapping, then w6-latency's control delay): a standard game controller found with
+  Mode 2 drawings and flown in Mode 3 (controls.ts profileInMode, then mapFrame, then FlightSession.input and
+  SimClock.delayMs): the right stick's left/right reaches the model as yaw exactly controlMs late (430 ms for a push
+  at 400 ms with 30 ms; 400 with 0); the same frames in Mode 2 are roll (the control). A radio (WebHID, a USB joystick,
+  a known controller; accept-fly's simulated radio is a fake WebHID radio, devices/fakehid.ts) is never remapped by
+  the stick mode: its channel 1 stays roll in Mode 3 and only the delay applies. The radio wizard's check screen and
+  its Fly / Export (profileToSave) were repaired by the w6-mode3 review (ed7a7f3a, its own test).
+- The pilot's view (the delayed camera pose) against the sound mode: the sound bridge's samples come from the
+  runner's tick hook (sonic/bridge.ts, chained after the session's pose ring), so under a video delay of 120 ms every
+  sample is the real craft of its tick; in a yaw turn the view shows the craft of 120 ms before (within 3 degrees)
+  and differs from the sound's craft by more than 10 degrees.
+- The cinema camera (cameraOverride, used by the crash card, respawn, course, video export and the sound replay host)
+  owns the camera: under it the delayed view draws nothing; after it the delayed view draws every frame again.
+- The recording and the replay: the model records what it applied (the delayed sticks), so a replay plays tick for
+  tick as flown and the replay's view and OSD are the replay model's, never delayed again (w6-latency's
+  fly-latency-replay.test.ts, unchanged by the merge).
+- The course's gates: the lap timer is fed the real model (course.ts run.fromSim(ctx.session.runner.sim)); no file
+  of apps/fly/src outside session/ reads the delayed view (delayedPose, delayedOsd, lastDrawn).
+- Tests: tools/bench/test/int4-car8-seams.test.ts (5 tests), NEG OK against origin/main 737cbf3e's session/index.ts,
+  simclock.ts and packages/input/src/index.ts. No product change was needed.
+- The settings rows: w6-mode3 changes input.stickMode (four modes); w6-latency adds camera.fpvLink,
+  camera.linkVideoMs, camera.linkControlMs; no row in both; 91 settings, levels 12 / 38 / 82 (S1).
+- w6-mode3-probe's flight against car 7's build: fly3 and fly2same failed (tilt 0.04 and 0.03 against 0.1) while the
+  Mode 3 left stick gave pitch 1 (the mapping right). The probe climbed 500 ms at 0.3 and 300 ms at 0.1; on the merged
+  build the model ran through the climb, the craft rose from 1.58 m into the scan at 2.03 m above the spawn of
+  39e63ce9 and the push found it pressed there, upside down. On the lane's own build (0c0d5e3b, built for the check)
+  the model stood still through the same climb (tick 2767 before and after it) and the push tipped the craft on the
+  ground, which is how the lane passed. The bare model lifts the same in both sim-cores (2.00 m after the 0.3 phase).
+  Repaired in the probe (the push 150 ms after a 150 ms lift-off at 0.1, below the scan; it reports heights, ticks,
+  armed), not in the product: 8/8 in 5 of 5 runs on the build (tilt 0.97-1.0, heights 1.65-1.95 m), 8/8 on the
+  lane's build. Two runs while two other servers and a build shared the machine found the model not stepping at all
+  (height 1.58 before and after, tilt 0) on both builds: for the lead, the probe's flight needs a quiet machine.
+
 ## Deploy order
 
 Car 1 (from the merged lanes' 'For the lead' and `git diff origin/main HEAD -- apps/api deploy packages/sonic-fpv`)
@@ -725,6 +804,21 @@ only; origin/main had no new commit at S3's fetch, so the hand-over's sha is thi
    (sim-core/0.3.0: prop wash on every craft, the ground touch threshold, the presets Air65 Champion and Air65 II
    Champion), prefs, tracks, scenes, render-pc, i18n; the site and the generated catalogue), built with packages/sonic-fpv
    at 9ac7876d. Old replays of sim-core/0.2.0 refuse cleanly (the version check), they do not diverge.
+
+Car 8 (what changed since origin/main 737cbf3e, which car 7's head 867e354c9478edda3a35e2d21aa08ef2174f3d75 is in:
+`git diff 737cbf3e HEAD -- apps/api apps/rooms deploy packages/sonic-fpv nginx compose*` gives deploy/live-checks.sh
+only; S3's fetch found 340e9f89 on origin/main (STATE.md and docs/wip/train5-lead.md: notes only, merged, the gates
+enough), so the hand-over's sha is the merged head)
+
+1. Walls: no new walls (no held gap lane; the S2 build used the nine release walls); deploy/release-walls.sh need not run.
+2. The sound package: nothing. The pin of packages/sonic-fpv stays 9ac7876dee42b8a874e51e6d46eb7cf8d70c3a48 (already
+   live: release.json of the site says sonic 9ac7876); package_sha is empty.
+3. The API files: none (apps/api unchanged). Nothing restarts.
+4. Rooms: no (apps/rooms and apps/api/rooms unchanged).
+5. nginx: no (deploy/nginx.conf unchanged).
+6. The page: one release of this head (apps/fly with w6-mode3 and w6-latency; packages input, prefs, i18n; the site's
+   generated catalogue), built with packages/sonic-fpv at 9ac7876d. sim-core untouched (SIM_CORE_VERSION stays
+   sim-core/0.3.0, a6-reference.test.ts unchanged); both settings are off or unchanged by default (Mode 2, latency Off).
 
 ## Live checks
 
@@ -934,6 +1028,37 @@ live_only (int4-car7.json, one line): accept-fly,w1-anchor-accept,gen4-generate-
 gap-gen-asked-course,one-course,sonic-course-wroclaw,n-share-sound-link,tutor-air-first-flight,menu4-first-minute,
 scans-open,n-save-dialog,w2-pilot-accept,w3-model-wash
 
+Car 8. After the page: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names below (the hand-over's
+live_only), then the whole file as usual.
+
+In deploy/live-checks.sh (read-only, render off, no GPU lock, new throwaway browser contexts; every request but GET,
+HEAD and OPTIONS is aborted and listed; each honours LIVE_ONLY through run(); a failed step exits non-zero):
+- w6-latency-quick (w6-latency's named check, the lane's line): Settings, Camera, FPV link latency, DJI O3 by mouse; a
+  yaw step reaches the model 7 ms late and the view 30 ms after it; Off adds 0.
+- w6-mode3 (new in car 8, e857410a; w6-mode3 names w6-mode3-probe.mjs against the live site; the probe got the
+  read-only request guard for it): a simulated standard gamepad, Settings, Controls, Stick mode, Mode 3 by mouse: left
+  stick up is pitch, right stick up is throttle, the craft tilts forward in flight, a reload keeps Mode 3, Mode 2 gives
+  the old sticks back. Its flight wants a quiet machine (Seams, car 8): run it again alone before calling one failure a
+  finding.
+- accept-v08-play T1 (w6-mode3 names it: its touch hint now reads "Right stick: forward, back, left and right.") is not
+  a line of deploy/live-checks.sh (not added: a phone-size harness, not read-only by a request guard); the lane
+  changed its expected hint, and the words are pinned in tools/bench/test/w6-stick-words.test.ts (vitest gate PASS).
+Positive side: both PASS against the release build of S2 (0ea73940; the product code is the head's, only tools/bench,
+evidence and notes changed since) on :6180 (S3; U:/Temp/gsfpv-train4/int4/logs-car8-s3/local; evidence/2026-11-28/
+int4-car8/s3-*-local.json): w6-mode3 8/8, w6-latency-quick 3/3. The guard aborted 10 POSTs to /api/e (the page's usage
+counter) in w6-mode3, none in w6-latency-quick.
+Negative side against the live site before the release (release 737cbf3e, sonic 9ac7876; logs-car8-s3/live,
+s3-*-live-neg.json): both FAIL: w6-mode3 set3, left3, right3, fly3, reload3, fly2same FAIL (6 of 8: no Stick mode row on
+the old page; base and back2 are Mode 2, as before), w6-latency-quick base, setO3, o3 FAIL (no FPV link latency row).
+
+Existing names that cover what changed: accept-fly (B6-B16: the radio path with the default Mode 2 and latency Off;
+B6-B16 PASS on the S2 build), w1-anchor-accept, one-course, sonic-course-wroclaw (the sound mode beside the delayed
+view: the sound follows the real craft), tutor-air-first-flight (the first flight with the touch hint and arm line that
+now follow the stick mode); all PASS on the S2 build (LIVE_ONLY against :6180).
+
+live_only (int4-car8.json, one line): accept-fly,w1-anchor-accept,one-course,sonic-course-wroclaw,
+tutor-air-first-flight,w6-latency-quick,w6-mode3
+
 ## What the owner should try
 
 Car 1, in the order of his messages (tails4: train 2's leftovers; menu4: brief line 373; head4: the head tracking plan;
@@ -1114,6 +1239,48 @@ flown FPV before?" and can be changed in Settings, Display, Menu):
 - The dialog's three choices: key Shift+G or the pause menu's course item: Here (the default, round the drone), Whole
   scan (from the drone over the scan), Add here (only when a course is already flown: keeps it and adds round the drone).
 
+Car 8 (by lane; the site is https://gsfpv.flyreelstudio.eu after the release; both new settings are on the menu levels
+Sim and Expert: if Settings do not show them, Settings, Display, Menu, pick Sim)
+
+w6-mode3, stick modes 1 to 4:
+1. Plug in a game controller (an Xbox or PlayStation pad), open /en/fly/?scene=39e63ce9. Nothing changed: Mode 2, the
+   left stick is throttle and yaw.
+2. Key O (Settings), Controls on the left, "Stick mode", pick Mode 3. Close Settings. Now the left stick is pitch and
+   roll, the right stick throttle and yaw: arm, lift off with the right stick, push the left stick forward and the drone
+   tilts and flies forward. The drawn sticks on the screen and the hint lines say the same.
+3. Reload the page: Mode 3 is still there. Pick Mode 2 again: the old sticks are back.
+4. On a phone the touch sticks follow the mode too. A real radio (USB or Bluetooth) is not remapped: it sends by the
+   mode set in the radio itself; the setting only changes the drawings. The radio setup wizard asks for the mode on its
+   first screen.
+w6-latency, the FPV link's delay:
+5. In flight, key O (or Esc, then Settings), Camera on the left, "FPV link latency": Off by default. Pick "DJI O3 (30 +
+   7 ms)". The two rows under it read Video latency 30 ms and Control latency 7 ms. Close Settings and fly a quick yaw
+   turn: the picture follows a moment late, as in goggles.
+6. Change Video latency to 100 ms: the choice above turns to Custom and the lag is easy to feel. Off puts it all back to
+   0; a reload keeps the choice.
+7. With a delay on: the gates are passed by the real drone, the sounds of the sound mode follow the real drone, and a
+   replay plays as flown (the sticks the drone got); the crash and course cameras are not delayed.
+
+For the answer to the pilot (he flies Mode 3 and asked for latency options; plain words he can follow):
+- Stick mode: in the simulator press O (or Esc, then Settings), then Controls on the left, then "Stick mode", and pick
+  Mode 3. Mode 3 puts pitch and roll on the left stick and throttle and yaw on the right. It works for a game controller
+  and the on-screen touch sticks. With a real radio, set Mode 3 in the radio as usual: the simulator reads its channels
+  as they come and only redraws the sticks to match. The first setup of a radio or controller asks for the mode too.
+- Latency: press O (or Esc, then Settings), then Camera on the left, then "FPV link latency", and pick your system. Each
+  preset adds two delays: video (camera to goggles: the picture and the on-screen numbers lag) plus control (sticks to
+  drone):
+  - Off: 0 + 0 ms (the default)
+  - Analog: 20 + 7 ms
+  - HDZero: 15 + 7 ms
+  - Walksnail: 25 + 7 ms
+  - DJI O3: 30 + 7 ms
+  - DJI O4: 28 + 7 ms
+  - Custom: set Video latency and Control latency yourself, 0 to 250 ms each (changing either row picks Custom).
+  The video numbers come from DJI's O3 page and HDZero's latency white paper (the makers), Oscar Liang's measurements
+  (Analog, DJI O4) and his Walksnail review (community); the 7 ms of control is an estimate from the ExpressLRS packet interval, not an end-to-end
+  measurement, so set your own in Custom if you know it.
+- If you do not see these settings: Settings, Display, Menu, pick Sim (they are hidden on the first-flight level).
+
 ## Not verified
 
 Car 1
@@ -1217,6 +1384,18 @@ Car 7
 - w2-pilot's open point: after a crash with the automatic respawn (the default) the toast names only N and Shift+F;
   "Choose a scan" is one Enter away (the crash card) or Escape.
 
+Car 8
+- No person, no real radio, no real gamepad in a hand, no phone and no goggles took part: the gamepad was a simulated
+  standard-mapping pad on the Gamepad API, the radio of accept-fly a fake WebHID radio, every step a headless probe
+  (Chromium only, render off but the two large-text pictures) or a unit test. The pilot who asked is the real check.
+- The latency presets' video numbers rest on the sources in w6-latency's "## Estimates"; no one compared them with real
+  goggles side by side. The 7 ms of control in every preset is an estimate (ExpressLRS packet interval).
+- Headless timing runs at about 30 fps: the view's delay is measured in whole frames of the probe's page hooks, not as
+  photons (tools/latency was not run).
+- w6-mode3-probe's flight needs a quiet machine: twice, while other servers and a build shared the machine, the model did
+  not step at all on both builds (Seams, car 8). A single failure of the w6-mode3 live check is not yet a finding.
+- accept-v08-play T1 (the touch hint) is not run against the live site (not a line of deploy/live-checks.sh).
+
 ## Cost notes
 
 - S1 (car 1): about 20 replies; the most went to deciding whether gen4b stands without gen4a (its status file and the
@@ -1276,3 +1455,10 @@ Car 7
   over many locale folders) and to n-save's probe, which has no read-only pass form (a wrapper judges its JSON).
   Cheaper: each lane writes the place of its setting (menu, group, label, level) in 'For the lead', and every
   acceptance probe takes a LIVE mode that passes on a released site without storing anything.
+- Car 8 S1 (about 15 calls): the most turns went to the w6-latency merge's pinned settings tables (defs and levels), where car 7's w2-pilot had moved camera.uptiltDeg to level first; cheaper: lanes branched from a newer base, or the pinned lists derived from levels.ts with only the counts pinned.
+- Car 8 S2 (about 60 calls): the most turns went to w6-mode3-probe's fly3 (a lane build of the other copy and a
+  diagnostic copy of the probe to see the craft climb into the scan); cheaper: probes that report heights and ticks
+  of their flights from the start, and lane builds kept until the integration's S2.
+- Car 8 S3 (about 30 calls): the most turns went to waiting on the live-site negative control and the gates (both in
+  the background) and to checking the owner's text against the lanes (levels, sources); cheaper: a lane's 'For the
+  lead' that names its live check as a ready line of deploy/live-checks.sh, read-only guard included.

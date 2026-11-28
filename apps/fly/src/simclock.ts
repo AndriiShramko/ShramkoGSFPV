@@ -24,6 +24,12 @@ export class SimClock {
     private count = 0;
     /** samples dropped because nothing took them for CAP samples */
     dropped = 0;
+    /**
+     * Control latency (session/latency.ts LinkLatency.controlMs): every sample reaches the physics this many ms
+     * after it arrived. 0 stamps a sample at its own page time, as before the setting existed. The runner applies
+     * its queue strictly in order, so a smaller delay set while samples wait never reorders them.
+     */
+    delayMs = 0;
 
     /** A new flight model: sim time 0 is `now`, or the moment of resuming when paused now. */
     restart(now: number): void {
@@ -77,7 +83,7 @@ export class SimClock {
         const reach = Math.min(target, runner.tUs + MAX_CATCHUP_STEPS * DT_US);
         while (this.count > 0) {
             const i = this.head;
-            const tUs = this.toSimUs(this.tMs[i]);
+            const tUs = this.toSimUs(this.tMs[i] + this.delayMs);
             if (tUs > reach) break;
             const id = this.ids[i];
             runner.enqueue({ tUs, ch: this.chs.subarray(i * 8, i * 8 + 8), id: Number.isNaN(id) ? undefined : id });
