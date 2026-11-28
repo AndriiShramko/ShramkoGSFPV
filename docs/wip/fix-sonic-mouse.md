@@ -13,8 +13,10 @@ Ports 7820-7839 (7821: the base build).
 - [x] S2 points 2 to 5 (2b0a270f repair, this commit probe and evidence): the repair in apps/fly, unit test
   tools/bench/test/sonic-mouse.test.ts (NEG OK on origin/main), the hints that name the mouse (en es pl ru), the probe PASS on
   the head (evidence/2026-11-19/fix-sonic-mouse/s2-head.json) and FAIL on the base (s2-base.json: the five sound places).
-- [ ] S3 accept-fly (game scheme and sound items, SITE on a local port), gates typecheck,vitest,architecture,i18n,b18; dist
-  removed; tree clean; For the lead.
+- [x] S3 (this commit): accept-fly B6 B7 B9-B16 all PASS with `accept-fly target: http://localhost:7820` on the release build
+  of d0b223e0 (evidence/2026-11-19/fix-sonic-mouse/s3-accept-fly/); the sound items tutor-air-accept 9 of 9 PASS and
+  gap-sound-accept 9 of 9 PASS on the same build (s3-tutor-air.json, s3-gap-sound.json); gates typecheck,vitest,architecture,
+  i18n,b18,leaks (result in Claims 6); dist removed; tree clean; For the lead written.
 
 ## S1: the table (base build of origin/main 6d57d2c4, headless, 1536x730 at scale 1.25, ?render=off)
 
@@ -100,6 +102,12 @@ dead at 120 as at 0.
 4. The touched tests and types hold: `npx vitest run --changed origin/main` 87 files, 1054 passed; `pnpm --filter ./apps/fly
    typecheck` rc 0.
 
+5. The flight the change touches is unchanged elsewhere: on the release build of d0b223e0 served at http://localhost:7820,
+   `cd tools/bench && SITE=http://localhost:7820 npx tsx src/accept-fly.ts B6 B7 B9 B10 B11 B12 B13 B14 B15 B16` prints
+   `accept-fly target: http://localhost:7820` and all ten PASS; `node tools/bench/scripts/tutor-air-accept.mjs
+   http://localhost:7820 <out>` pass true (9 of 9) and `node tools/bench/scripts/gap-sound-accept.mjs http://localhost:7820 <out>`
+   pass true (9 of 9).
+
 ## Not verified
 
 - No person, no real mouse in a visible window, no phone and no real controller took part: the mouse movement is a `mousemove`
@@ -116,7 +124,14 @@ dead at 120 as at 0.
 
 ## For the lead
 
-(S3 fills this.)
+1. Cause, the same in all five sound places (free flight scan-free cap 120, move-speed 60, hover-turn 90, free-garden 120, ears-walls 0): the mouse fed GamePilot's own GameAssist, while a lesson flies LessonPilot's; behind it the cap clamped the heading loop. Not the lesson values.
+2. Repair: GamePilot.look goes to the lesson pilot (GamePilot.lesson, aimer for the camera); maxYawDps bounds the turn keys only; a lesson that holds still (lessonHoldsStill: the five ears-*) takes neither axis and says play.game.nothingToSteer once.
+3. Heading turn for a 30 degree mouse move, base -> head: game scheme 29.5 -> 27.4 (bumps the spawn, reaches 30); scan-free -0.3 -> 30; move-speed 0 -> 30; hover-turn 0 -> 30; free-garden 0 -> 30; ears-walls 0 with gimbal 5 (half alive) -> 0 with gimbal 0 and the note.
+4. packages/sonic-fpv: nothing needed; no lesson value is changed (maxYawDps 0 in the ears-* lessons is right: they hold still).
+5. Files: apps/fly/src/play/{game-pilot,game,lesson-pilot}.ts, apps/fly/src/app/{input,builtin/play}.ts; locales fly/play and fly/sonic (en es pl ru); tools/bench/test/sonic-mouse.test.ts; tools/bench/scripts/fix-sonic-mouse-probe.mjs; evidence/2026-11-19/fix-sonic-mouse/.
+6. Deploy: page only (apps/fly and the locales); no API, rooms, nginx or sound package. Live checks after deploy: fix-sonic-mouse-probe.mjs against the live base (must PASS), accept-fly B9-B16, tutor-air-accept, gap-sound-accept.
+7. Not verified: a real mouse in a visible window (the moves are page-made inside a real headless pointer lock); the live-site negative control was not run (the base build of origin/main FAILS instead, s2-base.json).
+8. build-release needs Node 22 on PATH (C:/Users/andri/node-v22): the default Node 20.10 fails in rolldown (node:util styleText).
 
 ## Cost notes
 
@@ -126,3 +141,6 @@ dead at 120 as at 0.
 - S2: the most replies went to the probe's reference row (the game scheme's craft bumps the scan near the spawn, so a single read
   flakes) and to a second base build for the negative control. Cheaper: judge a turn by "reached" from the start and keep the base
   build's dist until both runs are done.
+- S3: the most time went to the release build failing on the default Node 20.10 (rolldown needs node:util styleText) and to
+  accept-fly writing its JPGs into evidence/<today>; cheaper: put C:/Users/andri/node-v22 first on PATH before the build and
+  move accept-fly's output straight after the run.
