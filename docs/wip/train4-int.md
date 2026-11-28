@@ -354,11 +354,13 @@ the full check, Deploy order, Live checks and the hand-over cover what changed s
       latency.png (Settings, Camera: FPV link latency 'DJI O3 (30 + 7 ms)', Video latency 30 ms under it; no overlap,
       nothing wider than the view), int4-car8-large-text-stickmode.png (Settings, Controls: Stick mode, the four modes in
       two lines, Mode 4 on the second; no overlap). dist stays for S3.
-- [ ] S3 the hand-over. `git fetch origin` found 340e9f89 (STATE.md, docs/wip/train5-lead.md: notes only), merged
+- [x] S3 the hand-over. `git fetch origin` found 340e9f89 (STATE.md, docs/wip/train5-lead.md: notes only), merged
       (29c21f1e); no rebuild needed. Live check w6-mode3 added (e857410a; the probe got the read-only request guard),
       PASS with w6-latency-quick on the S2 build, both FAIL on the live site before the release (the negative control).
       Deploy order (page only), Live checks, What the owner should try (with the part for the answer to the pilot), Not
-      verified written. Left: the gates once on the final tree, int4-car8.json, dist deleted.
+      verified written. Gates once on the final tree (b1c4b293): `gates.py` exit 0 (typecheck, vitest, api-unittest,
+      architecture, i18n, catalog, b18, leaks). A second fetch found nothing new on origin/main.
+      U:/Temp/gsfpv-train4/int4-car8.json written for this head (held: none); dist deleted.
 
 ## Progress
 
@@ -1457,3 +1459,6 @@ Car 8
 - Car 8 S2 (about 60 calls): the most turns went to w6-mode3-probe's fly3 (a lane build of the other copy and a
   diagnostic copy of the probe to see the craft climb into the scan); cheaper: probes that report heights and ticks
   of their flights from the start, and lane builds kept until the integration's S2.
+- Car 8 S3 (about 30 calls): the most turns went to waiting on the live-site negative control and the gates (both in
+  the background) and to checking the owner's text against the lanes (levels, sources); cheaper: a lane's 'For the
+  lead' that names its live check as a ready line of deploy/live-checks.sh, read-only guard included.
