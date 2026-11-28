@@ -3,7 +3,17 @@
 ## Status
 
 - [x] S1 diagnose the probe's flight before the press; repair it (sonic-int-review.ts r11, also used by sonic-course-wroclaw-n and sonic-in-place-tunis); OLD 6 runs against NEW 6 runs on a local release build, render off, sideways speed at the press in one table. Commits a09765b5 (records the attitude, flight unchanged), 2c1defc3 (the repair), the step-3 commit after it (the line bound only where the speed is judged), the S1 done commit (evidence + this file)
-- [ ] S2 NEW probe 3 times against the live site (LIVE_ONLY=sonic-course-wroclaw), 3 of 3 PASS; gates; dist removed; tree clean
+- [x] S2 NEW probe 3 times against the live site (LIVE_ONLY=sonic-course-wroclaw), 3 of 3 PASS; gates; dist removed; tree clean. The S2 commit (evidence/2026-11-19/fix-sonic-probe/s2-live-new.json + this file)
+
+### S2 table: NEW probe (2091d5c0) against the live site https://gsfpv.flyreelstudio.eu (release 8e65a181), `LIVE_ONLY=sonic-course-wroclaw bash deploy/live-checks.sh`, 3 runs one after another
+
+| run | vel x,y,z at press m/s | heading deg | roll deg | side across nose m/s | turn stop | free at press m | live check |
+|---|---|---|---|---|---|---|---|
+| live-1 | 0.39, 0.05, -7.04 | 3.01 | 0.06 | 0.02 | on target | 40 | PASS (all 3 items) |
+| live-2 | 0.37, 0.10, -6.92 | 2.98 | 0.02 | 0.01 | on target | 40 | PASS (all 3 items) |
+| live-3 | 0.36, 0.06, -6.92 | 2.87 | 0.05 | 0.01 | on target | 40 | PASS (all 3 items) |
+
+Spread of velocity x at the press on live: 0.03 m/s (car 6 on the old probe: -1.92, then 0.10 and -0.62). Gates typecheck, vitest, architecture, i18n, b18, leaks: all PASS (U:/Temp/gsfpv-train4/fix-sonic-probe/gates.log). dist removed.
 
 Base note: `git submodule update` could not fetch the pin 9ac7876 from origin (C:/dev/gsfpv-t7-base); it was fetched read-only from C:/dev/gsfpv-t7-hot/packages/sonic-fpv into this copy's submodule. Nothing in packages/sonic-fpv was edited.
 
@@ -44,14 +54,26 @@ Nothing: this lane changes a release check only, no page. The next release runs 
 ## Claims
 
 1. The craft's heading at the press of r11 on Wroclaw no longer depends on frame timing: 0.9 degrees of spread in 7 runs against 15.2 degrees before. Proof: `sh U:/Temp/gsfpv-train4/fix-sonic-probe/runs.sh new 6 3` against a local release on 7740, then summary.mjs; last result in the S1 table.
+2. The live check sonic-course-wroclaw passes on the live site with the new probe, the craft steady on its target line at the press. Proof: `sh U:/Temp/gsfpv-train4/fix-sonic-probe/live3.sh` (3 x `LIVE_ONLY=sonic-course-wroclaw bash deploy/live-checks.sh`); last result 3 of 3 PASS, vel x 0.36 to 0.39 m/s (S2 table).
 
 ## Not verified
 
 - No person, phone or real controller took part; all runs are headless Chrome with rendering off.
-- Tunis (sonic-in-place-tunis) uses the same r11 flight and has no walls in the local release folder: its new turn is not run locally (S2).
+- Tunis (sonic-in-place-tunis) uses the same r11 flight and has no walls in the local release folder: its new turn is not run locally, and S2 ran only sonic-course-wroclaw on live (as the stage says), so the new turn on Tunis is not verified anywhere.
+- sonic-course-wroclaw-n ran once locally (new-n-1, PASS), not on live.
+- 3 live runs cannot prove the old failure rate (1 in 3 in car 6) is gone; the proof is the spread (heading 15.2 -> 0.9 deg locally, 0.14 deg on live), not the count.
 
 ## For the lead
+
+- Cause: r11's turn to the open side stopped at the EDGE of the free sector, read on the body's nose that lags the aim; the end heading depended on frame timing (+0.6 to -14.7 deg), and the "sideways" vel x was forward speed along a skewed heading (15 deg off flies along the street side: the car-6 crash).
+- Repair (tools/bench/src/sonic-int-review.ts only): turn ends ON the target read on the game aim, hover on the aim, W for 1500 SIM ticks, press when the nose holds its line (bounds now part of the item; no retry). Same r11 flight serves sonic-course-wroclaw-n and sonic-in-place-tunis.
+- Local release, render off: OLD 6 runs vel x spread 1.85 m/s, NEW 6+1 runs 0.11 m/s, all PASS (S1 table, evidence s1-local-old-new.json).
+- Live 8e65a181: NEW 3 of 3 PASS, vel x 0.36..0.39 m/s (S2 table, evidence s2-live-new.json).
+- The page is not in it: across the nose the craft drifts under 0.03 m/s in all 16 runs.
+- Files: tools/bench/src/sonic-int-review.ts, docs/wip/fix-sonic-probe.md, evidence/2026-11-19/fix-sonic-probe/*.json. Deploy: nothing (a release check only). Live checks to run next release: sonic-course-wroclaw, sonic-course-wroclaw-n, sonic-in-place-tunis.
+- Not verified: Tunis with the new turn; wroclaw-n on live.
 
 ## Cost notes
 
 - S1: about 30 replies; most went to the submodule pin that origin did not have and to the probe's 1650 lines. Cheaper: the probe recording the attitude at the press from the start would have named the cause from the car-6 log alone.
+- S2: about 12 replies; the 3 live runs in one blocking script and S1's summary.mjs reused made it cheap. Cheaper: none worth naming.
