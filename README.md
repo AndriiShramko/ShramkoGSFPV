@@ -325,7 +325,7 @@ Full steps, update and removal: [`AGENT_SETUP.md`](AGENT_SETUP.md).
 
 ## Related projects
 
-- [Shramko Goggles Link](https://github.com/AndriiShramko/shramko-goggles-link) — a free, open-source tool that mirrors your PC screen, this simulator included, into DJI Goggles 3 over USB, with head tracking. Fly ShramkoGSFPV in the goggles.
+- [Shramko Goggles Link](https://github.com/AndriiShramko/shramko-goggles-link) — a free, open-source tool that mirrors your PC screen, this simulator included, into DJI Goggles 3 over USB, with head tracking. Fly ShramkoGSFPV in the goggles. [35 s demo video](https://youtu.be/kaMC9F0RkKg).
 
 ## Contributing
 
