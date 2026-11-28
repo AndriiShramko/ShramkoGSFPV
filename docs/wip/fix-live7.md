@@ -1,0 +1,46 @@
+# fix-live7 (train 5, car 9): three live checks that failed on the release of car 7 (release.json sha 737cbf3e)
+
+Branch fix-live7 from origin/main 737cbf3e. Temp U:/Temp/gsfpv-train4/fix-live7. Ports 7800-7819.
+The release's logs: U:/Temp/gsfpv-train4/ship-car7/live.log and live/.
+
+## Status
+
+- [ ] S1 the diagnosis: each of scans-open, w1-dialog-where, n-save-dialog rerun once on live (LIVE_ONLY) and once on a
+      local release build of origin/main; the table below
+- [ ] S2 the repairs (a CHECK repaired so it still tests what it says; a PAGE defect repaired with a unit test and NEG on
+      origin/main); proof on the local release build
+- [ ] S3 the proof on live: each repaired CHECK 3 of 3 PASS through deploy/live-checks.sh LIVE_ONLY=<name>; gates; dist
+      removed; tree clean; For the lead
+
+S1 so far (from the release's logs and Node replays, before the reruns):
+
+- w1-dialog-where step 2: the failing assert is `nearest <= 10` (nearestNewToDroneM 12.2; every other assert held: 14 kept,
+  11 added, ring closed, 0 outside). The course link of that run (g2.mpy5a.mc.-9.6.-21_vje6yz.mc.17.15.-4) laid again in
+  Node on the release walls (tools/bench/src/fix-live7-add-replay.ts) gives the same 12.1 m: it is the SEED (random per
+  press), not live against local. At that spot (an old gate 2.4 m from the drone, four old gates within 7.3 m) 7 of 20
+  seeds lay no new gate within 10 m (11.4 or 12.1 m); the whole new ring then lies 11-30 m away. The local SHIP runs drew
+  other seeds (2.4 m, 3.2 m).
+- n-save-dialog: the judge of step build fails on `bury.ok` (bAt 0, selected 1, no try): the pull of gate C onto A did not
+  move it (x arrow moved it 1 unit and back; the z and y arrows had no tip), so A and C stay 2 m apart and the 'lone gate'
+  rule takes gate 0 for B. Step asIs.saved is judged false on purpose in the live form.
+- scans-open: besides f924b0f5's 429, a5d25fb4 failed too ('picture empty: 1.2 %'). The console line names no host:
+  hot-sog3-scans.mjs now lists every answer of 400 or more by host and path (`http`).
+
+## Claims
+
+(none yet)
+
+## Not verified
+
+- No person, phone or real controller took part.
+- packages/sonic-fpv stands checked out at 53a56759 in this work copy (the pin of origin/main is 9ac7876d, not fetched
+  here: the rule is not to touch that package). None of the three checks uses the sound package.
+
+## For the lead
+
+(at the end)
+
+## Cost notes
+
+- S1: the Add here generator walk took the most replies; a Node replay of a course link on the baked walls answered in one
+  command what three browser runs would not have.

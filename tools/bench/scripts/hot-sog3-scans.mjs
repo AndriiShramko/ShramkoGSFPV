@@ -55,7 +55,7 @@ const res = { base, browser: { kind: pick.kind, version: browser.version() }, ma
 const blank = await (await browser.newContext()).newPage();
 try {
     for (const id of IDS) {
-        const r = { pass: false, why: null, errors: [], console: [], csp: [], probes403: 0, samples: [] };
+        const r = { pass: false, why: null, errors: [], console: [], csp: [], probes403: 0, http: [], samples: [] };
         res.ids[id] = r;
         const ctx = await browser.newContext({ viewport: { width: 1536, height: 730 } });
         const page = await ctx.newPage();
@@ -64,6 +64,8 @@ try {
             document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.disposition} ${e.effectiveDirective} ${String(e.blockedURI).slice(0, 100)}`));
         });
         page.on('pageerror', (e) => r.errors.push(String(e.message).slice(0, 240)));
+        // every answer of 400 or more, by host and path (a console line names only the status: whose answer it was)
+        page.on('response', (q) => { if (q.status() >= 400) r.http.push({ status: q.status(), url: q.url().split('?')[0].slice(0, 160), s: Math.round((Date.now() - t0) / 1000) }); });
         page.on('console', (m) => {
             if (m.type() !== 'error') return;
             const t = m.text();
