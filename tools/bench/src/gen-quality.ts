@@ -334,7 +334,10 @@ async function parent(): Promise<void> {
         // lane w1-forbid: Add here at the good anchor over the spawn's course (the plan flow only)
         if (set.flown.add && s.rec.good && v.flow === 'plan') anchors.push(['add', s.rec.good.pos, set.flown.add]);
         const jobs: Job[] = [];
+        // --anchors poor,add: only those kinds (a scan-only trial of one case; never with the ledger)
+        const only = arg('--anchors')?.split(',') ?? null;
         for (const [anchor, at, seeds] of anchors) {
+            if (only && !only.includes(anchor)) continue;
             if (v.flow === 'old') for (const seed of seeds) jobs.push({ key: `${anchor}-old-old-${seed}`, anchor, at, level: 'old', spread: 'old', seed });
             else for (const level of LEVELS) for (const spread of SPREADS) for (const seed of seeds) jobs.push({ key: `${anchor}-${level}-${spread}-${seed}`, anchor, at, level, spread, seed });
         }
@@ -418,7 +421,7 @@ async function parent(): Promise<void> {
         perScan, exit, breaks, otherVersionsBreaks: otherBreaks
     };
     writeFileSync(join(outDir, 'summary.json'), JSON.stringify(summary, null, 1));
-    if (!process.argv.includes('--no-ledger')) {
+    if (!process.argv.includes('--no-ledger') && !arg('--anchors')) {
         mkdirSync(dirname(LEDGER), { recursive: true });
         appendFileSync(LEDGER, ledgerNew.map(ledgerText).join('\n') + '\n');
     }

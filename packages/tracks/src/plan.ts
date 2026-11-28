@@ -422,7 +422,11 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     /** the longest lay so far, ms: a lay that would end past the deadline is not started (fit.ts fitCourse's rule, review
      *  T2-6 / CV-5: the page's watchdog ends a worker that runs on past FIT_BUDGET_MS and the pilot gets only a failure) */
     let longest = 0;
-    const late = (): boolean => !!hooks.deadline && hooks.deadline.now() + longest >= hooks.deadline.at;
+    /** the deadline of the present share step (lane w1-forbid: each step of the share ladder gets its slice of what is left,
+     *  so the last step, 'no map', always runs: on 70b50d42's poor anchor the first share walked the whole opening ladder
+     *  to the 120 s deadline and the pilot got a refusal); after the ladder, the request's own deadline */
+    let stepAt = hooks.deadline?.at ?? Infinity;
+    const late = (): boolean => !!hooks.deadline && hooks.deadline.now() + longest >= stepAt;
     hooks.onStep?.('analyse', 0);
     const a = analyzeScan(walls, transform);
     // lane w1-forbid: what keeps the gates off the poorly scanned part. An old link keeps the roughness filter; a request with the
@@ -556,12 +560,19 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     // an ask already walked (a compact fallback's own whole-scan ask is the asked wide one) is not walked again
     const walked = new Set<string>();
     const keyOf = (x: FallbackAsk): string => `${x.req.spread}.${x.req.anyQuality}.${x.walk}`;
-    for (let si = 0; si < shares.length && !best && !late(); si++) {
+    const deadlineAt = hooks.deadline?.at ?? Infinity;
+    for (let si = 0; si < shares.length && !best; si++) {
         // lane w1-forbid: the next share of the ladder; the anchor moves with it (a tile allowed now may be nearer)
         if (si > 0) {
             filter = filterAt(shares[si]!);
             anchor = anchorOf(input, a, allowedOf(filter));
             walked.clear();
+        }
+        // this step's slice: what is left, shared evenly by the steps left (a step that ends early leaves its time to the next)
+        stepAt = hooks.deadline ? hooks.deadline.now() + (deadlineAt - hooks.deadline.now()) / (shares.length - si) : Infinity;
+        if (late()) {
+            if (hooks.deadline!.now() >= deadlineAt) break;
+            continue;
         }
         for (let i = 0; i < chain.length && !best && !late(); i++) {
             const asks = asksOf(chain[i]!.req, chain[i]!.walk).filter((x) => !walked.has(keyOf(x)));
@@ -569,6 +580,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
             if (asks.length) ladder(asks, need);
         }
     }
+    stepAt = deadlineAt;
     // a course under gatesMin is walked once more by the next harder walk (walkedBy) down the asked level's openings, in the
     // passes a course already laid skips too, but in no tier looser than the short course's own (G3: a short course in the
     // good part is kept over a full one beside it); it is kept only with more gates

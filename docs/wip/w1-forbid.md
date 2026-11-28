@@ -66,7 +66,9 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
        under Measurements. The BEFORE reference of every later full run is the 5ad0ff45 lines (w1-gentest), not these:
        the ledger's last line is now this run's, so a later run must be read against the table, not 'vs last'.
     LEFT (next run, in this order; each item a unit test that fails on 747e9229, then `--set quick` or a scan-only run):
-    d. THE MAP'S DOING, 'never a refusal' broken: 70b50d42 poor anchor beginner compact and wide lay nothing after 120 s
+    d. (fix committed, this commit: each share step of the ladder gets its slice of what is left of the deadline, so 'no
+       map' always runs; forbid.test.ts 'each share step has its slice', NEG OK on 5bd69b83 (the old code refuses);
+       gen-quality `--anchors <kinds>` for a one-case trial, never into the ledger) THE MAP'S DOING, 'never a refusal' broken: 70b50d42 poor anchor beginner compact and wide lay nothing after 120 s
        (before: refusals 0, max 7.33 s). The share ladder (FORBID_LADDER 1, 0.5, 0.25, 0) walks the whole opening ladder
        at each share, so the deadline ends it before 'no map'. Fix in plan.ts: choose the share step from the allowed room
        before walking (allowed tiles within the walk's reach of the moved anchor vs `need`), or give each share its slice

@@ -170,6 +170,40 @@ describe('planCourse with the splat mass map: no gate on a forbidden tile', () =
         }
     });
 
+    it('each share step has its slice of the deadline: lays that use up the first steps still leave no map its turn (never a refusal)', () => {
+        // one allowed tile in the corner x, z 0-1, far from the camera: the first shares lay nothing; a clock that charges each lay 40 s of a
+        // 100 s deadline (70b50d42's poor anchor: the first share walked to the 120 s deadline and the pilot got no course)
+        const x: number[] = [], z: number[] = [], opacity: number[] = [];
+        for (let i = 0; i < 2; i++)
+            for (let j = 0; j < 2; j++) {
+                x.push(-(0.25 + i * 0.5));
+                z.push(0.25 + j * 0.5);
+                opacity.push(2);
+            }
+        const island = splatDensity({ x, z, opacity }, FP);
+        const ask = input(field, req('medium', 'compact', 1, FRINGE_SPAWN, 'mass'), island);
+        let t = 0, armed = false;
+        const clock = { now: (): number => {
+            const v = t;
+            if (armed) {
+                t += 40_000;
+                armed = false;
+            }
+            return v;
+        }, at: 100_000 };
+        const r = planCourse(ask, { deadline: clock, onStep: (s) => { if (s === 'lay') armed = true; } });
+        expect(r.ok).toBe(true);
+        if (r.ok) {
+            // laid by the last step, 'no map': gates beyond the island's tile (forbidden even at the ladder's lowest share)
+            const lowest = allowedTiles(scan, island, IDENTITY, FORBID_SHARE * 0.25);
+            process.stderr.write(`
+`);
+            expect(r.track.gates.some((g) => lowest[scanTile(scan, g.pos as Vec3)] !== 1)).toBe(true);
+            expect(r.track.id.endsWith('.m2')).toBe(true);
+        }
+        expect(t).toBeLessThanOrEqual(clock.at + 40_000);
+    });
+
     it('the map asked for but not given lays the course of no map, and its link says so', () => {
         const r = planCourse(input(field, req('pro', 'compact', 1, FRINGE_SPAWN, 'mass'), null));
         const none = planCourse(input(field, req('pro', 'compact', 1, FRINGE_SPAWN, 'none'), null));

@@ -10,6 +10,7 @@ npx tsx src/gen-quality.ts --set quick                        # 2 scans, 1 seed,
 npx tsx src/gen-quality.ts --set full                         # 6 scans, 3 spawn seeds + good + poor anchor: ~13 min
 npx tsx src/gen-quality.ts --set quick --versions head,ref:<sha>,old --no-ledger   # compare generators
 npx tsx src/gen-quality.ts --set quick --scans eb5f51dc --out <dir> [--report-only] [--eye [--eye-port 7621]]
+npx tsx src/gen-quality.ts --set full --scans 70b50d42 --anchors poor --no-ledger   # one anchor kind (spawn, good, poor, add) alone; never into the ledger
 npx tsx src/gen-quality.ts --note "<scan> <text>"             # append a finding to the ledger
 ```
 
