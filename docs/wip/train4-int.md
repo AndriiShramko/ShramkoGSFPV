@@ -726,6 +726,42 @@ Car 8
   lane's build. Two runs while two other servers and a build shared the machine found the model not stepping at all
   (height 1.58 before and after, tilt 0) on both builds: for the lead, the probe's flight needs a quiet machine.
 
+Car 9 (the seams of w1-gentest, w1-forbid, fix-sonic-probe, fix-sonic-mouse, fix-live7 with each other and with cars 6-8)
+
+- The generator's three inputs in one job: the anchor (w1-anchor, car 6: anchorOf), the dialog's choice (w1-dialog, car 7:
+  Here = compact, Whole scan = wide, Add here = a request with the course so far as `keep`; fix-live7's ADD_NEAR_M rule in
+  the same planCourse) and the mass map (w1-forbid: request.forbid 'mass', anchorOf moves an anchor on a forbidden tile to
+  the nearest allowed one, the share ladder). On the page one call joins them: course.ts generate() builds the request
+  (anchor from the pilot, askedForbid: a course asked now is 'mass', a link's or a room's keeps its own filter), waits for
+  the map (densityNow / the 'density' progress step) and posts both to the worker. In the fringe world with the map: Here
+  and Whole scan from the fringe lay no gate on a forbidden tile; Add here by the drone over a map-laid course keeps every
+  old gate, lays a new gate within 10 m and none forbidden (fix-live7 and w1-forbid together, one planCourse).
+- The link of a course: base + Add here with the map gives 'g2.....m2_.....m2' (each part names the map); parsed in a
+  fresh call and laid as the page replays it (the base, then each add with the course so far) it gives the same gates
+  (gatesHash). An old link (no marker: the roughness path) with an Add here part still lays its near gate and reads no
+  map; the old forms gate for gate: w1-forbid's forbid-old.test.ts (unchanged by the merge, in the vitest gate).
+- Tests: packages/tracks/test/int4-car9-seams.test.ts (5 tests), NEG OK against car 8's head 1048aa99 (plan.ts,
+  request.ts, splat-density.ts, index.ts). No product change was needed.
+- n-save's stored courses and n-scan's analysis against the map: S1's seam 16518c9f (sceneDensity takes ContentKind; a
+  compressed PLY scan gives no map at once, NO_MAP_PLY, so a stored course on a PLY scan is laid 'none' and says so).
+  A course n-save stored travels with its gates (course.ts: the course itself is saved, the address may carry the scene
+  alone), so opening it lays nothing again and needs no map; only a new course or a link is laid by the map.
+- fix-sonic-mouse against car 8 and the lesson limits: the mouse goes to the lesson pilot (GamePilot.lesson), which
+  writes the yaw into Controls' output before session.input; the stick mode (w6-mode3) remaps only a game controller's
+  or the touch sticks' drawings (controls.ts profileInMode on a profile; the keyboard and the mouse have none), the
+  control delay (w6-latency) delays what the lesson pilot sends like any stick. On the real FlightSession with the
+  lesson move-speed (turn keys capped at 60 deg/s): a 30 degree mouse movement turns the craft by 30 (within 3) in
+  Modes 1 to 4; with DJI O3's delays (view 30, control 7) and a slow link (control 60) still 30, and the yaw reaches the
+  model controlMs later (within one frame) than without a delay; the turn key turns the same way and amount in Mode 2 and
+  Mode 3. The sound follows the real craft under the video delay (car 8's seam test, unchanged); the mouse changes
+  neither that nor the lesson's cap on the keys (sonic-mouse.test.ts). A radio: car 8's seam (its channels stay by
+  function); the mouse in a lesson flown by a radio feeds the same lesson aim.
+- Tests: tools/bench/test/int4-car9-seams.test.ts (3 tests), NEG OK against car 8's head (game-pilot.ts, game.ts,
+  lesson-pilot.ts, app/input.ts: the turn was 0 against 30). No product change was needed.
+- The four locale files: w1-forbid adds progress.step.density (fly/course), fix-sonic-mouse adds play.game.nothingToSteer
+  (fly/play) and rewords one fly/sonic line; en, es, pl, ru each, no key in two lanes (the i18n gate).
+- fix-sonic-probe and fix-live7 changed only probes and deploy/live-checks.sh; fix-live7 also plan.ts's Add here (above).
+
 ## Deploy order
 
 Car 1 (from the merged lanes' 'For the lead' and `git diff origin/main HEAD -- apps/api deploy packages/sonic-fpv`)
