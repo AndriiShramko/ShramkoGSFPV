@@ -4,7 +4,7 @@ A pilot who flies Mode 3 asked for it (Facebook, 2026-11-28). Branch w6-mode3 fr
 
 ## Status
 
-- [x] S1 inventory (below), the setting 1..4 and the mapping, unit tests, negative control NEG OK (commit: see git log, "w6-mode3 S1")
+- [x] S1 inventory (below), the setting 1..4 and the mapping, unit tests, negative control NEG OK (commit 012aab44)
 - [ ] S2 drawings and texts follow the setting (HUD, controls card, wizard pictures and texts, first-minute menu), the setting easy to find, acceptance at 1536x730 scale 1.25 on a local release build with a simulated gamepad, gates
 
 ### S1 inventory: where a stick's axis becomes throttle, yaw, pitch or roll (origin/main eecefe1d)
