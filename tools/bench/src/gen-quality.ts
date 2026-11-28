@@ -321,7 +321,8 @@ async function parent(): Promise<void> {
     }
     const t0 = performance.now();
     // a hang (killed at the deadline) or a crash inside a job: its row says so and the child goes on after it
-    const lostRow = (rows: string) => (key: string, hang: boolean, code: number | null): void => {
+    const lostRow = (rows: string) => (key: string | null, hang: boolean, code: number | null): void => {
+        if (key === null) return; // lost at its start: every job of the child stays missing and is judged a crash
         appendFileSync(rows, JSON.stringify({ key, ok: false, hang, crash: !hang, note: hang ? 'hang' : `crash ${code}`, seconds: hang ? hangMs / 1000 : 0, gates: [] }) + '\n');
     };
     if (!process.argv.includes('--report-only')) await pool(work, 6, async (x) => { await runChild({ label: x.label, args: [x.jobs], hangMs, lost: lostRow(x.rows), nodeArgs: ['--max-old-space-size=8192'] }); });

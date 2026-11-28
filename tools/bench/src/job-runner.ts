@@ -13,8 +13,13 @@ export interface ChildRun {
     args: string[];
     /** the deadline of one job in ms */
     hangMs: number;
-    /** a job that did not end: hang = killed at the deadline, else the child crashed with `code` */
-    lost: (key: string, hang: boolean, code: number | null) => void;
+    /** the deadline of the child's start, before its first job (loading walls, a scan from the CDN); default
+     *  max(hangMs, 300 000) */
+    loadMs?: number;
+    /** a job that did not end: hang = killed at the deadline, else the child crashed with `code`. key null: the child
+     *  was lost before any job (its start hung or failed: a broken import, a scan that does not load); it is not
+     *  restarted then */
+    lost: (key: string | null, hang: boolean, code: number | null) => void;
     /** at most this many lost jobs before the runner gives up on the child (default 50) */
     maxLost?: number;
     /** extra node flags for the child */
@@ -27,13 +32,13 @@ export function runChild(o: ChildRun): Promise<number> {
         let lostN = 0;
         const start = (): void => {
             const p = spawn(process.execPath, [...process.execArgv, ...(o.nodeArgs ?? []), process.argv[1]!, '--child', ...o.args], { stdio: ['ignore', 'pipe', 'pipe'] });
-            let current = '', timer: NodeJS.Timeout | null = null, killed = false;
-            const arm = (): void => { if (timer) clearTimeout(timer); timer = setTimeout(() => { killed = true; p.kill(); }, o.hangMs); };
-            arm();
+            let current = '', timer: NodeJS.Timeout | null = null, killed = false, began = false;
+            const arm = (ms: number): void => { if (timer) clearTimeout(timer); timer = setTimeout(() => { killed = true; p.kill(); }, ms); };
+            arm(o.loadMs ?? Math.max(o.hangMs, 300_000));
             p.stdout.on('data', (b: Buffer) => {
                 for (const l of b.toString().split('\n')) {
                     const m = /^BEGIN (\S+)/.exec(l);
-                    if (m) { current = m[1]!; arm(); } else if (/^DONE /.test(l)) current = '';
+                    if (m) { current = m[1]!; began = true; arm(o.hangMs); } else if (/^DONE /.test(l)) current = '';
                     if (l.trim()) console.log(`[${o.label}] ${l.trim()}`);
                 }
             });
@@ -45,6 +50,11 @@ export function runChild(o: ChildRun): Promise<number> {
                     console.log(`[${o.label}] ${killed ? 'HANG' : 'CRASH'} ${current}`);
                     lostN++;
                     start();
+                } else if (!began && (killed || code)) {
+                    // lost at its start: nothing would go better on a restart
+                    o.lost(null, killed, code);
+                    console.log(`[${o.label}] LOST AT START (${killed ? 'hang' : `exit ${code}`})`);
+                    resolve(++lostN);
                 } else {
                     if (code) console.log(`[${o.label}] exit ${code}`);
                     resolve(lostN);

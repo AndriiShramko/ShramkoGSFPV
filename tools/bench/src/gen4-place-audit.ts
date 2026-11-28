@@ -157,6 +157,8 @@ async function main(): Promise<void> {
         await runChild({
             label: s.id, args: [jobsFile], hangMs,
             lost: (key, hang, code) => {
+                // lost at its start: one failed row for the scan (the audit exits 1), no plan of it ran
+                if (key === null) { appendFileSync(rowsFile, JSON.stringify({ key: 'load', id: s.id, ok: false, error: hang ? 'the start hung' : `the start failed: exit ${code}` }) + '\n'); return; }
                 const [scale, level, spread, seed] = key.split('-');
                 appendFileSync(rowsFile, JSON.stringify({ key, id: s.id, scale: Number(scale), level, spread, seed: Number(seed), ok: false, ms: hang ? hangMs : null, note: hang ? 'hang' : `crash ${code}`, rules: { course: false, time: false, hang: false } }) + '\n');
             }
