@@ -1,10 +1,12 @@
 // Lane w1-gentest (train 5): the pure parts of gen-quality (tools/bench/src/gen-quality-core.ts). Each part has a case
 // that must fire (the negative control inside the test) beside the case that must pass. Negative control of the file:
 // origin/main has no gen-quality-core.ts.
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FIT_BUDGET_MS } from '@gsfpv/tracks';
+import { runChild } from '../src/job-runner';
 import { compareRun, decidingVersions, DEFAULT_TEMP, tempDirOf, findingOf, isoWeek, judgeCourse, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from '../src/gen-quality-core';
 import type { CourseNumbers, RankedTile, RunLine, Thresholds } from '../src/gen-quality-core';
 
@@ -176,6 +178,26 @@ describe('the one hang-safe runner', () => {
             expect(src, f).not.toMatch(/\/\^BEGIN|killed = true/);
         }
     });
+
+    it('a PREP set-up has a clock of its own: Add here\'s base course does not eat the job\'s deadline (7a475d38: 45 s + 120 s > 150 s)', async () => {
+        // job a, then job b's set-up (PREP), then job b (BEGIN), each 0.6 of the deadline: a's clock running on over b's set-up kills it
+        const dir = mkdtempSync(join(tmpdir(), 'w1-forbid-runner-'));
+        const child = join(dir, 'child.mjs');
+        const doneB = join(dir, 'done-b');
+        writeFileSync(child, [
+            "import { writeFileSync } from 'node:fs';",
+            'const wait = (ms) => new Promise((r) => setTimeout(r, ms));',
+            "console.log('BEGIN a'); await wait(900); console.log('DONE a');",
+            `console.log('PREP b'); await wait(900); console.log('BEGIN b'); await wait(900); writeFileSync(${JSON.stringify(doneB)}, 'b'); console.log('DONE b');`
+        ].join('\n'));
+        const lost: (string | null)[] = [];
+        const n = await runChild({ label: 'test', args: [], hangMs: 1500, script: child, maxLost: 1, lost: (k) => lost.push(k) });
+        const finished = existsSync(doneB);
+        rmSync(dir, { recursive: true, force: true });
+        expect(finished).toBe(true);
+        expect(lost).toEqual([]);
+        expect(n).toBe(0);
+    }, 20_000);
 });
 
 describe('the judge stays independent of the generator', () => {

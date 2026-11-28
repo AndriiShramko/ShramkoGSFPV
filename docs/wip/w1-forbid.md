@@ -96,7 +96,12 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
        7a475d38 gates on judge-poor tiles: spawn medium compact/wide seed 2 (poorShare 0.13) and poor medium wide (0.10,
        min rank 0.05): print those gates' tiles with both maps' values (FORBID_SHARE 1 allowed them).
     g. mean rank under the 5ad0ff45 line: 70b50d42 0.95 -> 0.93, 887f27aa 0.94 -> 0.92; read again after d-f.
-    h. Add here (w1-dialog's join, not the map until shown): refusals 16 (70b50d42 6, 887f27aa 5, 7a475d38 3, 39e63ce9 2),
+    h. (hangs: done, this commit) the 2 'hangs' were the test system's clock, not planCourse: an Add here job laid the
+       spawn's course (untimed, 40-60 s on 7a475d38) and then Add here (up to its 120 s deadline) under ONE 150 s runner
+       clock. Now the child prints PREP before the base course and BEGIN before Add here, and job-runner.ts arms a clock on
+       each (`runChild` takes `script` for its test; gen-quality.test.ts 'a PREP set-up has a clock of its own' fails with
+       the old BEGIN-only parser: job b killed during its set-up). Refusals of Add here stay w1-dialog's no-join (item a).
+       Add here (w1-dialog's join, not the map until shown): refusals 16 (70b50d42 6, 887f27aa 5, 7a475d38 3, 39e63ce9 2),
        seconds 5, hangs 2 (7a475d38 add beginner/medium compact ran to the runner's 150 s: planCourse overran its own
        120 s deadline). Attribute with diag-join.ts `nomap` at each scan's good anchor (jobs-*.json); a hang is a page
        risk (the worker's watchdog) for 'For the lead'.

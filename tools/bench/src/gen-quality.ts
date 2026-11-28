@@ -194,7 +194,8 @@ async function child(jobsFile: string): Promise<void> {
     const density = J.density ? densityFromJson((JSON.parse(readFileSync(J.density, 'utf8')) as { density: Parameters<typeof densityFromJson>[0] }).density) : null;
     for (const j of J.jobs) {
         if (done.has(j.key)) continue;
-        console.log(`BEGIN ${j.key}`);
+        // Add here: the base course is laid under PREP (a clock of its own in the runner), Add here itself under BEGIN
+        console.log(`${j.anchor === 'add' && J.version.flow === 'plan' ? 'PREP' : 'BEGIN'} ${j.key}`);
         let track: TrackFile | null = null, note = '';
         let fresh: number[] | undefined;
         // the page's request (apps/fly/src/course/course.ts generate): the session spawn, the anchor in whole metres
@@ -204,6 +205,7 @@ async function child(jobsFile: string): Promise<void> {
         if (j.anchor === 'add' && J.version.flow === 'plan') {
             const b = ask(J.spawn, null, { at: performance.now() + PAGE_DEADLINE_MS, now: () => performance.now() });
             kept = b.ok ? (b.track as TrackFile) : null;
+            console.log(`BEGIN ${j.key}`);
         }
         const t0 = performance.now();
         const deadline = { at: t0 + PAGE_DEADLINE_MS, now: () => performance.now() };
