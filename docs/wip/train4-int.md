@@ -348,6 +348,8 @@ the full check, Deploy order, Live checks and the hand-over cover what changed s
       gate. Gates: first round FAIL vitest, api-unittest, leaks for want of `python` on the shell's PATH; second round
       FAIL only api-unittest test_ideas_store ...take_turns (a lock wait of 0.75 s against 0.5 s under the load of the
       run; alone 3 of 3 OK; apps/api unchanged since car 7); the final round is the next line.
+      Final round on 9e5dec3e: `gates.py` exit 0 (typecheck, vitest 498 files / 6047 tests, api-unittest 493,
+      architecture, i18n, catalog, b18, leaks).
       Pictures (2, each looked at once; 768x365 at device scale 2, the large-text moment): int4-car8-large-text-
       latency.png (Settings, Camera: FPV link latency 'DJI O3 (30 + 7 ms)', Video latency 30 ms under it; no overlap,
       nothing wider than the view), int4-car8-large-text-stickmode.png (Settings, Controls: Stick mode, the four modes in
@@ -1348,3 +1350,6 @@ Car 7
   Cheaper: each lane writes the place of its setting (menu, group, label, level) in 'For the lead', and every
   acceptance probe takes a LIVE mode that passes on a released site without storing anything.
 - Car 8 S1 (about 15 calls): the most turns went to the w6-latency merge's pinned settings tables (defs and levels), where car 7's w2-pilot had moved camera.uptiltDeg to level first; cheaper: lanes branched from a newer base, or the pinned lists derived from levels.ts with only the counts pinned.
+- Car 8 S2 (about 60 calls): the most turns went to w6-mode3-probe's fly3 (a lane build of the other copy and a
+  diagnostic copy of the probe to see the craft climb into the scan); cheaper: probes that report heights and ticks
+  of their flights from the start, and lane builds kept until the integration's S2.
