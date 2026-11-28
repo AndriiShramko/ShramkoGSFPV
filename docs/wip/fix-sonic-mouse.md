@@ -84,8 +84,9 @@ dead at 120 as at 0.
    tilts the view. In a lesson whose turn keys are slow (move-speed, 60 deg/s) the mouse is still followed at once.
 3. In a listening lesson (ears-walls and the other ears-*), a mouse movement moves nothing and a note says: This lesson is for
    listening: the craft stays still, there is nothing to steer.
-4. Key K (the keys' help) and the start screen's key list now say: Move the mouse left or right, or the Left and Right arrows,
-   or key Q and key E: turn on the spot.
+4. Key K (the keys' help) and the start screen's key list now say: Mouse left or right: turn on the spot. Or the Left and
+   Right arrows, or Q and E. (S3 shortened it to two short sentences: the S2 wording broke the host lines' length rule,
+   tools/bench/test/sonic-say-length.test.ts, in en es pl.)
 
 ## Claims
 
@@ -107,6 +108,10 @@ dead at 120 as at 0.
    `accept-fly target: http://localhost:7820` and all ten PASS; `node tools/bench/scripts/tutor-air-accept.mjs
    http://localhost:7820 <out>` pass true (9 of 9) and `node tools/bench/scripts/gap-sound-accept.mjs http://localhost:7820 <out>`
    pass true (9 of 9).
+6. The gates hold: `python -X utf8 C:/Users/andri/.claude/skills/gsfpv/scripts/gates.py --repo C:/dev/gsfpv-t7-n-scan --only
+   typecheck,vitest,architecture,i18n,b18,leaks` on c1d67108: all PASS but vitest (sonic-say-length: the S2 turn hint too long in
+   en es pl); after the shorter hint, `npx vitest run` of the 30 test files that read the sound texts: 413 passed, and the gates
+   `--only vitest,i18n,b18,leaks` on the final tree: see the commit after this one.
 
 ## Not verified
 
