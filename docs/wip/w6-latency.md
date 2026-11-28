@@ -6,7 +6,7 @@ Branch w6-latency, made from w6-mode3 (stick modes; both touch the input path).
 ## Status
 
 - [x] S1 Design, the two delays, unit tests, negative control (commit 64c79eaa)
-- [x] S2 presets (Off, Analog, HDZero, Walksnail, DJI O3, DJI O4, Custom), the setting, locale texts, recordings note, gates (commit: the S2 commit, its id in S3's first commit)
+- [x] S2 presets (Off, Analog, HDZero, Walksnail, DJI O3, DJI O4, Custom), the setting, locale texts, recordings note, gates (commit 7722d79e)
 - [ ] S3 acceptance at 1536x730 scale 1.25 on a local release build (DJI O3 by mouse, yaw step timing by page hooks, Off, reload), live-check probe, For the lead
 
 ## Design
@@ -64,6 +64,7 @@ Code: `LINK_PRESETS` in `apps/fly/src/session/latency.ts` (every number with its
 
 2. The presets carry the note's numbers and a source each; the three Settings rows follow one another (a preset writes its numbers, a changed number is Custom, Off is 0 and 0); the store hands the session the link's delays; a reload keeps the choice. Proof: `npx vitest run tools/bench/test/fly-latency-presets.test.ts` (4 passed). Negative control on the S1 commit: NEG OK.
 3. The new rows are in the pinned settings tables and the generated catalogue (docs/settings.md, README block, llms.txt, site features.json; 81 settings). Proof: `npx vitest run packages/prefs/test/` (passed).
+4. Gates on the S2 tree: `gates.py --only typecheck,vitest,architecture,i18n,b18,leaks,catalog`: typecheck, architecture, i18n, catalog, b18, leaks PASS; vitest 5869 tests passed, 0 failed, but three files never started under the load of the parallel lanes (hook timeout in rooms-socket and scene-default, worker start timeout in shared-settings-app). The same three run alone: `npx vitest run tools/bench/test/rooms-socket.test.ts tools/bench/test/scene-default.test.ts tools/bench/test/shared-settings-app.test.ts` 33 passed. tools/bench/test/a6-reference.test.ts held its hash (in the 5869).
 
 ## Not verified
 
