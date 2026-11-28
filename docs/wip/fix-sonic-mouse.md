@@ -10,8 +10,9 @@ Ports 7820-7839 (7821: the base build).
 
 - [x] S1 point 1: the table and the cause (this commit). Probe tools/bench/scripts/fix-sonic-mouse-probe.mjs, evidence
   evidence/2026-11-19/fix-sonic-mouse/s1-base.json.
-- [ ] S2 points 2 to 5: the repair in apps/fly with unit tests for the turn logic, the hints that name the mouse (en es pl ru),
-  the probe PASS on the head and FAIL on the base.
+- [x] S2 points 2 to 5 (2b0a270f repair, this commit probe and evidence): the repair in apps/fly, unit test
+  tools/bench/test/sonic-mouse.test.ts (NEG OK on origin/main), the hints that name the mouse (en es pl ru), the probe PASS on
+  the head (evidence/2026-11-19/fix-sonic-mouse/s2-head.json) and FAIL on the base (s2-base.json: the five sound places).
 - [ ] S3 accept-fly (game scheme and sound items, SITE on a local port), gates typecheck,vitest,architecture,i18n,b18; dist
   removed; tree clean; For the lead.
 
@@ -51,13 +52,53 @@ dead at 120 as at 0.
 - ears-walls (and the other ears-* lessons: autoArm false, maxSpeedMps 0, maxClimbMps 0, maxYawDps 0) is listening only: the
   craft never arms, yet the gimbal tilts with the mouse: the page is half alive.
 
+## S2: the repair
+
+- play/game-pilot.ts: `GamePilot.lesson` (set with `intents` by app/input.ts setLesson) is the lesson pilot while a lesson runs;
+  `GamePilot.look` passes the mouse to it (`LessonPilot.look`), and `GamePilot.aimer` is the GameAssist the camera follows (the
+  lesson pilot's, else its own). app/builtin/play.ts aim() and the bench hook read `aimer`. With no lesson nothing changes.
+- play/game.ts: a lesson's `maxYawDps` (GameCaps.yawDps) bounds the turn KEYS' aim only; the heading loop follows the aim as in the
+  game scheme (the clamp `rate = clamp(yawGain * err, -caps.yawDps, caps.yawDps)` is gone).
+- play/lesson-pilot.ts: `lessonHoldsStill(a)` (no auto-arm, speed, climb and turn caps all 0: exactly the five ears-* lessons)
+  takes neither mouse axis; `setAssists` of such a lesson resets the aim and the gimbal; app/builtin/play.ts says once per such
+  lesson, at the first mouse movement, play.game.nothingToSteer.
+- Texts: play.game.nothingToSteer (new) and sonic.say.helpFlyTurn (now names the mouse first; spoken by K's help and listed on
+  the start screen, sonic/key-hints.ts FLY_HELP), en es pl ru.
+
+| place | maxYawDps | asked | heading turn base | heading turn head | gimbal base / head |
+|---|---|---|---|---|---|
+| ordinary game scheme (reference) | none | 30 | 29.5 | 27.4 | 5 / 5 |
+| free flight by sound (scan-free) | 120 | 30 | -0.3 | 30 | 5 / 5 |
+| ears-walls (listening only) | 0 | 30 | 0 (aim none, gimbal 5: half alive) | 0 (aim 0, gimbal 0, note shown) | 5 / 0 |
+| move-speed | 60 | 30 | 0 | 30 | 5 / 5 |
+| hover-turn | 90 | 30 | 0 | 30 | 5 / 5 |
+| free-garden | 120 | 30 | 0 | 30 | 5 / 5 |
+
 ## What the owner does
 
-(S2 fills this.)
+1. Opens a sound page (the free flight by sound, or a lesson from the lesson menu), starts it with a click, clicks into the scene:
+   the mouse is captured.
+2. Holds key W and moves the mouse left or right: the craft turns with the hand and W flies where it now faces; mouse up or down
+   tilts the view. In a lesson whose turn keys are slow (move-speed, 60 deg/s) the mouse is still followed at once.
+3. In a listening lesson (ears-walls and the other ears-*), a mouse movement moves nothing and a note says: This lesson is for
+   listening: the craft stays still, there is nothing to steer.
+4. Key K (the keys' help) and the start screen's key list now say: Move the mouse left or right, or the Left and Right arrows,
+   or key Q and key E: turn on the spot.
 
 ## Claims
 
-(S2 fills this.)
+1. In every lesson the pilot flies and in the free flight by sound, one mouse movement of 30 degrees with W held turns the craft
+   by 30 (within 3) and tilts the gimbal by 5; a 90 degree movement is followed within 0.6 s in move-speed (keys capped at 60),
+   whose turn key still keeps 60 deg/s; the game scheme with no lesson is unchanged. Proof: `npx vitest run
+   tools/bench/test/sonic-mouse.test.ts`: 8 passed; on origin/main's five source files it fails (neg_control.py: NEG OK).
+2. A lesson that holds the craft still (exactly the five ears-* of the shipped lessons) takes neither mouse axis. Proof: the same
+   test file (the ears-walls and the shipped-lessons items).
+3. On a release build of the head at 1536x730 scale 1.25, headless, inside a real pointer lock, all six places PASS (the mouse
+   turns the craft in the five flown places; ears-walls moves nothing and shows the note); on the base build the five sound
+   places FAIL and the reference passes. Proof: `node tools/bench/scripts/fix-sonic-mouse-probe.mjs http://localhost:7820
+   evidence/2026-11-19/fix-sonic-mouse/s2-head.json` (pass true) and the same on the base build (s2-base.json, pass false).
+4. The touched tests and types hold: `npx vitest run --changed origin/main` 87 files, 1054 passed; `pnpm --filter ./apps/fly
+   typecheck` rc 0.
 
 ## Not verified
 
@@ -66,6 +107,12 @@ dead at 120 as at 0.
   trusted moves under the lock are dropped and counted (`stray` in the evidence: 0 in five rows, 3 in hover-turn).
 - The game scheme's reference row turns 27.1 of 30 degrees at the read moment: the craft bumps the spawn's surroundings in
   scan 39e63ce9 and its heading swings for about 0.5 s (the trail in the evidence), then settles on the aim.
+
+- The probe's reference row (the game scheme) bumps the scan's surroundings near the spawn after it has turned (one sample
+  swung to -150 degrees): the probe judges "turned" as the heading reaching the asked turn at some sample (`reachedAt`); a
+  dead mouse never reaches it, so the negative control holds.
+- The note of a listening lesson is a HUD message (ui/messages.ts tell, info): it is not spoken; a blind pilot does not use the
+  mouse to steer.
 
 ## For the lead
 
@@ -76,3 +123,6 @@ dead at 120 as at 0.
 - S1: the most replies went to the probe's measurement (a crash into the spawn's wall with W held from rest, stray trusted
   mouse moves under the lock, the heading not settled at the first read); the probe now takes off with Space and judges from
   the aim. Cheaper: start from accept-v09-keys' stray filter and a take-off before any measured turn.
+- S2: the most replies went to the probe's reference row (the game scheme's craft bumps the scan near the spawn, so a single read
+  flakes) and to a second base build for the negative control. Cheaper: judge a turn by "reached" from the start and keep the base
+  build's dist until both runs are done.

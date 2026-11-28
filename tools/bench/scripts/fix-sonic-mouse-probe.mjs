@@ -159,11 +159,14 @@ async function measure(place) {
             await page.evaluate(([dx, dy]) => { document.dispatchEvent(new MouseEvent('mousemove', { movementX: dx, movementY: dy, bubbles: true })); }, [DX_PX / 10, DY_PX / 10]);
             await sleep(30);
         }
+        // a lesson that holds the craft still must say so (play.game.nothingToSteer, en): the page is not half alive, nor silently dead
+        await sleep(300);
+        row.noted = await page.evaluate(() => document.body.innerText.includes('nothing to steer'));
         const trail = [];
-        for (let i = 0; i < SETTLE_S * 10; i++) {
+        for (let i = 0; i < SETTLE_S * 10 - 3; i++) {
             await sleep(100);
             // W is let go 0.3 s after the movement: the craft brakes and hovers (a longer run meets the spawn's wall)
-            if (i === 2) await page.keyboard.up('KeyW');
+            if (i === 0) await page.keyboard.up('KeyW');
             const x = await page.evaluate(read);
             trail.push([r1(x.headingDeg), r1(x.aimYawDeg), r1(x.gimbalDeg), x.crashed ? 'X' : x.armed ? 'A' : '-']);
         }
@@ -179,13 +182,19 @@ async function measure(place) {
         row.gimbalChange = a.gimbalDeg !== null && b.gimbalDeg !== null ? r1(b.gimbalDeg - a.gimbalDeg) : null;
         // the turn the craft made, from where it was asked to look before the movement (its aim; with none, its heading): the
         // heading may still be settling on the aim after the take-off when the movement starts
+        // and judged on the median of the last six samples (0.6 s): in the game scheme the craft bumps the spawn's surroundings in
+        // scan 39e63ce9 and one sample can swing 60 degrees off for 0.1 s while the aim is right
         const from = a.aimYawDeg ?? a.headingDeg;
-        row.turn = from !== null && b.headingDeg !== null ? r1(wrap(b.headingDeg - from)) : null;
-        const turned = row.turn !== null && Math.abs(row.turn - ASK_YAW) <= TURN_TOL;
+        const lastTurns = trail.slice(-6).map((x) => x[0]).filter((h) => h !== null && from !== null).map((h) => wrap(h - from)).sort((p, q) => p - q);
+        row.turn = lastTurns.length ? r1((lastTurns[(lastTurns.length - 1) >> 1] + lastTurns[lastTurns.length >> 1]) / 2) : null;
+        // turned: the heading reached the asked turn at some sample (a bump after it reached it is the scan's, not the mouse's;
+        // a dead mouse never reaches it)
+        row.reachedAt = trail.findIndex((x) => x[0] !== null && from !== null && Math.abs(wrap(x[0] - from) - ASK_YAW) <= TURN_TOL);
+        const turned = row.reachedAt >= 0;
         const still = row.headingChange !== null && Math.abs(row.headingChange) < 2 && Math.abs(row.gimbalChange ?? 0) < 0.5 && Math.abs(row.aimChange ?? 0) < 0.5;
         const pitchLive = row.gimbalChange !== null && Math.abs(row.gimbalChange - ASK_PITCH) < 1;
-        // a place is right when both axes act, or (a lesson held still on purpose) neither does
-        row.verdict = a.locked && ((turned && pitchLive) || (row.cap === 0 && still)) ? 'PASS' : 'FAIL';
+        // a place is right when both axes act, or (a lesson held still on purpose) neither does and the page says why
+        row.verdict = a.locked && ((turned && pitchLive) || (row.cap === 0 && still && row.noted)) ? 'PASS' : 'FAIL';
     } catch (e) {
         row.error = String(e).slice(0, 200);
         row.verdict = 'FAIL';
@@ -203,5 +212,5 @@ try {
 const verdict = { probe: 'fix-sonic-mouse', base, scene, viewport: '1536x730@1.25', asked: { yawDeg: ASK_YAW, pitchDeg: ASK_PITCH, settleS: SETTLE_S, tolDeg: TURN_TOL }, pass: rows.every((r) => r.verdict === 'PASS'), rows, errors: errors.slice(0, 10) };
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, JSON.stringify(verdict, null, 2));
-console.log(JSON.stringify({ pass: verdict.pass, rows: rows.map((r) => `${r.place} cap=${r.cap} lock=${r.locked} turn=${r.turn} head=${r.headingChange} aim=${r.aimChange} gimbal=${r.gimbalChange} ${r.verdict}`) }));
+console.log(JSON.stringify({ pass: verdict.pass, rows: rows.map((r) => `${r.place} cap=${r.cap} lock=${r.locked} turn=${r.turn} head=${r.headingChange} aim=${r.aimChange} gimbal=${r.gimbalChange} reached=${r.reachedAt} noted=${r.noted} ${r.verdict}`) }));
 process.exit(verdict.pass ? 0 : 1);
