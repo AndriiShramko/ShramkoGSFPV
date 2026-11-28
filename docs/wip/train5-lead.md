@@ -412,6 +412,27 @@ gate B18 for every lane; name a vault note by words, not by its Russian file nam
   stage 2 (tile W, the mesh way) as an opus lane with its check. Nothing of it is queued in the conductor yet. The old
   job w5-probes stays parked.
 
+### 2026-11-28 23:05 UTC: CAR 8 IS LIVE (d279c1d4), live checks 7 of 7; fix-live7 says SHIP: one PAGE defect of car 7 is known on live
+
+- Live: release.json sha d279c1d4, built 2026-11-28T22:13:21Z (the release merge of car 8's head 1048aa99). ship.log:
+  302 checks passed, neighbours equal. live.log: LIVE CHECKS: PASS, 7 of 7 (accept-fly, one-course,
+  sonic-course-wroclaw, tutor-air-first-flight, w1-anchor-accept, w6-latency-quick, w6-mode3). STATE.md has the top
+  item; the owner got the report with his path (docs/wip/train4-int.md, Car 8).
+- The Facebook pilot: his line in the vault's FB groups area, reports/feature-requests.md, now ends with `; shipped
+  2026-11-28 d279c1d4: ...` (where both settings are, the presets with their milliseconds). The reply 'taken into
+  work' (RR-2026-11-28-01) was still `open` at 23:00 UTC: the limit stays 2026-11-29 16:00 UTC, then the fb-engage skill.
+- fix-live7 (3 runs) and its check: SHIP. scans-open and n-save-dialog were faults of the CHECKS (a pilot meets
+  nothing). w1-dialog-where was the PAGE: Add here lays no new gate within 10 m of the drone in about one press of
+  three (the nearest 11 to 12 m away); repaired in packages/tracks/src/plan.ts with a test; it is LIVE AS A DEFECT
+  until car 9. The owner was told. Its 'For the lead': the lane's copy shows typecheck and vitest FAIL only by that
+  copy's checkout of the sound package (53a56759 against the pin 9ac7876d): the car's gates decide.
+- w1-forbid: S3 done at run 7; max_runs raised from 8 to 11 (its S4 is the acceptance by mouse).
+- Message 85 (the block above, written by another chat): the Unreal Engine direction has its researches and its staged
+  plan in the vault; nothing of it is queued and nothing runs before the function queue is done.
+- Car 9 waits only for r-w1-forbid now (every other check is done). Car 10 is still to queue (point 5 of the first
+  actions above).
+- The week: 71 % at 22:49 UTC; the plan stops at 80.
+
 ## How the lead works (the owner's economy rule; written into the skills on 2026-11-26, W4 done)
 
 - The lead runs on the top model (Fable); every worker is Opus or Sonnet. NEVER leave `model` out of an Agent call or
