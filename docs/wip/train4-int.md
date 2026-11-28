@@ -662,6 +662,16 @@ Car 8
   simclock.ts and packages/input/src/index.ts. No product change was needed.
 - The settings rows: w6-mode3 changes input.stickMode (four modes); w6-latency adds camera.fpvLink,
   camera.linkVideoMs, camera.linkControlMs; no row in both; 91 settings, levels 12 / 38 / 82 (S1).
+- w6-mode3-probe's flight against car 7's build: fly3 and fly2same failed (tilt 0.04 and 0.03 against 0.1) while the
+  Mode 3 left stick gave pitch 1 (the mapping right). The probe climbed 500 ms at 0.3 and 300 ms at 0.1; on the merged
+  build the model ran through the climb, the craft rose from 1.58 m into the scan at 2.03 m above the spawn of
+  39e63ce9 and the push found it pressed there, upside down. On the lane's own build (0c0d5e3b, built for the check)
+  the model stood still through the same climb (tick 2767 before and after it) and the push tipped the craft on the
+  ground, which is how the lane passed. The bare model lifts the same in both sim-cores (2.00 m after the 0.3 phase).
+  Repaired in the probe (the push 150 ms after a 150 ms lift-off at 0.1, below the scan; it reports heights, ticks,
+  armed), not in the product: 8/8 in 5 of 5 runs on the build (tilt 0.97-1.0, heights 1.65-1.95 m), 8/8 on the
+  lane's build. Two runs while two other servers and a build shared the machine found the model not stepping at all
+  (height 1.58 before and after, tilt 0) on both builds: for the lead, the probe's flight needs a quiet machine.
 
 ## Deploy order
 

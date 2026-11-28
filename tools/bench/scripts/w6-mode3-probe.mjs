@@ -71,7 +71,7 @@ const hold = async (l, r, ms = 400, buttons) => {
         return { ch: { roll: ch[0], pitch: ch[1], throttle: ch[2], yaw: ch[3] }, knobs: kn, mode: h.prefs?.get?.('input.stickMode') ?? null, source: c.source, arm: c.ch?.[4] ?? null, block: c.block ?? null, paused: h.session?.paused ?? null, dialog: !!document.querySelector('.screen, .pause-menu:not(.hidden)') };
     });
 };
-const simState = () => page.evaluate(() => { const s = window.__gsfpv?.session?.runner?.sim?.s; return s ? { p: [s[0], s[1], s[2]], q: [s[6], s[7], s[8], s[9]] } : null; });
+const simState = () => page.evaluate(() => { const ses = window.__gsfpv?.session; const sim = ses?.runner?.sim; const s = sim?.s; return s ? { p: [s[0], s[1], s[2]], q: [s[6], s[7], s[8], s[9]], tick: sim.tick, armed: !!sim.armed, paused: !!ses.paused, parked: ses.director?.state ?? null } : null; });
 /** Settings by mouse: Esc opens the pause menu, then clicks: Settings, the Controls group, the mode. */
 const pickMode = async (m) => {
     await page.keyboard.press('Escape');
@@ -98,15 +98,19 @@ const pickMode = async (m) => {
 const flyPitch = async (thr, pit) => {
     const st = (t, p) => { const l = [0, 0], r = [0, 0]; (thr === 'L' ? l : r)[1] = t; (pit === 'L' ? l : r)[1] = p; return [l, r]; };
     await hold(...st(-1, 0), 400, 0); await hold(...st(-1, 0), 400, 1); await hold(...st(-1, 0), 400, 0);
-    await hold(...st(0.3, 0), 500); await hold(...st(0.1, 0), 300);
+    // int4 car 8: a short lift-off, then the push. The old climb (0.3 for 500 ms, 0.1 for 300 ms) took the craft into the
+    // scan 0.45 m above the spawn of 39e63ce9 once the model ran through the climb, and the push then found it pressed
+    // there, upside down; the lane's own build had passed with the model standing still in the climb.
+    await hold(...st(0.1, 0), 150);
     const s0 = await simState();
-    const fl = await hold(...st(0.1, 1), 400);
+    const fl = await hold(...st(0.1, 1), 150);
     const s1 = await simState();
     await hold(...st(-1, 0), 300, 1); await hold(...st(-1, 0), 300, 0);
     // the up axis (0, 1, 0) of a craft at q = (w, x, y, z), in the world
     const up = (q) => { const [w, x, y, z] = q; return [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)]; };
     const tilt = s0 && s1 ? [up(s1.q)[0] - up(s0.q)[0], up(s1.q)[2] - up(s0.q)[2]].map((v) => Math.round(v * 100) / 100) : null;
-    return { ch: fl.ch, block: fl.block, tilt, size: tilt ? Math.round(Math.hypot(...tilt) * 100) / 100 : 0 };
+    const cm = (s) => (s ? Math.round(s.p[1] * 100) / 100 : null);
+    return { ch: fl.ch, block: fl.block, tilt, size: tilt ? Math.round(Math.hypot(...tilt) * 100) / 100 : 0, height: [cm(s0), cm(s1)], ticks: [s0?.tick ?? null, s1?.tick ?? null], armed: [s0?.armed ?? null, s1?.armed ?? null], paused: s1?.paused ?? null };
 };
 
 try {

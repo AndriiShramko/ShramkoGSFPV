@@ -7,8 +7,8 @@
       "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
       "why": "installed"
     },
-    "date": "2026-11-28T19:03:19.095Z",
-    "gitHead": "a979ba4f",
+    "date": "2026-11-28T21:31:41.365Z",
+    "gitHead": "0ea73940",
     "gitDirty": true,
     "node": "v22.13.0",
     "platform": "win32 10.0.19045",
@@ -17,7 +17,16 @@
   "site": "http://localhost:6180",
   "gpuLock": "C:/dev/.gpu-lock",
   "items": {
-    "B6": true
+    "B6": true,
+    "B7": true,
+    "B9": true,
+    "B10": true,
+    "B11": true,
+    "B12": true,
+    "B13": true,
+    "B14": true,
+    "B15": true,
+    "B16": true
   },
   "render": "on"
 }
