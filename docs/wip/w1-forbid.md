@@ -73,7 +73,15 @@ start, so merged directly; lockfile unchanged). Temp folder U:/Temp/gsfpv-train4
        at each share, so the deadline ends it before 'no map'. Fix in plan.ts: choose the share step from the allowed room
        before walking (allowed tiles within the walk's reach of the moved anchor vs `need`), or give each share its slice
        of the deadline so the last step always runs; a plan test with a short deadline on a fringe world.
-    e. gate1ToUsableM at the poor anchor: 70b50d42 medium 14.99 / 15.14 m, eb5f51dc pro 21.46 m (limit 10). Find whether
+       RESULT (7eeecc59 alone: 70b50d42 --anchors poor, no refusal but 94-97 s a course: the first share walked 271 lays
+       for nothing). Cause found with a scratch planCourse sweep (U:/Temp/gsfpv-train4/w1-forbid/zz-diag-poor.ts): the
+       nearest allowed tile to the poor anchor (-32.7, 3.12, -17.7) is -28.8, -23.2, a BUILDING (its ground 14 m, the pilot
+       at 3 m): 360 walks lay nothing from there with the map and with every tile allowed. Fix (next commit): anchorOf moves
+       a map-moved anchor to the nearest allowed tile whose ground is not above the anchor (the pilot's level), else the
+       nearest allowed tile; old path untouched. 70b50d42 poor: 2.0-6.2 s a course, every gate allowed. Tried and dropped:
+       the nearest 'inner' tile (8 neighbours: 16.9 m away; 4 neighbours: = level rule) and the tile's point nearest the
+       pilot instead of its centre (gate 1 15-26 m: worse).
+    e. (measured after d: 70b50d42 poor gate1ToAnchorM 15.9-16.5 m, gate1ToUsableM breaks 4 of 6) gate1ToUsableM at the poor anchor: 70b50d42 medium 14.99 / 15.14 m, eb5f51dc pro 21.46 m (limit 10). Find whether
        anchorOf's allowed tile (the generator's map) is not the judge's nearest usable tile (rank >= 0.2), or gate 1 is one
        long leg from the start (gate1ToAnchorM breaks at spawn/good: 36 before -> 45 now, 9 of them Add here).
     f. 7a475d38 gates on judge-poor tiles: spawn medium compact/wide seed 2 (poorShare 0.13) and poor medium wide (0.10,

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { FORBID_SHARE, addedLinkId, courseAnchor, allowedTiles, analyzeScan, anchorOf, courseLinkId, densityFromJson, densityHash, densityToJson, expDet, massAt, opacitySteps, parseCourseLink, planCourse, scanTile, splatDensity } from '../src';
 import type { CourseLevel, CourseRequest, CourseSpread, PlanInput, SplatColumns, SplatDensity, Vec3, VoxelCollision } from '../src';
 import { IDENTITY } from './worlds';
+import { analyticCollision } from '@gsfpv/collision';
 import { densityFootprint, densityLevel, lodCounts } from '../src';
 import { FRINGE_SPAWN, fringeField, gatesHash } from './scan-worlds';
 
@@ -147,6 +148,44 @@ describe('planCourse with the splat mass map: no gate on a forbidden tile', () =
         expect(moved).toEqual(nearestAllowed());
         expect(forbidden(moved)).toBe(false);
         expect(anchorOf(ask(FRINGE_SPAWN), scan, allowed)).toEqual(FRINGE_SPAWN);
+    });
+
+    it('anchorOf: a moved anchor goes to the nearest allowed tile at the pilot\'s level, not onto a roof over the pilot', () => {
+        // 70b50d42's poor anchor (a street at 3 m): the nearest allowed tile was a building whose 'ground' is its roof 11 m
+        // over the street, and no walk laid a course from there. Here: a street 60 x 60 m with one building 20 x 20 m, 12 m
+        // high, at x, z 20-40, and a map dense only from x 21 on (the street west of the building is the fringe)
+        const town = analyticCollision([-2, -0.5, -2], [62, 14, 62], 0.25, (x, y, z) => x >= 0 && z >= 0 && x < 60 && z < 60 && y >= 0 && (y < 1 || (x >= 20 && x < 40 && z >= 20 && z < 40 && y < 12)));
+        const ts = analyzeScan(town, IDENTITY);
+        const sx: number[] = [], sz: number[] = [], so: number[] = [];
+        for (let px = 21.25; px < 60; px += 0.5)
+            for (let pz = 0.25; pz < 60; pz += 0.5) {
+                sx.push(-px);
+                sz.push(pz);
+                so.push(2);
+            }
+        const map = splatDensity({ x: sx, z: sz, opacity: so }, densityFootprint(town));
+        const al = allowedTiles(ts, map, IDENTITY, FORBID_SHARE);
+        const centre = (t: number): Vec3 => [ts.x0 + ((t % ts.nx) + 0.5) * ts.tileM, 2.5, ts.z0 + (Math.floor(t / ts.nx) + 0.5) * ts.tileM];
+        const ok = (t: number): boolean => al[t] === 1 && ts.footprint[t] === 1 && Number.isFinite(ts.groundTop[t]!);
+        const nearestOf = (p: Vec3, pick: (t: number) => boolean): number => {
+            let best = -1, bd = Infinity;
+            for (let t = 0; t < al.length; t++)
+                if (pick(t) && flat(centre(t), p) < bd) {
+                    bd = flat(centre(t), p);
+                    best = t;
+                }
+            return best;
+        };
+        // the pilot on the street west of the building, level with its middle
+        const p: Vec3 = [8, 2.5, 30];
+        expect(al[scanTile(ts, p)]).not.toBe(1);
+        const roof = nearestOf(p, ok);
+        expect(ts.groundTop[roof]!).toBeGreaterThan(10);
+        const moved = anchorOf(input(town, req('medium', 'compact', 1, p, 'mass'), map), ts, al);
+        const mt = scanTile(ts, moved);
+        expect(ts.groundTop[mt]!).toBeLessThan(p[1]);
+        expect(mt).toBe(nearestOf(p, (u) => ok(u) && !(ts.groundTop[u]! > p[1])));
+        expect(flat(moved, p)).toBeLessThan(20);
     });
 
     for (const seed of [1, 2, 3])

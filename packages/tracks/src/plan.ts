@@ -41,8 +41,7 @@ export const GOOD_Q = 0.5;
  */
 export const FORBID_SHARE = 1;
 /** the shares tried in turn while no course at all is laid (never a refusal): FORBID_SHARE x each; the last, 0, is 'no map' */
-export const FORBID_LADDER: readonly number[] = Object.freeze([1, 0.5, 0.25, 0]);
-/** cityAbove: a gate's centre stands at least this many m x unit over the ground (ESTIMATE, design: 4 m) */
+export const FORBID_LADDER: readonly number[] = Object.freeze([1, 0.5, 0.25, 0]);/** cityAbove: a gate's centre stands at least this many m x unit over the ground (ESTIMATE, design: 4 m) */
 export const CITY_LOW_M = 4;
 /** candidates per wanted gate below which a zone rule is dropped (ESTIMATE: generate.ts BAND_CANDS_PER_GATE) */
 export const ZONE_CANDS_PER_GATE = 8;
@@ -370,17 +369,25 @@ export function anchorOf(input: PlanInput, a: ScanAnalysis, allowed: Uint8Array 
     if (!p && !allowed) return a.core;
     const at: Vec3 = p ? [p[0], p[1], p[2]] : a.core;
     if (usable(scanTile(a, at))) return at;
-    let best = -1, bestD = Infinity;
-    for (let t = 0; t < a.nx * a.nz; t++) {
-        if (!usable(t)) continue;
-        const cx = a.x0 + ((t % a.nx) + 0.5) * a.tileM, cz = a.z0 + (Math.floor(t / a.nx) + 0.5) * a.tileM;
-        const d = (cx - at[0]) * (cx - at[0]) + (cz - at[2]) * (cz - at[2]);
-        if (d < bestD) {
-            bestD = d;
-            best = t;
+    // lane w1-forbid: moved by the map, the anchor goes to the nearest allowed tile whose ground is not above it (the pilot's
+    // own level) when there is one: 70b50d42's poor anchor (a street at 3 m) moved to the nearest allowed tile at -28.8,
+    // -23.2, a building whose 'ground' is its roof at 14 m: 360 walks laid nothing there, with or without the map, in 160 s;
+    // from the nearest street tile the first walk laid a course
+    const level = (t: number): boolean => usable(t) && !(a.groundTop[t]! > at[1]);
+    const nearest = (ok: (t: number) => boolean): Vec3 | null => {
+        let best = -1, bestD = Infinity;
+        for (let t = 0; t < a.nx * a.nz; t++) {
+            if (!ok(t)) continue;
+            const cx = a.x0 + ((t % a.nx) + 0.5) * a.tileM, cz = a.z0 + (Math.floor(t / a.nx) + 0.5) * a.tileM;
+            const d = (cx - at[0]) * (cx - at[0]) + (cz - at[2]) * (cz - at[2]);
+            if (d < bestD) {
+                bestD = d;
+                best = t;
+            }
         }
-    }
-    return best < 0 ? at : [a.x0 + ((best % a.nx) + 0.5) * a.tileM, at[1], a.z0 + (Math.floor(best / a.nx) + 0.5) * a.tileM];
+        return best < 0 ? null : [a.x0 + ((best % a.nx) + 0.5) * a.tileM, at[1], a.z0 + (Math.floor(best / a.nx) + 0.5) * a.tileM];
+    };
+    return (allowed ? nearest(level) : null) ?? nearest(usable) ?? at;
 }
 
 /** where the walk starts: over the anchor (anchorOf), half way between its ground and its roof or ceiling (a street at eye
