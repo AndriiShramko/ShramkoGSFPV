@@ -346,6 +346,49 @@ gate B18 for every lane; name a vault note by words, not by its Russian file nam
   is not yet started (car 9 when it still waits: add r-fix-sonic-mouse to its --after and the branch to its prompt's
   list; else car 10). After the release: one line to the owner that the mouse turns in Fly by Sound, checked on live.
 
+### 2026-11-28 21:15 UTC: CAR 7 IS LIVE (737cbf3e); three live checks failed: lane fix-live7; car 9 is cut anew, n-route2 moves to car 10
+
+- Live: release.json sha 737cbf3e, built 2026-11-28T19:56:49Z (the release merge of car 7's head 867e354c). ship.log:
+  CI success, 302 checks passed, neighbours equal. Live checks 11 of 14 PASS. FAILED: scans-open (the first scan
+  f924b0f5 got a 429 answer; the rest opened and flew), w1-dialog-where step 2 'Add here' (6 of 6 on the local build),
+  n-save-dialog (the pull of a gate; and a step that cannot pass on live). ship-car7 still ended with exit 0 and wrote
+  LIVE-CHECKS-FAILED.txt. Page or check: not known. QUEUED: fix-live7 (opus, priority 1, --wake, copy
+  C:/dev/gsfpv-t7-n-share, prompt t10-fix-live7.md) and r-fix-live7. STATE.md has the top item for car 7.
+- Car 8 runs (S1 done at 21:00 UTC). After ship-car8: the report to the owner, and the line for the Facebook pilot
+  in the vault's FB groups area, reports/feature-requests.md (the words: docs/wip/train4-int.md, Car 8, 'For the answer
+  to the pilot').
+- CAR 9 IS CUT ANEW (its header t10-car9-header.txt and t10-car9.md are rewritten, the job had not started): w1-gentest
+  (SHIP), w1-forbid (S3 left, run 5 of 8), fix-sonic-probe (SHIP), fix-sonic-mouse (SHIP; the owner's message 84,
+  queued by another chat), fix-live7. It waits for r-w1-forbid, r-fix-live7, ship-car8. WHY: n-route2 needs up to 10
+  runs; the mouse in Fly by Sound and the forbid map must not wait for it.
+- CAR 10 IS NOT QUEUED YET: n-route2 (with n-path inside; its job waits for w1-forbid.ship and runs by itself) and the
+  level switch (the old n-level: the three-way switch in the pause menu and the chip; write its prompt from
+  designs/t7-plan.md section 5 and from n-route2's 'For the lead', on car 7's dialog). Then car10 (--after the two
+  checks and ship-car9) and ship-car10 by the pattern of car 9.
+- The Facebook item RR-2026-11-28-01 was still `open` at 17:36 UTC; look again; the limit is 2026-11-29 16:00 UTC.
+- The week: 67 % at 21:00 UTC; the plan stops at 80.
+
+### 2026-11-28 21:25 UTC: FIRST ACTIONS FOR THE NEXT LEAD (lead 3 stands at 41 % of its window; a new chat could not be started from a turn that a service began)
+
+1. Status (jobs not done and not held), the tail of events.log, limit_reserve.py status; `detach_session` self.
+2. The old lead's watcher still runs and wakes the heavy chat: freeze it with suspend_tree.ps1 (beside lead_watch.sh),
+   then start your own: `LEAD_WATCH_QUIET=1 bash lead_watch.sh 0 5`.
+3. fix-live7 and r-fix-live7: on SHIP nothing (car 9 takes it); on HOLD a repair lane by the left list. Read its 'For
+   the lead': when the PAGE is wrong, tell the owner in one line what a pilot meets on the live site today.
+4. After ship-car8: the tails of ship.log and live.log in U:/Temp/gsfpv-train4/ship-car8/ (exit 0 does NOT mean the
+   live checks passed: read the line LIVE CHECKS), the top item of STATE.md, a Daily line, a short report to the owner
+   with his path (docs/wip/train4-int.md, Car 8); then the pilot's line in the vault's FB groups area,
+   reports/feature-requests.md: `; shipped <date> <release>: <where the setting is and how to change it>`.
+5. Queue car 10 ahead: the level switch lane (the old n-level, designs/t7-plan.md section 5, written anew on car 7's
+   dialog and on n-route2's 'For the lead'), its check, car10 (--after r-n-route2, the new check, ship-car9),
+   ship-car10. A lane that stands on n-route2 also waits for reviews/n-route2.ship: add the line about that file to
+   t10-r-n-route2.md before that check starts.
+6. After ship-car9: the same as point 4 for car 9, and one line to the owner that the mouse turns the craft in Fly by
+   Sound, with what proved it on live (message 84).
+7. The Facebook item RR-2026-11-28-01: `sent` by 2026-11-29 16:00 UTC, else the fb-engage skill.
+8. Nothing runs for the Unreal Engine direction and for the physics of objects (messages 82, 83); w5-probes stays held.
+9. Hand over at 40 %, not at 50: the lead's own turns cost about 6 points of the week in 5 hours on the top model.
+
 ## How the lead works (the owner's economy rule; written into the skills on 2026-11-26, W4 done)
 
 - The lead runs on the top model (Fable); every worker is Opus or Sonnet. NEVER leave `model` out of an Agent call or
