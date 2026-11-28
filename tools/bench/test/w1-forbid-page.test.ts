@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { courseLinkId, parseCourseLink, splatDensity } from '@gsfpv/tracks';
 import type { CourseRequest } from '@gsfpv/tracks';
-import { DENSITY_MS, askedForbid, densityNow, densityState, densitySteps, forgetDensity, sceneDensity, withMap } from '../../../apps/fly/src/course/density';
+import { DENSITY_MS, NO_MAP_PLY, askedForbid, densityNow, densityState, densitySteps, forgetDensity, sceneDensity, withMap } from '../../../apps/fly/src/course/density';
 import type { MakeWorker, SceneDensity } from '../../../apps/fly/src/course/density';
 import { isCourseToken } from '../../../apps/fly/src/share/flight-link';
 import { parseCourse } from '../../../apps/fly/src/rooms/race';
@@ -105,6 +105,12 @@ describe('the map of a scan, once a session', () => {
     });
     it('a worker that cannot start: null, never a hang', async () => {
         expect(await sceneDensity('x', 'meta', FOOT, undefined, () => { throw new Error('no workers'); })).toBe(null);
+    });
+    it('a compressed PLY scan (n-scan ContentKind ply): null at once, no worker, named failed', async () => {
+        const { make, made } = fakeWorkers();
+        expect(await sceneDensity('https://cdn.test/p/scene.compressed.ply', 'ply', FOOT, undefined, make)).toBe(null);
+        expect(made.length).toBe(0);
+        expect(densityState('https://cdn.test/p/scene.compressed.ply')).toMatchObject({ state: 'failed', why: NO_MAP_PLY });
     });
 });
 

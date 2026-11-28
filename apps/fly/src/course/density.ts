@@ -3,6 +3,7 @@
 // the scene, the dialog's, a link's and a room's, is laid on the same map. A course asked with the map (CourseForbid 'mass')
 // waits for it with its own progress step; a map that cannot be read lays the course without one, and its link says so ('.n').
 import type { CourseAsk, CourseForbid, CourseRequest, DensityFootprint } from '@gsfpv/tracks';
+import type { ContentKind } from '@gsfpv/scenes';
 import type { SceneDensity } from './density-read';
 import type { DensityReply, DensityRequest } from './density-worker';
 import type { Step } from './progress';
@@ -64,6 +65,8 @@ const defaultWorker: MakeWorker = () => new Worker(new URL('./density-worker.ts'
 const maps = new Map<string, Entry>();
 /** the last failed read of a scan (the hook says why) */
 const failures = new Map<string, string>();
+/** densityState's why for a compressed PLY scan (no SOG means to read) */
+export const NO_MAP_PLY = 'compressed PLY: no density map';
 
 /** the share of the read so far: the files and the splats are 0 to 0.7 of it, the count the rest */
 function shareOf(m: Extract<DensityReply, { type: 'progress' }>): number {
@@ -73,9 +76,16 @@ function shareOf(m: Extract<DensityReply, { type: 'progress' }>): number {
 /**
  * The map of the scan at `contentUrl` over the walls' footprint `footprint` (tracks densityFootprint of the session's walls):
  * read on the first ask, the same promise after it (other walls: read again). `onProgress(share)` follows the read.
- * Resolves null when the map cannot be read (a worker error, no splat content, DENSITY_LIMIT_MS).
+ * Resolves null when the map cannot be read (a worker error, no splat content, DENSITY_LIMIT_MS, a compressed PLY scan:
+ * the worker reads only the SOG kinds 'meta' and 'lod-meta'; n-scan's ContentKind 'ply' is named 'failed' with why NO_MAP_PLY).
  */
-export function sceneDensity(contentUrl: string, kind: 'meta' | 'lod-meta', footprint: DensityFootprint, onProgress?: (share: number) => void, make: MakeWorker = defaultWorker, limitMs = DENSITY_LIMIT_MS): Promise<SceneDensity | null> {
+export function sceneDensity(contentUrl: string, kind: ContentKind, footprint: DensityFootprint, onProgress?: (share: number) => void, make: MakeWorker = defaultWorker, limitMs = DENSITY_LIMIT_MS): Promise<SceneDensity | null> {
+    if (kind === 'ply') {
+        maps.delete(contentUrl);
+        failures.set(contentUrl, NO_MAP_PLY);
+        return Promise.resolve(null);
+    }
+    const sog: 'meta' | 'lod-meta' = kind;
     const foot = footKey(footprint);
     const had = maps.get(contentUrl);
     if (had && had.foot === foot) {
@@ -113,7 +123,7 @@ export function sceneDensity(contentUrl: string, kind: 'meta' | 'lod-meta', foot
             ev.preventDefault?.();
             end(null, String(ev.message || 'worker error'));
         };
-        w.postMessage({ contentUrl, kind, footprint } satisfies DensityRequest);
+        w.postMessage({ contentUrl, kind: sog, footprint } satisfies DensityRequest);
     });
     entry = { promise, map: null, state: 'reading', why: null, listeners, foot };
     maps.set(contentUrl, entry);
