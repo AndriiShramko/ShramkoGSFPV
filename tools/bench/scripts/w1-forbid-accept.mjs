@@ -1,13 +1,21 @@
 // Lane w1-forbid (train 5), stage S4: the acceptance by the MOUSE at 1536x730, device scale 1.25. Where NOT to lay gates is
 // read from the splats (design C:/dev/.gsfpv-lanes/designs/w1-diag.md, R3; the owner's brief message 77: the obstacles stood
 // at the edge of the scan, where it is poorly scanned). Scan eb5f51dc; the drone is held by a probe hook (it sets the craft's
-// place each physics step, as course-finish-probe.mjs) in the dark sparse field 107 m from the author's camera.
+// place each physics step, as course-finish-probe.mjs) in the dark empty field 484 m from the author's camera: the scan's
+// core (analyzeScan a.core, judge rank 0), where the live generator laid every course before car 6 (w1-diag S2). A Node sweep
+// of 2026-11-28 from this place, level medium compact, seeds 1-5: the old roughness rule (a request without 'forbid', what
+// the live page asks) puts 2-5 of 14 gates on judge-poor tiles, the map 0 (gate 1 10-13 m from the drone). A spot 107 m
+// west of the camera (-115.9, 22, -22.7) did not separate them: live kept every gate on dense tiles there too.
 // Two maps judge the gates, both computed in Node from the same splats: the generator's own (tools/bench/src/forbid-map.ts
 // cache, a tile is allowed at FORBID_SHARE 1 x its median) and the judge's (tools/bench/src/splat-rank.ts cache: poor = rank
 // under 0.2, thresholds.json poorRank): two independent counts. Steps (distances flat, on x and z):
 //   1 here      the drone held in the field (both maps call its place poor), a click into the scene (the pointer lock), Escape
 //               (the pause), key Shift+G, the mouse clicks Here and Build: the page's map has the expected hash, every gate
-//               stands on a tile both maps allow, gate 1 within 10 m of the generator map's allowed cell nearest to the drone
+//               stands on a tile both maps allow, gate 1 lies within one generator tile (TILE_M, 25.6 m on this scan: analyzeScan's
+//               grain, the unit anchorOf moves by) of the map cell nearest to the drone that the map allows, and nearer to the
+//               drone than the author's camera is (the course came to the pilot, not to the camera); the distance to that cell is
+//               reported (gate1ToNearestAllowedM). The drone is held at the core's own height (-20 m; the voxels' ground under
+//               it, -226 m, is the floor of the floaters)
 //   2 wholeScan the pause menu's course item, Whole scan, the main button: the course is replaced, no gate on a tile either
 //               map forbids
 //   3 link      the pause menu's Share: the address says the map was used ('.m2'); a fresh context opens it, waits for the map
@@ -25,11 +33,14 @@ const { chromium } = require('playwright');
 const [base, outFile, genFile, judgeFile, hash = '2:dee595df'] = process.argv.slice(2);
 if (!base || !outFile || !genFile || !judgeFile) { console.error('usage: w1-forbid-accept.mjs <base with /en> <out.json> <gen map> <judge map> [hash]'); process.exit(2); }
 const scene = 'eb5f51dc';
-const FIELD = [-115.9, 8, -22.7];
+const FIELD = [-429.9, -20, 217.7];
+/** analyzeScan's tile on eb5f51dc (scan.ts; printed by a Node sweep, 2026-11-28) */
+const TILE_M = 25.6;
 const RENDER = process.env.RENDER === 'on';
 const COURSE_MS = Number(process.env.COURSE_MS ?? 240000);
 const POOR_RANK = 0.2;
-const NEAR_M = 10;
+/** the author's camera of eb5f51dc (tools/bench/gen-quality/set.json) */
+const SPAWN = [-8.59, 5.89, -21.18];
 
 // the two maps (walls' frame = flown frame on eb5f51dc: identity transform)
 const G = JSON.parse(readFileSync(genFile, 'utf8')).density;
@@ -196,19 +207,20 @@ try {
     const near = drone ? nearestAllowed(drone) : null;
     const g1 = judged(s1.poses);
     const map1 = s1.density && typeof s1.density === 'object' ? s1.density : null;
-    check(1, 'here: from the dark field, Here: every gate on a tile both maps allow, gate 1 within 10 m of the nearest allowed cell',
+    check(1, 'here: from the dark field, Here: every gate on a tile both maps allow, gate 1 on the dense part nearest to the drone',
         !!drone && flat(drone, FIELD) <= 1 && !genOk(drone) && !judgeOk(drone) && opened && p1.every(Boolean) && courseUp(s1) &&
         !!map1 && map1.state === 'ready' && map1.hash === hash &&
-        s1.poses.every(genOk) && s1.poses.every(judgeOk) && flat(s1.poses[0], near) <= NEAR_M,
+        s1.poses.every(genOk) && s1.poses.every(judgeOk) && flat(s1.poses[0], near) <= TILE_M && flat(s1.poses[0], drone) < flat(SPAWN, drone),
         { lock, paused, how, wheres: q1.wheres, pressed: p1, drone, droneGen: drone && genAt(drone), droneRank: drone && rankAt(drone), genMedian: G.median,
-          map: s1.density, gates: s1.gates, ms: s1.ms, nearestAllowed: near, gate1ToNearestAllowedM: flat(s1.poses[0], near), gate1ToDroneM: flat(s1.poses[0], drone),
+          map: s1.density, gates: s1.gates, ms: s1.ms, nearestAllowed: near, gate1ToNearestAllowedM: flat(s1.poses[0], near), gate1ToDroneM: flat(s1.poses[0], drone), spawnToDroneM: flat(SPAWN, drone),
           offGen: s1.poses.filter((p) => !genOk(p)).length, offJudge: s1.poses.filter((p) => !judgeOk(p)).length, minRank: Math.min(...g1.map((g) => g.rank)), gatesJudged: g1, request: s1.request });
     const d1 = digest(s1);
 
     // the picture from above: out of the pause, the craft held high over the field and the course, nose down
     if (process.env.SHOT && courseUp(s1)) {
-        await page.keyboard.press('Escape');
-        await sleep(600);
+        // a built course leaves the pause (2026-11-28 drawn run: an Escape here paused the page again and the picture showed
+        // the pause menu): Escape only while the pause menu is up
+        if (await isPaused(page)) { await page.keyboard.press('Escape'); await sleep(600); }
         const pts = [FIELD, ...s1.poses];
         const cx = pts.reduce((m, p) => m + p[0], 0) / pts.length, cz = pts.reduce((m, p) => m + p[2], 0) / pts.length;
         const r = Math.max(...pts.map((p) => Math.hypot(p[0] - cx, p[2] - cz)));
