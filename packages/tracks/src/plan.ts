@@ -1169,6 +1169,8 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
     const tiers = anchored ? [0, 2] : a.kind === 'room' || a.kind === 'object' || a.kind === 'cityAbove' || a.kind === 'plants' ? [0, 1, 2, LOOSEST_TIER] : [0, 2, 1, LOOSEST_TIER];
     /** the clearance a size is laid with (shrunkLimits: it shrinks only under TINY_SCALE) */
     const needAt = (z: RouteSize): number => Math.max(z.kind === 'scale' ? shrunkLimits(limits, z.s).clearanceM : limits.clearanceM, 0);
+    /** an anchored ask's far laps, one entry an opening (each keeps its opening's free space), tried after every near pass */
+    const farther: (() => SizedCourse | null)[] = [];
     for (const { opening, ladder } of routePasses(R.openings, sizes)) {
         if (late()) return notSmaller(null);
         const k = opening / RING_DIAMETER_M;
@@ -1280,12 +1282,22 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         // only when no size does, the largest that places anywhere in the zone (its gate nearest the anchor is gate 1).
         // No structure and no roughness pull: the voxels' roughness ranked the worst part of eb5f51dc best (w1-diag)
         if (anchored) {
-            for (const from of ['near', 'all'] as const)
+            for (const z of ladder) {
+                if (late()) return notSmaller(null);
+                const c = atSize(z, 'near');
+                if (c) return notSmaller(c);
+            }
+            // lane n-route2 S3: a lap by the anchor at a smaller opening beats a far lap at this one (gen-quality --set quick
+            // at S3: Tunis medium and pro laid gate 1 20-36 m from the pilot, eb5f51dc beginner wide 66 m); the far laps of
+            // every opening are tried, largest opening first, only when no opening holds a lap by the anchor
+            farther.push(() => {
                 for (const z of ladder) {
-                    if (late()) return notSmaller(null);
-                    const c = atSize(z, from);
-                    if (c) return notSmaller(c);
+                    if (late()) return null;
+                    const c = atSize(z, 'all');
+                    if (c) return c;
                 }
+                return null;
+            });
             continue;
         }
         for (let i = 0; i < ladder.length; i++) {
@@ -1301,6 +1313,11 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
             }
             return notSmaller(best);
         }
+    }
+    for (const far of farther) {
+        if (late()) break;
+        const c = far();
+        if (c) return notSmaller(c);
     }
     return notSmaller(null);
 }
