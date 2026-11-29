@@ -38,6 +38,26 @@ export const posterUrl = (id: string, size: "m" | "l" | "xl" = "m", version = 1)
   `https://s3-eu-west-1.amazonaws.com/images.playcanvas.com/splat/${id}/v${version}/${size}.webp`;
 export const superSplatUrl = (id: string) => `https://superspl.at/scene/${id}`;
 
+/**
+ * Shramko Goggles Link: the author's free Windows tool (AGPL-3.0-or-later) that shows the PC screen inside DJI Goggles 3 over
+ * their USB cable, the angle of the /{lang}/dji-goggles/ page. This site never hosts the installer: it is handed out after an
+ * e-mail on the Drony Bydgoszcz site (its #pobierz block), which has no Spanish page, so Spanish goes to the English one.
+ * The demo is the author's own 35 s video on his YouTube channel; the page shows a stored frame of it and only links out.
+ */
+export const GOGGLES = {
+  repo: "https://github.com/AndriiShramko/shramko-goggles-link",
+  video: "https://youtu.be/kaMC9F0RkKg",
+  short: "https://youtube.com/shorts/RdZ79kjE8KA",
+  download: {
+    en: "https://drony-bydgoszcz.flyreelstudio.eu/en/dji-goggles/#pobierz",
+    es: "https://drony-bydgoszcz.flyreelstudio.eu/en/dji-goggles/#pobierz",
+    pl: "https://drony-bydgoszcz.flyreelstudio.eu/pl/gogle-dji/#pobierz",
+    ru: "https://drony-bydgoszcz.flyreelstudio.eu/ru/dji-goggles/#pobierz",
+  },
+} as const;
+/** The page of Shramko Goggles Link on this site (the header's and the footer's "DJI Goggles 3"). */
+export const GOGGLES_PAGE = "dji-goggles/";
+
 export const flyPath = (locale: string) => `/${locale}/fly/`;
 
 /**

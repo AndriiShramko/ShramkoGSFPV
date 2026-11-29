@@ -14,6 +14,8 @@ const PAGES = [
   { path: "supporters/", priority: 0.5, changeFrequency: "weekly" as const },
   // Fly by Sound (v0.12): the page for blind and low-vision pilots and their helpers
   { path: "sound/", priority: 0.7, changeFrequency: "monthly" as const },
+  // Shramko Goggles Link: fly the simulator in DJI Goggles 3 (the header's and the footer's "DJI Goggles 3")
+  { path: "dji-goggles/", priority: 0.6, changeFrequency: "monthly" as const },
   // a person's page only once they said yes (status joined); drafts made for invited people stay out
   ...joinedSupporters().map((p) => ({ path: `supporters/${p.slug}/`, priority: 0.4, changeFrequency: "monthly" as const })),
 ];

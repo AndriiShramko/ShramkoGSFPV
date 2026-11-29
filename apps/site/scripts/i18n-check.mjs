@@ -18,6 +18,8 @@ const ALLOW = new Set([
   "×1", "×10", "×100",
   // scene pages: a date pattern, not words (scenepage gen.date)
   "{d} {month} {y}",
+  // the header's and the footer's link to the Shramko Goggles Link page: the product's own name in every language
+  "DJI Goggles 3",
 ]);
 
 const flat = (o, p = "", out = {}) => {

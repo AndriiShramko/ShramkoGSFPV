@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { AUTHOR, REPO } from "@/config/site";
+import { AUTHOR, GOGGLES_PAGE, REPO } from "@/config/site";
 import type { Locale } from "@/i18n/routing";
 import { Ext } from "./kit";
 import LangSwitcher from "./LangSwitcher";
@@ -59,6 +59,11 @@ export default function Footer({ locale, page, share = true }: { locale: Locale;
             <li>
               <a href={`/${locale}/sound/`} className={link}>
                 {t("sound")}
+              </a>
+            </li>
+            <li>
+              <a href={`/${locale}/${GOGGLES_PAGE}`} className={link}>
+                {t("goggles")}
               </a>
             </li>
             <li>

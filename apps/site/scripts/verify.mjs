@@ -21,7 +21,7 @@ const SHOTS = join(SITE_DIR, ".shots");
 const BASE = process.env.BASE ?? "http://127.0.0.1:8138";
 const ORIGIN = "https://gsfpv.flyreelstudio.eu";
 const LOCALES = ["en", "es", "pl", "ru"];
-const PAGES = ["", "privacy/", "licenses/", "supporters/", "sound/"];
+const PAGES = ["", "privacy/", "licenses/", "supporters/", "sound/", "dji-goggles/"];
 // people on the supporters pages (docs/wip/supporters.md): drafts for invited people, public pages for joined ones
 const PEOPLE = JSON.parse(readFileSync(join(SITE_DIR, "..", "..", "packages", "i18n", "locales", "supporters", "people.json"), "utf8")).people;
 const JOINED = PEOPLE.filter((p) => p.status === "joined").map((p) => `supporters/${p.slug}/`);
