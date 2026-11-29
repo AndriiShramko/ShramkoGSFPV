@@ -62,9 +62,13 @@ export function shareStepAt(si: number, n: number, begun: number, at: number): n
 export const ROUTE_SHARE = 0.5;
 
 /** the deadline of the route block of a plan begun at `begun` with deadline `at` (Infinity stays Infinity) */
-export function routeStepAt(begun: number, at: number): number {
-    return at === Infinity ? at : begun + (at - begun) * ROUTE_SHARE;
+export function routeStepAt(begun: number, at: number, share: number = ROUTE_SHARE): number {
+    return at === Infinity ? at : begun + (at - begun) * share;
 }
+
+/** lane n-route2 S4: the part of ROUTE_SHARE kept for the level's open course (a room where every closed lap failed used
+ *  the whole route slice): the laps stop at ROUTE_SHARE - OPEN_SHARE of the plan's time. ESTIMATE: a tenth */
+export const OPEN_SHARE = 0.1;
 
 /** cityAbove: a gate's centre stands at least this many m x unit over the ground (ESTIMATE, design: 4 m) */
 export const CITY_LOW_M = 4;
@@ -641,8 +645,12 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
         const overScan = request.spread === 'compact' && !request.anyQuality;
         const ground: RouteGround = { anchor, filter };
         // the route's own slice of the deadline (the share ladder below sets stepAt again for the walk)
+        stepAt = routeStepAt(begun, hooks.deadline?.at ?? Infinity, ROUTE_SHARE - OPEN_SHARE);
+        let laid = layByRoute(input, a, craftR, late, ground) ?? (overScan && !late() ? routeOverScan(input, a, craftR, late, ground) : null);
+        // lane n-route2 S4: no closed lap of the level fits (a room, an object, a small yard): the level's open course,
+        // grown from the anchor, before the walk (whose turns of 112-157 deg a beginner must never get)
         stepAt = routeStepAt(begun, hooks.deadline?.at ?? Infinity);
-        const laid = layByRoute(input, a, craftR, late, ground) ?? (overScan && !late() ? routeOverScan(input, a, craftR, late, ground) : null);
+        if (!laid && !late()) laid = layByRoute(input, a, craftR, late, ground, undefined, true);
         if (laid) {
             const named: CourseRequest = forbid === 'rough' ? request : { ...request, forbid };
             const track = startOnStraight({ ...laid.track, id: courseLinkId(named), title: courseTitle(request.seed) }, walls, transform, request.level, craftR);
@@ -881,6 +889,81 @@ export function loopTurns(level: CourseLevel, seed: number, variant: number): nu
     return t;
 }
 
+/**
+ * Lane n-route2 S4: the turns of the level's OPEN course (LEVEL_TABLE[level].open; laps 1), in heading steps, turns[i] the
+ * turn of leg i (gate i to gate i + 1; the last entry 0): beginner a soft S (each turn within 35 deg, the first half one
+ * way, the rest the other), medium a slalom of corners and chicanes (22.5-90 deg, the side changing every leg), pro a Z
+ * (a hairpin one way at leg 1, the other way at the last leg but one, a slalom between). Laid only where no closed lap of
+ * the level fits (planCourse), so a beginner in a room never gets the walk's 112-157 deg turns.
+ */
+export function openTurns(level: CourseLevel, seed: number, variant: number): number[] {
+    const rng = createRng(walkSeed(seed ^ 0x0be71c55, variant + 1));
+    const T = LEVEL_TABLE[level];
+    const maxStep = Math.floor(T.maxTurnDeg / HEADING_STEP_DEG + 1e-9);
+    const n = T.open.gatesMin + rng.int(0, T.open.gatesMax - T.open.gatesMin);
+    const legs = n - 1;
+    const t = new Array<number>(n).fill(0);
+    if (level === 'pro') {
+        t[1] = FULL_TURN / 2;
+        t[legs - 2] = -FULL_TURN / 2;
+        const s = rng.int(1, 3);
+        let sum = 0;
+        for (let j = 2; j < legs - 2; j++) {
+            const v = j === legs - 3 ? -sum : (j - 2) % 2 === 0 ? (j === 2 ? s : 2 * s) : -2 * s;
+            t[j] = v;
+            sum += v;
+        }
+        return t;
+    }
+    const side = rng.int(0, 1) === 0 ? 1 : -1;
+    for (let i = 0; i < legs; i++) {
+        const mag = level === 'beginner' ? rng.int(1, maxStep) : rng.int(2, maxStep);
+        t[i] = level === 'beginner' ? (i < legs >> 1 ? side * mag : -side * mag) : (i % 2 === 0 ? side * mag : -side * mag);
+    }
+    return t;
+}
+
+/** Lane n-route2 S4: an open course at full size (scale 1), flown m, as loopLayout lays a lap but with no leg back: each leg
+ *  a straight, the arc of its turn at RADIUS_SLACK x the level's radius, the same straight into the next gate; the straights
+ *  share out `lengthM` (never under 1.15 x the level's straight; a hairpin's are that least one). Centred on its box. */
+export function openLayout(turns: readonly number[], limits: RouteLimits, lengthM: number): LoopLayout | null {
+    const n = turns.length;
+    if (n < 2) return null;
+    const R0 = limits.minRadiusM * RADIUS_SLACK;
+    const heads: number[] = [0];
+    for (let i = 0; i + 1 < n; i++) heads.push(heads[i]! + turns[i]!);
+    const arcs: [number, number][] = [];
+    let arcLen = 0;
+    for (let i = 0; i + 1 < n; i++) {
+        const th = turns[i]!;
+        if (th === 0) {
+            arcs.push([0, 0]);
+            continue;
+        }
+        const sg = th > 0 ? 1 : -1, h0 = heads[i]!, h1 = h0 + th;
+        const R = Math.abs(th) >= HAIRPIN_STEPS ? R0 * HAIRPIN_WIDE : R0;
+        arcs.push([R * sg * (cosH(h0) - cosH(h1)), R * sg * (sinH(h0) - sinH(h1))]);
+        arcLen += R * Math.abs(th) * STEP_RAD;
+    }
+    const amin = A0_TRIES[0] * Math.max(limits.straightM, 0.25 * R0);
+    const a0 = Math.max(amin, (lengthM - arcLen) / (2 * (n - 1)));
+    const a = turns.map((th) => (Math.abs(th) >= HAIRPIN_STEPS ? amin : a0));
+    const pts: [number, number][] = [[0, 0]];
+    for (let i = 0; i + 1 < n; i++) {
+        const d0 = headingDir(heads[i]!), d1 = headingDir(heads[i + 1]!), p = pts[i]!;
+        pts.push([p[0] + a[i]! * (d0[0] + d1[0]) + arcs[i]![0], p[1] + a[i]! * (d0[2] + d1[2]) + arcs[i]![1]]);
+    }
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, z] of pts) {
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        z0 = Math.min(z0, z);
+        z1 = Math.max(z1, z);
+    }
+    const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+    return { heads, xz: pts.map(([x, z]) => [x - mx, z - mz] as const), before: a.map((_, i) => a[Math.max(0, i - 1)]!) };
+}
+
 /** the gate-to-gate height changes of a lap, flown m: within 0.45 x the level's climb each, summing to nothing */
 export function loopClimbs(n: number, limits: RouteLimits, seed: number, variant: number): number[] {
     const rng = createRng(walkSeed(seed ^ 0x2c1b3c6d, variant + 1));
@@ -1011,14 +1094,19 @@ export interface RouteLayout {
     /** the largest distance of a route point from the origin in plan */
     readonly reachM: number;
     readonly lapM: number;
+    /** lane n-route2 S4: the level's open course (openTurns; laps 1), not a lap */
+    readonly open: boolean;
 }
 
 /** the layout of `variant` at `scale`, or null when its route breaks the level's limits at that scale (shrunkLimits: every
- *  leg feasible) or crosses itself */
-export function routeLayout(level: CourseLevel, seed: number, variant: number, limits: RouteLimits, craftScale: number, scale: number): RouteLayout | null {
+ *  leg feasible) or crosses itself; `open`: the level's open course (openTurns, openLayout), its route not closed */
+export function routeLayout(level: CourseLevel, seed: number, variant: number, limits0: RouteLimits, craftScale: number, scale: number, open = false): RouteLayout | null {
     const T = LEVEL_TABLE[level];
-    const turns = loopTurns(level, seed, variant);
-    const loop = loopLayout(turns, limits, ((T.lapMinM + T.lapMaxM) / 2) * craftScale, variant % 2 === 1 ? LOOP_STRETCH : 0);
+    const limits: RouteLimits = limits0.closed === !open ? limits0 : { ...limits0, closed: !open };
+    const turns = open ? openTurns(level, seed, variant) : loopTurns(level, seed, variant);
+    const loop = open
+        ? openLayout(turns, limits, ((T.open.lengthMinM + T.open.lengthMaxM) / 2) * craftScale)
+        : loopLayout(turns, limits, ((T.lapMinM + T.lapMaxM) / 2) * craftScale, variant % 2 === 1 ? LOOP_STRETCH : 0);
     if (!loop) return null;
     const y = loopClimbs(turns.length, limits, seed, variant);
     // a climb on a short leg bends the route up and down tighter than the level's radius: the climbs are halved, then
@@ -1040,10 +1128,10 @@ export function routeLayout(level: CourseLevel, seed: number, variant: number, l
     if (!r) return null;
     const pts = r.points.map((p) => p.pos);
     const coarse = pts.filter((_, i) => i % 4 === 0);
-    if (crossesItself([...coarse, pts[0]!])) return null;
+    if (crossesItself(open ? [...coarse, pts[pts.length - 1]!] : [...coarse, pts[0]!])) return null;
     let reach = 0;
     for (const p of pts) reach = Math.max(reach, Math.sqrt(p[0] * p[0] + p[2] * p[2]));
-    return { scale, variant, heads: loop.heads, gates, pts, before: loop.before.map((b) => b * scale), reachM: reach, lapM: r.lengthM };
+    return { scale, variant, heads: loop.heads, gates, pts, before: loop.before.map((b) => b * scale), reachM: reach, lapM: r.lengthM, open };
 }
 
 /** a size tried by layByRoute: a scale of every unit loop (compact, 1 and down), or a gate span every loop is stretched
@@ -1118,20 +1206,21 @@ export function wallWithinReach(walls: VoxelCollision, q: Vec3, reachM: number):
 
 /** `known`: the compact course of the same link when the caller has laid it already (null: none placed); a 'whole scene'
  *  ask then does not lay it again (routeOverScan after a failed compact ask spent the page's time twice on 7a475d38) */
-export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, late: () => boolean, ground: RouteGround = routeGround(input, a), known?: { track: TrackFile; opening: number; spanM: number } | null): { track: TrackFile; opening: number; spanM: number } | null {
+export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, late: () => boolean, ground: RouteGround = routeGround(input, a), known?: { track: TrackFile; opening: number; spanM: number } | null, open = false): { track: TrackFile; opening: number; spanM: number } | null {
     const { walls, transform, request } = input;
     const { anchor, filter } = ground;
     const level = request.level;
     const craftScale = craftScaleOf(craftR);
-    const limits = levelLimits(level, craftScale, true);
-    const wide = request.spread === 'wide' || request.anyQuality;
+    // lane n-route2 S4: `open` lays the level's open course (openTurns; laps 1) by the compact sizes, grown from gate 1 only
+    const limits = levelLimits(level, craftScale, !open);
+    const wide = !open && (request.spread === 'wide' || request.anyQuality);
     const wideReq: CourseRequest = { ...request, spread: 'wide' };
     const R = planRules(wideReq, craftR, a);
-    const units = Array.from({ length: ROUTE_VARIANTS }, (_, v) => routeLayout(level, request.seed, v, limits, craftScale, 1));
+    const units = Array.from({ length: ROUTE_VARIANTS }, (_, v) => routeLayout(level, request.seed, v, limits, craftScale, 1, open));
     const spans = units.map((u) => (u ? gateSpanM(u.gates) : 0));
     const unitLegs = units.map((u) => {
         let m = 0;
-        for (let i = 0; u && i < u.gates.length; i++) {
+        for (let i = 0; u && i < u.gates.length - (open ? 1 : 0); i++) {
             const p = u.gates[i]!.pos, q = u.gates[(i + 1) % u.gates.length]!.pos;
             m = Math.max(m, Math.sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[2] - q[2]) * (p[2] - q[2])));
         }
@@ -1160,7 +1249,7 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         if (s === null) return null;
         if (s === 1) return units[v]!;
         const key = `${v}:${s}`;
-        if (!cache.has(key)) cache.set(key, routeLayout(level, request.seed, v, limits, craftScale, s));
+        if (!cache.has(key)) cache.set(key, routeLayout(level, request.seed, v, limits, craftScale, s, open));
         return cache.get(key)!;
     };
     let unitReach = 0;
@@ -1248,7 +1337,8 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         /** the placements of layout L whose gate j stands on cell q, at every yaw */
         const grownFrom = (L: RouteLayout, q: Vec3): { c: Vec3; r: number }[] => {
             const out: { c: Vec3; r: number }[] = [];
-            for (const g of L.gates)
+            // an open course's gate 1 is its first gate: only that one stands on the cell by the anchor
+            for (const g of L.open ? L.gates.slice(0, 1) : L.gates)
                 for (let r = 0; r < 16; r++) {
                     const o = placeAt(g.pos, [0, 0, 0], r);
                     out.push({ c: [q[0] - o[0], q[1] - o[1], q[2] - o[2]], r });
@@ -1445,7 +1535,8 @@ function placedTrack(f: Placed, input: PlanInput, a: ScanAnalysis, p: CoursePara
     const world = L.gates.map((g) => placeAt(g.pos, f.c, f.r));
     const heads = L.heads.map((h) => h + 2 * f.r);
     let first = 0, bestKey = -Infinity;
-    for (let i = 0; i < n; i++) {
+    // an open course is flown from its first gate (lane n-route2 S4)
+    for (let i = 0; i < (L.open ? 0 : n); i++) {
         const key = anchor ? -Math.round(Math.sqrt(flat2(world[i]!, anchor)) * 1000) + L.before[i]! / 1e6 : (startReady(L, i, f.c, f.r, startBackM(limits), a) ? 1e6 : 0) + L.before[i]!;
         if (key > bestKey + 1e-9) {
             bestKey = key;
@@ -1474,10 +1565,11 @@ function placedTrack(f: Placed, input: PlanInput, a: ScanAnalysis, p: CoursePara
         scene: { kind: 'scan', id: input.scene.id, version: input.scene.version },
         transform: [transform[0], transform[1], transform[2], transform[3]],
         gates,
-        laps: COURSE_DEFAULTS.laps,
+        laps: L.open ? 1 : COURSE_DEFAULTS.laps,
         start: { pos: toScan([g0[0] - d0[0] * back, g0[1], g0[2] - d0[2] * back]), yawDeg: wrapH(heads[first]!) * HEADING_STEP_DEG },
         author: { kind: 'generator', name: GENERATOR_NAME },
-        generator: { name: GENERATOR_NAME, version: `${GENERATOR_VERSION_ROUTE}.${letters(request)}.v${L.variant}`, seed: request.seed, params: { marginM: p.marginM, scale: r3(L.scale) } },
+        // '.o<variant>': the level's open course (a lap: '.v<variant>')
+        generator: { name: GENERATOR_NAME, version: `${GENERATOR_VERSION_ROUTE}.${letters(request)}.${L.open ? 'o' : 'v'}${L.variant}`, seed: request.seed, params: { marginM: p.marginM, scale: r3(L.scale) } },
         created: input.created
     };
 }

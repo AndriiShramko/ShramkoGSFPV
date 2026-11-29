@@ -52,6 +52,12 @@ describe('n-route2 S3: the level rules as numbers', () => {
         for (const [o, rule] of bad) expect(judgeCourse(course({ levelChecks: levelChecks({ ...good, ...o }, 'beginner', craftR) }), TH).map((b) => b.number), rule).toEqual([rule]);
         // the same 140 deg turn is a professional's: no break there
         expect(levelChecks({ ...good, maxTurnDeg: 140, gates: 14, minRadiusM: 2 * k, startM: 1.5 * k }, 'pro', craftR).filter((c) => !c.ok).map((c) => c.rule)).toEqual([]);
+        // lane n-route2 S4: an open course (laps 1) is judged by the level's open row: 6 gates and 90 m hold for a beginner,
+        // the same course as a lap breaks 'gates' and 'lap'; an open course of 9 gates breaks 'gates'
+        const open: RouteMeasure = { ...good, gates: 6, lapM: 90 * k, closed: false };
+        expect(levelChecks(open, 'beginner', craftR).filter((c) => !c.ok).map((c) => c.rule)).toEqual([]);
+        expect(levelChecks({ ...open, closed: true }, 'beginner', craftR).filter((c) => !c.ok).map((c) => c.rule)).toEqual(['gates', 'lap']);
+        expect(levelChecks({ ...open, gates: 9 }, 'beginner', craftR).filter((c) => !c.ok).map((c) => c.rule)).toEqual(['gates']);
     });
     it('routeShare: the share of measured courses the level route laid', () => {
         const cs = [course({ laidBy: 'route' }), course({ laidBy: 'walk' }), course({ laidBy: null })];

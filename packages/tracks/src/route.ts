@@ -74,6 +74,18 @@ export interface LevelTarget {
     readonly lapMaxM: number;
     /** the elements of the brief's table, by name (docs/course-levels.md) */
     readonly elements: readonly string[];
+    /** lane n-route2 S4: the open course of the level (laps 1), laid where no closed lap of the level fits */
+    readonly open: OpenTarget;
+}
+
+/** The open course of a level (laps 1: from gate 1 to the last gate, no leg back): the level's turns, radius, straight,
+ *  climb and air, fewer gates and a shorter length, because it need not turn the 360 deg a lap turns. Laid only where no
+ *  closed lap of the level fits (rooms, object scans, small yards), before the walk (docs/course-levels.md). */
+export interface OpenTarget {
+    readonly gatesMin: number;
+    readonly gatesMax: number;
+    readonly lengthMinM: number;
+    readonly lengthMaxM: number;
 }
 
 export const LEVEL_TABLE: Readonly<Record<CourseLevel, LevelTarget>> = {
@@ -83,17 +95,23 @@ export const LEVEL_TABLE: Readonly<Record<CourseLevel, LevelTarget>> = {
     beginner: {
         gatesMin: 11, gatesMax: 13, openingScale: 1.5, maxTurnDeg: 35, softTurnDeg: 50, softTurnsMax: 2, hardTurnDeg: 180, hardTurnsMin: 0,
         minRadiusM: 8, straightM: 6, maxClimbM: 0.5, dives: false, clearanceM: 2.0, lapMinM: 200, lapMaxM: 320,
-        elements: ['straight', 'wide arc', 'soft S']
+        elements: ['straight', 'wide arc', 'soft S'],
+        // the brief's own beginner row (5-7 gates, 60-120 m): an open soft S turns no full circle, so it fits them
+        open: { gatesMin: 5, gatesMax: 7, lengthMinM: 60, lengthMaxM: 120 }
     },
     medium: {
         gatesMin: 8, gatesMax: 12, openingScale: 1, maxTurnDeg: 90, softTurnDeg: 90, softTurnsMax: 0, hardTurnDeg: 180, hardTurnsMin: 0,
         minRadiusM: 4, straightM: 3, maxClimbM: 2, dives: false, clearanceM: 1.2, lapMinM: 120, lapMaxM: 250,
-        elements: ['slalom', 'corner', 'chicane', 'climb']
+        elements: ['slalom', 'corner', 'chicane', 'climb'],
+        // ESTIMATE: the closed row's least gates less two (no closing corners), the brief's beginner length up to medium's
+        open: { gatesMin: 6, gatesMax: 8, lengthMinM: 60, lengthMaxM: 160 }
     },
     pro: {
         gatesMin: 12, gatesMax: 20, openingScale: 0.8, maxTurnDeg: 180, softTurnDeg: 180, softTurnsMax: 0, hardTurnDeg: 120, hardTurnsMin: 2,
         minRadiusM: 2, straightM: 0, maxClimbM: 6, dives: true, clearanceM: 0.6, lapMinM: 200, lapMaxM: 500,
-        elements: ['hairpin', 'dive gate', 'split-S', 'tight slalom', 'pole and flag']
+        elements: ['hairpin', 'dive gate', 'split-S', 'tight slalom', 'pole and flag'],
+        // ESTIMATE: two hairpins (a Z) with a slalom on each straight need at least 8 gates
+        open: { gatesMin: 8, gatesMax: 12, lengthMinM: 80, lengthMaxM: 250 }
     }
 };
 

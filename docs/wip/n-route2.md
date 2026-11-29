@@ -101,6 +101,29 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
        anchor; NEG vs 1326ced4) and ROUTE_SHARE (a route block that runs to its slice still leaves the walk time).
     5. Then `gen-quality --set quick` once more (ledger on) and commit the ledger line; S3 done.
 - [ ] S4 THE LEFT LIST (B open course of the level; C ab5efa0e enlarged; D docs/course-levels.md; gen-quality --set full)
+  - S4 run 1: B DONE (this commit). route.ts LevelTarget.open (OpenTarget: beginner 5-7 gates 60-120 m, the brief's own
+    row; medium 6-8, 60-160 m; pro 8-12, 80-250 m, ESTIMATE); plan.ts openTurns (beginner soft S, medium slalom, pro Z of
+    two hairpins), openLayout, routeLayout(..., open), layByRoute(..., open): compact sizes, grown from gate 1 only, laps 1,
+    version '6.<letters>.o<v>'; planCourse lays it after every closed lap (and routeOverScan) failed, before the walk; the
+    closed laps stop at ROUTE_SHARE - OPEN_SHARE (0.4) of the plan's time, the open course runs to ROUTE_SHARE (0.5).
+    gen-quality: route-measure.ts RouteMeasure.closed, levelChecks judges an open course by the open row (thresholds.json
+    gates and lap whys say so). Test route-open.test.ts 4/4, NEG OK vs c900332a; tracks 42 files 389 tests green.
+    Measured (`--set full --scans X --anchors spawn --no-map --no-ledger`, before the open row in gen-quality): 39e63ce9
+    every level a closed lap (shrunk: beginner lap 9.5 m R0.5 for the whoop), 0 breaks: the walk no longer comes there;
+    d10c5638 and ab5efa0e beginner (all 6 each): the open course, 5-7 gates, max turn 33.75 deg (the walk is gone there
+    too); their only level break was `level.gates` by the closed row (fixed by the open row). set.json got anchors for
+    d10c5638 and ab5efa0e on that run (gen-quality's rule: kept, committed; they are in no set).
+    Known: in the 10 x 8 x 4 m unit room the 5 inch beginner still gets the walk (5.bc.s4, 5 gates): neither a lap nor the
+    open S fits (clearance 2 m against a 4 m ceiling above TINY_SCALE). Name it in D.
+  - LEFT FOR S4 RUN 2 (exact):
+    1. Rerun `--scans d10c5638,ab5efa0e --anchors spawn --no-map --no-ledger --report-only --out U:/Temp/gsfpv-train4/n-route2/o2`
+       (rejudge with the open row; d10c5638 has 2 poorShare breaks with --no-map: check them with the map).
+    2. C: ab5efa0e (plant tray) is judged enlarged or its x1 exception stated: look at how gen-quality/the page scale it
+       (grep 'enlarg' in tools/bench/src and apps/fly/src); beginner open lap there is 2.4-3.3 m at x1 for the 20 mm whoop.
+    3. D: docs/course-levels.md (the level table, the open row, shrinking: shrunkLimits/TINY_SCALE, compact vs whole scan:
+       notSmallerThan and WIDE_SPAN, the measured table from gen-quality, where the walk still comes: the 5 inch beginner
+       in a 10 m room, Add here behind houses (887f27aa no-join)).
+    4. `gen-quality --set full` ONCE (ledger on), in the background (about 13+ min), exit 0 the goal; name each break.
 - [ ] S5 THE LIGHT PATH AND THE ACCEPTANCE (merge n-path; the seam; the three settings; the mouse probe local and live;
       the gates; dist removed)
 
@@ -135,6 +158,10 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
    packages/tracks/test/route-share.test.ts`: 1 passed; NEG OK against 90cbc0c8.
 9. Add here behind houses from the kept course (887f27aa's good anchor) answers no-join with the course.addNone words that
    lead on; it is a named gen-quality break, not fixed (see Status S3 run 3).
+10. Where no closed lap of the level fits, the level's open course (laps 1, the level's turns) is laid before the walk.
+   Proof: `npx vitest run packages/tracks/test/route-open.test.ts`: 4 passed; NEG OK against c900332a (the 5 inch pro
+   course in the 10 m room was the walk there). gen-quality judges it by the open row: `npx vitest run
+   tools/bench/test/gen-quality.test.ts`: 23 passed.
 
 ## Not verified
 
@@ -160,3 +187,6 @@ No person, phone or real controller took part.
 - S3 run 3: the most replies went to building a world that bites for each test (a probe printing the clock looks and the
   gate distances per world named the right one at once; the yard world for near-first never bit). Cheaper: probe the
   existing worlds first, build a new one last; run gen-quality per scan and anchor kind (`--scans X --anchors add`: 30 s).
+- S4 run 1: the most replies went to finding a unit world where no lap fits but the open course does (empty rooms and
+  halls hold tiny laps; corridors hold no S). Cheaper: run gen-quality on the named real scans first (3 min, it showed
+  the open course working at once), then take the unit world from what the probe already printed (the 5 inch room pro).
