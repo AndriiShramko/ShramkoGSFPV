@@ -418,7 +418,10 @@ Live checks and the hand-over cover what changed since origin/main 387dd0d1.)
       timing test of the HID stick path; untouched since 387dd0d1, 15/15 alone in 3 of 3 runs: the load of the full run);
       the vitest gate alone once more: PASS (506 files, 6137 tests). a6-reference.test.ts in it. dist stays for S3 (delete
       it after S3); the server of the probes was stopped by the script.
-- [ ] S3 the hand-over (int4-car9.json).
+- [ ] S3 the hand-over (int4-car9.json). origin/main e3bec0f2 merged first (fb219eac: 82c55b3a the site's DJI Goggles
+      3 page and its header link, apps/site code and packages/i18n/locales/site; e3bec0f2 STATE.md). It brings code, so
+      the release build, every car 9 probe and accept-fly B6-B16 run once more on fb219eac (int4/probes-car9-s3.sh,
+      logs-car9-s3, evidence 2026-11-29/int4-car9-s3). Every lane head still an ancestor of HEAD.
 
 ## Progress
 
