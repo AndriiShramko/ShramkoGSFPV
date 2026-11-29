@@ -45,7 +45,35 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
     smaller one (the openings are the outer loop: two free spaces per opening would double the time). Measure in S3.
   - LEFT FOR S3: the route block runs to the plan's own deadline; a scan where it uses all of it leaves the walk no time
     (a refusal). The route needs its own slice of the deadline (as shareStepAt gives the share steps).
-- [ ] S3 THE PAGE ASKS FOR THE ROUTE (remembered() carries generation; one level value; gen-quality learns the level rules)
+- [ ] S3 THE PAGE ASKS FOR THE ROUTE (run 1: commits 5ad01d53, 1808b439, 1326ced4, 624818f7; tracks + prefs 56 files,
+      636 tests green). Done:
+  - the page asks generation 3: `courseAsk` (request.ts) builds the dialog's request and `remembered()`; REQUEST_DEFAULTS.level
+    = beginner = the setting course.level's default (one value; test in tools/bench/test/generate-dialog.test.ts);
+  - the route block has its own deadline slice (plan.ts ROUTE_SHARE 0.5, routeStepAt) so the walk fallback keeps time;
+  - gen-quality plans with generation 3 (`--generation 2` for the walk alone) and judges every course but Add here and the
+    old generator by its level's numbers (route-measure.ts levelChecks: level.turn, radius, gates, start, lap, climb; whys
+    in thresholds.json levelRules); table columns laidBy, maxTurnDeg, minRadiusM, lapM, startM; routeShare per scan;
+  - Add here over a route course: joinCourses refused every splice (the kept route's straight leg in lies up to 39 deg off
+    a gate's axis, the walk's 35 deg rule); joinHolds keeps a kept gate or leg the splice did not change to what the kept
+    course was accepted with (add-here.test.ts medium + pro, NEG OK vs 1808b439);
+  - an anchored route tries a lap by the anchor at every opening before a far lap at any (the S2 note measured: Tunis gate 1
+    20-36 m out, eb5f51dc beginner wide 66 m).
+  - gen-quality --set quick (run q4 on 624818f7, --no-ledger, 13.7 min): every spawn and good course of both scans is
+    laid by the route and passes every threshold, the six level rules included (routeShare 1). 8 breaks left, all Add here.
+  - LEFT FOR S3 RUN 2 (exact):
+    1. 887f27aa (Tunis) Add here at the good anchor refuses (no-join) at all six level x spread, after 23-119 s. Before the
+       near-first change the medium/pro joins held (24/20/25 gates). Diagnose with a temporary debug print in joinCourses
+       (`JOIN_DEBUG`, as run 1 did: `--scans 887f27aa --anchors add --no-ledger`); likely the kept lap now stands by the
+       spawn and the walk's part at the good anchor 47 m out has no splice within MAX_LEG_M, or a kept gate's exit turn
+       (gate.clear false, not tolerated by joinHolds). No refusal is allowed: fix or name.
+    2. eb5f51dc Add here beginner (compact and wide): the new gate nearest the anchor 11.94 m out (limit 10).
+    3. A route course in the editor: wallsCheck (editor.ts reportProblems) flags 'gate-direction' on route gates whose
+       straight leg in is over 35 deg off (the kept lap of eb5f51dc medium: g4 39.4 deg), so Save is blocked on a generated
+       course the pilot did not touch. Verify on a route course and give the editor the route's acceptance (one mechanism
+       with joinHolds' KeptAcceptance, or a route-aware rule in check.ts).
+    4. Tests with NEG: the near-first change (a world where the level's opening fits only far and a smaller one by the
+       anchor; NEG vs 1326ced4) and ROUTE_SHARE (a route block that runs to its slice still leaves the walk time).
+    5. Then `gen-quality --set quick` once more (ledger on) and commit the ledger line; S3 done.
 - [ ] S4 THE LEFT LIST (B open course of the level; C ab5efa0e enlarged; D docs/course-levels.md; gen-quality --set full)
 - [ ] S5 THE LIGHT PATH AND THE ACCEPTANCE (merge n-path; the seam; the three settings; the mouse probe local and live;
       the gates; dist removed)
@@ -65,6 +93,12 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
    old-link hashes pass on both (the old links lay the same gates).
 2. A g3 link carries the anchor and the map marker through the g2 codec, Add here parts included. Same command (the codec
    describe).
+3. Every request the page builds is generation 3 and the default level is the setting's beginner, one value. Proof:
+   `npx vitest run tools/bench/test/generate-dialog.test.ts packages/tracks/test/request.test.ts`: 19 passed.
+4. Add here over a route course joins (medium, pro) instead of refusing. Proof: `npx vitest run
+   packages/tracks/test/add-here.test.ts`: 11 passed; NEG OK against 1808b439 (both new cases fail there).
+5. gen-quality judges the level's numbers. Proof: `npx vitest run tools/bench/test/gen-quality.test.ts`: 23 passed; on the
+   quick set every spawn and good course holds all six (run q4, see Status).
 
 ## Not verified
 
@@ -81,3 +115,6 @@ No person, phone or real controller took part.
 - S2: the most replies went to making the NEG bite: the fringe world's rough corner lies beyond the free space's reach,
   so the old score passed there without a map; the village-beside-a-field world shows the pull. neg_control.py needs
   `npx.cmd` on Windows, and a test must not import a name the old code lacks (use a literal).
+- S3 run 1: the most replies went to gen-quality's quick set (13 min a run, over the 10 min tool limit: run it in the
+  background from the start, and resume a run by deleting only the rows a change touches) and to two defects it found
+  that the page asking for the route exposed (Add here, gate 1 far). Cheaper: a `--anchors spawn,good` quick run first.
