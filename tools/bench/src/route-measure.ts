@@ -77,22 +77,34 @@ export function measureRoute(track: TrackFile, start: { pos: Vec3; yawDeg: numbe
     };
 }
 
-/** the level rules a course is judged by (route mode); a lap laid smaller than the level's (routeScale < 1, a small scan)
- *  keeps its turns and heights, its radius and lap shrink with it */
-export function routeRules(m: RouteMeasure, level: CourseLevel, craftR: number): Record<string, boolean> {
+/** the level rules of a course, by name (gen-quality's `level.<rule>` breaks; their why: thresholds.json levelRules) */
+export const LEVEL_RULES = ['turn', 'radius', 'gates', 'start', 'lap', 'climb'] as const;
+export type LevelRule = (typeof LEVEL_RULES)[number];
+/** one level rule of one course: its measured value, its limit as text, kept or broken */
+export interface LevelCheck { readonly rule: LevelRule; readonly value: number; readonly limit: string; readonly ok: boolean }
+
+/**
+ * The level rules a course is judged by, every number from LEVEL_TABLE at the flown craft's scale (levelLimits): the
+ * largest turn, the smallest radius, the gates a lap, the straight before gate 1 (the craft at most 2 m beyond it, facing
+ * gate 1 within 15 deg), the lap's length, the largest climb gate to gate. A lap laid smaller than the level's
+ * (routeScale < 1, a small scan) keeps its turns, gates and heights; its radius and lap shrink with it. A walk is judged
+ * by the same numbers (its turns are what a beginner must never get).
+ */
+export function levelChecks(m: RouteMeasure, level: CourseLevel, craftR: number): LevelCheck[] {
     const t = LEVEL_TABLE[level];
     const k = craftScaleOf(craftR);
     const lim = levelLimits(level, k, true);
     const s = m.routeScale > 0 ? Math.min(1, m.routeScale) : 1;
-    return {
-        route: m.generation === 'route',
-        gatesN: m.gates >= t.gatesMin && m.gates <= t.gatesMax,
-        radius: m.minRadiusM >= lim.minRadiusM * s - 0.05,
-        turn: m.maxTurnDeg <= lim.maxTurnDeg + TURN_TOL_DEG,
-        climb: m.maxClimbM <= lim.maxClimbM + 0.01,
-        lap: m.lapM <= t.lapMaxM * k * Math.max(1, m.routeScale) + 1 && (s < 1 || m.lapM >= t.lapMinM * k - 1),
-        startAt: m.startM <= lim.straightM + 2 && m.startFacingDeg <= 15
-    };
+    const lapMax = r2(t.lapMaxM * k * Math.max(1, m.routeScale) + 1), lapMin = s < 1 ? 0 : r2(t.lapMinM * k - 1);
+    const startMax = r2(lim.straightM + 2);
+    return [
+        { rule: 'turn', value: m.maxTurnDeg, limit: `<= ${lim.maxTurnDeg}`, ok: m.maxTurnDeg <= lim.maxTurnDeg + TURN_TOL_DEG },
+        { rule: 'radius', value: m.minRadiusM, limit: `>= ${r2(lim.minRadiusM * s)}`, ok: m.minRadiusM >= lim.minRadiusM * s - 0.05 },
+        { rule: 'gates', value: m.gates, limit: `${t.gatesMin}-${t.gatesMax}`, ok: m.gates >= t.gatesMin && m.gates <= t.gatesMax },
+        { rule: 'start', value: m.startM, limit: `<= ${startMax} m, facing <= 15 deg (${m.startFacingDeg})`, ok: m.startM <= startMax && m.startFacingDeg <= 15 },
+        { rule: 'lap', value: m.lapM, limit: `${lapMin}-${lapMax}`, ok: m.lapM <= lapMax && m.lapM >= lapMin },
+        { rule: 'climb', value: m.maxClimbM, limit: `<= ${r2(lim.maxClimbM)}`, ok: m.maxClimbM <= lim.maxClimbM + 0.01 }
+    ];
 }
 
 /** 3 x 5 digits and the point, one row a string (the radius numbers of the top view) */

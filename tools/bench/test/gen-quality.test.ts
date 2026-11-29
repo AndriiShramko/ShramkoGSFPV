@@ -9,6 +9,9 @@ import { FIT_BUDGET_MS } from '@gsfpv/tracks';
 import { runChild } from '../src/job-runner';
 import { compareRun, decidingVersions, DEFAULT_TEMP, tempDirOf, findingOf, isoWeek, judgeCourse, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from '../src/gen-quality-core';
 import type { CourseNumbers, RankedTile, RunLine, Thresholds } from '../src/gen-quality-core';
+import { LEVEL_RULES, levelChecks } from '../src/route-measure';
+import type { RouteMeasure } from '../src/route-measure';
+import { craftScaleOf } from '@gsfpv/tracks';
 
 const ROOT = join(import.meta.dirname, '../../..');
 const TH = JSON.parse(readFileSync(join(ROOT, 'tools/bench/gen-quality/thresholds.json'), 'utf8')) as Thresholds;
@@ -27,6 +30,32 @@ describe('gen-quality thresholds file', () => {
             expect((v as { why: string }).why.length, k).toBeGreaterThan(40);
         }
         expect(TH.secondsMax.value * 1000).toBe(FIT_BUDGET_MS);
+    });
+});
+
+describe('n-route2 S3: the level rules as numbers', () => {
+    const craftR = 0.15 / 1; // any radius: craftScaleOf is the same for the measure and the limits
+    const k = craftScaleOf(craftR);
+    // a beginner lap inside every number of LEVEL_TABLE at the craft's scale
+    const good: RouteMeasure = { generation: 'route', routeScale: 1, gates: 12, minRadiusM: 8 * k, maxTurnDeg: 33.75, maxClimbM: 0.2 * k, minAirM: 2, lapM: 250 * k, startM: 6 * k, startFacingDeg: 0, nearShare: 1, spanM: 60, infeasibleLegs: 0 };
+    it('every rule has its why in thresholds.json', () => {
+        expect(TH.levelRules?.value).toBe(1);
+        for (const r of LEVEL_RULES) expect(TH.levelRules!.rules[r]!.length, r).toBeGreaterThan(40);
+    });
+    it('a beginner lap by the table breaks nothing; each number past its level limit breaks level.<rule>', () => {
+        expect(levelChecks(good, 'beginner', craftR).filter((c) => !c.ok)).toEqual([]);
+        expect(judgeCourse(course({ laidBy: 'route', levelChecks: levelChecks(good, 'beginner', craftR) }), TH)).toEqual([]);
+        const bad: [Partial<RouteMeasure>, string][] = [
+            [{ maxTurnDeg: 140, generation: 'walk' }, 'level.turn'], [{ minRadiusM: 2 * k }, 'level.radius'], [{ gates: 7 }, 'level.gates'],
+            [{ startM: 30 * k }, 'level.start'], [{ startFacingDeg: 40 }, 'level.start'], [{ lapM: 600 * k }, 'level.lap'], [{ maxClimbM: 3 * k }, 'level.climb']
+        ];
+        for (const [o, rule] of bad) expect(judgeCourse(course({ levelChecks: levelChecks({ ...good, ...o }, 'beginner', craftR) }), TH).map((b) => b.number), rule).toEqual([rule]);
+        // the same 140 deg turn is a professional's: no break there
+        expect(levelChecks({ ...good, maxTurnDeg: 140, gates: 14, minRadiusM: 2 * k, startM: 1.5 * k }, 'pro', craftR).filter((c) => !c.ok).map((c) => c.rule)).toEqual([]);
+    });
+    it('routeShare: the share of measured courses the level route laid', () => {
+        const cs = [course({ laidBy: 'route' }), course({ laidBy: 'walk' }), course({ laidBy: null })];
+        expect(scanNumbers(cs, 0).routeShare).toBe(0.5);
     });
 });
 

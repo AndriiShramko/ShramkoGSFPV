@@ -42,6 +42,11 @@ export interface CourseNumbers {
     /** the anchor's own splat rank and whether the judge calls its tile usable (rank at least the poor line) */
     anchorRank: number;
     gate1: readonly number[] | null;
+    /** lane n-route2: 'route' (generation 3 laid the level's route) or 'walk' (its fallback); null: not measured (the old
+     *  generator, Add here, no course) */
+    laidBy?: 'route' | 'walk' | null;
+    /** lane n-route2: the level's rules (route-measure.ts levelChecks); absent: not judged */
+    levelChecks?: readonly { rule: string; value: number; limit: string; ok: boolean }[] | null;
 }
 
 export interface Threshold { value: number; why: string }
@@ -58,6 +63,8 @@ export interface Thresholds {
     poorShareMax: Threshold;
     /** 1: at the poor anchor every gate stands on a better tile than the anchor's own */
     poorAnchorGatesBetter: Threshold;
+    /** lane n-route2: 1: a course obeys its level's numbers (LEVEL_TABLE); `rules` gives each rule's why */
+    levelRules?: Threshold & { rules: Record<string, string> };
 }
 
 export interface Break {
@@ -100,6 +107,8 @@ export function judgeCourse(c: CourseNumbers, t: Thresholds): Break[] {
     if (c.poorShare !== null && c.poorShare > t.poorShareMax.value) brk('poorShare', c.poorShare, t.poorShareMax.value);
     if (c.anchor === 'poor' && t.poorAnchorGatesBetter.value && c.minRank !== null && c.minRank <= c.anchorRank)
         brk('minRankAtPoorAnchor', c.minRank, `> ${c.anchorRank}`);
+    // lane n-route2: the level's numbers (brief items 3 and 4: the level's course, turns one can fly)
+    if (t.levelRules?.value) for (const k of c.levelChecks ?? []) if (!k.ok) brk(`level.${k.rule}`, k.value, k.limit);
     return out;
 }
 
@@ -125,6 +134,8 @@ export interface ScanNumbers {
     crashes: number;
     /** the widest spread of gate 1 over the spawn courses (m): small means every seed and level starts at one place */
     spawnStartSpreadM: number | null;
+    /** lane n-route2: the share of measured courses laid by the level route (not the walk) */
+    routeShare?: number | null;
     breaks: number;
 }
 
@@ -132,7 +143,7 @@ export interface ScanNumbers {
 export const NUMBER_SENSE: Record<keyof ScanNumbers, 1 | -1 | 0> = {
     courses: 0, meanRank: 1, goodShare: 1, poorShare: -1, medGate1ToSpawnM: -1, medGate1ToGoodM: -1, medGate1ToPoorM: 0,
     medGate1ToUsableAtPoorM: -1, medGate1ToAddM: -1,
-    gatesInWalls: -1, legsInWallsPath: -1, legsInWallsStraight: -1, maxSeconds: -1, refusals: -1, hangs: -1, crashes: -1, spawnStartSpreadM: 0, breaks: -1
+    gatesInWalls: -1, legsInWallsPath: -1, legsInWallsStraight: -1, maxSeconds: -1, refusals: -1, hangs: -1, crashes: -1, spawnStartSpreadM: 0, routeShare: 1, breaks: -1
 };
 
 const median = (a: number[]): number | null => (a.length ? r2([...a].sort((p, q) => p - q)[Math.floor(a.length / 2)]!) : null);
@@ -148,6 +159,7 @@ export function scanNumbers(cs: readonly CourseNumbers[], breaks: number): ScanN
     }
     const g1 = (k: AnchorKind): number | null => median(cs.filter((c) => c.anchor === k && c.gate1ToAnchorM !== null).map((c) => c.gate1ToAnchorM!));
     const starts = cs.filter((c) => c.anchor === 'spawn' && c.gate1).map((c) => c.gate1!);
+    const laid = cs.filter((c) => c.laidBy);
     let spread: number | null = starts.length ? 0 : null;
     for (const a of starts) for (const b of starts) spread = Math.max(spread!, Math.hypot(a[0]! - b[0]!, a[2]! - b[2]!));
     return {
@@ -166,6 +178,7 @@ export function scanNumbers(cs: readonly CourseNumbers[], breaks: number): ScanN
         hangs: cs.filter((c) => c.status === 'hang').length,
         crashes: cs.filter((c) => c.status === 'crash').length,
         spawnStartSpreadM: spread === null ? null : r2(spread),
+        routeShare: laid.length ? r2(laid.filter((c) => c.laidBy === 'route').length / laid.length) : null,
         breaks
     };
 }
