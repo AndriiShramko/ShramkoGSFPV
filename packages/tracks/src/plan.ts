@@ -541,7 +541,11 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     // ladder is not done before it has one (its time still bounds it). A new course: always `near` (its route or start rule).
     const s0 = transform[0];
     const nearAnchor = (part: TrackFile): boolean =>
-        !keep || part.gates.some((g) => Math.hypot(s0 * g.pos[0] + transform[1] - anchor[0], s0 * g.pos[2] + transform[3] - anchor[2]) <= ANCHOR_GATE_M);
+        !keep || part.gates.some((g) => {
+            const dx = s0 * g.pos[0] + transform[1] - anchor[0];
+            const dz = s0 * g.pos[2] + transform[3] - anchor[2];
+            return Math.sqrt(dx * dx + dz * dz) <= ANCHOR_GATE_M;
+        });
     const outranks = (track: TrackFile, near: boolean): boolean =>
         !best || (near && !best.near) || (near === best.near && track.gates.length > bestGates());
     let lastMs = 0;

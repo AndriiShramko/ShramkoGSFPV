@@ -2,7 +2,7 @@
 // 2026-11-20): the route of a course, the one curve a pilot follows from gate to gate. Pure and deterministic from the
 // gates: the stored course format does not change, the generator lays the route first and stands the gates on it, the
 // light path draws it, the editor measures its turns. Flown metres, y up. Only + - x / and Math.sqrt (no Math.sin,
-// Math.atan2, Math.random, Date): a generated course is the same in every browser of a race room.
+// Math.atan2, Math.random, no clock): a generated course is the same in every browser of a race room.
 //
 // The level rules (LEVEL_TABLE) are the brief's table at the 5 inch scale (craftScale 1); levelLimits scales the lengths
 // by the flown craft's size. The measured table lives in docs/course-levels.md.
