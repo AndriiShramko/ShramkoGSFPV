@@ -1,0 +1,155 @@
+{
+ "probe": "n-route2-accept",
+ "base": "https://gsfpv.flyreelstudio.eu/en",
+ "scene": "eb5f51dc",
+ "live": true,
+ "render": false,
+ "maps": true,
+ "viewport": "1536x730@1.25",
+ "date": "2026-11-29T03:03:50.668Z",
+ "steps": [
+  {
+   "step": 1,
+   "name": "lock: a click into the scene takes the pointer lock",
+   "pass": true,
+   "detail": {}
+  },
+  {
+   "step": 2,
+   "name": "beginner: the route of the level from the pilot, the craft on the straight before gate 1, the light path by the course route within the beginner turns",
+   "pass": false,
+   "detail": {
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 5,
+    "ms": 6575,
+    "problem": null,
+    "request": {
+     "level": "beginner",
+     "generation": null,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g2.vec4wr.bc.-9.6.-21.m2",
+     "version": 1
+    },
+    "path": null,
+    "start": {
+     "distM": 8.15,
+     "approachCos": 0.999,
+     "offDeg": 15.9,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 8.14,
+    "anchor": [
+     -9,
+     6,
+     -21
+    ],
+    "offMap": 0
+   }
+  },
+  {
+   "step": 3,
+   "name": "pro: the route of the level from the pilot, the light path by the course route, a turn no beginner course has (visibly harder)",
+   "pass": false,
+   "detail": {
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 24,
+    "ms": 824,
+    "problem": null,
+    "request": {
+     "level": "pro",
+     "generation": null,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g2.bxrd7j.pc.-9.6.-21.m2",
+     "version": 1
+    },
+    "path": null,
+    "start": {
+     "distM": 2.18,
+     "approachCos": 0.97,
+     "offDeg": 94.3,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 1.72,
+    "anchor": [
+     -9,
+     6,
+     -21
+    ],
+    "offMap": 0,
+    "harder": false,
+    "beginnerMaxTurnDeg": null
+   }
+  },
+  {
+   "step": 4,
+   "name": "link: a g3 address; a fresh context lays the same gates and draws the same route",
+   "pass": false,
+   "detail": {
+    "share": true,
+    "course": "g2.bxrd7j.pc.-9.6.-21.m2",
+    "gates": 24,
+    "same": true,
+    "path": null,
+    "ms": 6079
+   }
+  },
+  {
+   "step": 5,
+   "name": "poorEdge: the drone in the dark field, Here: no gate on a tile either map forbids",
+   "pass": true,
+   "detail": {
+    "drone": [
+     -429.9,
+     -20,
+     217.7
+    ],
+    "droneRank": 0,
+    "gates": 3,
+    "ms": 4786,
+    "offMap": 0,
+    "minRank": 0.808,
+    "gate1ToDroneM": 10.91,
+    "request": {
+     "level": "beginner",
+     "generation": null,
+     "forbid": "mass"
+    },
+    "path": null
+   }
+  }
+ ],
+ "blocked": [
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/share",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e"
+ ],
+ "errors": [],
+ "verdict": {
+  "pass": false,
+  "failed": [
+   2,
+   3,
+   4
+  ]
+ }
+}

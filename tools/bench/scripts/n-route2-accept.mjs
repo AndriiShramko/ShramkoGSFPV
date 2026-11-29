@@ -14,7 +14,8 @@
 //                poor, w1-forbid-accept.mjs), Here: no gate on a tile either map forbids
 // Usage: node tools/bench/scripts/n-route2-accept.mjs <base with /en> <scene> <out.json> [<generator map json> <judge map json>]
 // env: RENDER=on draws (hold the GPU lock C:/dev/.gpu-lock around the run), SHOTS=<prefix>: after step 2 one picture from the
-// pilot's eye (the craft at its start) and one from above; COURSE_MS. Read only: every request that is not a GET, HEAD or
+// pilot's eye (the craft at its start) and one from above (the editor's overview), then the run ends; SHOT_LEVEL=pro takes
+// step 2 at pro then; COURSE_MS. Read only: every request that is not a GET, HEAD or
 // OPTIONS, and analytics, are aborted (listed in the JSON); no save button is pressed. Against the live site (before this lane)
 // steps 2 and 3 must FAIL (the negative control). Exit 1 on a failure.
 import { createRequire } from 'node:module';
@@ -219,12 +220,14 @@ try {
 
     // 2 Beginner, Here
     const at2 = (await page.evaluate(READ)).drone;
-    const b2 = await build(page, 'beginner', '');
-    const c2 = levelChecks(b2, 'beginner', b2.s.request && b2.s.request.anchor ? b2.s.request.anchor : at2);
+    // a picture run (SHOTS) may take step 2 at another level: SHOT_LEVEL=pro
+    const lv2 = SHOTS && process.env.SHOT_LEVEL === 'pro' ? 'pro' : 'beginner';
+    const b2 = await build(page, lv2, '');
+    const c2 = levelChecks(b2, lv2, b2.s.request && b2.s.request.anchor ? b2.s.request.anchor : at2);
     check(2, 'beginner: the route of the level from the pilot, the craft on the straight before gate 1, the light path by the course route within the beginner turns', c2.ok, c2.d);
 
     if (SHOTS && courseUp(b2.s)) {
-        // out of the pause, the craft where the course put it: the pilot's eye; then held high over the course, nose down
+        // out of the pause, the craft where the course put it: the pilot's eye
         if (await isPaused(page)) { await page.keyboard.press('Escape'); await sleep(600); }
         const sp = b2.s.spawn;
         const yaw = sp ? (sp[3] * Math.PI) / 180 : 0;
@@ -232,19 +235,21 @@ try {
         if (sp) await page.evaluate(HOLD, [[sp[0], sp[1], sp[2]], [Math.cos(-yaw / 2), 0, Math.sin(-yaw / 2), 0], true]);
         await sleep(6000);
         await page.screenshot({ path: `${SHOTS}-eye.png` });
-        const pts = b2.s.poses.map((q) => q.pos);
-        const cx = pts.reduce((m, q) => m + q[0], 0) / pts.length, cz = pts.reduce((m, q) => m + q[2], 0) / pts.length;
-        const r = Math.max(...pts.map((q) => Math.hypot(q[0] - cx, q[2] - cz)));
-        const h = Math.max(...pts.map((q) => q[1])) + Math.max(25, r * 1.5);
-        const a = (-90 * Math.PI) / 180;
-        await page.evaluate(HOLD, [[cx, h, cz], [Math.cos(a / 2), Math.sin(a / 2), 0, 0], true]);
-        await sleep(6000);
-        await page.screenshot({ path: `${SHOTS}-top.png` });
-        out.shots = { eye: `${SHOTS}-eye.png`, top: `${SHOTS}-top.png`, over: [cx, cz], heightM: h };
-        // back where the craft was, then let it go
-        if (sp) await page.evaluate(HOLD, [[sp[0], sp[1], sp[2]], [Math.cos(-yaw / 2), 0, Math.sin(-yaw / 2), 0], true]);
+        // from above: the editor's own overview (key Shift+B, its Edit view, key Home), as a pilot looks at the whole course
+        // (a craft held nose down over the course showed the horizon: the 2026-11-29 drawn run)
+        await page.keyboard.press('Shift+KeyB');
+        await page.waitForFunction(() => { const v = window.__gsfpvEditView && window.__gsfpvEditView(); return v && v.mode; }, null, { timeout: 30000 }).catch(() => 0);
+        await sleep(1200);
+        const fly = page.locator('[data-top="fly"]');
+        if ((await page.evaluate(() => window.__gsfpvEditView && window.__gsfpvEditView() ? window.__gsfpvEditView().mode : null)) === 'fly' && (await fly.count())) await fly.first().click();
         await sleep(800);
-        await page.evaluate(HOLD, [[0, 0, 0], LEVEL_Q, false]);
+        await page.mouse.move(768, 690);
+        await page.keyboard.press('Home');
+        await sleep(3000);
+        await page.screenshot({ path: `${SHOTS}-top.png` });
+        out.shots = { eye: `${SHOTS}-eye.png`, top: `${SHOTS}-top.png` };
+        // a picture run ends here: the steps after it ran in the runs without pictures
+        throw new Error('pictures taken (SHOTS): steps 3 on not run');
     }
 
     // 3 Pro, Here (from where the craft stands now: the beginner course's start)
@@ -281,6 +286,11 @@ try {
 
     // 5 the poor edge (eb5f51dc with the maps)
     if (FIELD && maps) {
+        // the Share window and the pause of step 4 closed first (a paused page runs no physics step, so no hold)
+        for (let i = 0; i < 4 && (await page.evaluate(() => !!document.querySelector('.pause-menu, [data-testid="share-url"]:not([hidden])'))); i++) {
+            await page.keyboard.press('Escape');
+            await sleep(500);
+        }
         await page.evaluate(HOLD, [FIELD, LEVEL_Q, true]);
         await sleep(1500);
         const drone = (await page.evaluate(READ)).drone;

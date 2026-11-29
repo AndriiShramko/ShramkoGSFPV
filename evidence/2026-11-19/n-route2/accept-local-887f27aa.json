@@ -1,0 +1,157 @@
+{
+ "probe": "n-route2-accept",
+ "base": "http://localhost:7701/en",
+ "scene": "887f27aa",
+ "live": false,
+ "render": false,
+ "maps": false,
+ "viewport": "1536x730@1.25",
+ "date": "2026-11-29T03:02:38.835Z",
+ "steps": [
+  {
+   "step": 1,
+   "name": "lock: a click into the scene takes the pointer lock",
+   "pass": true,
+   "detail": {}
+  },
+  {
+   "step": 2,
+   "name": "beginner: the route of the level from the pilot, the craft on the straight before gate 1, the light path by the course route within the beginner turns",
+   "pass": true,
+   "detail": {
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 12,
+    "ms": 35167,
+    "problem": null,
+    "request": {
+     "level": "beginner",
+     "generation": 3,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g3.9fjqzz.bc.0.2.0.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "beginner",
+     "maxTurnDeg": 33.75,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.2150693129607385,
+     "lit": 12,
+     "sharpTurns": 0
+    },
+    "start": {
+     "distM": 2.56,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 3.85,
+    "anchor": [
+     0,
+     2,
+     0
+    ],
+    "offMap": null
+   }
+  },
+  {
+   "step": 3,
+   "name": "pro: the route of the level from the pilot, the light path by the course route, a turn no beginner course has (visibly harder)",
+   "pass": true,
+   "detail": {
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 13,
+    "ms": 2390,
+    "problem": null,
+    "request": {
+     "level": "pro",
+     "generation": 3,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g3.v14s3x.pc.0.2.5.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "pro",
+     "maxTurnDeg": 180,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.27395733912855974,
+     "lit": 13,
+     "sharpTurns": 2
+    },
+    "start": {
+     "distM": 1.5,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 0,
+    "anchor": [
+     0,
+     2,
+     5
+    ],
+    "offMap": null,
+    "harder": true,
+    "beginnerMaxTurnDeg": 33.75
+   }
+  },
+  {
+   "step": 4,
+   "name": "link: a g3 address; a fresh context lays the same gates and draws the same route",
+   "pass": true,
+   "detail": {
+    "share": true,
+    "course": "g3.v14s3x.pc.0.2.5.m2",
+    "gates": 13,
+    "same": true,
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "pro",
+     "maxTurnDeg": 180,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.27395733912855974,
+     "lit": 13,
+     "sharpTurns": 2
+    },
+    "ms": 6010
+   }
+  }
+ ],
+ "blocked": [
+  "POST http://localhost:7701/api/e",
+  "POST http://localhost:7701/api/e",
+  "POST http://localhost:7701/api/e",
+  "POST http://localhost:7701/api/share",
+  "POST http://localhost:7701/api/e",
+  "POST http://localhost:7701/api/e",
+  "POST http://localhost:7701/api/e"
+ ],
+ "errors": [],
+ "verdict": {
+  "pass": true,
+  "failed": []
+ }
+}
