@@ -1,0 +1,36 @@
+{
+ "probe": "int4-car9-large-text",
+ "viewport": "768x365@2",
+ "errors": [],
+ "dialog": {
+  "text": "Generate a course×BeginnerMediumPro8 to 14 gates, openings 6 drone widths across, turns up to 105 degreesHereWhole scanGates close together round the drone, start and finish side by sideThe course is laid where the drone is. For another place, fly there, press key Esc, then key Shift+GCancelBuild th",
+  "box": {
+   "x": 104,
+   "y": 25.40625,
+   "w": 560,
+   "h": 314.1875
+  },
+  "btns": [
+   "gen-x:44x44",
+   "gen-level-beginner:171x48",
+   "gen-level-medium:171x48",
+   "gen-level-pro:171x48",
+   "gen-where-here:261x48",
+   "gen-where-scan:261x48",
+   "gen-cancel:140x45",
+   "gen-build:151x45"
+  ],
+  "bad": []
+ },
+ "progress": {
+  "text": "Building the course0 %reading where the scan holds the most detail. Step 1 of 4About 0:35 leftCancel",
+  "box": {
+   "x": 154,
+   "y": 90,
+   "w": 460,
+   "h": 124.53125
+  },
+  "bad": []
+ },
+ "pass": true
+}

@@ -1,0 +1,649 @@
+{
+  "base": "http://localhost:6180/en",
+  "browser": {
+    "kind": "system-chrome",
+    "version": "158.0.8127.37"
+  },
+  "maxS": 120,
+  "minLit": 0.05,
+  "ids": {
+    "f924b0f5": {
+      "pass": true,
+      "why": null,
+      "minLit": 0.05,
+      "errors": [],
+      "console": [],
+      "csp": [],
+      "probes403": 8,
+      "http": [
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/f924b0f5/v2/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/f924b0f5/v3/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/f924b0f5/v4/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/f924b0f5/v1/scene.voxel.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/f924b0f5/v5/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/f924b0f5/v1/meta.json",
+          "s": 0
+        },
+        {
+          "status": 404,
+          "url": "http://localhost:6180/walls/f924b0f5/v1/scene.voxel.json",
+          "s": 2
+        }
+      ],
+      "samples": [],
+      "last": {
+        "status": "ready",
+        "error": null,
+        "errorCode": null,
+        "stage": "done",
+        "loaded": 18831774,
+        "total": 18831774,
+        "drawn": 999606
+      },
+      "seconds": 7,
+      "picture": {
+        "shot": "U:\\Temp\\gsfpv-train4\\int4\\logs-car9\\live-local\\scans-open\\live-f924b0f5.png",
+        "clear": [
+          0,
+          0,
+          0
+        ],
+        "w": 1536,
+        "h": 730,
+        "lit": 0.7782659103881279
+      },
+      "drawn": 999606,
+      "http429": []
+    },
+    "593f8c06": {
+      "pass": true,
+      "why": null,
+      "minLit": 0.05,
+      "errors": [],
+      "console": [],
+      "csp": [],
+      "probes403": 5,
+      "http": [
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/593f8c06/v1/meta.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/593f8c06/v3/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/593f8c06/v2/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/593f8c06/v4/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/593f8c06/v5/settings.json",
+          "s": 1
+        }
+      ],
+      "samples": [],
+      "last": {
+        "status": "ready",
+        "error": null,
+        "errorCode": null,
+        "stage": "done",
+        "loaded": 8645169,
+        "total": 8645169,
+        "drawn": 1495530
+      },
+      "seconds": 7,
+      "picture": {
+        "shot": "U:\\Temp\\gsfpv-train4\\int4\\logs-car9\\live-local\\scans-open\\live-593f8c06.png",
+        "clear": [
+          0,
+          0,
+          0
+        ],
+        "w": 1536,
+        "h": 730,
+        "lit": 0.9970462328767123
+      },
+      "drawn": 3953856,
+      "http429": []
+    },
+    "a39abad1": {
+      "pass": true,
+      "why": null,
+      "minLit": 0.05,
+      "errors": [],
+      "console": [],
+      "csp": [],
+      "probes403": 7,
+      "http": [
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a39abad1/v3/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a39abad1/v1/lod-meta.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a39abad1/v1/scene.voxel.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a39abad1/v4/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a39abad1/v2/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a39abad1/v5/settings.json",
+          "s": 1
+        },
+        {
+          "status": 404,
+          "url": "http://localhost:6180/walls/a39abad1/v1/scene.voxel.json",
+          "s": 1
+        }
+      ],
+      "samples": [],
+      "last": {
+        "status": "ready",
+        "error": null,
+        "errorCode": null,
+        "stage": "done",
+        "loaded": 17136366,
+        "total": 17136366,
+        "drawn": 996301
+      },
+      "seconds": 5,
+      "picture": {
+        "shot": "U:\\Temp\\gsfpv-train4\\int4\\logs-car9\\live-local\\scans-open\\live-a39abad1.png",
+        "clear": [
+          0,
+          0,
+          0
+        ],
+        "w": 1536,
+        "h": 730,
+        "lit": 0.9916684503424658
+      },
+      "drawn": 996301,
+      "http429": []
+    },
+    "28ad27ed": {
+      "pass": true,
+      "why": null,
+      "minLit": 0.05,
+      "errors": [],
+      "console": [],
+      "csp": [],
+      "probes403": 7,
+      "http": [
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/28ad27ed/v3/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/28ad27ed/v2/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/28ad27ed/v4/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/28ad27ed/v1/lod-meta.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/28ad27ed/v1/scene.voxel.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/28ad27ed/v5/settings.json",
+          "s": 0
+        },
+        {
+          "status": 404,
+          "url": "http://localhost:6180/walls/28ad27ed/v1/scene.voxel.json",
+          "s": 1
+        }
+      ],
+      "samples": [],
+      "last": {
+        "status": "ready",
+        "error": null,
+        "errorCode": null,
+        "stage": "done",
+        "loaded": 17143190,
+        "total": 17143190,
+        "drawn": 993627
+      },
+      "seconds": 5,
+      "picture": {
+        "shot": "U:\\Temp\\gsfpv-train4\\int4\\logs-car9\\live-local\\scans-open\\live-28ad27ed.png",
+        "clear": [
+          0,
+          0,
+          0
+        ],
+        "w": 1536,
+        "h": 730,
+        "lit": 0.7887913812785388
+      },
+      "drawn": 993627,
+      "http429": []
+    },
+    "98f74d54": {
+      "pass": true,
+      "why": null,
+      "minLit": 0.05,
+      "errors": [],
+      "console": [],
+      "csp": [],
+      "probes403": 7,
+      "http": [
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/98f74d54/v5/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/98f74d54/v1/lod-meta.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/98f74d54/v4/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/98f74d54/v3/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/98f74d54/v2/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/98f74d54/v1/scene.voxel.json",
+          "s": 1
+        },
+        {
+          "status": 404,
+          "url": "http://localhost:6180/walls/98f74d54/v1/scene.voxel.json",
+          "s": 1
+        }
+      ],
+      "samples": [],
+      "last": {
+        "status": "ready",
+        "error": null,
+        "errorCode": null,
+        "stage": "done",
+        "loaded": 2782650,
+        "total": 2782650,
+        "drawn": 206179
+      },
+      "seconds": 6,
+      "picture": {
+        "shot": "U:\\Temp\\gsfpv-train4\\int4\\logs-car9\\live-local\\scans-open\\live-98f74d54.png",
+        "clear": [
+          0,
+          0,
+          0
+        ],
+        "w": 1536,
+        "h": 730,
+        "lit": 0.9985944634703197
+      },
+      "drawn": 206179,
+      "http429": []
+    },
+    "143e76b0": {
+      "pass": true,
+      "why": null,
+      "minLit": 0.05,
+      "errors": [],
+      "console": [],
+      "csp": [],
+      "probes403": 7,
+      "http": [
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/143e76b0/v1/scene.voxel.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/143e76b0/v2/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/143e76b0/v5/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/143e76b0/v3/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/143e76b0/v1/lod-meta.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/143e76b0/v4/settings.json",
+          "s": 1
+        },
+        {
+          "status": 404,
+          "url": "http://localhost:6180/walls/143e76b0/v1/scene.voxel.json",
+          "s": 1
+        }
+      ],
+      "samples": [],
+      "last": {
+        "status": "ready",
+        "error": null,
+        "errorCode": null,
+        "stage": "done",
+        "loaded": 3775102,
+        "total": 3775102,
+        "drawn": 300000
+      },
+      "seconds": 5,
+      "picture": {
+        "shot": "U:\\Temp\\gsfpv-train4\\int4\\logs-car9\\live-local\\scans-open\\live-143e76b0.png",
+        "clear": [
+          20,
+          23,
+          26
+        ],
+        "w": 1536,
+        "h": 730,
+        "lit": 0.15021939212328766
+      },
+      "drawn": 300000,
+      "http429": []
+    },
+    "70b50d42": {
+      "pass": true,
+      "why": null,
+      "minLit": 0.05,
+      "errors": [],
+      "console": [],
+      "csp": [],
+      "probes403": 6,
+      "http": [
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/70b50d42/v1/meta.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/70b50d42/v5/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/70b50d42/v4/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/70b50d42/v3/settings.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/70b50d42/v1/scene.voxel.json",
+          "s": 1
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/70b50d42/v2/settings.json",
+          "s": 1
+        }
+      ],
+      "samples": [],
+      "last": {
+        "status": "ready",
+        "error": null,
+        "errorCode": null,
+        "stage": "done",
+        "loaded": 20330030,
+        "total": 20330030,
+        "drawn": 630982
+      },
+      "seconds": 6,
+      "picture": {
+        "shot": "U:\\Temp\\gsfpv-train4\\int4\\logs-car9\\live-local\\scans-open\\live-70b50d42.png",
+        "clear": [
+          0,
+          0,
+          0
+        ],
+        "w": 1536,
+        "h": 730,
+        "lit": 0.9970426655251141
+      },
+      "drawn": 2433042,
+      "http429": []
+    },
+    "a5d25fb4": {
+      "pass": true,
+      "why": null,
+      "minLit": 0.005,
+      "errors": [],
+      "console": [],
+      "csp": [],
+      "probes403": 8,
+      "http": [
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a5d25fb4/v1/lod-meta.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a5d25fb4/v5/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a5d25fb4/v1/meta.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a5d25fb4/v1/scene.voxel.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a5d25fb4/v2/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a5d25fb4/v4/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/a5d25fb4/v3/settings.json",
+          "s": 0
+        },
+        {
+          "status": 404,
+          "url": "http://localhost:6180/walls/a5d25fb4/v1/scene.voxel.json",
+          "s": 1
+        }
+      ],
+      "samples": [],
+      "last": {
+        "status": "ready",
+        "error": null,
+        "errorCode": null,
+        "stage": "done",
+        "loaded": 2487574,
+        "total": 2487574,
+        "drawn": 152746
+      },
+      "seconds": 7,
+      "picture": {
+        "shot": "U:\\Temp\\gsfpv-train4\\int4\\logs-car9\\live-local\\scans-open\\live-a5d25fb4.png",
+        "clear": [
+          102,
+          102,
+          102
+        ],
+        "w": 1536,
+        "h": 730,
+        "lit": 0.012646261415525115
+      },
+      "drawn": 152746,
+      "http429": []
+    },
+    "c67edb74": {
+      "pass": true,
+      "why": null,
+      "minLit": 0.05,
+      "errors": [],
+      "console": [],
+      "csp": [],
+      "probes403": 6,
+      "http": [
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/c67edb74/v1/lod-meta.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/c67edb74/v1/meta.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/c67edb74/v2/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/c67edb74/v4/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/c67edb74/v5/settings.json",
+          "s": 0
+        },
+        {
+          "status": 403,
+          "url": "https://d28zzqy0iyovbz.cloudfront.net/c67edb74/v3/settings.json",
+          "s": 0
+        }
+      ],
+      "samples": [
+        {
+          "s": 10,
+          "status": "ready",
+          "error": null,
+          "errorCode": null,
+          "stage": "done",
+          "loaded": 270103538,
+          "total": 270103538,
+          "drawn": 4399819
+        }
+      ],
+      "last": {
+        "status": "ready",
+        "error": null,
+        "errorCode": null,
+        "stage": "done",
+        "loaded": 270103538,
+        "total": 270103538,
+        "drawn": 4399819
+      },
+      "seconds": 11,
+      "picture": {
+        "shot": "U:\\Temp\\gsfpv-train4\\int4\\logs-car9\\live-local\\scans-open\\live-c67edb74.png",
+        "clear": [
+          102,
+          102,
+          102
+        ],
+        "w": 1536,
+        "h": 730,
+        "lit": 0.9306381992009133
+      },
+      "drawn": 4399819,
+      "http429": []
+    }
+  },
+  "pass": true,
+  "summary": {
+    "f924b0f5": "PASS",
+    "593f8c06": "PASS",
+    "a39abad1": "PASS",
+    "28ad27ed": "PASS",
+    "98f74d54": "PASS",
+    "143e76b0": "PASS",
+    "70b50d42": "PASS",
+    "a5d25fb4": "PASS",
+    "c67edb74": "PASS"
+  }
+}

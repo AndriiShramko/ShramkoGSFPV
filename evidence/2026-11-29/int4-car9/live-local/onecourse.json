@@ -1,0 +1,845 @@
+{
+ "base": "http://localhost:6180/en",
+ "scene": "70b50d42",
+ "tag": "live",
+ "render": false,
+ "steps": [
+  {
+   "name": "shiftG-flight",
+   "before": {
+    "course": {
+     "on": false,
+     "source": "none",
+     "seed": null,
+     "gates": 0,
+     "next": -1,
+     "drawn": 0,
+     "laps": 0,
+     "track": null,
+     "clock": ""
+    },
+    "sonic": null,
+    "note": null,
+    "guide": {
+     "shown": false,
+     "gate": -1,
+     "metres": 0
+    }
+   },
+   "after": {
+    "course": {
+     "on": true,
+     "source": "generated",
+     "seed": 133410465,
+     "gates": 14,
+     "next": 0,
+     "drawn": 54,
+     "laps": 0,
+     "track": {
+      "id": "g2.27fg69.mc.-12.3.-17.m2",
+      "version": 1
+     },
+     "clock": "Fly through START to start the clock"
+    },
+    "sonic": null,
+    "note": "Gates: 14. The start gate is 8 m away: follow the arrow. Key Shift+T hides the course",
+    "guide": {
+     "shown": true,
+     "gate": 0,
+     "metres": 6
+    },
+    "lines": [],
+    "s": 100.8
+   }
+  },
+  {
+   "name": "backslash-on",
+   "before": {
+    "course": {
+     "on": true,
+     "source": "generated",
+     "seed": 133410465,
+     "gates": 14,
+     "next": 2,
+     "drawn": 62,
+     "laps": 0,
+     "track": {
+      "id": "g2.27fg69.mc.-12.3.-17.m2",
+      "version": 1
+     },
+     "clock": "0:01.33Lap 1 of 3\nGate 3 of 14\nLast -\nBest -"
+    },
+    "sonic": null,
+    "note": "Gates: 14. The start gate is 8 m away: follow the arrow. Key Shift+T hides the course",
+    "guide": {
+     "shown": true,
+     "gate": 2,
+     "metres": 4
+    }
+   },
+   "after": {
+    "course": {
+     "on": true,
+     "source": "generated",
+     "seed": 133410465,
+     "gates": 14,
+     "next": 0,
+     "drawn": 54,
+     "laps": 0,
+     "track": {
+      "id": "g2.27fg69.mc.-12.3.-17.m2",
+      "version": 1
+     },
+     "clock": "Fly through START to start the clock"
+    },
+    "sonic": {
+     "lesson": "scan-free",
+     "phase": "flying",
+     "target": "g1",
+     "lastLine": "fly.go",
+     "prims": 0,
+     "passed": false
+    },
+    "note": null,
+    "guide": {
+     "shown": true,
+     "gate": 0,
+     "metres": 5
+    },
+    "lines": [
+     "sonic.say.inPlaceIntroCourse",
+     "fly.go"
+    ],
+    "s": 12.1
+   }
+  },
+  {
+   "name": "shiftG-sound",
+   "before": {
+    "course": {
+     "on": true,
+     "source": "generated",
+     "seed": 133410465,
+     "gates": 14,
+     "next": 0,
+     "drawn": 54,
+     "laps": 0,
+     "track": {
+      "id": "g2.27fg69.mc.-12.3.-17.m2",
+      "version": 1
+     },
+     "clock": "Fly through START to start the clock"
+    },
+    "sonic": {
+     "lesson": "scan-free",
+     "phase": "flying",
+     "target": "g1",
+     "lastLine": "fly.go",
+     "prims": 0,
+     "passed": false
+    },
+    "note": null,
+    "guide": {
+     "shown": true,
+     "gate": 0,
+     "metres": 5
+    }
+   },
+   "after": {
+    "course": {
+     "on": true,
+     "source": "generated",
+     "seed": 571520884,
+     "gates": 14,
+     "next": 0,
+     "drawn": 48,
+     "laps": 0,
+     "track": {
+      "id": "g2.9g9oc4.mc.-11.3.-21.m2",
+      "version": 1
+     },
+     "clock": "Fly through START to start the clock"
+    },
+    "sonic": {
+     "lesson": "scan-free",
+     "phase": "flying",
+     "target": "g1",
+     "lastLine": "fly.go",
+     "prims": 0,
+     "passed": false
+    },
+    "note": "Gates: 14. The start gate is 2 m away: follow the arrow. Key Shift+T hides the course",
+    "guide": {
+     "shown": true,
+     "gate": 0,
+     "metres": 2
+    },
+    "lines": [
+     "fly.go"
+    ],
+    "s": 8.2
+   }
+  },
+  {
+   "name": "N-sound",
+   "before": {
+    "course": {
+     "on": true,
+     "source": "generated",
+     "seed": 571520884,
+     "gates": 14,
+     "next": 0,
+     "drawn": 48,
+     "laps": 0,
+     "track": {
+      "id": "g2.9g9oc4.mc.-11.3.-21.m2",
+      "version": 1
+     },
+     "clock": "Fly through START to start the clock"
+    },
+    "sonic": {
+     "lesson": "scan-free",
+     "phase": "flying",
+     "target": "g1",
+     "lastLine": "fly.go",
+     "prims": 0,
+     "passed": false
+    },
+    "note": "Gates: 14. The start gate is 2 m away: follow the arrow. Key Shift+T hides the course",
+    "guide": {
+     "shown": true,
+     "gate": 0,
+     "metres": 2
+    }
+   },
+   "after": {
+    "course": {
+     "on": true,
+     "source": "generated",
+     "seed": 244808122,
+     "gates": 14,
+     "next": 0,
+     "drawn": 57,
+     "laps": 0,
+     "track": {
+      "id": "g2.41r35m.mc.-11.3.-21.m2",
+      "version": 1
+     },
+     "clock": "Fly through START to start the clock"
+    },
+    "sonic": {
+     "lesson": "scan-free",
+     "phase": "flying",
+     "target": "g1",
+     "lastLine": "fly.go",
+     "prims": 0,
+     "passed": false
+    },
+    "note": "Gates: 14. The start gate is 2 m away: follow the arrow. Key Shift+T hides the course",
+    "guide": {
+     "shown": true,
+     "gate": 0,
+     "metres": 2
+    },
+    "lines": [
+     "fly.go"
+    ],
+    "s": 8.1
+   }
+  },
+  {
+   "name": "backslash-off",
+   "before": {
+    "course": {
+     "on": true,
+     "source": "generated",
+     "seed": 244808122,
+     "gates": 14,
+     "next": 0,
+     "drawn": 57,
+     "laps": 0,
+     "track": {
+      "id": "g2.41r35m.mc.-11.3.-21.m2",
+      "version": 1
+     },
+     "clock": "Fly through START to start the clock"
+    },
+    "sonic": {
+     "lesson": "scan-free",
+     "phase": "flying",
+     "target": "g1",
+     "lastLine": "fly.go",
+     "prims": 0,
+     "passed": false
+    },
+    "note": "Gates: 14. The start gate is 2 m away: follow the arrow. Key Shift+T hides the course",
+    "guide": {
+     "shown": true,
+     "gate": 0,
+     "metres": 2
+    }
+   },
+   "after": {
+    "course": {
+     "on": true,
+     "source": "generated",
+     "seed": 244808122,
+     "gates": 14,
+     "next": 0,
+     "drawn": 57,
+     "laps": 0,
+     "track": {
+      "id": "g2.41r35m.mc.-11.3.-21.m2",
+      "version": 1
+     },
+     "clock": "Fly through START to start the clock"
+    },
+    "sonic": null,
+    "note": null,
+    "guide": {
+     "shown": true,
+     "gate": 0,
+     "metres": 2
+    },
+    "lines": [],
+    "s": 8.3
+   }
+  }
+ ],
+ "errors": [],
+ "trace": [
+  {
+   "s": 0.01,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1228415846724213,
+   "tick": 2359,
+   "life": null
+  },
+  {
+   "s": 12.57,
+   "next": -1,
+   "pilot": null,
+   "y": 3.2456065530207376,
+   "tick": 14908,
+   "life": {
+    "kind": "rewind",
+    "tick": 14712,
+    "sampleTick": 7700,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 15.68,
+   "next": -1,
+   "pilot": null,
+   "y": 3.15557105787248,
+   "tick": 18042,
+   "life": {
+    "kind": "start",
+    "tick": 17881,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 18.8,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1303481102513713,
+   "tick": 21142,
+   "life": {
+    "kind": "start",
+    "tick": 21050,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 21.91,
+   "next": -1,
+   "pilot": null,
+   "y": 3.124243691958484,
+   "tick": 24275,
+   "life": {
+    "kind": "start",
+    "tick": 24218,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 25.26,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1991432605113364,
+   "tick": 27608,
+   "life": {
+    "kind": "start",
+    "tick": 27386,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 28.29,
+   "next": -1,
+   "pilot": null,
+   "y": 3.129265983122641,
+   "tick": 30641,
+   "life": {
+    "kind": "start",
+    "tick": 30554,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 31.62,
+   "next": -1,
+   "pilot": null,
+   "y": 3.2252489555998474,
+   "tick": 33974,
+   "life": {
+    "kind": "start",
+    "tick": 33722,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 34.85,
+   "next": -1,
+   "pilot": null,
+   "y": 3.2537268172402793,
+   "tick": 37174,
+   "life": {
+    "kind": "start",
+    "tick": 36890,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 37.87,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1503950825065843,
+   "tick": 40208,
+   "life": {
+    "kind": "start",
+    "tick": 40058,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 41.05,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1503950825065843,
+   "tick": 43376,
+   "life": {
+    "kind": "start",
+    "tick": 43226,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 44.27,
+   "next": -1,
+   "pilot": null,
+   "y": 3.192553238748491,
+   "tick": 46608,
+   "life": {
+    "kind": "start",
+    "tick": 46394,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 47.41,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1668987410249185,
+   "tick": 49741,
+   "life": {
+    "kind": "start",
+    "tick": 49562,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 50.54,
+   "next": -1,
+   "pilot": null,
+   "y": 3.148010408798213,
+   "tick": 52875,
+   "life": {
+    "kind": "start",
+    "tick": 52730,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 53.8,
+   "next": -1,
+   "pilot": null,
+   "y": 3.2172619620382865,
+   "tick": 56141,
+   "life": {
+    "kind": "start",
+    "tick": 55898,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 56.84,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1343842194246028,
+   "tick": 59174,
+   "life": {
+    "kind": "start",
+    "tick": 59066,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 59.92,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1224766305126117,
+   "tick": 62274,
+   "life": {
+    "kind": "start",
+    "tick": 62234,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 63.12,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1264580971659504,
+   "tick": 65474,
+   "life": {
+    "kind": "start",
+    "tick": 65402,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 66.22,
+   "next": -1,
+   "pilot": null,
+   "y": 3.123786599800139,
+   "tick": 68574,
+   "life": {
+    "kind": "start",
+    "tick": 68570,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 69.6,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1838852703269946,
+   "tick": 71941,
+   "life": {
+    "kind": "start",
+    "tick": 71738,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 72.71,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1606940497630545,
+   "tick": 75075,
+   "life": {
+    "kind": "start",
+    "tick": 74906,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 75.82,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1322504497043737,
+   "tick": 78174,
+   "life": {
+    "kind": "start",
+    "tick": 78074,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 78.92,
+   "next": -1,
+   "pilot": null,
+   "y": 3.12203670603388,
+   "tick": 81275,
+   "life": {
+    "kind": "start",
+    "tick": 81242,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 82.29,
+   "next": -1,
+   "pilot": null,
+   "y": 3.2067889235698823,
+   "tick": 84641,
+   "life": {
+    "kind": "start",
+    "tick": 84410,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 85.41,
+   "next": -1,
+   "pilot": null,
+   "y": 3.179376591374035,
+   "tick": 87775,
+   "life": {
+    "kind": "start",
+    "tick": 87578,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 88.58,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1779108197871593,
+   "tick": 90941,
+   "life": {
+    "kind": "start",
+    "tick": 90746,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 91.82,
+   "next": -1,
+   "pilot": null,
+   "y": 3.2332878824441433,
+   "tick": 94175,
+   "life": {
+    "kind": "start",
+    "tick": 93914,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 94.78,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1246406194989174,
+   "tick": 97142,
+   "life": {
+    "kind": "start",
+    "tick": 97082,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 97.95,
+   "next": -1,
+   "pilot": null,
+   "y": 3.1243734004284103,
+   "tick": 100308,
+   "life": {
+    "kind": "start",
+    "tick": 100250,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 100.78,
+   "next": 0,
+   "pilot": null,
+   "y": 0.872508809616537,
+   "tick": 103075,
+   "life": {
+    "kind": "start",
+    "tick": 100250,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  },
+  {
+   "s": 0.33,
+   "next": 0,
+   "pilot": "hold",
+   "y": 3,
+   "tick": 108858,
+   "life": {
+    "kind": "start",
+    "tick": 108692,
+    "sampleTick": null,
+    "reason": "crash"
+   }
+  }
+ ],
+ "install": {
+  "hover": 0.27743940434601666,
+  "bot": true
+ },
+ "passes": [
+  {
+   "gate": 1,
+   "next": 1
+  },
+  {
+   "gate": 2,
+   "next": 2
+  }
+ ],
+ "saveCheckSound": {
+  "transform": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "margin": 0.3840523445727473,
+  "walls": {
+   "res": 0.1,
+   "flip": false,
+   "min": [
+    -151.2,
+    -4,
+    -211.20000000000002
+   ],
+   "n": [
+    2944,
+    236,
+    3756
+   ]
+  },
+  "spawn": [
+   -11.900656700134277,
+   3.1238160133361816,
+   -16.831905364990234,
+   93.15394252224232
+  ],
+  "start": {
+   "pos": [
+    -11,
+    2.2,
+    -21
+   ],
+   "yawDeg": 270
+  },
+  "startFlown": [
+   -11,
+   2.2,
+   -21
+  ],
+  "gate1": [
+   -12.6,
+   2.2,
+   -21
+  ],
+  "gates": 14,
+  "laps": 3,
+  "seed": 571520884,
+  "proof": {
+   "ok": true,
+   "marginM": 0.3840523445727473,
+   "pathM": 117.154
+  },
+  "problems": [],
+  "startFreeM": 6,
+  "nearWallM": 1.5,
+  "legs": [],
+  "gatesBad": [],
+  "issues": []
+ },
+ "afterShiftGSound": {
+  "course": {
+   "on": true,
+   "source": "generated",
+   "seed": 571520884,
+   "gates": 14,
+   "next": 0,
+   "drawn": 48,
+   "laps": 0,
+   "track": {
+    "id": "g2.9g9oc4.mc.-11.3.-21.m2",
+    "version": 1
+   },
+   "clock": "Fly through START to start the clock"
+  },
+  "sonic": {
+   "lesson": "scan-free",
+   "phase": "flying",
+   "target": "g1",
+   "lastLine": "fly.go",
+   "prims": 0,
+   "passed": false
+  },
+  "note": "Gates: 14. The start gate is 2 m away: follow the arrow. Key Shift+T hides the course",
+  "guide": {
+   "shown": true,
+   "gate": 0,
+   "metres": 2
+  }
+ },
+ "afterN": {
+  "course": {
+   "on": true,
+   "source": "generated",
+   "seed": 244808122,
+   "gates": 14,
+   "next": 0,
+   "drawn": 57,
+   "laps": 0,
+   "track": {
+    "id": "g2.41r35m.mc.-11.3.-21.m2",
+    "version": 1
+   },
+   "clock": "Fly through START to start the clock"
+  },
+  "sonic": {
+   "lesson": "scan-free",
+   "phase": "flying",
+   "target": "g1",
+   "lastLine": "fly.go",
+   "prims": 0,
+   "passed": false
+  },
+  "note": "Gates: 14. The start gate is 2 m away: follow the arrow. Key Shift+T hides the course",
+  "guide": {
+   "shown": true,
+   "gate": 0,
+   "metres": 2
+  }
+ }
+}
