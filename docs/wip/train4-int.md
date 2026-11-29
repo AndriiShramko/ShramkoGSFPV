@@ -418,10 +418,19 @@ Live checks and the hand-over cover what changed since origin/main 387dd0d1.)
       timing test of the HID stick path; untouched since 387dd0d1, 15/15 alone in 3 of 3 runs: the load of the full run);
       the vitest gate alone once more: PASS (506 files, 6137 tests). a6-reference.test.ts in it. dist stays for S3 (delete
       it after S3); the server of the probes was stopped by the script.
-- [ ] S3 the hand-over (int4-car9.json). origin/main e3bec0f2 merged first (fb219eac: 82c55b3a the site's DJI Goggles
+- [x] S3 the hand-over (int4-car9.json). origin/main e3bec0f2 merged first (fb219eac: 82c55b3a the site's DJI Goggles
       3 page and its header link, apps/site code and packages/i18n/locales/site; e3bec0f2 STATE.md). It brings code, so
-      the release build, every car 9 probe and accept-fly B6-B16 run once more on fb219eac (int4/probes-car9-s3.sh,
-      logs-car9-s3, evidence 2026-11-29/int4-car9-s3). Every lane head still an ancestor of HEAD.
+      the release build (79dd3f93, 2025 files, the nine walls), every car 9 probe and accept-fly B6-B16 ran once more
+      (int4/probes-car9-s3.sh, logs-car9-s3, evidence 2026-11-29/int4-car9-s3): w1-forbid-map 5/5, w1-forbid-accept 3/3,
+      fix-sonic-mouse-probe 6/6, tutor-air-accept, gap-sound-accept PASS; accept-fly B6 B7 B9-B16 PASS; the live checks
+      against the build PASS (w1-dialog-where after one timeout before its first step: PASS alone; see Live checks, car
+      9). The other code broke nothing. Every lane head still an ancestor of HEAD. Three live checks added (w1-forbid-map,
+      w1-forbid-accept, fix-sonic-mouse; fix-sonic-mouse-probe got the read-only request guard): PASS on the build, FAIL
+      on the live site (the negative control). Deploy order, Live checks, What the owner should try, Not verified
+      written. Gates on the final tree: typecheck, vitest (506 files, 6137 tests), api-unittest, architecture, i18n,
+      catalog, b18, leaks PASS (exit 0); a6-reference.test.ts in vitest, `git diff 387dd0d1 HEAD -- packages/sim-core
+      tools/bench/test/a6-reference.test.ts packages/sonic-fpv apps/api apps/rooms deploy/nginx.conf` empty. A second
+      fetch found nothing new on origin/main. dist deleted. U:/Temp/gsfpv-train4/int4-car9.json written for this head.
 
 ## Progress
 
@@ -1678,3 +1687,7 @@ Car 9
   int4/genq) and to naming the owners of its 71 breaks (a second, 9-minute comparison run against w1-forbid's head); cheaper:
   --temp pointing at the lane's warm cache (copy density-*.json, as docs/gen-quality.md says), and a lane hand-over that
   lists its breaks in the summary.json form so the car only diffs kinds; never pass an unknown flag such as --help to it.
+- Car 9 S3 (about 45 calls): the most turns went to waiting on the rebuild and probes that origin/main's site code
+  (the Goggles page) asked for, and to the three live checks the lanes named but S2 had not added; cheaper: S2 adds
+  each lane's named live check to deploy/live-checks.sh with its negative control, and the gates script finds python
+  itself (a bare `python` is not on the Bash PATH here).
