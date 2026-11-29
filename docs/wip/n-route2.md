@@ -162,12 +162,58 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
        full run; where the walk still comes: the 5 inch beginner in a 10 m room, Add here behind houses 887f27aa no-join).
     4. `gen-quality --set full` ONCE (ledger on, 5 scans, about 25-40 min: run_in_background, then one blocking wait),
        exit 0 the goal; name each break; commit the ledger lines; S4 done.
-- [ ] S5 THE LIGHT PATH AND THE ACCEPTANCE (merge n-path; the seam; the three settings; the mouse probe local and live;
-      the gates; dist removed)
+- [x] S5 THE LIGHT PATH AND THE ACCEPTANCE (merge e8f9e12c: `git merge --no-ff n-path`, no conflict, its 18 tests and the
+      fly typecheck green; seam 892f3b6c; probe 8f274799; architecture 9df22328; acceptance 29aabbbe; gates in the Status commit).
+  - THE SEAM: the stage is given the shown course (view.ts show(..., course: PathCourse); course.ts passes the track, the
+    craft's bound radius and the scan's walls in the flight and in the editor); light-path.ts pathRouteOf draws
+    route(gates, courseRouteLimits(track, courseLevelOf(track, course.level), craftScaleOf(craft)), walls): the line
+    gen-quality's measureRoute judged. A generated course keeps its own level (the setting is the NEXT course's level); a
+    course with no level of its own follows course.level live. The look gives level, limitRadiusM, maxTurnDeg, feasible,
+    walls. Test tools/bench/test/light-path-route.test.ts 2/2, NEG OK against the n-path merge (light-path.ts, view.ts).
+  - Code vs n-path's note: the architecture gate failed on route.ts's comment word and (new) on plan.ts Math.hypot in
+    Add here's nearAnchor (my S3 code): both fixed (9df22328, Math.sqrt; add-here 15/15 green), the rule passes.
+  - THE THREE SETTINGS, each seen: course.level (status planned: no settings row; chosen in the Shift+G dialog, one value
+    with it) changes the course laid: probe steps 2 and 3 (beginner 33.75 deg turns, pro 180 deg hairpins); course.lightPath
+    (Settings, Display: Off / Next gates / Whole lap) hides the ribbon, lights two legs or all (n-path's mouse probe 9/9
+    and light-path-draw.test.ts); course.arrows (Settings, Display) draws the chevrons with the ribbon on
+    (light-path-draw.test.ts). None is taken out.
+  - THE ACCEPTANCE (tools/bench/scripts/n-route2-accept.mjs, mouse, 1536x730 at 1.25, pointer lock first, release build of
+    9df22328 served on 7701, ?render=off but the drawn run): eb5f51dc 5/5 PASS (twice, once drawn), street scan 887f27aa
+    (Tunis medina) 4/4 PASS (no poor-edge step: no field coordinates there). Measured on eb5f51dc: beginner 12 gates,
+    gate 1 by the pilot, the craft 2.56 m before gate 1 facing it, path largest turn 33.75 deg, every leg flyable, off the
+    walls; pro 14-15 gates, largest turn 180 deg, craft 1.5 m before gate 1; link g3.*.pc.*.m2 in a fresh context: the same
+    gates and the same route; drone held in the dark field (rank 0): 11-13 gates, none on a poor tile (least rank 0.81).
+    LIVE (the negative control, eb5f51dc, read only, 2 non-GET requests none): FAIL beginner, pro and link (generation
+    absent, g2 links, no route level on the path, pro's craft 94 deg off gate 1); PASS lock and poor edge (w1-forbid is
+    already live). Evidence evidence/2026-11-19/n-route2/accept-*.json.
+  - Pictures (U:/Temp/gsfpv-train4/shots/n-route2-*.png, two drawn commands: the first's nose-down hold showed the
+    horizon, so the picture from above is the editor's own overview): beginner-eye: the craft before the checkered
+    START / FINISH gate, the orange ribbon running through it and bending gently on through gates 2 to 4 in the courtyard;
+    beginner-top: 11 gates in one wide gentle loop round the pilot's place in the scanned courtyard, the ribbon through
+    them in order (a different seed from the eye picture); pro-top: 15 gates packed by the start with hairpins and a long
+    leg out to a hairpin at gates 9 to 11 on the lawn, visibly harder; pro-eye: gate 1 straight ahead, the ribbon turning
+    hard left right after it. Seen, not this lane's: the guide line 'Gates: N. You are at the start gate' and the banner
+    'Fly through START to start the clock' lie over the START / FINISH sign (owner's rule: nothing over another thing).
+  - Gates (once, on the staged tree of this commit): `gates.py --only typecheck,vitest,architecture,i18n,b18,leaks,catalog`:
+    all 7 PASS (typecheck 40 s, vitest 157 s with tools/bench/test/a6-reference.test.ts's hash, architecture, i18n,
+    catalog, b18, leaks; logs U:/Temp/gsfpv-gates-20261129-041158). dist removed; the tree is clean after this commit.
 
 ## What the owner does
 
-(after S5)
+1. Open the simulator on the scan eb5f51dc (or any street scan); on the Controls screen click Keyboard; click into the
+   scene (the mouse is captured).
+2. Key Shift+G: the window 'Generate a course' opens. Click Beginner, click Here, click Build. You see: about 12 gates
+   round the place you stand, on the well scanned part; the drone stands a few metres before the checkered START / FINISH
+   gate, facing it; an orange ribbon of light runs from it through every gate in order, in gentle turns only.
+3. Key Shift+G again, click Pro, Here, Build: a new course of 13-16 gates by you, with hairpins (the ribbon turns right
+   round), short straights; the drone again stands just before gate 1.
+4. Key Esc, click Share: the address has a course part starting with g3. Open it in a private window: the same course,
+   the same ribbon.
+5. Fly far out to a blurry, badly scanned edge, key Shift+G, Here, Build: the gates come on the nearest well scanned
+   ground, none on the blur.
+6. The settings (the gear, Display): 'Light path' Off hides the ribbon and brings the arrows back, 'To the next gate'
+   lights only the next two legs, 'Whole lap' all; 'Arrows to the next gate' on draws the arrows with the ribbon too. The level you clicked in step 2 or
+   3 is remembered for the next Shift+G.
 
 ## Claims
 
@@ -210,13 +256,43 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
    exit 1 with 49 named placement and Add here breaks (base 72), ledger lines of 7f1f5d9b in
    evidence/gen-quality/ledger.jsonl; the table in docs/course-levels.md.
 
+13. The light path draws the course's own route (its level, its limits for the craft, off the walls): the line gen-quality
+   judged; the setting course.level does not redraw a generated course by other numbers. Proof: `npx vitest run
+   tools/bench/test/light-path-route.test.ts`: 2 passed; NEG OK against the n-path merge e8f9e12c.
+14. By the mouse on a release build: Shift+G Beginner / Pro Here lays the level's route by the pilot, the craft on the
+   straight before gate 1, the ribbon through the gates with no turn over the level; the link lays it again; from the
+   dark field no gate on a poor tile. Proof: `node tools/bench/scripts/n-route2-accept.mjs <base>/en eb5f51dc out.json
+   <forbid-v2 map> <judge map>`: local 5/5 PASS, 887f27aa 4/4 PASS; live FAIL steps 2, 3, 4 (evidence/2026-11-19/n-route2).
+15. The architecture rule holds (no Math.hypot or clock word in the tracks generator). Proof: `node
+   scripts/check-architecture.mjs`: architecture rules: ok.
+
 ## Not verified
 
-No person, phone or real controller took part.
+No person, phone or real controller took part. The pictures are headless Chrome frames, judged by me once each. The
+pro picture run and the beginner eye picture come from different seeds than the probe's judged rows. course.arrows and
+the light path's Off / To the next gate are proven by n-path's mouse probe and unit tests on its base, not re-walked by
+mouse on this head. Medium was not walked by mouse (gen-quality measures it: 60 of 60 by the route). Phones (844x390)
+not walked.
 
 ## For the lead
 
-(after S5)
+- A pilot gets: Shift+G, Beginner / Medium / Pro, Here or Whole scan: the level's route grown from where the drone is, on
+  the well scanned part, the craft on the straight before gate 1, a ribbon of light along the very route the rules measured.
+- Measured (gen-quality --set full, 6 scans, 180 courses, all by the route, 0 level breaks; docs/course-levels.md):
+  beginner 11-13 gates, largest turn 33.75 deg; medium 8-11, 90 deg; pro 12-16, 180 deg. Laps are far shorter than the
+  table (medians 16-22 m against 120-500 m): the anchor's dense part is small, the lap shrinks (shrunkLimits). 49 named
+  placement / Add here breaks remain (base 72).
+- The walk still comes: the 5 inch beginner in a 10 x 8 x 4 m room; Add here behind houses (887f27aa) answers no-join.
+- Settings: course.level (planned, the dialog's Difficulty), course.lightPath, course.arrows (Settings, Display). Links:
+  g3.<seed>.<level><spread>.<anchor>.m2; g2 and older lay what they laid.
+- Live checks after deploy: n-route2-accept.mjs on eb5f51dc (5/5) and 887f27aa (4/4); n-path-accept.mjs (9/9);
+  w1-forbid-accept.mjs (3/3); gen-quality ledger unchanged. Deploy: page only (apps/fly).
+- Outside packages/tracks (vs w1-forbid): apps/fly (app/builtin/course.ts, session/index.ts, course/{view,light-path*,
+  generate-dialog}.ts, course/editor/check-core.ts, parts/gate-numbers.ts), packages/prefs (defs course, levels; tests),
+  packages/i18n fly/course x4, README.md, llms.txt x2, features.json, tools/bench (gen-quality, route-measure, probes, tests).
+- Next lane (n-level, the three-way switch in the pause menu and the chip): set course.level (one value, the dialog's);
+  a shown generated course keeps its own level (courseLevelOf), so the switch must lay a new course, not redraw.
+- Not this lane's, seen: the start guide line and 'Fly through START' banner lie over the START / FINISH sign.
 
 ## Cost notes
 
@@ -244,3 +320,6 @@ No person, phone or real controller took part.
   three) and to naming 49 breaks; a fix tried for one break (prefer the first step's tiles) changed nothing and was
   reverted. Cheaper: start the full run first thing in the run and write the doc while it runs; print the break rows
   with one awk line and compare per scan with the base's ledger line before reading any row.
+- S5: the most replies went to the probe's pictures (a nose-down hold showed the horizon; a second drawn command used the
+  editor's overview) and to a paused page that ignored the hold (Share left the pause up). Cheaper: take the picture
+  from above with the editor's Home from the start, and close every window before holding the craft.
