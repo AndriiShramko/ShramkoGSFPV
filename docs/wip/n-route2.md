@@ -60,12 +60,19 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
     20-36 m out, eb5f51dc beginner wide 66 m).
   - gen-quality --set quick (run q4 on 624818f7, --no-ledger, 13.7 min): every spawn and good course of both scans is
     laid by the route and passes every threshold, the six level rules included (routeShare 1). 8 breaks left, all Add here.
-  - LEFT FOR S3 RUN 2 (exact):
-    1. 887f27aa (Tunis) Add here at the good anchor refuses (no-join) at all six level x spread, after 23-119 s. Before the
-       near-first change the medium/pro joins held (24/20/25 gates). Diagnose with a temporary debug print in joinCourses
-       (`JOIN_DEBUG`, as run 1 did: `--scans 887f27aa --anchors add --no-ledger`); likely the kept lap now stands by the
-       spawn and the walk's part at the good anchor 47 m out has no splice within MAX_LEG_M, or a kept gate's exit turn
-       (gate.clear false, not tolerated by joinHolds). No refusal is allowed: fix or name.
+  - S3 run 2: item 3 done (commit 68c3f81a); item 1 diagnosed, not fixed. LEFT FOR S3 RUN 3 (exact):
+    1. 887f27aa (Tunis) Add here at the good anchor refuses (no-join). DIAGNOSED (run 2, temporary prints in joinCourses,
+       `gen-quality --set quick --scans 887f27aa --anchors add --no-ledger`, beginner compact, 119 s, log
+       U:/Temp/gsfpv-train4/n-route2/dbg2.log): the kept lap (12 gates) now stands by the spawn; the walk at the good anchor
+       47 m out lays parts of 1-8 gates (144 of 1, 116 of 2, 123 of 8); every pair is within MAX_LEG_M (nearest kept/new
+       gates 31-47 m apart) but NOT ONE splice passes the sweep (11880 'swept' rejections, 0 joinHolds failures): every
+       straight line between the two rings runs through the medina's houses. Not the exit turns, not the cap. Before the
+       near-first change the kept lap stood 20-36 m out, by chance toward the good anchor. Fix to try (cheapest first):
+       (a) when no splice of the part sweeps free, lay the part again grown from the kept gate nearest the anchor (the
+       walk's own legs are swept, so its first and last legs join gate i), keeping one new gate within 10 m of the anchor
+       (gen-quality's gate1ToAnchorM); (b) else name it in Status and in docs/course-levels.md: Add here behind houses
+       from the kept course answers no-join, and say what the page offers then (check the no-join words lead on: Here).
+       Test with NEG: a world of two yards split by a wall row (the kept lap in one, the anchor in the other).
     2. eb5f51dc Add here beginner (compact and wide): the new gate nearest the anchor 11.94 m out (limit 10).
     3. DONE (run 2): the editor holds a route course to its route: editor.ts routeAccepted (wallsCheck's last step): a
        'gate-direction' or 'leg-wall' of a route course (route.ts isRouteCourse) stands only where the route's own leg is
@@ -101,6 +108,9 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
    packages/tracks/test/add-here.test.ts`: 11 passed; NEG OK against 1808b439 (both new cases fail there).
 5. gen-quality judges the level's numbers. Proof: `npx vitest run tools/bench/test/gen-quality.test.ts`: 23 passed; on the
    quick set every spawn and good course holds all six (run q4, see Status).
+6. The editor does not block Save on an untouched route course, and still flags a gate the route cannot fly (a gate
+   turned round); any other course keeps the old rule. Proof: `npx vitest run packages/tracks/test/route-editor.test.ts`:
+   4 passed; NEG OK against 414d8ce6 (editor.ts, route.ts swapped).
 
 ## Not verified
 
@@ -120,3 +130,6 @@ No person, phone or real controller took part.
 - S3 run 1: the most replies went to gen-quality's quick set (13 min a run, over the 10 min tool limit: run it in the
   background from the start, and resume a run by deleting only the rows a change touches) and to two defects it found
   that the page asking for the route exposed (Add here, gate 1 far). Cheaper: a `--anchors spawn,good` quick run first.
+- S3 run 2: the most replies went to threading the craft into the editor's checks (four call sites) and to the Tunis debug
+  run; counting the debug lines by kind (`grep | awk | uniq -c`) named the cause in one reply. Cheaper: stop the debug run
+  after the first case, its numbers were enough.
