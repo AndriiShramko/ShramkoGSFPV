@@ -45,8 +45,12 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
     smaller one (the openings are the outer loop: two free spaces per opening would double the time). Measure in S3.
   - LEFT FOR S3: the route block runs to the plan's own deadline; a scan where it uses all of it leaves the walk no time
     (a refusal). The route needs its own slice of the deadline (as shareStepAt gives the share steps).
-- [ ] S3 THE PAGE ASKS FOR THE ROUTE (run 1: commits 5ad01d53, 1808b439, 1326ced4, 624818f7; tracks + prefs 56 files,
-      636 tests green). Done:
+- [x] S3 THE PAGE ASKS FOR THE ROUTE (run 1: commits 5ad01d53, 1808b439, 1326ced4, 624818f7; tracks + prefs 56 files,
+      636 tests green; run 3: 4f40363e, 40050422, the ledger commit after 94891338; tracks 40 files 384 tests green).
+      `gen-quality --set quick` (ledger on, run q6 on 94891338, 13.9 min, exit 1): eb5f51dc PASS 0 breaks (every course
+      laid by the route, routeShare 1; median gate 1 to the spawn 0.47 m, to the good anchor 4.33 m, Add here 5.67 m;
+      slowest plan 29 s, was 8 s: Add here now looks on for a gate by the pilot); 887f27aa 6 breaks, all the named
+      Add here no-join refusals below (spawn 0.4 m, good 0.37 m, poor share 0). Done:
   - the page asks generation 3: `courseAsk` (request.ts) builds the dialog's request and `remembered()`; REQUEST_DEFAULTS.level
     = beginner = the setting course.level's default (one value; test in tools/bench/test/generate-dialog.test.ts);
   - the route block has its own deadline slice (plan.ts ROUTE_SHARE 0.5, routeStepAt) so the walk fallback keeps time;
@@ -124,6 +128,13 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
 6. The editor does not block Save on an untouched route course, and still flags a gate the route cannot fly (a gate
    turned round); any other course keeps the old rule. Proof: `npx vitest run packages/tracks/test/route-editor.test.ts`:
    4 passed; NEG OK against 414d8ce6 (editor.ts, route.ts swapped).
+7. Add here lays a new gate within 10 m of the pilot when the walk has one (eb5f51dc beginner 9.11 m, was 11.94), and
+   joins a beginner route course too. Proof: `npx vitest run packages/tracks/test/add-here.test.ts`: 15 passed; NEG OK
+   against 4155a56a (plan.ts swapped: seed 4 laid its nearest new gate 13.5 m out).
+8. A route block that finds no lap leaves the walk its time (a course, not a refusal). Proof: `npx vitest run
+   packages/tracks/test/route-share.test.ts`: 1 passed; NEG OK against 90cbc0c8.
+9. Add here behind houses from the kept course (887f27aa's good anchor) answers no-join with the course.addNone words that
+   lead on; it is a named gen-quality break, not fixed (see Status S3 run 3).
 
 ## Not verified
 
@@ -146,3 +157,6 @@ No person, phone or real controller took part.
 - S3 run 2: the most replies went to threading the craft into the editor's checks (four call sites) and to the Tunis debug
   run; counting the debug lines by kind (`grep | awk | uniq -c`) named the cause in one reply. Cheaper: stop the debug run
   after the first case, its numbers were enough.
+- S3 run 3: the most replies went to building a world that bites for each test (a probe printing the clock looks and the
+  gate distances per world named the right one at once; the yard world for near-first never bit). Cheaper: probe the
+  existing worlds first, build a new one last; run gen-quality per scan and anchor kind (`--scans X --anchors add`: 30 s).
