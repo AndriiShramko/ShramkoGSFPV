@@ -1,0 +1,114 @@
+{
+  "scene": "70b50d42",
+  "base": "http://localhost:6980/en",
+  "browser": "system-chrome",
+  "uncapped": true,
+  "rounds": [
+    {
+      "mode": "off",
+      "frames": 1212,
+      "meanMs": 3.3009900989312158,
+      "medianMs": 2.2000000000007276,
+      "path": {
+        "drawn": false,
+        "points": 41,
+        "drawCalls": 1,
+        "lit": 0
+      }
+    },
+    {
+      "mode": "lap",
+      "frames": 1180,
+      "meanMs": 3.390254237227523,
+      "medianMs": 2.5,
+      "path": {
+        "drawn": true,
+        "points": 41,
+        "drawCalls": 1,
+        "lit": 6
+      }
+    },
+    {
+      "mode": "off",
+      "frames": 1271,
+      "meanMs": 3.147678992843927,
+      "medianMs": 2.400000000001455,
+      "path": {
+        "drawn": false,
+        "points": 41,
+        "drawCalls": 1,
+        "lit": 0
+      }
+    },
+    {
+      "mode": "lap",
+      "frames": 1271,
+      "meanMs": 3.149252557004184,
+      "medianMs": 2.1999999999970896,
+      "path": {
+        "drawn": true,
+        "points": 41,
+        "drawCalls": 1,
+        "lit": 6
+      }
+    },
+    {
+      "mode": "off",
+      "frames": 1215,
+      "meanMs": 3.29489711926307,
+      "medianMs": 2.2999999999956344,
+      "path": {
+        "drawn": false,
+        "points": 41,
+        "drawCalls": 1,
+        "lit": 0
+      }
+    },
+    {
+      "mode": "lap",
+      "frames": 1242,
+      "meanMs": 3.225442834061702,
+      "medianMs": 2.2999999999956344,
+      "path": {
+        "drawn": true,
+        "points": 41,
+        "drawCalls": 1,
+        "lit": 6
+      }
+    },
+    {
+      "mode": "off",
+      "frames": 1288,
+      "meanMs": 3.107375776360494,
+      "medianMs": 2.099999999998545,
+      "path": {
+        "drawn": false,
+        "points": 41,
+        "drawCalls": 1,
+        "lit": 0
+      }
+    },
+    {
+      "mode": "lap",
+      "frames": 1278,
+      "meanMs": 3.1313771517623805,
+      "medianMs": 2.099999999991269,
+      "path": {
+        "drawn": true,
+        "points": 41,
+        "drawCalls": 1,
+        "lit": 6
+      }
+    }
+  ],
+  "renderOff": false,
+  "status": "ready",
+  "dialog": true,
+  "gates": 6,
+  "offMs": 3.213,
+  "lapMs": 3.224,
+  "costPct": 0.34,
+  "drawnOn": true,
+  "hiddenOff": true,
+  "pass": true
+}
