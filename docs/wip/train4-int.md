@@ -926,6 +926,24 @@ enough), so the hand-over's sha is the merged head)
    generated catalogue), built with packages/sonic-fpv at 9ac7876d. sim-core untouched (SIM_CORE_VERSION stays
    sim-core/0.3.0, a6-reference.test.ts unchanged); both settings are off or unchanged by default (Mode 2, latency Off).
 
+Car 9 (what changed since origin/main 387dd0d1, which car 8's head 1048aa99b806e99bffeaacc0e9bfc77fd0efdbaa is in:
+`git diff 387dd0d1 HEAD -- apps/api apps/rooms deploy packages/sonic-fpv nginx compose*` gives deploy/live-checks.sh
+only; S3's fetch found e3bec0f2 on origin/main (82c55b3a the site's DJI Goggles 3 page, already live; code, so the build,
+the probes and accept-fly ran once more on the merged head fb219eac: see Live checks, car 9), so the hand-over's sha is the
+merged head)
+
+1. Walls: no new walls (no held gap lane; the builds used the nine release walls); deploy/release-walls.sh need not run.
+2. The sound package: nothing. The pin of packages/sonic-fpv stays 9ac7876dee42b8a874e51e6d46eb7cf8d70c3a48 (already
+   live); fix-sonic-mouse repaired apps/fly only; package_sha is empty.
+3. The API files: none (apps/api unchanged; the catalogue proxy untouched). Nothing restarts.
+4. Rooms: no (apps/rooms and apps/api/rooms unchanged).
+5. nginx: no (deploy/nginx.conf unchanged).
+6. The page: one release of this head (apps/fly: the forbid map read from the splats in the browser, course/density.ts,
+   the generate dialog's progress step; fix-sonic-mouse's mouse turn in Fly by Sound and its key help lines;
+   packages/tracks: the generator's forbid rule and plan.ts of fix-live7; packages/i18n: the four locales; the site with
+   the Goggles page from origin/main). sim-core untouched (SIM_CORE_VERSION stays, a6-reference.test.ts unchanged). Old
+   course links (without '.m2') lay the course they always laid; new links carry '.m2'.
+
 ## Live checks
 
 Car 1. After the release and the nginx reload: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names
@@ -1387,6 +1405,39 @@ For the answer to the pilot (he flies Mode 3 and asked for latency options; plai
   measurement, so set your own in Custom if you know it.
 - If you do not see these settings: Settings, Display, Menu, pick Sim (they are hidden on the first-flight level).
 
+Car 9 (the site is https://gsfpv.flyreelstudio.eu after the release; his words: the obstacles were always generated in the
+badly scanned part of the scan, he wants to generate where he is; in Fly by Sound the mouse must turn the craft as in
+ordinary games)
+
+w1-forbid, gates where the scan is good, near him:
+1. Open /en/fly/?scene=eb5f51dc (the wide open place). Fly away from the start into the dark, thinly scanned field (or to
+   any ragged edge of any scan).
+2. Escape (the pause), then Shift+G: the dialog "Generate a course" opens with Here already pressed. Click "Build the
+   course". The first time on a scan the progress box says "reading where the scan holds the most detail" for a few
+   seconds (4 to 16 s measured), then the course is laid.
+3. He sees: the gates stand on the well scanned ground nearest to the drone (on eb5f51dc about 10 to 12 m away), none in
+   the dark field. Pause, the course item, Whole scan, Build: no gate in a thin part anywhere.
+4. Pause, Share: the copied link ends in ".m2"; opened in another browser it lays the same gates. A course link made
+   before this release lays exactly the course it always laid.
+fix-sonic-mouse, the mouse turns the craft in Fly by Sound:
+5. Open Fly by Sound (/en/fly/?sonic=fly&scene=39e63ce9, or a lesson from the lesson menu), Start, click into the scene:
+   the mouse is captured.
+6. Hold W and move the mouse left or right: the craft turns with the hand, as in the ordinary game, and W flies where it
+   now faces; mouse up or down tilts the view. In a listening lesson (ears-walls and the other ears lessons) the mouse
+   moves nothing and a note says the craft stays still on purpose. Key K: "Mouse left or right: turn on the spot."
+w1-gentest and the repaired checks (fix-sonic-probe, fix-live7): nothing to see; the generator's test system runs by an
+agent (`cd tools/bench && npx tsx src/gen-quality.ts --set quick`), the checks run after each release.
+
+For the answer to the pilots (plain words a pilot can follow):
+- Courses no longer land in the blurry part of a scan. Fly to where you want to race, press Escape and then Shift+G, keep
+  "Here" and press "Build the course": the gates are put on the nearest part of the scan that is sharp, close to you.
+  "Whole scan" spreads them over the sharp parts of the whole scan. The first build on a scan waits a few seconds while
+  the simulator reads where the scan has detail. Share gives a link that lays the same course for anyone; old links
+  still work as before.
+- In Fly by Sound you can now steer with the mouse like in any game: click into the picture, hold W to fly forward and
+  move the mouse left or right to turn. The arrow keys and Q / E still turn too. In the listening lessons the craft
+  stays still on purpose, and the game says so.
+
 ## Not verified
 
 Car 1
@@ -1501,6 +1552,19 @@ Car 8
 - w6-mode3-probe's flight needs a quiet machine: twice, while other servers and a build shared the machine, the model did
   not step at all on both builds (Seams, car 8). A single failure of the w6-mode3 live check is not yet a finding.
 - accept-v08-play T1 (the touch hint) is not run against the live site (not a line of deploy/live-checks.sh).
+
+Car 9
+- No person, no screen reader, no real mouse in a visible window and no real ears took part: the mouse moves of
+  fix-sonic-mouse are page-made movementX/Y inside a real headless pointer lock; every step was a headless probe (Chromium
+  only, render off but the two large-text pictures of S2) or a unit test. The testers and the owner are the real check.
+- "Good part of the scan" is the splat mass map's judgement (the generator's FORBID_SHARE rule and the judge's rank 0.2),
+  not a person looking at the picture; the two maps are computed from the same splats, so they are not fully independent.
+- gen-quality --set full exits 1 with 71 breaks, each named with its owner in Progress (most belong to n-route2, car 10:
+  gate 1 of the walk and the shown path); the train releases with them.
+- The live check w1-forbid-accept reads two map files made in Node from scan eb5f51dc (FORBID_CACHE, default
+  U:/Temp/gsfpv-train4/w1-forbid/cache): on another machine it fails with "missing" until gen-quality made them once.
+- w1-forbid on other browsers (Firefox, Safari) and on phones: not run; the map's hash equality was shown for Chromium
+  and Node only.
 
 ## Cost notes
 
