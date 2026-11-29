@@ -7,8 +7,8 @@
       "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
       "why": "installed"
     },
-    "date": "2026-11-29T00:06:19.646Z",
-    "gitHead": "05e808be",
+    "date": "2026-11-29T01:10:35.516Z",
+    "gitHead": "09537fe7",
     "gitDirty": true,
     "node": "v22.13.0",
     "platform": "win32 10.0.19045",
@@ -16,15 +16,15 @@
   },
   "site": "http://localhost:6180",
   "release": {
-    "sha": "05e808be",
+    "sha": "79dd3f93",
     "sonic": "9ac7876",
-    "built": "2026-11-28T23:56:08.265Z"
+    "built": "2026-11-29T01:02:39.744Z"
   },
-  "git": "05e808be",
-  "seconds": 39,
-  "passed": 8,
+  "git": "09537fe7",
+  "seconds": 37,
+  "passed": 7,
   "total": 8,
-  "pass": true,
+  "pass": false,
   "checks": [
     {
       "name": "R11 887f27aa 5: one press of Backslash over the ordinary flight gives the free flight by sound and a planned cue",
@@ -32,17 +32,14 @@
       "value": {
         "speed": 5,
         "firstCue": {
-          "s": 1.111,
+          "s": 0.271,
           "cues": [
-            "safety.floor:front-down",
-            "safety.wall:front",
-            "safety.wall:front-right",
-            "height.tone",
-            "room.bed"
+            "safety.free:down",
+            "height.tone"
           ]
         },
         "firstLine": {
-          "s": 1.124,
+          "s": 0.277,
           "key": "lesson.scan-free.title"
         },
         "phases": [
@@ -57,76 +54,68 @@
           "scale": 1
         },
         "switchOn": {
-          "speedBefore": 7.46,
-          "speedAtFirstCue": 0.71,
+          "speedBefore": 6.81,
+          "speedAtFirstCue": 7.82,
           "lives": [],
-          "livesAfterCue": [
-            {
-              "t": 11704,
-              "life": "crash",
-              "next": -1,
-              "laps": 0,
-              "nextAfter": -1
-            }
-          ],
+          "livesAfterCue": [],
           "preflight": {
             "ok": true,
-            "hoverTicks": 0,
+            "hoverTicks": 200,
             "hoverOk": true,
             "wTicks": 1500,
             "atSpeedTicks": 0,
             "atSpeedOk": true,
             "hoverAtt": {
-              "headingDeg": 150.13,
-              "rollDeg": 0.02,
-              "yawRateDps": -2.59,
+              "headingDeg": 149.44,
+              "rollDeg": -0.09,
+              "yawRateDps": -2.03,
               "sideMps": 0
             },
-            "hoverAimDeg": 150.25359838324704
+            "hoverAimDeg": 149.50616639378697
           },
           "atPress": {
             "pos": [
-              2.4,
-              2.04,
-              4.21
+              1.97,
+              2.06,
+              3.35
             ],
             "vel": [
-              3.71,
-              0.08,
-              6.48
+              3.46,
+              0.1,
+              5.86
             ],
             "att": {
-              "headingDeg": 150.25,
-              "rollDeg": -0.01,
-              "yawRateDps": 0.03,
-              "sideMps": 0
+              "headingDeg": 149.51,
+              "rollDeg": -0.02,
+              "yawRateDps": 0,
+              "sideMps": -0.01
             },
-            "aimDeg": 150.25359838324704,
+            "aimDeg": 149.50616639378697,
             "crashed": 0,
             "armed": 1,
-            "tick": 5249
+            "tick": 5206
           },
           "atCue": {
             "pos": [
-              4.48,
-              2,
-              7.08
+              2.97,
+              2.09,
+              5.05
             ],
             "vel": [
-              -0.35,
-              -0.59,
-              -0.15
+              3.97,
+              0.17,
+              6.74
             ],
             "att": {
-              "headingDeg": 50.88,
-              "rollDeg": 24.92,
-              "yawRateDps": -328.38,
-              "sideMps": -0.34
+              "headingDeg": 149.51,
+              "rollDeg": 0,
+              "yawRateDps": 0,
+              "sideMps": 0
             },
-            "crashed": 1,
-            "armed": 0,
-            "tick": 6419,
-            "ticksOverPageMs": -4
+            "crashed": 0,
+            "armed": 1,
+            "tick": 5473,
+            "ticksOverPageMs": -6
           },
           "openSide": {
             "raysBefore": [
@@ -144,18 +133,18 @@
               9.5
             ],
             "raysAfter": [
-              8.2,
-              26.7,
-              2.9,
+              8.3,
+              40,
+              3,
               1.6,
-              6,
-              7.6,
+              5.9,
+              7.8,
               1.5,
-              1.3,
-              1.6,
-              9.5,
-              25.7,
-              11.2
+              1.2,
+              1.5,
+              9.3,
+              24.6,
+              11.4
             ],
             "tubesBefore": [
               2.3,
@@ -172,61 +161,51 @@
               1.6
             ],
             "tubesAfter": [
-              7.8,
+              7.9,
+              10.8,
               2.6,
-              2.5,
               1.6,
-              2.9,
-              1.4,
-              1.1,
-              1.1,
+              2.8,
+              1.5,
+              1,
               1.2,
+              1.1,
               1.6,
-              2.3,
-              2.4
+              2.2,
+              2.3
             ],
             "need": 6.9,
-            "ahead": 7.8,
-            "turnedS": 2.769,
+            "ahead": 7.9,
+            "turnedS": 2.521,
             "stop": "on target",
             "targetDeg": 150,
-            "aimMinusTargetDeg": 0.25
+            "aimMinusTargetDeg": -0.49
           },
-          "freeAtPress": 3.7,
+          "freeAtPress": 4.1,
           "speedJudged": false,
           "noseRaysAtPress": [
             "-0.5/0:4.3",
-            "-0.5/1:5",
-            "-0.5/2:5",
+            "-0.5/1:4.5",
+            "-0.5/2:5.4",
             "0/1:5.4",
-            "0/2:5.2",
-            "0.5/0:3.7",
-            "0.5/1:5.1",
-            "0.5/2:4.9"
+            "0/2:5.3",
+            "0.5/0:4.1",
+            "0.5/1:5.4",
+            "0.5/2:6"
           ],
           "simEvents04": [],
-          "simEventsToCue": [
-            "disarm",
-            "crash"
-          ],
+          "simEventsToCue": [],
           "spy": [
             {
-              "t": 10368,
+              "t": 14517,
               "call": "setLessonFlight",
               "args": "[null]",
               "result": "false"
-            },
-            {
-              "t": 11704,
-              "life": "crash",
-              "next": -1,
-              "laps": 0,
-              "nextAfter": -1
             }
           ]
         },
         "offTakeoff": {
-          "v": 7.117084111416129e-10,
+          "v": 0.0004893618001111879,
           "armed": 1,
           "crashed": 0,
           "paused": false,
@@ -234,80 +213,80 @@
         },
         "offOpenSide": {
           "raysBefore": [
-            25.7,
-            11.1,
-            8.3,
-            26.7,
-            2.9,
-            1.6,
-            5.9,
-            7.6,
-            1.5,
-            1.3,
-            1.6,
-            9.5
+            0.4,
+            0.4,
+            0.4,
+            2.5,
+            0.7,
+            6.4,
+            9.9,
+            11.8,
+            0.4,
+            0.3,
+            0.3,
+            0.3
           ],
           "raysAfter": [
-            8.2,
-            26.8,
-            2.9,
-            1.6,
-            6.1,
-            7.6,
-            1.5,
-            1.2,
-            1.6,
-            9.5,
-            25.6,
-            11.2
+            10,
+            11.8,
+            0.4,
+            0.3,
+            0.3,
+            0.3,
+            0.4,
+            0.4,
+            0.4,
+            2.5,
+            0.7,
+            6.4
           ],
           "tubesBefore": [
-            2.3,
-            2.4,
-            7.9,
-            2.5,
-            2.5,
-            1.6,
-            2.7,
-            1.4,
-            1.1,
-            1.2,
-            1.2,
-            1.6
+            0.1,
+            0.4,
+            0.4,
+            0.7,
+            0.7,
+            6.4,
+            9.8,
+            0.6,
+            0.4,
+            0.3,
+            0.2,
+            0.3
           ],
           "tubesAfter": [
-            7.8,
-            2.6,
-            2.5,
-            1.6,
-            2.9,
-            1.4,
-            1.1,
-            1.1,
-            1.2,
-            1.6,
-            2.3,
-            2.4
+            9.6,
+            0.6,
+            0.4,
+            0.3,
+            0.2,
+            0.3,
+            0.1,
+            0.4,
+            0.4,
+            0.7,
+            0.7,
+            6.4
           ],
-          "need": 6.9,
-          "ahead": 7.8,
-          "turnedS": 2.922,
+          "need": 8.8,
+          "ahead": 9.6,
+          "turnedS": 7.696,
           "stop": "on target",
-          "targetDeg": 150,
-          "aimMinusTargetDeg": 0.02
+          "targetDeg": -30.49,
+          "aimMinusTargetDeg": -0.33
         },
         "off": {
           "labelOn": "Switch off Fly by Sound\\",
           "labelOff": "Fly by Sound here\\",
           "moved": 0,
           "dtS": 0.004,
-          "speedBefore": 2.6,
-          "speedAfter": 2.6,
+          "speedBefore": 0.12,
+          "speedAfter": 0.12,
           "lessonAfter": null,
           "lives": [],
           "spy": [
             {
-              "t": 25550,
+              "t": 34116,
               "call": "setLessonFlight",
               "args": "[null]",
               "result": "false"
@@ -320,76 +299,68 @@
       "name": "R11 887f27aa 5: the switch on in the air starts no new life and keeps the speed (at least half where 12 m are free ahead at the press; W held; the craft steady on its line before the press)",
       "pass": true,
       "value": {
-        "speedBefore": 7.46,
-        "speedAtFirstCue": 0.71,
+        "speedBefore": 6.81,
+        "speedAtFirstCue": 7.82,
         "lives": [],
-        "livesAfterCue": [
-          {
-            "t": 11704,
-            "life": "crash",
-            "next": -1,
-            "laps": 0,
-            "nextAfter": -1
-          }
-        ],
+        "livesAfterCue": [],
         "preflight": {
           "ok": true,
-          "hoverTicks": 0,
+          "hoverTicks": 200,
           "hoverOk": true,
           "wTicks": 1500,
           "atSpeedTicks": 0,
           "atSpeedOk": true,
           "hoverAtt": {
-            "headingDeg": 150.13,
-            "rollDeg": 0.02,
-            "yawRateDps": -2.59,
+            "headingDeg": 149.44,
+            "rollDeg": -0.09,
+            "yawRateDps": -2.03,
             "sideMps": 0
           },
-          "hoverAimDeg": 150.25359838324704
+          "hoverAimDeg": 149.50616639378697
         },
         "atPress": {
           "pos": [
-            2.4,
-            2.04,
-            4.21
+            1.97,
+            2.06,
+            3.35
           ],
           "vel": [
-            3.71,
-            0.08,
-            6.48
+            3.46,
+            0.1,
+            5.86
           ],
           "att": {
-            "headingDeg": 150.25,
-            "rollDeg": -0.01,
-            "yawRateDps": 0.03,
-            "sideMps": 0
+            "headingDeg": 149.51,
+            "rollDeg": -0.02,
+            "yawRateDps": 0,
+            "sideMps": -0.01
           },
-          "aimDeg": 150.25359838324704,
+          "aimDeg": 149.50616639378697,
           "crashed": 0,
           "armed": 1,
-          "tick": 5249
+          "tick": 5206
         },
         "atCue": {
           "pos": [
-            4.48,
-            2,
-            7.08
+            2.97,
+            2.09,
+            5.05
           ],
           "vel": [
-            -0.35,
-            -0.59,
-            -0.15
+            3.97,
+            0.17,
+            6.74
           ],
           "att": {
-            "headingDeg": 50.88,
-            "rollDeg": 24.92,
-            "yawRateDps": -328.38,
-            "sideMps": -0.34
+            "headingDeg": 149.51,
+            "rollDeg": 0,
+            "yawRateDps": 0,
+            "sideMps": 0
           },
-          "crashed": 1,
-          "armed": 0,
-          "tick": 6419,
-          "ticksOverPageMs": -4
+          "crashed": 0,
+          "armed": 1,
+          "tick": 5473,
+          "ticksOverPageMs": -6
         },
         "openSide": {
           "raysBefore": [
@@ -407,18 +378,18 @@
             9.5
           ],
           "raysAfter": [
-            8.2,
-            26.7,
-            2.9,
+            8.3,
+            40,
+            3,
             1.6,
-            6,
-            7.6,
+            5.9,
+            7.8,
             1.5,
-            1.3,
-            1.6,
-            9.5,
-            25.7,
-            11.2
+            1.2,
+            1.5,
+            9.3,
+            24.6,
+            11.4
           ],
           "tubesBefore": [
             2.3,
@@ -435,59 +406,49 @@
             1.6
           ],
           "tubesAfter": [
-            7.8,
+            7.9,
+            10.8,
             2.6,
-            2.5,
             1.6,
-            2.9,
-            1.4,
-            1.1,
-            1.1,
+            2.8,
+            1.5,
+            1,
             1.2,
+            1.1,
             1.6,
-            2.3,
-            2.4
+            2.2,
+            2.3
           ],
           "need": 6.9,
-          "ahead": 7.8,
-          "turnedS": 2.769,
+          "ahead": 7.9,
+          "turnedS": 2.521,
           "stop": "on target",
           "targetDeg": 150,
-          "aimMinusTargetDeg": 0.25
+          "aimMinusTargetDeg": -0.49
         },
-        "freeAtPress": 3.7,
+        "freeAtPress": 4.1,
         "speedJudged": false,
         "noseRaysAtPress": [
           "-0.5/0:4.3",
-          "-0.5/1:5",
-          "-0.5/2:5",
+          "-0.5/1:4.5",
+          "-0.5/2:5.4",
           "0/1:5.4",
-          "0/2:5.2",
-          "0.5/0:3.7",
-          "0.5/1:5.1",
-          "0.5/2:4.9"
+          "0/2:5.3",
+          "0.5/0:4.1",
+          "0.5/1:5.4",
+          "0.5/2:6"
         ],
         "simEvents04": [],
-        "simEventsToCue": [
-          "disarm",
-          "crash"
-        ],
+        "simEventsToCue": [],
         "spy": [
           {
-            "t": 10368,
+            "t": 14517,
             "call": "setLessonFlight",
             "args": "[null]",
             "result": "false"
-          },
-          {
-            "t": 11704,
-            "life": "crash",
-            "next": -1,
-            "laps": 0,
-            "nextAfter": -1
           }
         ],
-        "ownCrash": true
+        "ownCrash": false
       }
     },
     {
@@ -498,13 +459,13 @@
         "labelOff": "Fly by Sound here\\",
         "moved": 0,
         "dtS": 0.004,
-        "speedBefore": 2.6,
-        "speedAfter": 2.6,
+        "speedBefore": 0.12,
+        "speedAfter": 0.12,
         "lessonAfter": null,
         "lives": [],
         "spy": [
           {
-            "t": 25550,
+            "t": 34116,
             "call": "setLessonFlight",
             "args": "[null]",
             "result": "false"
@@ -520,13 +481,13 @@
         "labelOff": "Fly by Sound here\\",
         "moved": 0,
         "dtS": 0.004,
-        "speedBefore": 2.6,
-        "speedAfter": 2.6,
+        "speedBefore": 0.12,
+        "speedAfter": 0.12,
         "lessonAfter": null,
         "lives": [],
         "spy": [
           {
-            "t": 25550,
+            "t": 34116,
             "call": "setLessonFlight",
             "args": "[null]",
             "result": "false"
@@ -536,19 +497,19 @@
     },
     {
       "name": "R11 887f27aa 5: the speed is kept on the switch off (at least half; the craft was moving)",
-      "pass": true,
+      "pass": false,
       "value": {
         "labelOn": "Switch off Fly by Sound\\",
         "labelOff": "Fly by Sound here\\",
         "moved": 0,
         "dtS": 0.004,
-        "speedBefore": 2.6,
-        "speedAfter": 2.6,
+        "speedBefore": 0.12,
+        "speedAfter": 0.12,
         "lessonAfter": null,
         "lives": [],
         "spy": [
           {
-            "t": 25550,
+            "t": 34116,
             "call": "setLessonFlight",
             "args": "[null]",
             "result": "false"
@@ -561,7 +522,7 @@
       "pass": true,
       "value": [
         {
-          "t": 25550,
+          "t": 34116,
           "call": "setLessonFlight",
           "args": "[null]",
           "result": "false"
@@ -576,13 +537,13 @@
         "labelOff": "Fly by Sound here\\",
         "moved": 0,
         "dtS": 0.004,
-        "speedBefore": 2.6,
-        "speedAfter": 2.6,
+        "speedBefore": 0.12,
+        "speedAfter": 0.12,
         "lessonAfter": null,
         "lives": [],
         "spy": [
           {
-            "t": 25550,
+            "t": 34116,
             "call": "setLessonFlight",
             "args": "[null]",
             "result": "false"
@@ -604,17 +565,14 @@
         {
           "speed": 5,
           "firstCue": {
-            "s": 1.111,
+            "s": 0.271,
             "cues": [
-              "safety.floor:front-down",
-              "safety.wall:front",
-              "safety.wall:front-right",
-              "height.tone",
-              "room.bed"
+              "safety.free:down",
+              "height.tone"
             ]
           },
           "firstLine": {
-            "s": 1.124,
+            "s": 0.277,
             "key": "lesson.scan-free.title"
           },
           "phases": [
@@ -629,76 +587,68 @@
             "scale": 1
           },
           "switchOn": {
-            "speedBefore": 7.46,
-            "speedAtFirstCue": 0.71,
+            "speedBefore": 6.81,
+            "speedAtFirstCue": 7.82,
             "lives": [],
-            "livesAfterCue": [
-              {
-                "t": 11704,
-                "life": "crash",
-                "next": -1,
-                "laps": 0,
-                "nextAfter": -1
-              }
-            ],
+            "livesAfterCue": [],
             "preflight": {
               "ok": true,
-              "hoverTicks": 0,
+              "hoverTicks": 200,
               "hoverOk": true,
               "wTicks": 1500,
               "atSpeedTicks": 0,
               "atSpeedOk": true,
               "hoverAtt": {
-                "headingDeg": 150.13,
-                "rollDeg": 0.02,
-                "yawRateDps": -2.59,
+                "headingDeg": 149.44,
+                "rollDeg": -0.09,
+                "yawRateDps": -2.03,
                 "sideMps": 0
               },
-              "hoverAimDeg": 150.25359838324704
+              "hoverAimDeg": 149.50616639378697
             },
             "atPress": {
               "pos": [
-                2.4,
-                2.04,
-                4.21
+                1.97,
+                2.06,
+                3.35
               ],
               "vel": [
-                3.71,
-                0.08,
-                6.48
+                3.46,
+                0.1,
+                5.86
               ],
               "att": {
-                "headingDeg": 150.25,
-                "rollDeg": -0.01,
-                "yawRateDps": 0.03,
-                "sideMps": 0
+                "headingDeg": 149.51,
+                "rollDeg": -0.02,
+                "yawRateDps": 0,
+                "sideMps": -0.01
               },
-              "aimDeg": 150.25359838324704,
+              "aimDeg": 149.50616639378697,
               "crashed": 0,
               "armed": 1,
-              "tick": 5249
+              "tick": 5206
             },
             "atCue": {
               "pos": [
-                4.48,
-                2,
-                7.08
+                2.97,
+                2.09,
+                5.05
               ],
               "vel": [
-                -0.35,
-                -0.59,
-                -0.15
+                3.97,
+                0.17,
+                6.74
               ],
               "att": {
-                "headingDeg": 50.88,
-                "rollDeg": 24.92,
-                "yawRateDps": -328.38,
-                "sideMps": -0.34
+                "headingDeg": 149.51,
+                "rollDeg": 0,
+                "yawRateDps": 0,
+                "sideMps": 0
               },
-              "crashed": 1,
-              "armed": 0,
-              "tick": 6419,
-              "ticksOverPageMs": -4
+              "crashed": 0,
+              "armed": 1,
+              "tick": 5473,
+              "ticksOverPageMs": -6
             },
             "openSide": {
               "raysBefore": [
@@ -716,18 +666,18 @@
                 9.5
               ],
               "raysAfter": [
-                8.2,
-                26.7,
-                2.9,
+                8.3,
+                40,
+                3,
                 1.6,
-                6,
-                7.6,
+                5.9,
+                7.8,
                 1.5,
-                1.3,
-                1.6,
-                9.5,
-                25.7,
-                11.2
+                1.2,
+                1.5,
+                9.3,
+                24.6,
+                11.4
               ],
               "tubesBefore": [
                 2.3,
@@ -744,61 +694,51 @@
                 1.6
               ],
               "tubesAfter": [
-                7.8,
+                7.9,
+                10.8,
                 2.6,
-                2.5,
                 1.6,
-                2.9,
-                1.4,
-                1.1,
-                1.1,
+                2.8,
+                1.5,
+                1,
                 1.2,
+                1.1,
                 1.6,
-                2.3,
-                2.4
+                2.2,
+                2.3
               ],
               "need": 6.9,
-              "ahead": 7.8,
-              "turnedS": 2.769,
+              "ahead": 7.9,
+              "turnedS": 2.521,
               "stop": "on target",
               "targetDeg": 150,
-              "aimMinusTargetDeg": 0.25
+              "aimMinusTargetDeg": -0.49
             },
-            "freeAtPress": 3.7,
+            "freeAtPress": 4.1,
             "speedJudged": false,
             "noseRaysAtPress": [
               "-0.5/0:4.3",
-              "-0.5/1:5",
-              "-0.5/2:5",
+              "-0.5/1:4.5",
+              "-0.5/2:5.4",
               "0/1:5.4",
-              "0/2:5.2",
-              "0.5/0:3.7",
-              "0.5/1:5.1",
-              "0.5/2:4.9"
+              "0/2:5.3",
+              "0.5/0:4.1",
+              "0.5/1:5.4",
+              "0.5/2:6"
             ],
             "simEvents04": [],
-            "simEventsToCue": [
-              "disarm",
-              "crash"
-            ],
+            "simEventsToCue": [],
             "spy": [
               {
-                "t": 10368,
+                "t": 14517,
                 "call": "setLessonFlight",
                 "args": "[null]",
                 "result": "false"
-              },
-              {
-                "t": 11704,
-                "life": "crash",
-                "next": -1,
-                "laps": 0,
-                "nextAfter": -1
               }
             ]
           },
           "offTakeoff": {
-            "v": 7.117084111416129e-10,
+            "v": 0.0004893618001111879,
             "armed": 1,
             "crashed": 0,
             "paused": false,
@@ -806,80 +746,80 @@
           },
           "offOpenSide": {
             "raysBefore": [
-              25.7,
-              11.1,
-              8.3,
-              26.7,
-              2.9,
-              1.6,
-              5.9,
-              7.6,
-              1.5,
-              1.3,
-              1.6,
-              9.5
+              0.4,
+              0.4,
+              0.4,
+              2.5,
+              0.7,
+              6.4,
+              9.9,
+              11.8,
+              0.4,
+              0.3,
+              0.3,
+              0.3
             ],
             "raysAfter": [
-              8.2,
-              26.8,
-              2.9,
-              1.6,
-              6.1,
-              7.6,
-              1.5,
-              1.2,
-              1.6,
-              9.5,
-              25.6,
-              11.2
+              10,
+              11.8,
+              0.4,
+              0.3,
+              0.3,
+              0.3,
+              0.4,
+              0.4,
+              0.4,
+              2.5,
+              0.7,
+              6.4
             ],
             "tubesBefore": [
-              2.3,
-              2.4,
-              7.9,
-              2.5,
-              2.5,
-              1.6,
-              2.7,
-              1.4,
-              1.1,
-              1.2,
-              1.2,
-              1.6
+              0.1,
+              0.4,
+              0.4,
+              0.7,
+              0.7,
+              6.4,
+              9.8,
+              0.6,
+              0.4,
+              0.3,
+              0.2,
+              0.3
             ],
             "tubesAfter": [
-              7.8,
-              2.6,
-              2.5,
-              1.6,
-              2.9,
-              1.4,
-              1.1,
-              1.1,
-              1.2,
-              1.6,
-              2.3,
-              2.4
+              9.6,
+              0.6,
+              0.4,
+              0.3,
+              0.2,
+              0.3,
+              0.1,
+              0.4,
+              0.4,
+              0.7,
+              0.7,
+              6.4
             ],
-            "need": 6.9,
-            "ahead": 7.8,
-            "turnedS": 2.922,
+            "need": 8.8,
+            "ahead": 9.6,
+            "turnedS": 7.696,
             "stop": "on target",
-            "targetDeg": 150,
-            "aimMinusTargetDeg": 0.02
+            "targetDeg": -30.49,
+            "aimMinusTargetDeg": -0.33
           },
           "off": {
             "labelOn": "Switch off Fly by Sound\\",
             "labelOff": "Fly by Sound here\\",
             "moved": 0,
             "dtS": 0.004,
-            "speedBefore": 2.6,
-            "speedAfter": 2.6,
+            "speedBefore": 0.12,
+            "speedAfter": 0.12,
             "lessonAfter": null,
             "lives": [],
             "spy": [
               {
-                "t": 25550,
+                "t": 34116,
                 "call": "setLessonFlight",
                 "args": "[null]",
                 "result": "false"

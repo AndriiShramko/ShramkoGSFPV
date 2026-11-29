@@ -7,8 +7,8 @@
       "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
       "why": "installed"
     },
-    "date": "2026-11-29T00:24:24.762Z",
-    "gitHead": "827ba984",
+    "date": "2026-11-29T01:30:33.327Z",
+    "gitHead": "09537fe7",
     "gitDirty": true,
     "node": "v22.13.0",
     "platform": "win32 10.0.19045",
@@ -32,7 +32,7 @@
     "tick": 9498,
     "engine": "rapier",
     "debris": 2,
-    "maxAngularSpeed": 17.223228046315693,
+    "maxAngularSpeed": 17.171585690150422,
     "staticBoxes": 1420,
     "event": {
       "type": "crash",

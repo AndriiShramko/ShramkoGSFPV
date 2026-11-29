@@ -7,8 +7,8 @@
       "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
       "why": "installed"
     },
-    "date": "2026-11-29T00:11:31.573Z",
-    "gitHead": "05e808be",
+    "date": "2026-11-29T01:14:14.071Z",
+    "gitHead": "09537fe7",
     "gitDirty": true,
     "node": "v22.13.0",
     "platform": "win32 10.0.19045",
@@ -16,12 +16,12 @@
   },
   "site": "http://localhost:6180",
   "release": {
-    "sha": "05e808be",
+    "sha": "79dd3f93",
     "sonic": "9ac7876",
-    "built": "2026-11-28T23:56:08.265Z"
+    "built": "2026-11-29T01:02:39.744Z"
   },
-  "git": "05e808be",
-  "seconds": 171,
+  "git": "09537fe7",
+  "seconds": 106,
   "passed": 9,
   "total": 10,
   "pass": false,
@@ -32,13 +32,14 @@
       "value": {
         "speed": 5,
         "firstCue": {
-          "s": 0.329,
+          "s": 0.266,
           "cues": [
-            "safety.wall:up"
+            "safety.wall:front-down",
+            "height.tone"
           ]
         },
         "firstLine": {
-          "s": 0.372,
+          "s": 0.273,
           "key": "lesson.scan-free.title"
         },
         "phases": [
@@ -53,68 +54,68 @@
           "scale": 1
         },
         "switchOn": {
-          "speedBefore": 7.24,
-          "speedAtFirstCue": 8.08,
+          "speedBefore": 6.93,
+          "speedAtFirstCue": 7.72,
           "lives": [],
           "livesAfterCue": [],
           "preflight": {
             "ok": true,
-            "hoverTicks": 0,
+            "hoverTicks": 67,
             "hoverOk": true,
-            "wTicks": 1501,
+            "wTicks": 1500,
             "atSpeedTicks": 0,
             "atSpeedOk": true,
             "hoverAtt": {
-              "headingDeg": 3.24,
+              "headingDeg": 3.59,
               "rollDeg": -0.02,
-              "yawRateDps": 0,
+              "yawRateDps": 2.35,
               "sideMps": 0
             },
-            "hoverAimDeg": 3.4093361181785626
+            "hoverAimDeg": 3.7058657058005515
           },
           "atPress": {
             "pos": [
-              -11.66,
-              3.11,
-              -21.11
+              -11.64,
+              3.19,
+              -20.89
             ],
             "vel": [
-              0.45,
-              0.05,
-              -7.23
+              0.46,
+              0.1,
+              -6.92
             ],
             "att": {
-              "headingDeg": 3.4,
-              "rollDeg": 0.05,
-              "yawRateDps": -0.05,
-              "sideMps": 0.02
+              "headingDeg": 3.7,
+              "rollDeg": 0.02,
+              "yawRateDps": -0.01,
+              "sideMps": 0.01
             },
-            "aimDeg": 3.4093361181785626,
+            "aimDeg": 3.7058657058005515,
             "crashed": 0,
             "armed": 1,
-            "tick": 6814
+            "tick": 6560
           },
           "atCue": {
             "pos": [
               -11.51,
-              3.14,
-              -23.49
+              3.22,
+              -22.87
             ],
             "vel": [
-              0.49,
-              0.07,
-              -8.07
+              0.51,
+              0.26,
+              -7.7
             ],
             "att": {
-              "headingDeg": 3.41,
-              "rollDeg": 0.01,
-              "yawRateDps": 0.03,
+              "headingDeg": 3.7,
+              "rollDeg": 0.03,
+              "yawRateDps": -0.03,
               "sideMps": 0.01
             },
             "crashed": 0,
             "armed": 1,
-            "tick": 7122,
-            "ticksOverPageMs": -26
+            "tick": 6826,
+            "ticksOverPageMs": -3
           },
           "openSide": {
             "raysBefore": [
@@ -133,16 +134,16 @@
             ],
             "raysAfter": [
               40,
-              34.5,
-              11.5,
-              11,
+              25.7,
+              11.1,
+              11.3,
               40,
-              8.7,
+              8.6,
               3.4,
               3.4,
               3,
-              4,
-              7.9,
+              3.9,
+              8.2,
               40
             ],
             "tubesBefore": [
@@ -163,22 +164,22 @@
               40,
               9.8,
               8.3,
-              10.4,
-              12.8,
+              10.6,
+              12.6,
               8.5,
               3.4,
               2.7,
-              2.6,
+              2.7,
               3.4,
-              2.5,
-              2
+              2.2,
+              2.1
             ],
             "need": 18,
             "ahead": 40,
-            "turnedS": 4.293,
+            "turnedS": 4.077,
             "stop": "on target",
             "targetDeg": 3.15,
-            "aimMinusTargetDeg": 0.26
+            "aimMinusTargetDeg": 0.55
           },
           "freeAtPress": 40,
           "speedJudged": true,
@@ -196,7 +197,7 @@
           "simEventsToCue": [],
           "spy": [
             {
-              "t": 9903,
+              "t": 9463,
               "call": "setLessonFlight",
               "args": "[null]",
               "result": "false"
@@ -205,8 +206,8 @@
         },
         "course": {
           "key": "KeyN",
-          "gates": 14,
-          "s": 81.287,
+          "gates": 10,
+          "s": 13.236,
           "target": "g1",
           "lines": [
             "fly.go"
@@ -227,47 +228,52 @@
           "phase": "flying",
           "course": {
             "laps": 0,
-            "next": 2,
-            "gates": 14
+            "next": 0,
+            "gates": 10
           },
-          "target": "g3",
+          "target": "g1",
           "gates": [
             "g1",
             "g2",
-            "g3"
+            "g3",
+            "g4",
+            "g5",
+            "g6",
+            "g7",
+            "g8",
+            "g9",
+            "g10",
+            "g1"
           ],
           "dodges": 2,
-          "medianSpeed": 0.58,
-          "maxSpeed": 4.11,
+          "medianSpeed": 1.85,
+          "maxSpeed": 4.99,
           "capS": 60,
           "spokenTail": [
             "sonic.say.text",
             "sonic.say.text",
             "sonic.say.text",
             "sonic.say.text",
-            "sonic.say.text",
-            "sonic.say.text",
-            "sonic.say.text",
-            "sonic.say.text"
+            "sonic.say.gateBehind"
           ],
           "trail": [
             {
               "s": 0,
               "pos": [
-                -11.3,
+                -11.4,
                 3.2,
-                -26.3
+                -24.9
               ],
               "target": "g1",
               "phase": "flying",
               "attempt": 1,
               "hum": {
                 "dir": [
-                  -0.08,
-                  -0.66,
-                  -0.75
+                  -0.06,
+                  -0.52,
+                  -0.85
                 ],
-                "d": 1.5
+                "d": 2
               },
               "keys": [
                 "ShiftLeft"
@@ -277,108 +283,85 @@
               "s": 2,
               "pos": [
                 -11.3,
-                3,
-                -26.8
+                2.8,
+                -26.3
               ],
               "target": "g1",
               "phase": "flying",
               "attempt": 1,
               "hum": {
                 "dir": [
-                  -0.16,
-                  -0.81,
-                  -0.56
+                  0.2,
+                  -0.89,
+                  -0.42
                 ],
-                "d": 1
+                "d": 0.7
               },
               "keys": [
-                "ShiftLeft"
+                "KeyE"
               ]
             },
             {
               "s": 4,
               "pos": [
-                -11.3,
-                2.3,
-                -27.3
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  -0.45,
-                  -0.55,
-                  -0.7
-                ],
-                "d": 0.2
-              },
-              "keys": [
-                "KeyQ",
-                "Space"
-              ]
-            },
-            {
-              "s": 6,
-              "pos": [
                 -11.4,
-                2.7,
-                -27.3
+                2,
+                -26.3
               ],
               "target": "g1",
               "phase": "flying",
               "attempt": 1,
               "hum": {
                 "dir": [
-                  0.02,
-                  -0.97,
-                  -0.23
+                  -0.08,
+                  0.51,
+                  -0.85
                 ],
-                "d": 0.5
+                "d": 0.4
               },
               "keys": [
-                "ShiftLeft"
+                "Space"
               ]
             },
             {
               "s": 8,
               "pos": [
-                -11.4,
-                2.9,
-                -27.3
+                -10.3,
+                4.6,
+                -26.3
               ],
               "target": "g1",
               "phase": "flying",
               "attempt": 1,
               "hum": {
                 "dir": [
-                  -0.01,
-                  -0.99,
-                  -0.14
+                  -0.43,
+                  -0.9,
+                  -0.11
                 ],
-                "d": 0.7
+                "d": 2.6
               },
               "keys": [
-                "ShiftLeft"
+                "Space"
               ]
             },
             {
               "s": 10,
               "pos": [
-                -11.4,
-                2.7,
-                -27.4
+                -8,
+                4.1,
+                -26.4
               ],
               "target": "g1",
               "phase": "flying",
               "attempt": 1,
               "hum": {
                 "dir": [
-                  -0.01,
-                  -1,
-                  -0.08
+                  0.16,
+                  -0.48,
+                  -0.86
                 ],
-                "d": 0.5
+                "d": 3.9
               },
               "keys": [
                 "ShiftLeft"
@@ -387,366 +370,31 @@
             {
               "s": 12,
               "pos": [
-                -11.4,
-                2.5,
-                -27.4
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  -0.02,
-                  -0.99,
-                  -0.16
-                ],
-                "d": 0.3
-              },
-              "keys": [
-                "ShiftLeft"
-              ]
-            },
-            {
-              "s": 15,
-              "pos": [
-                -10.4,
-                5.7,
-                -27.8
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  -0.3,
-                  -0.95,
-                  -0.01
-                ],
-                "d": 3.6
-              },
-              "keys": [
-                "ShiftLeft"
-              ]
-            },
-            {
-              "s": 17,
-              "pos": [
-                -8.4,
-                4.9,
-                -28.8
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  0.05,
-                  -0.63,
-                  -0.77
-                ],
-                "d": 4.3
-              },
-              "keys": [
-                "ShiftLeft"
-              ]
-            },
-            {
-              "s": 19,
-              "pos": [
-                -8.4,
-                3.7,
-                -28.8
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  -0.06,
-                  -0.41,
-                  -0.91
-                ],
-                "d": 3.6
-              },
-              "keys": [
-                "KeyQ"
-              ]
-            },
-            {
-              "s": 21,
-              "pos": [
-                -10,
-                2.8,
-                -27.9
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  -0.04,
-                  -0.38,
-                  -0.92
-                ],
-                "d": 1.6
-              },
-              "keys": [
-                "KeyQ"
-              ]
-            },
-            {
-              "s": 23,
-              "pos": [
-                -12.1,
-                2.9,
-                -27.1
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  0.02,
-                  -0.67,
-                  -0.74
-                ],
-                "d": 1.1
-              },
-              "keys": [
-                "ShiftLeft"
-              ]
-            },
-            {
-              "s": 25,
-              "pos": [
-                -11.7,
-                2.1,
-                -27.3
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  -0.06,
-                  0.37,
-                  -0.93
-                ],
-                "d": 0.3
-              },
-              "keys": [
-                "KeyW",
-                "KeyQ",
-                "Space"
-              ]
-            },
-            {
-              "s": 27,
-              "pos": [
-                -9.5,
-                2.6,
-                -27.9
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  0.02,
-                  -0.19,
-                  -0.98
-                ],
-                "d": 2
-              },
-              "keys": [
-                "KeyE",
-                "KeyW"
-              ]
-            },
-            {
-              "s": 29,
-              "pos": [
-                -13.8,
-                2.1,
-                -27
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  -0.48,
-                  0.02,
-                  -0.88
-                ],
-                "d": 2.5
-              },
-              "keys": [
-                "KeyQ"
-              ]
-            },
-            {
-              "s": 31,
-              "pos": [
-                -8.6,
-                2.2,
-                -27.9
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  0.99,
-                  0.01,
-                  -0.11
-                ],
-                "d": 2.8
-              },
-              "keys": [
-                "KeyE"
-              ]
-            },
-            {
-              "s": 33,
-              "pos": [
-                -12.6,
-                2.2,
-                -27.7
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  -1,
-                  -0.04,
-                  0
-                ],
-                "d": 1.3
-              },
-              "keys": [
-                "KeyQ"
-              ]
-            },
-            {
-              "s": 35,
-              "pos": [
-                -12,
-                2.2,
-                -27.8
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  0.31,
-                  -0.02,
-                  -0.95
-                ],
-                "d": 0.7
-              },
-              "keys": [
-                "KeyW"
-              ]
-            },
-            {
-              "s": 37,
-              "pos": [
-                -9.3,
-                2.2,
-                -27.7
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  -0.1,
-                  0.02,
-                  -0.99
-                ],
-                "d": 2.1
-              },
-              "keys": [
-                "KeyW",
-                "KeyQ"
-              ]
-            },
-            {
-              "s": 39,
-              "pos": [
-                -14.2,
-                2.1,
-                -26.7
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  -0.3,
-                  0.02,
-                  -0.95
-                ],
-                "d": 2.9
-              },
-              "keys": [
-                "KeyQ",
-                "KeyW"
-              ]
-            },
-            {
-              "s": 41,
-              "pos": [
                 -8,
-                2.2,
-                -28
+                3.1,
+                -26.4
               ],
               "target": "g1",
               "phase": "flying",
               "attempt": 1,
               "hum": {
                 "dir": [
-                  1,
-                  0.01,
-                  0
+                  0.1,
+                  -0.26,
+                  -0.96
                 ],
-                "d": 3.4
-              },
-              "keys": [
-                "KeyE"
-              ]
-            },
-            {
-              "s": 43,
-              "pos": [
-                -10.4,
-                2.2,
-                -27.8
-              ],
-              "target": "g1",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
-                  0.06,
-                  -0.02,
-                  -1
-                ],
-                "d": 1.1
+                "d": 3.6
               },
               "keys": [
                 "KeyW",
-                "KeyE"
+                "ShiftLeft"
               ]
             },
             {
-              "s": 45,
+              "s": 14,
               "pos": [
-                -14.2,
-                2.1,
+                -12.4,
+                2.2,
                 -26.7
               ],
               "target": "g2",
@@ -754,44 +402,179 @@
               "attempt": 1,
               "hum": {
                 "dir": [
-                  0.51,
-                  0.05,
-                  -0.86
+                  -0.3,
+                  0.03,
+                  -0.95
                 ],
-                "d": 1.3
+                "d": 1.4
               },
               "keys": [
+                "KeyQ",
+                "Space",
                 "KeyW"
               ]
             },
             {
-              "s": 48,
+              "s": 16,
               "pos": [
-                -12.1,
-                2.5,
-                -23.7
+                -12.7,
+                1.7,
+                -25.6
               ],
-              "target": "g3",
+              "target": "g2",
               "phase": "flying",
               "attempt": 1,
               "hum": {
                 "dir": [
-                  -0.79,
-                  -0.29,
-                  -0.54
+                  -0.07,
+                  0.78,
+                  -0.62
                 ],
-                "d": 0.9
+                "d": 0.6
               },
               "keys": [
-                "KeyQ"
+                "Space"
               ]
             },
             {
-              "s": 50,
+              "s": 18,
               "pos": [
-                -11.5,
-                2.8,
-                -23.7
+                -12.8,
+                1.8,
+                -25.6
+              ],
+              "target": "g2",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  -0.02,
+                  0.84,
+                  -0.55
+                ],
+                "d": 0.5
+              },
+              "keys": [
+                "Space"
+              ]
+            },
+            {
+              "s": 22,
+              "pos": [
+                -12.2,
+                4,
+                -24.7
+              ],
+              "target": "g2",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  0.5,
+                  -0.86,
+                  -0.1
+                ],
+                "d": 2.1
+              },
+              "keys": [
+                "Space"
+              ]
+            },
+            {
+              "s": 24,
+              "pos": [
+                -10.8,
+                3.3,
+                -22.8
+              ],
+              "target": "g2",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  -0.13,
+                  -0.31,
+                  -0.94
+                ],
+                "d": 3.6
+              },
+              "keys": [
+                "ShiftLeft"
+              ]
+            },
+            {
+              "s": 26,
+              "pos": [
+                -12.2,
+                3,
+                -24.3
+              ],
+              "target": "g2",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  0.2,
+                  -0.5,
+                  -0.84
+                ],
+                "d": 1.6
+              },
+              "keys": [
+                "KeyE"
+              ]
+            },
+            {
+              "s": 28,
+              "pos": [
+                -13,
+                2.5,
+                -25.3
+              ],
+              "target": "g2",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  0.22,
+                  -0.96,
+                  -0.19
+                ],
+                "d": 0.4
+              },
+              "keys": [
+                "KeyE"
+              ]
+            },
+            {
+              "s": 30,
+              "pos": [
+                -13.2,
+                2.3,
+                -25.8
+              ],
+              "target": "g2",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  -0.26,
+                  -0.11,
+                  -0.96
+                ],
+                "d": 0.4
+              },
+              "keys": [
+                "KeyQ",
+                "KeyW"
+              ]
+            },
+            {
+              "s": 32,
+              "pos": [
+                -12.9,
+                2.2,
+                -24.1
               ],
               "target": "g3",
               "phase": "flying",
@@ -799,101 +582,311 @@
               "hum": {
                 "dir": [
                   -0.08,
-                  -0.76,
-                  -0.65
-                ],
-                "d": 0.7
-              },
-              "keys": [
-                "ShiftLeft"
-              ]
-            },
-            {
-              "s": 52,
-              "pos": [
-                -11.5,
-                3,
-                -23.9
-              ],
-              "target": "g3",
-              "phase": "flying",
-              "attempt": 1,
-              "hum": {
-                "dir": [
                   -0.02,
-                  -0.92,
-                  -0.4
+                  -1
                 ],
-                "d": 0.8
+                "d": 1
               },
               "keys": [
-                "ShiftLeft"
+                "KeyW",
+                "KeyQ"
               ]
             },
             {
-              "s": 55,
+              "s": 34,
               "pos": [
-                -12.7,
-                4.9,
-                -24.5
+                -15.2,
+                2.2,
+                -22.7
               ],
-              "target": "g3",
+              "target": "g4",
               "phase": "flying",
               "attempt": 1,
               "hum": {
                 "dir": [
-                  0.43,
-                  -0.9,
-                  -0.09
+                  -0.08,
+                  0.06,
+                  -0.99
                 ],
-                "d": 3.1
+                "d": 13.9
               },
               "keys": [
+                "KeyW",
+                "KeyE"
+              ]
+            },
+            {
+              "s": 36,
+              "pos": [
+                -8.2,
+                3,
+                -18.8
+              ],
+              "target": "g4",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  0.32,
+                  -0.01,
+                  -0.95
+                ],
+                "d": 5.9
+              },
+              "keys": [
+                "KeyW",
+                "KeyE"
+              ]
+            },
+            {
+              "s": 38,
+              "pos": [
+                -1.5,
+                2.9,
+                -13.8
+              ],
+              "target": "g5",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  0.05,
+                  0.1,
+                  -0.99
+                ],
+                "d": 9.8
+              },
+              "keys": [
+                "KeyW",
                 "Space"
               ]
             },
             {
-              "s": 57,
+              "s": 40,
               "pos": [
-                -14.7,
-                4.7,
-                -25.5
+                5.4,
+                3.8,
+                -8
               ],
-              "target": "g3",
+              "target": "g5",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  0.18,
+                  -0.06,
+                  -0.98
+                ],
+                "d": 0.7
+              },
+              "keys": [
+                "KeyW"
+              ]
+            },
+            {
+              "s": 42,
+              "pos": [
+                7.3,
+                3.8,
+                -5.3
+              ],
+              "target": "g6",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  -0.27,
+                  -0.03,
+                  -0.96
+                ],
+                "d": 15
+              },
+              "keys": [
+                "KeyW",
+                "KeyQ"
+              ]
+            },
+            {
+              "s": 45,
+              "pos": [
+                0.2,
+                3.8,
+                -10.4
+              ],
+              "target": "g6",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  -0.32,
+                  -0.06,
+                  -0.94
+                ],
+                "d": 6.3
+              },
+              "keys": [
+                "KeyW",
+                "KeyQ"
+              ]
+            },
+            {
+              "s": 47,
+              "pos": [
+                -6.6,
+                3.4,
+                -15
+              ],
+              "target": "g7",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  -0.38,
+                  -0.12,
+                  -0.92
+                ],
+                "d": 10.5
+              },
+              "keys": [
+                "KeyW",
+                "KeyQ"
+              ]
+            },
+            {
+              "s": 49,
+              "pos": [
+                -8.8,
+                2.5,
+                -24.1
+              ],
+              "target": "g7",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  -0.11,
+                  -0.29,
+                  -0.95
+                ],
+                "d": 1.2
+              },
+              "keys": [
+                "KeyW",
+                "ShiftLeft"
+              ]
+            },
+            {
+              "s": 51,
+              "pos": [
+                -11.6,
+                3.6,
+                -27.4
+              ],
+              "target": "g8",
               "phase": "flying",
               "attempt": 1,
               "hum": {
                 "dir": [
                   0.01,
-                  -0.58,
-                  -0.81
+                  -0.17,
+                  -0.99
                 ],
-                "d": 4.3
+                "d": 3.3
               },
               "keys": [
+                "KeyW",
+                "KeyE"
+              ]
+            },
+            {
+              "s": 53,
+              "pos": [
+                -12.5,
+                3.4,
+                -23.3
+              ],
+              "target": "g9",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  -0.12,
+                  -0.52,
+                  -0.85
+                ],
+                "d": 1.5
+              },
+              "keys": [
+                "KeyQ"
+              ]
+            },
+            {
+              "s": 55,
+              "pos": [
+                -12.4,
+                2.8,
+                -23.3
+              ],
+              "target": "g9",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  -0.32,
+                  -0.14,
+                  -0.94
+                ],
+                "d": 1.2
+              },
+              "keys": [
+                "KeyW",
+                "KeyQ"
+              ]
+            },
+            {
+              "s": 57,
+              "pos": [
+                -9.4,
+                2.6,
+                -21.4
+              ],
+              "target": "g10",
+              "phase": "flying",
+              "attempt": 1,
+              "hum": {
+                "dir": [
+                  0.38,
+                  -0.22,
+                  -0.9
+                ],
+                "d": 1.7
+              },
+              "keys": [
+                "KeyW",
                 "KeyE"
               ]
             },
             {
               "s": 59,
               "pos": [
-                -14.7,
-                4,
-                -25.5
+                -10.3,
+                2.4,
+                -23.5
               ],
-              "target": "g3",
+              "target": "g10",
               "phase": "flying",
               "attempt": 1,
               "hum": {
                 "dir": [
-                  0.23,
-                  -0.46,
-                  -0.86
+                  -0.03,
+                  -0.27,
+                  -0.96
                 ],
-                "d": 4
+                "d": 0.7
               },
               "keys": [
-                "KeyE"
+                "KeyW",
+                "KeyQ"
               ]
             }
           ],
@@ -903,7 +896,7 @@
           "misses": 0
         },
         "offTakeoff": {
-          "v": 0.0015461415562839785,
+          "v": 0.00005294390223743222,
           "armed": 1,
           "crashed": 0,
           "paused": false,
@@ -911,80 +904,80 @@
         },
         "offOpenSide": {
           "raysBefore": [
-            13.3,
+            18.8,
+            20.4,
+            7.2,
+            5.4,
             40,
-            5.6,
-            7.3,
-            5.6,
-            6,
-            8.7,
-            39.5,
-            26.1,
+            12.2,
+            12.6,
+            8.5,
+            9.5,
+            15.2,
             40,
-            18,
-            18.6
+            40
           ],
           "raysAfter": [
             40,
-            5.6,
-            7.3,
-            5.7,
-            5.9,
+            12.2,
+            12.6,
             8.5,
-            36.8,
-            25.9,
+            9.5,
+            15.2,
             40,
-            18.2,
-            18.6,
-            13.5
+            40,
+            18.8,
+            20.4,
+            7.2,
+            5.4
           ],
           "tubesBefore": [
-            3.4,
+            17.5,
+            2.7,
+            7.1,
+            5.4,
             40,
-            3.5,
-            4,
-            5.6,
-            5.8,
-            8,
-            37.2,
-            23.3,
+            12,
+            9.1,
+            5.4,
+            9.3,
+            14.6,
             40,
-            17.9,
-            5.1
+            40
           ],
           "tubesAfter": [
             40,
-            3.6,
-            3.8,
-            5.5,
-            5.7,
-            7.8,
-            35,
-            23.1,
+            12,
+            9.1,
+            5.4,
+            9.3,
+            14.5,
             40,
-            18,
-            5,
-            3.4
+            40,
+            17.5,
+            2.7,
+            7.1,
+            5.4
           ],
           "need": 18,
           "ahead": 40,
-          "turnedS": 1.368,
+          "turnedS": 5.495,
           "stop": "on target",
-          "targetDeg": 137.17,
-          "aimMinusTargetDeg": -0.85
+          "targetDeg": 143.36,
+          "aimMinusTargetDeg": -0.05
         },
         "off": {
           "labelOn": "Switch off Fly by Sound\\",
           "labelOff": "Fly by Sound here\\",
           "moved": 0,
-          "dtS": 0.004,
+          "dtS": 0.003,
           "speedBefore": 5.15,
           "speedAfter": 5.15,
           "lessonAfter": null,
           "lives": [],
           "spy": [
             {
-              "t": 168673,
+              "t": 103326,
               "call": "setLessonFlight",
               "args": "[null]",
               "result": "false"
@@ -997,68 +990,68 @@
       "name": "R11 70b50d42 5: the switch on in the air starts no new life and keeps the speed (at least half where 12 m are free ahead at the press; W held; the craft steady on its line before the press)",
       "pass": true,
       "value": {
-        "speedBefore": 7.24,
-        "speedAtFirstCue": 8.08,
+        "speedBefore": 6.93,
+        "speedAtFirstCue": 7.72,
         "lives": [],
         "livesAfterCue": [],
         "preflight": {
           "ok": true,
-          "hoverTicks": 0,
+          "hoverTicks": 67,
           "hoverOk": true,
-          "wTicks": 1501,
+          "wTicks": 1500,
           "atSpeedTicks": 0,
           "atSpeedOk": true,
           "hoverAtt": {
-            "headingDeg": 3.24,
+            "headingDeg": 3.59,
             "rollDeg": -0.02,
-            "yawRateDps": 0,
+            "yawRateDps": 2.35,
             "sideMps": 0
           },
-          "hoverAimDeg": 3.4093361181785626
+          "hoverAimDeg": 3.7058657058005515
         },
         "atPress": {
           "pos": [
-            -11.66,
-            3.11,
-            -21.11
+            -11.64,
+            3.19,
+            -20.89
           ],
           "vel": [
-            0.45,
-            0.05,
-            -7.23
+            0.46,
+            0.1,
+            -6.92
           ],
           "att": {
-            "headingDeg": 3.4,
-            "rollDeg": 0.05,
-            "yawRateDps": -0.05,
-            "sideMps": 0.02
+            "headingDeg": 3.7,
+            "rollDeg": 0.02,
+            "yawRateDps": -0.01,
+            "sideMps": 0.01
           },
-          "aimDeg": 3.4093361181785626,
+          "aimDeg": 3.7058657058005515,
           "crashed": 0,
           "armed": 1,
-          "tick": 6814
+          "tick": 6560
         },
         "atCue": {
           "pos": [
             -11.51,
-            3.14,
-            -23.49
+            3.22,
+            -22.87
           ],
           "vel": [
-            0.49,
-            0.07,
-            -8.07
+            0.51,
+            0.26,
+            -7.7
           ],
           "att": {
-            "headingDeg": 3.41,
-            "rollDeg": 0.01,
-            "yawRateDps": 0.03,
+            "headingDeg": 3.7,
+            "rollDeg": 0.03,
+            "yawRateDps": -0.03,
             "sideMps": 0.01
           },
           "crashed": 0,
           "armed": 1,
-          "tick": 7122,
-          "ticksOverPageMs": -26
+          "tick": 6826,
+          "ticksOverPageMs": -3
         },
         "openSide": {
           "raysBefore": [
@@ -1077,16 +1070,16 @@
           ],
           "raysAfter": [
             40,
-            34.5,
-            11.5,
-            11,
+            25.7,
+            11.1,
+            11.3,
             40,
-            8.7,
+            8.6,
             3.4,
             3.4,
             3,
-            4,
-            7.9,
+            3.9,
+            8.2,
             40
           ],
           "tubesBefore": [
@@ -1107,22 +1100,22 @@
             40,
             9.8,
             8.3,
-            10.4,
-            12.8,
+            10.6,
+            12.6,
             8.5,
             3.4,
             2.7,
-            2.6,
+            2.7,
             3.4,
-            2.5,
-            2
+            2.2,
+            2.1
           ],
           "need": 18,
           "ahead": 40,
-          "turnedS": 4.293,
+          "turnedS": 4.077,
           "stop": "on target",
           "targetDeg": 3.15,
-          "aimMinusTargetDeg": 0.26
+          "aimMinusTargetDeg": 0.55
         },
         "freeAtPress": 40,
         "speedJudged": true,
@@ -1140,7 +1133,7 @@
         "simEventsToCue": [],
         "spy": [
           {
-            "t": 9903,
+            "t": 9463,
             "call": "setLessonFlight",
             "args": "[null]",
             "result": "false"
@@ -1154,8 +1147,8 @@
       "pass": true,
       "value": {
         "key": "KeyN",
-        "gates": 14,
-        "s": 81.287,
+        "gates": 10,
+        "s": 13.236,
         "target": "g1",
         "lines": [
           "fly.go"
@@ -1180,47 +1173,52 @@
         "phase": "flying",
         "course": {
           "laps": 0,
-          "next": 2,
-          "gates": 14
+          "next": 0,
+          "gates": 10
         },
-        "target": "g3",
+        "target": "g1",
         "gates": [
           "g1",
           "g2",
-          "g3"
+          "g3",
+          "g4",
+          "g5",
+          "g6",
+          "g7",
+          "g8",
+          "g9",
+          "g10",
+          "g1"
         ],
         "dodges": 2,
-        "medianSpeed": 0.58,
-        "maxSpeed": 4.11,
+        "medianSpeed": 1.85,
+        "maxSpeed": 4.99,
         "capS": 60,
         "spokenTail": [
           "sonic.say.text",
           "sonic.say.text",
           "sonic.say.text",
           "sonic.say.text",
-          "sonic.say.text",
-          "sonic.say.text",
-          "sonic.say.text",
-          "sonic.say.text"
+          "sonic.say.gateBehind"
         ],
         "trail": [
           {
             "s": 0,
             "pos": [
-              -11.3,
+              -11.4,
               3.2,
-              -26.3
+              -24.9
             ],
             "target": "g1",
             "phase": "flying",
             "attempt": 1,
             "hum": {
               "dir": [
-                -0.08,
-                -0.66,
-                -0.75
+                -0.06,
+                -0.52,
+                -0.85
               ],
-              "d": 1.5
+              "d": 2
             },
             "keys": [
               "ShiftLeft"
@@ -1230,108 +1228,85 @@
             "s": 2,
             "pos": [
               -11.3,
-              3,
-              -26.8
+              2.8,
+              -26.3
             ],
             "target": "g1",
             "phase": "flying",
             "attempt": 1,
             "hum": {
               "dir": [
-                -0.16,
-                -0.81,
-                -0.56
+                0.2,
+                -0.89,
+                -0.42
               ],
-              "d": 1
+              "d": 0.7
             },
             "keys": [
-              "ShiftLeft"
+              "KeyE"
             ]
           },
           {
             "s": 4,
             "pos": [
-              -11.3,
-              2.3,
-              -27.3
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                -0.45,
-                -0.55,
-                -0.7
-              ],
-              "d": 0.2
-            },
-            "keys": [
-              "KeyQ",
-              "Space"
-            ]
-          },
-          {
-            "s": 6,
-            "pos": [
               -11.4,
-              2.7,
-              -27.3
+              2,
+              -26.3
             ],
             "target": "g1",
             "phase": "flying",
             "attempt": 1,
             "hum": {
               "dir": [
-                0.02,
-                -0.97,
-                -0.23
+                -0.08,
+                0.51,
+                -0.85
               ],
-              "d": 0.5
+              "d": 0.4
             },
             "keys": [
-              "ShiftLeft"
+              "Space"
             ]
           },
           {
             "s": 8,
             "pos": [
-              -11.4,
-              2.9,
-              -27.3
+              -10.3,
+              4.6,
+              -26.3
             ],
             "target": "g1",
             "phase": "flying",
             "attempt": 1,
             "hum": {
               "dir": [
-                -0.01,
-                -0.99,
-                -0.14
+                -0.43,
+                -0.9,
+                -0.11
               ],
-              "d": 0.7
+              "d": 2.6
             },
             "keys": [
-              "ShiftLeft"
+              "Space"
             ]
           },
           {
             "s": 10,
             "pos": [
-              -11.4,
-              2.7,
-              -27.4
+              -8,
+              4.1,
+              -26.4
             ],
             "target": "g1",
             "phase": "flying",
             "attempt": 1,
             "hum": {
               "dir": [
-                -0.01,
-                -1,
-                -0.08
+                0.16,
+                -0.48,
+                -0.86
               ],
-              "d": 0.5
+              "d": 3.9
             },
             "keys": [
               "ShiftLeft"
@@ -1340,366 +1315,31 @@
           {
             "s": 12,
             "pos": [
-              -11.4,
-              2.5,
-              -27.4
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                -0.02,
-                -0.99,
-                -0.16
-              ],
-              "d": 0.3
-            },
-            "keys": [
-              "ShiftLeft"
-            ]
-          },
-          {
-            "s": 15,
-            "pos": [
-              -10.4,
-              5.7,
-              -27.8
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                -0.3,
-                -0.95,
-                -0.01
-              ],
-              "d": 3.6
-            },
-            "keys": [
-              "ShiftLeft"
-            ]
-          },
-          {
-            "s": 17,
-            "pos": [
-              -8.4,
-              4.9,
-              -28.8
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                0.05,
-                -0.63,
-                -0.77
-              ],
-              "d": 4.3
-            },
-            "keys": [
-              "ShiftLeft"
-            ]
-          },
-          {
-            "s": 19,
-            "pos": [
-              -8.4,
-              3.7,
-              -28.8
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                -0.06,
-                -0.41,
-                -0.91
-              ],
-              "d": 3.6
-            },
-            "keys": [
-              "KeyQ"
-            ]
-          },
-          {
-            "s": 21,
-            "pos": [
-              -10,
-              2.8,
-              -27.9
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                -0.04,
-                -0.38,
-                -0.92
-              ],
-              "d": 1.6
-            },
-            "keys": [
-              "KeyQ"
-            ]
-          },
-          {
-            "s": 23,
-            "pos": [
-              -12.1,
-              2.9,
-              -27.1
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                0.02,
-                -0.67,
-                -0.74
-              ],
-              "d": 1.1
-            },
-            "keys": [
-              "ShiftLeft"
-            ]
-          },
-          {
-            "s": 25,
-            "pos": [
-              -11.7,
-              2.1,
-              -27.3
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                -0.06,
-                0.37,
-                -0.93
-              ],
-              "d": 0.3
-            },
-            "keys": [
-              "KeyW",
-              "KeyQ",
-              "Space"
-            ]
-          },
-          {
-            "s": 27,
-            "pos": [
-              -9.5,
-              2.6,
-              -27.9
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                0.02,
-                -0.19,
-                -0.98
-              ],
-              "d": 2
-            },
-            "keys": [
-              "KeyE",
-              "KeyW"
-            ]
-          },
-          {
-            "s": 29,
-            "pos": [
-              -13.8,
-              2.1,
-              -27
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                -0.48,
-                0.02,
-                -0.88
-              ],
-              "d": 2.5
-            },
-            "keys": [
-              "KeyQ"
-            ]
-          },
-          {
-            "s": 31,
-            "pos": [
-              -8.6,
-              2.2,
-              -27.9
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                0.99,
-                0.01,
-                -0.11
-              ],
-              "d": 2.8
-            },
-            "keys": [
-              "KeyE"
-            ]
-          },
-          {
-            "s": 33,
-            "pos": [
-              -12.6,
-              2.2,
-              -27.7
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                -1,
-                -0.04,
-                0
-              ],
-              "d": 1.3
-            },
-            "keys": [
-              "KeyQ"
-            ]
-          },
-          {
-            "s": 35,
-            "pos": [
-              -12,
-              2.2,
-              -27.8
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                0.31,
-                -0.02,
-                -0.95
-              ],
-              "d": 0.7
-            },
-            "keys": [
-              "KeyW"
-            ]
-          },
-          {
-            "s": 37,
-            "pos": [
-              -9.3,
-              2.2,
-              -27.7
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                -0.1,
-                0.02,
-                -0.99
-              ],
-              "d": 2.1
-            },
-            "keys": [
-              "KeyW",
-              "KeyQ"
-            ]
-          },
-          {
-            "s": 39,
-            "pos": [
-              -14.2,
-              2.1,
-              -26.7
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                -0.3,
-                0.02,
-                -0.95
-              ],
-              "d": 2.9
-            },
-            "keys": [
-              "KeyQ",
-              "KeyW"
-            ]
-          },
-          {
-            "s": 41,
-            "pos": [
               -8,
-              2.2,
-              -28
+              3.1,
+              -26.4
             ],
             "target": "g1",
             "phase": "flying",
             "attempt": 1,
             "hum": {
               "dir": [
-                1,
-                0.01,
-                0
+                0.1,
+                -0.26,
+                -0.96
               ],
-              "d": 3.4
-            },
-            "keys": [
-              "KeyE"
-            ]
-          },
-          {
-            "s": 43,
-            "pos": [
-              -10.4,
-              2.2,
-              -27.8
-            ],
-            "target": "g1",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
-                0.06,
-                -0.02,
-                -1
-              ],
-              "d": 1.1
+              "d": 3.6
             },
             "keys": [
               "KeyW",
-              "KeyE"
+              "ShiftLeft"
             ]
           },
           {
-            "s": 45,
+            "s": 14,
             "pos": [
-              -14.2,
-              2.1,
+              -12.4,
+              2.2,
               -26.7
             ],
             "target": "g2",
@@ -1707,44 +1347,179 @@
             "attempt": 1,
             "hum": {
               "dir": [
-                0.51,
-                0.05,
-                -0.86
+                -0.3,
+                0.03,
+                -0.95
               ],
-              "d": 1.3
+              "d": 1.4
             },
             "keys": [
+              "KeyQ",
+              "Space",
               "KeyW"
             ]
           },
           {
-            "s": 48,
+            "s": 16,
             "pos": [
-              -12.1,
-              2.5,
-              -23.7
+              -12.7,
+              1.7,
+              -25.6
             ],
-            "target": "g3",
+            "target": "g2",
             "phase": "flying",
             "attempt": 1,
             "hum": {
               "dir": [
-                -0.79,
-                -0.29,
-                -0.54
+                -0.07,
+                0.78,
+                -0.62
               ],
-              "d": 0.9
+              "d": 0.6
             },
             "keys": [
-              "KeyQ"
+              "Space"
             ]
           },
           {
-            "s": 50,
+            "s": 18,
             "pos": [
-              -11.5,
-              2.8,
-              -23.7
+              -12.8,
+              1.8,
+              -25.6
+            ],
+            "target": "g2",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                -0.02,
+                0.84,
+                -0.55
+              ],
+              "d": 0.5
+            },
+            "keys": [
+              "Space"
+            ]
+          },
+          {
+            "s": 22,
+            "pos": [
+              -12.2,
+              4,
+              -24.7
+            ],
+            "target": "g2",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                0.5,
+                -0.86,
+                -0.1
+              ],
+              "d": 2.1
+            },
+            "keys": [
+              "Space"
+            ]
+          },
+          {
+            "s": 24,
+            "pos": [
+              -10.8,
+              3.3,
+              -22.8
+            ],
+            "target": "g2",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                -0.13,
+                -0.31,
+                -0.94
+              ],
+              "d": 3.6
+            },
+            "keys": [
+              "ShiftLeft"
+            ]
+          },
+          {
+            "s": 26,
+            "pos": [
+              -12.2,
+              3,
+              -24.3
+            ],
+            "target": "g2",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                0.2,
+                -0.5,
+                -0.84
+              ],
+              "d": 1.6
+            },
+            "keys": [
+              "KeyE"
+            ]
+          },
+          {
+            "s": 28,
+            "pos": [
+              -13,
+              2.5,
+              -25.3
+            ],
+            "target": "g2",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                0.22,
+                -0.96,
+                -0.19
+              ],
+              "d": 0.4
+            },
+            "keys": [
+              "KeyE"
+            ]
+          },
+          {
+            "s": 30,
+            "pos": [
+              -13.2,
+              2.3,
+              -25.8
+            ],
+            "target": "g2",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                -0.26,
+                -0.11,
+                -0.96
+              ],
+              "d": 0.4
+            },
+            "keys": [
+              "KeyQ",
+              "KeyW"
+            ]
+          },
+          {
+            "s": 32,
+            "pos": [
+              -12.9,
+              2.2,
+              -24.1
             ],
             "target": "g3",
             "phase": "flying",
@@ -1752,101 +1527,311 @@
             "hum": {
               "dir": [
                 -0.08,
-                -0.76,
-                -0.65
-              ],
-              "d": 0.7
-            },
-            "keys": [
-              "ShiftLeft"
-            ]
-          },
-          {
-            "s": 52,
-            "pos": [
-              -11.5,
-              3,
-              -23.9
-            ],
-            "target": "g3",
-            "phase": "flying",
-            "attempt": 1,
-            "hum": {
-              "dir": [
                 -0.02,
-                -0.92,
-                -0.4
+                -1
               ],
-              "d": 0.8
+              "d": 1
             },
             "keys": [
-              "ShiftLeft"
+              "KeyW",
+              "KeyQ"
             ]
           },
           {
-            "s": 55,
+            "s": 34,
             "pos": [
-              -12.7,
-              4.9,
-              -24.5
+              -15.2,
+              2.2,
+              -22.7
             ],
-            "target": "g3",
+            "target": "g4",
             "phase": "flying",
             "attempt": 1,
             "hum": {
               "dir": [
-                0.43,
-                -0.9,
-                -0.09
+                -0.08,
+                0.06,
+                -0.99
               ],
-              "d": 3.1
+              "d": 13.9
             },
             "keys": [
+              "KeyW",
+              "KeyE"
+            ]
+          },
+          {
+            "s": 36,
+            "pos": [
+              -8.2,
+              3,
+              -18.8
+            ],
+            "target": "g4",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                0.32,
+                -0.01,
+                -0.95
+              ],
+              "d": 5.9
+            },
+            "keys": [
+              "KeyW",
+              "KeyE"
+            ]
+          },
+          {
+            "s": 38,
+            "pos": [
+              -1.5,
+              2.9,
+              -13.8
+            ],
+            "target": "g5",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                0.05,
+                0.1,
+                -0.99
+              ],
+              "d": 9.8
+            },
+            "keys": [
+              "KeyW",
               "Space"
             ]
           },
           {
-            "s": 57,
+            "s": 40,
             "pos": [
-              -14.7,
-              4.7,
-              -25.5
+              5.4,
+              3.8,
+              -8
             ],
-            "target": "g3",
+            "target": "g5",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                0.18,
+                -0.06,
+                -0.98
+              ],
+              "d": 0.7
+            },
+            "keys": [
+              "KeyW"
+            ]
+          },
+          {
+            "s": 42,
+            "pos": [
+              7.3,
+              3.8,
+              -5.3
+            ],
+            "target": "g6",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                -0.27,
+                -0.03,
+                -0.96
+              ],
+              "d": 15
+            },
+            "keys": [
+              "KeyW",
+              "KeyQ"
+            ]
+          },
+          {
+            "s": 45,
+            "pos": [
+              0.2,
+              3.8,
+              -10.4
+            ],
+            "target": "g6",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                -0.32,
+                -0.06,
+                -0.94
+              ],
+              "d": 6.3
+            },
+            "keys": [
+              "KeyW",
+              "KeyQ"
+            ]
+          },
+          {
+            "s": 47,
+            "pos": [
+              -6.6,
+              3.4,
+              -15
+            ],
+            "target": "g7",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                -0.38,
+                -0.12,
+                -0.92
+              ],
+              "d": 10.5
+            },
+            "keys": [
+              "KeyW",
+              "KeyQ"
+            ]
+          },
+          {
+            "s": 49,
+            "pos": [
+              -8.8,
+              2.5,
+              -24.1
+            ],
+            "target": "g7",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                -0.11,
+                -0.29,
+                -0.95
+              ],
+              "d": 1.2
+            },
+            "keys": [
+              "KeyW",
+              "ShiftLeft"
+            ]
+          },
+          {
+            "s": 51,
+            "pos": [
+              -11.6,
+              3.6,
+              -27.4
+            ],
+            "target": "g8",
             "phase": "flying",
             "attempt": 1,
             "hum": {
               "dir": [
                 0.01,
-                -0.58,
-                -0.81
+                -0.17,
+                -0.99
               ],
-              "d": 4.3
+              "d": 3.3
             },
             "keys": [
+              "KeyW",
+              "KeyE"
+            ]
+          },
+          {
+            "s": 53,
+            "pos": [
+              -12.5,
+              3.4,
+              -23.3
+            ],
+            "target": "g9",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                -0.12,
+                -0.52,
+                -0.85
+              ],
+              "d": 1.5
+            },
+            "keys": [
+              "KeyQ"
+            ]
+          },
+          {
+            "s": 55,
+            "pos": [
+              -12.4,
+              2.8,
+              -23.3
+            ],
+            "target": "g9",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                -0.32,
+                -0.14,
+                -0.94
+              ],
+              "d": 1.2
+            },
+            "keys": [
+              "KeyW",
+              "KeyQ"
+            ]
+          },
+          {
+            "s": 57,
+            "pos": [
+              -9.4,
+              2.6,
+              -21.4
+            ],
+            "target": "g10",
+            "phase": "flying",
+            "attempt": 1,
+            "hum": {
+              "dir": [
+                0.38,
+                -0.22,
+                -0.9
+              ],
+              "d": 1.7
+            },
+            "keys": [
+              "KeyW",
               "KeyE"
             ]
           },
           {
             "s": 59,
             "pos": [
-              -14.7,
-              4,
-              -25.5
+              -10.3,
+              2.4,
+              -23.5
             ],
-            "target": "g3",
+            "target": "g10",
             "phase": "flying",
             "attempt": 1,
             "hum": {
               "dir": [
-                0.23,
-                -0.46,
-                -0.86
+                -0.03,
+                -0.27,
+                -0.96
               ],
-              "d": 4
+              "d": 0.7
             },
             "keys": [
-              "KeyE"
+              "KeyW",
+              "KeyQ"
             ]
           }
         ],
@@ -1863,14 +1848,14 @@
         "labelOn": "Switch off Fly by Sound\\",
         "labelOff": "Fly by Sound here\\",
         "moved": 0,
-        "dtS": 0.004,
+        "dtS": 0.003,
         "speedBefore": 5.15,
         "speedAfter": 5.15,
         "lessonAfter": null,
         "lives": [],
         "spy": [
           {
-            "t": 168673,
+            "t": 103326,
             "call": "setLessonFlight",
             "args": "[null]",
             "result": "false"
@@ -1885,14 +1870,14 @@
         "labelOn": "Switch off Fly by Sound\\",
         "labelOff": "Fly by Sound here\\",
         "moved": 0,
-        "dtS": 0.004,
+        "dtS": 0.003,
         "speedBefore": 5.15,
         "speedAfter": 5.15,
         "lessonAfter": null,
         "lives": [],
         "spy": [
           {
-            "t": 168673,
+            "t": 103326,
             "call": "setLessonFlight",
             "args": "[null]",
             "result": "false"
@@ -1907,14 +1892,14 @@
         "labelOn": "Switch off Fly by Sound\\",
         "labelOff": "Fly by Sound here\\",
         "moved": 0,
-        "dtS": 0.004,
+        "dtS": 0.003,
         "speedBefore": 5.15,
         "speedAfter": 5.15,
         "lessonAfter": null,
         "lives": [],
         "spy": [
           {
-            "t": 168673,
+            "t": 103326,
             "call": "setLessonFlight",
             "args": "[null]",
             "result": "false"
@@ -1927,7 +1912,7 @@
       "pass": true,
       "value": [
         {
-          "t": 168673,
+          "t": 103326,
           "call": "setLessonFlight",
           "args": "[null]",
           "result": "false"
@@ -1941,14 +1926,14 @@
         "labelOn": "Switch off Fly by Sound\\",
         "labelOff": "Fly by Sound here\\",
         "moved": 0,
-        "dtS": 0.004,
+        "dtS": 0.003,
         "speedBefore": 5.15,
         "speedAfter": 5.15,
         "lessonAfter": null,
         "lives": [],
         "spy": [
           {
-            "t": 168673,
+            "t": 103326,
             "call": "setLessonFlight",
             "args": "[null]",
             "result": "false"
@@ -1970,13 +1955,14 @@
         {
           "speed": 5,
           "firstCue": {
-            "s": 0.329,
+            "s": 0.266,
             "cues": [
-              "safety.wall:up"
+              "safety.wall:front-down",
+              "height.tone"
             ]
           },
           "firstLine": {
-            "s": 0.372,
+            "s": 0.273,
             "key": "lesson.scan-free.title"
           },
           "phases": [
@@ -1991,68 +1977,68 @@
             "scale": 1
           },
           "switchOn": {
-            "speedBefore": 7.24,
-            "speedAtFirstCue": 8.08,
+            "speedBefore": 6.93,
+            "speedAtFirstCue": 7.72,
             "lives": [],
             "livesAfterCue": [],
             "preflight": {
               "ok": true,
-              "hoverTicks": 0,
+              "hoverTicks": 67,
               "hoverOk": true,
-              "wTicks": 1501,
+              "wTicks": 1500,
               "atSpeedTicks": 0,
               "atSpeedOk": true,
               "hoverAtt": {
-                "headingDeg": 3.24,
+                "headingDeg": 3.59,
                 "rollDeg": -0.02,
-                "yawRateDps": 0,
+                "yawRateDps": 2.35,
                 "sideMps": 0
               },
-              "hoverAimDeg": 3.4093361181785626
+              "hoverAimDeg": 3.7058657058005515
             },
             "atPress": {
               "pos": [
-                -11.66,
-                3.11,
-                -21.11
+                -11.64,
+                3.19,
+                -20.89
               ],
               "vel": [
-                0.45,
-                0.05,
-                -7.23
+                0.46,
+                0.1,
+                -6.92
               ],
               "att": {
-                "headingDeg": 3.4,
-                "rollDeg": 0.05,
-                "yawRateDps": -0.05,
-                "sideMps": 0.02
+                "headingDeg": 3.7,
+                "rollDeg": 0.02,
+                "yawRateDps": -0.01,
+                "sideMps": 0.01
               },
-              "aimDeg": 3.4093361181785626,
+              "aimDeg": 3.7058657058005515,
               "crashed": 0,
               "armed": 1,
-              "tick": 6814
+              "tick": 6560
             },
             "atCue": {
               "pos": [
                 -11.51,
-                3.14,
-                -23.49
+                3.22,
+                -22.87
               ],
               "vel": [
-                0.49,
-                0.07,
-                -8.07
+                0.51,
+                0.26,
+                -7.7
               ],
               "att": {
-                "headingDeg": 3.41,
-                "rollDeg": 0.01,
-                "yawRateDps": 0.03,
+                "headingDeg": 3.7,
+                "rollDeg": 0.03,
+                "yawRateDps": -0.03,
                 "sideMps": 0.01
               },
               "crashed": 0,
               "armed": 1,
-              "tick": 7122,
-              "ticksOverPageMs": -26
+              "tick": 6826,
+              "ticksOverPageMs": -3
             },
             "openSide": {
               "raysBefore": [
@@ -2071,16 +2057,16 @@
               ],
               "raysAfter": [
                 40,
-                34.5,
-                11.5,
-                11,
+                25.7,
+                11.1,
+                11.3,
                 40,
-                8.7,
+                8.6,
                 3.4,
                 3.4,
                 3,
-                4,
-                7.9,
+                3.9,
+                8.2,
                 40
               ],
               "tubesBefore": [
@@ -2101,22 +2087,22 @@
                 40,
                 9.8,
                 8.3,
-                10.4,
-                12.8,
+                10.6,
+                12.6,
                 8.5,
                 3.4,
                 2.7,
-                2.6,
+                2.7,
                 3.4,
-                2.5,
-                2
+                2.2,
+                2.1
               ],
               "need": 18,
               "ahead": 40,
-              "turnedS": 4.293,
+              "turnedS": 4.077,
               "stop": "on target",
               "targetDeg": 3.15,
-              "aimMinusTargetDeg": 0.26
+              "aimMinusTargetDeg": 0.55
             },
             "freeAtPress": 40,
             "speedJudged": true,
@@ -2134,7 +2120,7 @@
             "simEventsToCue": [],
             "spy": [
               {
-                "t": 9903,
+                "t": 9463,
                 "call": "setLessonFlight",
                 "args": "[null]",
                 "result": "false"
@@ -2143,8 +2129,8 @@
           },
           "course": {
             "key": "KeyN",
-            "gates": 14,
-            "s": 81.287,
+            "gates": 10,
+            "s": 13.236,
             "target": "g1",
             "lines": [
               "fly.go"
@@ -2165,47 +2151,52 @@
             "phase": "flying",
             "course": {
               "laps": 0,
-              "next": 2,
-              "gates": 14
+              "next": 0,
+              "gates": 10
             },
-            "target": "g3",
+            "target": "g1",
             "gates": [
               "g1",
               "g2",
-              "g3"
+              "g3",
+              "g4",
+              "g5",
+              "g6",
+              "g7",
+              "g8",
+              "g9",
+              "g10",
+              "g1"
             ],
             "dodges": 2,
-            "medianSpeed": 0.58,
-            "maxSpeed": 4.11,
+            "medianSpeed": 1.85,
+            "maxSpeed": 4.99,
             "capS": 60,
             "spokenTail": [
               "sonic.say.text",
               "sonic.say.text",
               "sonic.say.text",
               "sonic.say.text",
-              "sonic.say.text",
-              "sonic.say.text",
-              "sonic.say.text",
-              "sonic.say.text"
+              "sonic.say.gateBehind"
             ],
             "trail": [
               {
                 "s": 0,
                 "pos": [
-                  -11.3,
+                  -11.4,
                   3.2,
-                  -26.3
+                  -24.9
                 ],
                 "target": "g1",
                 "phase": "flying",
                 "attempt": 1,
                 "hum": {
                   "dir": [
-                    -0.08,
-                    -0.66,
-                    -0.75
+                    -0.06,
+                    -0.52,
+                    -0.85
                   ],
-                  "d": 1.5
+                  "d": 2
                 },
                 "keys": [
                   "ShiftLeft"
@@ -2215,108 +2206,85 @@
                 "s": 2,
                 "pos": [
                   -11.3,
-                  3,
-                  -26.8
+                  2.8,
+                  -26.3
                 ],
                 "target": "g1",
                 "phase": "flying",
                 "attempt": 1,
                 "hum": {
                   "dir": [
-                    -0.16,
-                    -0.81,
-                    -0.56
+                    0.2,
+                    -0.89,
+                    -0.42
                   ],
-                  "d": 1
+                  "d": 0.7
                 },
                 "keys": [
-                  "ShiftLeft"
+                  "KeyE"
                 ]
               },
               {
                 "s": 4,
                 "pos": [
-                  -11.3,
-                  2.3,
-                  -27.3
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    -0.45,
-                    -0.55,
-                    -0.7
-                  ],
-                  "d": 0.2
-                },
-                "keys": [
-                  "KeyQ",
-                  "Space"
-                ]
-              },
-              {
-                "s": 6,
-                "pos": [
                   -11.4,
-                  2.7,
-                  -27.3
+                  2,
+                  -26.3
                 ],
                 "target": "g1",
                 "phase": "flying",
                 "attempt": 1,
                 "hum": {
                   "dir": [
-                    0.02,
-                    -0.97,
-                    -0.23
+                    -0.08,
+                    0.51,
+                    -0.85
                   ],
-                  "d": 0.5
+                  "d": 0.4
                 },
                 "keys": [
-                  "ShiftLeft"
+                  "Space"
                 ]
               },
               {
                 "s": 8,
                 "pos": [
-                  -11.4,
-                  2.9,
-                  -27.3
+                  -10.3,
+                  4.6,
+                  -26.3
                 ],
                 "target": "g1",
                 "phase": "flying",
                 "attempt": 1,
                 "hum": {
                   "dir": [
-                    -0.01,
-                    -0.99,
-                    -0.14
+                    -0.43,
+                    -0.9,
+                    -0.11
                   ],
-                  "d": 0.7
+                  "d": 2.6
                 },
                 "keys": [
-                  "ShiftLeft"
+                  "Space"
                 ]
               },
               {
                 "s": 10,
                 "pos": [
-                  -11.4,
-                  2.7,
-                  -27.4
+                  -8,
+                  4.1,
+                  -26.4
                 ],
                 "target": "g1",
                 "phase": "flying",
                 "attempt": 1,
                 "hum": {
                   "dir": [
-                    -0.01,
-                    -1,
-                    -0.08
+                    0.16,
+                    -0.48,
+                    -0.86
                   ],
-                  "d": 0.5
+                  "d": 3.9
                 },
                 "keys": [
                   "ShiftLeft"
@@ -2325,366 +2293,31 @@
               {
                 "s": 12,
                 "pos": [
-                  -11.4,
-                  2.5,
-                  -27.4
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    -0.02,
-                    -0.99,
-                    -0.16
-                  ],
-                  "d": 0.3
-                },
-                "keys": [
-                  "ShiftLeft"
-                ]
-              },
-              {
-                "s": 15,
-                "pos": [
-                  -10.4,
-                  5.7,
-                  -27.8
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    -0.3,
-                    -0.95,
-                    -0.01
-                  ],
-                  "d": 3.6
-                },
-                "keys": [
-                  "ShiftLeft"
-                ]
-              },
-              {
-                "s": 17,
-                "pos": [
-                  -8.4,
-                  4.9,
-                  -28.8
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    0.05,
-                    -0.63,
-                    -0.77
-                  ],
-                  "d": 4.3
-                },
-                "keys": [
-                  "ShiftLeft"
-                ]
-              },
-              {
-                "s": 19,
-                "pos": [
-                  -8.4,
-                  3.7,
-                  -28.8
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    -0.06,
-                    -0.41,
-                    -0.91
-                  ],
-                  "d": 3.6
-                },
-                "keys": [
-                  "KeyQ"
-                ]
-              },
-              {
-                "s": 21,
-                "pos": [
-                  -10,
-                  2.8,
-                  -27.9
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    -0.04,
-                    -0.38,
-                    -0.92
-                  ],
-                  "d": 1.6
-                },
-                "keys": [
-                  "KeyQ"
-                ]
-              },
-              {
-                "s": 23,
-                "pos": [
-                  -12.1,
-                  2.9,
-                  -27.1
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    0.02,
-                    -0.67,
-                    -0.74
-                  ],
-                  "d": 1.1
-                },
-                "keys": [
-                  "ShiftLeft"
-                ]
-              },
-              {
-                "s": 25,
-                "pos": [
-                  -11.7,
-                  2.1,
-                  -27.3
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    -0.06,
-                    0.37,
-                    -0.93
-                  ],
-                  "d": 0.3
-                },
-                "keys": [
-                  "KeyW",
-                  "KeyQ",
-                  "Space"
-                ]
-              },
-              {
-                "s": 27,
-                "pos": [
-                  -9.5,
-                  2.6,
-                  -27.9
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    0.02,
-                    -0.19,
-                    -0.98
-                  ],
-                  "d": 2
-                },
-                "keys": [
-                  "KeyE",
-                  "KeyW"
-                ]
-              },
-              {
-                "s": 29,
-                "pos": [
-                  -13.8,
-                  2.1,
-                  -27
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    -0.48,
-                    0.02,
-                    -0.88
-                  ],
-                  "d": 2.5
-                },
-                "keys": [
-                  "KeyQ"
-                ]
-              },
-              {
-                "s": 31,
-                "pos": [
-                  -8.6,
-                  2.2,
-                  -27.9
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    0.99,
-                    0.01,
-                    -0.11
-                  ],
-                  "d": 2.8
-                },
-                "keys": [
-                  "KeyE"
-                ]
-              },
-              {
-                "s": 33,
-                "pos": [
-                  -12.6,
-                  2.2,
-                  -27.7
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    -1,
-                    -0.04,
-                    0
-                  ],
-                  "d": 1.3
-                },
-                "keys": [
-                  "KeyQ"
-                ]
-              },
-              {
-                "s": 35,
-                "pos": [
-                  -12,
-                  2.2,
-                  -27.8
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    0.31,
-                    -0.02,
-                    -0.95
-                  ],
-                  "d": 0.7
-                },
-                "keys": [
-                  "KeyW"
-                ]
-              },
-              {
-                "s": 37,
-                "pos": [
-                  -9.3,
-                  2.2,
-                  -27.7
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    -0.1,
-                    0.02,
-                    -0.99
-                  ],
-                  "d": 2.1
-                },
-                "keys": [
-                  "KeyW",
-                  "KeyQ"
-                ]
-              },
-              {
-                "s": 39,
-                "pos": [
-                  -14.2,
-                  2.1,
-                  -26.7
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    -0.3,
-                    0.02,
-                    -0.95
-                  ],
-                  "d": 2.9
-                },
-                "keys": [
-                  "KeyQ",
-                  "KeyW"
-                ]
-              },
-              {
-                "s": 41,
-                "pos": [
                   -8,
-                  2.2,
-                  -28
+                  3.1,
+                  -26.4
                 ],
                 "target": "g1",
                 "phase": "flying",
                 "attempt": 1,
                 "hum": {
                   "dir": [
-                    1,
-                    0.01,
-                    0
+                    0.1,
+                    -0.26,
+                    -0.96
                   ],
-                  "d": 3.4
-                },
-                "keys": [
-                  "KeyE"
-                ]
-              },
-              {
-                "s": 43,
-                "pos": [
-                  -10.4,
-                  2.2,
-                  -27.8
-                ],
-                "target": "g1",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
-                    0.06,
-                    -0.02,
-                    -1
-                  ],
-                  "d": 1.1
+                  "d": 3.6
                 },
                 "keys": [
                   "KeyW",
-                  "KeyE"
+                  "ShiftLeft"
                 ]
               },
               {
-                "s": 45,
+                "s": 14,
                 "pos": [
-                  -14.2,
-                  2.1,
+                  -12.4,
+                  2.2,
                   -26.7
                 ],
                 "target": "g2",
@@ -2692,44 +2325,179 @@
                 "attempt": 1,
                 "hum": {
                   "dir": [
-                    0.51,
-                    0.05,
-                    -0.86
+                    -0.3,
+                    0.03,
+                    -0.95
                   ],
-                  "d": 1.3
+                  "d": 1.4
                 },
                 "keys": [
+                  "KeyQ",
+                  "Space",
                   "KeyW"
                 ]
               },
               {
-                "s": 48,
+                "s": 16,
                 "pos": [
-                  -12.1,
-                  2.5,
-                  -23.7
+                  -12.7,
+                  1.7,
+                  -25.6
                 ],
-                "target": "g3",
+                "target": "g2",
                 "phase": "flying",
                 "attempt": 1,
                 "hum": {
                   "dir": [
-                    -0.79,
-                    -0.29,
-                    -0.54
+                    -0.07,
+                    0.78,
+                    -0.62
                   ],
-                  "d": 0.9
+                  "d": 0.6
                 },
                 "keys": [
-                  "KeyQ"
+                  "Space"
                 ]
               },
               {
-                "s": 50,
+                "s": 18,
                 "pos": [
-                  -11.5,
-                  2.8,
-                  -23.7
+                  -12.8,
+                  1.8,
+                  -25.6
+                ],
+                "target": "g2",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    -0.02,
+                    0.84,
+                    -0.55
+                  ],
+                  "d": 0.5
+                },
+                "keys": [
+                  "Space"
+                ]
+              },
+              {
+                "s": 22,
+                "pos": [
+                  -12.2,
+                  4,
+                  -24.7
+                ],
+                "target": "g2",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    0.5,
+                    -0.86,
+                    -0.1
+                  ],
+                  "d": 2.1
+                },
+                "keys": [
+                  "Space"
+                ]
+              },
+              {
+                "s": 24,
+                "pos": [
+                  -10.8,
+                  3.3,
+                  -22.8
+                ],
+                "target": "g2",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    -0.13,
+                    -0.31,
+                    -0.94
+                  ],
+                  "d": 3.6
+                },
+                "keys": [
+                  "ShiftLeft"
+                ]
+              },
+              {
+                "s": 26,
+                "pos": [
+                  -12.2,
+                  3,
+                  -24.3
+                ],
+                "target": "g2",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    0.2,
+                    -0.5,
+                    -0.84
+                  ],
+                  "d": 1.6
+                },
+                "keys": [
+                  "KeyE"
+                ]
+              },
+              {
+                "s": 28,
+                "pos": [
+                  -13,
+                  2.5,
+                  -25.3
+                ],
+                "target": "g2",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    0.22,
+                    -0.96,
+                    -0.19
+                  ],
+                  "d": 0.4
+                },
+                "keys": [
+                  "KeyE"
+                ]
+              },
+              {
+                "s": 30,
+                "pos": [
+                  -13.2,
+                  2.3,
+                  -25.8
+                ],
+                "target": "g2",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    -0.26,
+                    -0.11,
+                    -0.96
+                  ],
+                  "d": 0.4
+                },
+                "keys": [
+                  "KeyQ",
+                  "KeyW"
+                ]
+              },
+              {
+                "s": 32,
+                "pos": [
+                  -12.9,
+                  2.2,
+                  -24.1
                 ],
                 "target": "g3",
                 "phase": "flying",
@@ -2737,101 +2505,311 @@
                 "hum": {
                   "dir": [
                     -0.08,
-                    -0.76,
-                    -0.65
-                  ],
-                  "d": 0.7
-                },
-                "keys": [
-                  "ShiftLeft"
-                ]
-              },
-              {
-                "s": 52,
-                "pos": [
-                  -11.5,
-                  3,
-                  -23.9
-                ],
-                "target": "g3",
-                "phase": "flying",
-                "attempt": 1,
-                "hum": {
-                  "dir": [
                     -0.02,
-                    -0.92,
-                    -0.4
+                    -1
                   ],
-                  "d": 0.8
+                  "d": 1
                 },
                 "keys": [
-                  "ShiftLeft"
+                  "KeyW",
+                  "KeyQ"
                 ]
               },
               {
-                "s": 55,
+                "s": 34,
                 "pos": [
-                  -12.7,
-                  4.9,
-                  -24.5
+                  -15.2,
+                  2.2,
+                  -22.7
                 ],
-                "target": "g3",
+                "target": "g4",
                 "phase": "flying",
                 "attempt": 1,
                 "hum": {
                   "dir": [
-                    0.43,
-                    -0.9,
-                    -0.09
+                    -0.08,
+                    0.06,
+                    -0.99
                   ],
-                  "d": 3.1
+                  "d": 13.9
                 },
                 "keys": [
+                  "KeyW",
+                  "KeyE"
+                ]
+              },
+              {
+                "s": 36,
+                "pos": [
+                  -8.2,
+                  3,
+                  -18.8
+                ],
+                "target": "g4",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    0.32,
+                    -0.01,
+                    -0.95
+                  ],
+                  "d": 5.9
+                },
+                "keys": [
+                  "KeyW",
+                  "KeyE"
+                ]
+              },
+              {
+                "s": 38,
+                "pos": [
+                  -1.5,
+                  2.9,
+                  -13.8
+                ],
+                "target": "g5",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    0.05,
+                    0.1,
+                    -0.99
+                  ],
+                  "d": 9.8
+                },
+                "keys": [
+                  "KeyW",
                   "Space"
                 ]
               },
               {
-                "s": 57,
+                "s": 40,
                 "pos": [
-                  -14.7,
-                  4.7,
-                  -25.5
+                  5.4,
+                  3.8,
+                  -8
                 ],
-                "target": "g3",
+                "target": "g5",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    0.18,
+                    -0.06,
+                    -0.98
+                  ],
+                  "d": 0.7
+                },
+                "keys": [
+                  "KeyW"
+                ]
+              },
+              {
+                "s": 42,
+                "pos": [
+                  7.3,
+                  3.8,
+                  -5.3
+                ],
+                "target": "g6",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    -0.27,
+                    -0.03,
+                    -0.96
+                  ],
+                  "d": 15
+                },
+                "keys": [
+                  "KeyW",
+                  "KeyQ"
+                ]
+              },
+              {
+                "s": 45,
+                "pos": [
+                  0.2,
+                  3.8,
+                  -10.4
+                ],
+                "target": "g6",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    -0.32,
+                    -0.06,
+                    -0.94
+                  ],
+                  "d": 6.3
+                },
+                "keys": [
+                  "KeyW",
+                  "KeyQ"
+                ]
+              },
+              {
+                "s": 47,
+                "pos": [
+                  -6.6,
+                  3.4,
+                  -15
+                ],
+                "target": "g7",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    -0.38,
+                    -0.12,
+                    -0.92
+                  ],
+                  "d": 10.5
+                },
+                "keys": [
+                  "KeyW",
+                  "KeyQ"
+                ]
+              },
+              {
+                "s": 49,
+                "pos": [
+                  -8.8,
+                  2.5,
+                  -24.1
+                ],
+                "target": "g7",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    -0.11,
+                    -0.29,
+                    -0.95
+                  ],
+                  "d": 1.2
+                },
+                "keys": [
+                  "KeyW",
+                  "ShiftLeft"
+                ]
+              },
+              {
+                "s": 51,
+                "pos": [
+                  -11.6,
+                  3.6,
+                  -27.4
+                ],
+                "target": "g8",
                 "phase": "flying",
                 "attempt": 1,
                 "hum": {
                   "dir": [
                     0.01,
-                    -0.58,
-                    -0.81
+                    -0.17,
+                    -0.99
                   ],
-                  "d": 4.3
+                  "d": 3.3
                 },
                 "keys": [
+                  "KeyW",
+                  "KeyE"
+                ]
+              },
+              {
+                "s": 53,
+                "pos": [
+                  -12.5,
+                  3.4,
+                  -23.3
+                ],
+                "target": "g9",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    -0.12,
+                    -0.52,
+                    -0.85
+                  ],
+                  "d": 1.5
+                },
+                "keys": [
+                  "KeyQ"
+                ]
+              },
+              {
+                "s": 55,
+                "pos": [
+                  -12.4,
+                  2.8,
+                  -23.3
+                ],
+                "target": "g9",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    -0.32,
+                    -0.14,
+                    -0.94
+                  ],
+                  "d": 1.2
+                },
+                "keys": [
+                  "KeyW",
+                  "KeyQ"
+                ]
+              },
+              {
+                "s": 57,
+                "pos": [
+                  -9.4,
+                  2.6,
+                  -21.4
+                ],
+                "target": "g10",
+                "phase": "flying",
+                "attempt": 1,
+                "hum": {
+                  "dir": [
+                    0.38,
+                    -0.22,
+                    -0.9
+                  ],
+                  "d": 1.7
+                },
+                "keys": [
+                  "KeyW",
                   "KeyE"
                 ]
               },
               {
                 "s": 59,
                 "pos": [
-                  -14.7,
-                  4,
-                  -25.5
+                  -10.3,
+                  2.4,
+                  -23.5
                 ],
-                "target": "g3",
+                "target": "g10",
                 "phase": "flying",
                 "attempt": 1,
                 "hum": {
                   "dir": [
-                    0.23,
-                    -0.46,
-                    -0.86
+                    -0.03,
+                    -0.27,
+                    -0.96
                   ],
-                  "d": 4
+                  "d": 0.7
                 },
                 "keys": [
-                  "KeyE"
+                  "KeyW",
+                  "KeyQ"
                 ]
               }
             ],
@@ -2841,7 +2819,7 @@
             "misses": 0
           },
           "offTakeoff": {
-            "v": 0.0015461415562839785,
+            "v": 0.00005294390223743222,
             "armed": 1,
             "crashed": 0,
             "paused": false,
@@ -2849,80 +2827,80 @@
           },
           "offOpenSide": {
             "raysBefore": [
-              13.3,
+              18.8,
+              20.4,
+              7.2,
+              5.4,
               40,
-              5.6,
-              7.3,
-              5.6,
-              6,
-              8.7,
-              39.5,
-              26.1,
+              12.2,
+              12.6,
+              8.5,
+              9.5,
+              15.2,
               40,
-              18,
-              18.6
+              40
             ],
             "raysAfter": [
               40,
-              5.6,
-              7.3,
-              5.7,
-              5.9,
+              12.2,
+              12.6,
               8.5,
-              36.8,
-              25.9,
+              9.5,
+              15.2,
               40,
-              18.2,
-              18.6,
-              13.5
+              40,
+              18.8,
+              20.4,
+              7.2,
+              5.4
             ],
             "tubesBefore": [
-              3.4,
+              17.5,
+              2.7,
+              7.1,
+              5.4,
               40,
-              3.5,
-              4,
-              5.6,
-              5.8,
-              8,
-              37.2,
-              23.3,
+              12,
+              9.1,
+              5.4,
+              9.3,
+              14.6,
               40,
-              17.9,
-              5.1
+              40
             ],
             "tubesAfter": [
               40,
-              3.6,
-              3.8,
-              5.5,
-              5.7,
-              7.8,
-              35,
-              23.1,
+              12,
+              9.1,
+              5.4,
+              9.3,
+              14.5,
               40,
-              18,
-              5,
-              3.4
+              40,
+              17.5,
+              2.7,
+              7.1,
+              5.4
             ],
             "need": 18,
             "ahead": 40,
-            "turnedS": 1.368,
+            "turnedS": 5.495,
             "stop": "on target",
-            "targetDeg": 137.17,
-            "aimMinusTargetDeg": -0.85
+            "targetDeg": 143.36,
+            "aimMinusTargetDeg": -0.05
           },
           "off": {
             "labelOn": "Switch off Fly by Sound\\",
             "labelOff": "Fly by Sound here\\",
             "moved": 0,
-            "dtS": 0.004,
+            "dtS": 0.003,
             "speedBefore": 5.15,
             "speedAfter": 5.15,
             "lessonAfter": null,
             "lives": [],
             "spy": [
               {
-                "t": 168673,
+                "t": 103326,
                 "call": "setLessonFlight",
                 "args": "[null]",
                 "result": "false"
