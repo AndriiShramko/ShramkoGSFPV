@@ -20,8 +20,8 @@ import type { EditPaint } from './editor/rules';
 import type { GateRole } from './finish';
 import { LEVEL_TABLE } from '@gsfpv/tracks';
 import type { CourseLevel } from '@gsfpv/tracks';
-import { LightPath, stageRouteGates } from './light-path';
-import type { LightPathLook } from './light-path';
+import { LightPath, pathRouteKey, pathRouteOf, stageRouteGates } from './light-path';
+import type { LightPathLook, PathCourse } from './light-path';
 import { approachPoint } from './light-path-geom';
 import type { LightPathMode } from './light-path-geom';
 
@@ -259,6 +259,8 @@ export class CourseStage {
     private readonly offPrefs: (() => void) | null;
     private shownGates: readonly SonicObject[] = [];
     private ground: GroundAt | null = null;
+    /** lane n-route2 S5: the course shown (its track, the craft, the walls): the ribbon draws its own route */
+    private course: PathCourse | null = null;
     private builtFor: string | null = null;
     private last: { next: number; path: readonly WorldCheckpoint[]; closed: boolean; plate: boolean } | null = null;
     private frame: { off(): void } | null = null;
@@ -358,7 +360,7 @@ export class CourseStage {
      * Draws the gates (replacing whatever was shown). `roles` (course/finish.ts gateRoles) marks the START / FINISH gates: a
      * checkered frame, a banner with `say(role)`, and a checkered line on the ground under it where `ground` finds it near.
      */
-    show(gates: readonly SonicObject[], roles: readonly GateRole[] = [], say?: RoleText, ground?: GroundAt): void {
+    show(gates: readonly SonicObject[], roles: readonly GateRole[] = [], say?: RoleText, ground?: GroundAt, course?: PathCourse | null): void {
         this.hide();
         const root = new Entity('course-stage', this.r.app);
         this.r.app.root.addChild(root);
@@ -366,6 +368,7 @@ export class CourseStage {
         this.look.roles = gates.map((_, i) => roles[i] ?? null);
         this.shownGates = gates;
         this.ground = ground ?? null;
+        this.course = course ?? null;
         let n = 0;
         gates.forEach((g, i) => {
             const role = roles[i] ?? null;
@@ -440,10 +443,10 @@ export class CourseStage {
     private drawPath(next: number, closed: boolean, plate: boolean): void {
         if (!this.root) return;
         const mode = lightPathMode(this.prefs);
-        const level = courseLevel(this.prefs);
-        const key = `${closed}:${level}`;
+        const at = pathRouteOf(this.course, courseLevel(this.prefs), closed);
+        const key = pathRouteKey(at);
         if (mode !== 'off' && (!this.light.built || this.builtFor !== key)) {
-            this.light.build(this.root, this.shownGates, closed, level, this.ground);
+            this.light.build(this.root, this.shownGates, at, this.ground);
             this.builtFor = key;
             this.frame ??= this.r.app.on('update', (dt: number) => this.light.tick(dt));
         }
@@ -543,6 +546,7 @@ export class CourseStage {
         this.last = null;
         this.shownGates = [];
         this.ground = null;
+        this.course = null;
     }
 
     dispose(): void {

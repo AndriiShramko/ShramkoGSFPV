@@ -332,10 +332,13 @@ export const course: Feature = {
             }
             // lane course4 (S1): the START / FINISH gate checkered with its banner, a checkered line on the ground under it
             const col = ctx.session.collision;
-            stage.show(run.gates, gateRoles(run.gates.length, run.track.laps > 1), (role) => t(`course.gate.${role}`), (x, y, z) => col?.queryRay(x, y, z, 0, -1, 0, 80)?.y ?? null);
-            // lane n-route (t7 Decision 6): the craft starts the level's straight before gate 1, facing it
             const tr = ctx.session.transform;
-            const start = courseStartPose(run.track, [tr.s, tr.t[0] ?? 0, tr.t[1] ?? 0, tr.t[2] ?? 0], ctx.prefs.get('course.level'), ctx.session.params?.boundRadius, col);
+            const flown: [number, number, number, number] = [tr.s, tr.t[0] ?? 0, tr.t[1] ?? 0, tr.t[2] ?? 0];
+            // lane n-route2 S5: the light path draws the course's own route (its level, its limits, off the scan's walls)
+            const pathCourse = { track: run.track, craftRadiusM: ctx.session.params?.boundRadius, walls: col ? { col, transform: flown } : null };
+            stage.show(run.gates, gateRoles(run.gates.length, run.track.laps > 1), (role) => t(`course.gate.${role}`), (x, y, z) => col?.queryRay(x, y, z, 0, -1, 0, 80)?.y ?? null, pathCourse);
+            // lane n-route (t7 Decision 6): the craft starts the level's straight before gate 1, facing it
+            const start = courseStartPose(run.track, flown, ctx.prefs.get('course.level'), ctx.session.params?.boundRadius, col);
             if (start) ctx.session.placeAtStart(start);
             shownNext = -2;
             frame();
@@ -1178,7 +1181,8 @@ export const course: Feature = {
             hook.on = true;
             // review CU-10: the editor shows START / FINISH as the flight does, and no number plate on the selected gate
             const col = ctx.session.collision;
-            stage.show(run.gates, gateRoles(run.gates.length, track.laps > 1), (role) => t(`course.gate.${role}`), (x, y, z) => col?.queryRay(x, y, z, 0, -1, 0, 80)?.y ?? null);
+            const pathCourse = { track, craftRadiusM: craftOf(), walls: col ? { col, transform: flownTransform() } : null };
+            stage.show(run.gates, gateRoles(run.gates.length, track.laps > 1), (role) => t(`course.gate.${role}`), (x, y, z) => col?.queryRay(x, y, z, 0, -1, 0, 80)?.y ?? null, pathCourse);
             stage.setNext(ed.selected, run.path, track.laps > 1, false);
             // stage F1-finish: the selected gate magenta, a failing gate red (tracks-plan 2.11)
             // lane edit4c C1w: another edit (the undo key too) or another gate selected while 'Keep it here?' is open closes the

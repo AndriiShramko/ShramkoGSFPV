@@ -10,8 +10,8 @@ import {
     ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, BLEND_NONE, Color, CULLFACE_NONE, Entity, FILTER_LINEAR, FILTER_LINEAR_MIPMAP_LINEAR,
     Mesh, MeshInstance, PIXELFORMAT_RGBA8, PRIMITIVE_TRIANGLES, StandardMaterial, Texture, Vec2
 } from 'playcanvas';
-import { levelLimits, route } from '@gsfpv/tracks';
-import type { CourseLevel, RouteGate } from '@gsfpv/tracks';
+import { courseLevelOf, courseRouteLimits, craftScaleOf, levelLimits, route } from '@gsfpv/tracks';
+import type { CourseLevel, RouteGate, RouteLimits, TrackFile } from '@gsfpv/tracks';
 import { quatRotate } from '@shramko/sonic-fpv';
 import type { SonicObject } from '@shramko/sonic-fpv';
 import type { StageRenderer } from '../sonic/primitives';
@@ -55,6 +55,47 @@ export interface LightPathLook {
     /** S4: the times the ribbon was built, and for each gate the ribbon point nearest it (scan m, 3 decimals): it follows a moved gate */
     builds: number;
     gateAt: [number, number, number][];
+    /** lane n-route2 S5: the level the ribbon was drawn by, its least radius (m), its largest turn gate to gate (deg, the
+     *  route's legs, as gen-quality measures it), every leg flyable by those limits, and whether the walls pushed it */
+    level: CourseLevel | null;
+    limitRadiusM: number;
+    maxTurnDeg: number;
+    feasible: boolean;
+    walls: boolean;
+}
+
+/** the scan the route is pushed off (route()'s third argument) */
+export type RouteWalls = NonNullable<Parameters<typeof route>[2]>;
+
+/** Lane n-route2 S5 (the seam): the route the ribbon draws, the course's own: the level it was laid at, the limits it was
+ *  laid and judged by (courseRouteLimits: a small scan's shrunk lap), for the flight's craft, off the scan's walls. */
+export interface PathRoute {
+    readonly level: CourseLevel;
+    readonly limits: RouteLimits;
+    readonly craftScale: number;
+    readonly walls: RouteWalls | null;
+}
+
+/** The course the stage shows, as the page knows it (course.ts): the track, the craft's bound radius, the scan's walls. */
+export interface PathCourse {
+    readonly track: TrackFile;
+    readonly craftRadiusM: number | null | undefined;
+    readonly walls: RouteWalls | null;
+}
+
+/** The route the ribbon of `course` draws: a generated course by its own level and limits (gen-quality's measureRoute), any
+ *  other by the pilot's `level` (course.level); no course known: the level's own limits at the 5 inch scale, no walls. */
+export function pathRouteOf(course: PathCourse | null, level: CourseLevel, closed: boolean): PathRoute {
+    if (!course) return { level, limits: levelLimits(level, 1, closed), craftScale: 1, walls: null };
+    const own = courseLevelOf(course.track, level);
+    const craftScale = craftScaleOf(course.craftRadiusM);
+    return { level: own, limits: courseRouteLimits(course.track, own, craftScale, closed), craftScale, walls: course.walls };
+}
+
+/** the key a built ribbon is valid for (a new key rebuilds it) */
+export function pathRouteKey(p: PathRoute): string {
+    const l = p.limits;
+    return `${l.closed}:${p.level}:${l.minRadiusM}:${l.straightM}:${l.clearanceM}:${p.walls ? 1 : 0}`;
 }
 
 /** The ribbon of one shown course. Made by build(), recoloured by light(), moved by tick(), gone with destroy(). */
@@ -68,7 +109,7 @@ export class LightPath {
     private texture: Texture | null = null;
     private readonly offset = new Vec2(0.5, 0);
     private clock = 0;
-    readonly look: LightPathLook = { mode: 'lap', drawn: false, points: 0, drawCalls: 0, lit: 0, colourWrites: 0, offset: 0, sharpTurns: 0, builds: 0, gateAt: [] };
+    readonly look: LightPathLook = { mode: 'lap', drawn: false, points: 0, drawCalls: 0, lit: 0, colourWrites: 0, offset: 0, sharpTurns: 0, builds: 0, gateAt: [], level: null, limitRadiusM: 0, maxTurnDeg: 0, feasible: false, walls: false };
 
     constructor(renderer: StageRenderer) {
         this.r = renderer;
@@ -114,13 +155,16 @@ export class LightPath {
         return m;
     }
 
-    /** Builds the ribbon of `gates` under `parent` (replacing any): the route by the level's limits, lowered, one mesh. */
-    build(parent: Entity, gates: readonly SonicObject[], closed: boolean, level: CourseLevel, ground?: GroundAt | null): void {
+    /** Builds the ribbon of `gates` under `parent` (replacing any): the course's route (`at`: pathRouteOf), lowered, one mesh. */
+    build(parent: Entity, gates: readonly SonicObject[], at: PathRoute, ground?: GroundAt | null): void {
         this.destroy();
         const rg = stageRouteGates(gates);
-        const r = route(rg, levelLimits(level, 1, closed));
+        const closed = at.limits.closed;
+        const r = route(rg, at.limits, at.walls);
         if (r.points.length < 2) return;
-        const path = ribbonPath(r, rg, { rule: turnRule(level, 1), closed, ground: ground ?? null });
+        // a shrunk lap's turns are judged by the radius it was laid by, not the level's full one
+        const rule = { ...turnRule(at.level, at.craftScale), minRadiusM: at.limits.minRadiusM };
+        const path = ribbonPath(r, rg, { rule, closed, ground: ground ?? null });
         const geo = ribbonMesh(path);
         this.colours = ribbonColours(path, legLights(path.legCount, gates.length, -1, closed, 'lap'));
         const mesh = new Mesh(this.r.device);
@@ -142,6 +186,11 @@ export class LightPath {
         this.look.sharpTurns = path.turns.filter((t) => t.sharp).length;
         this.look.drawn = true;
         this.look.builds++;
+        this.look.level = at.level;
+        this.look.limitRadiusM = at.limits.minRadiusM;
+        this.look.maxTurnDeg = Math.round(Math.max(0, ...r.legs.map((l) => l.turnDeg)) * 100) / 100;
+        this.look.feasible = r.legs.every((l) => l.feasible);
+        this.look.walls = !!at.walls;
         const r3 = (v: number): number => Math.round(v * 1000) / 1000;
         this.look.gateAt = rg.map((g) => {
             let best = path.pos[0]!;
