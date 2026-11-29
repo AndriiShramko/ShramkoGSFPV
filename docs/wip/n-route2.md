@@ -67,10 +67,12 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
        spawn and the walk's part at the good anchor 47 m out has no splice within MAX_LEG_M, or a kept gate's exit turn
        (gate.clear false, not tolerated by joinHolds). No refusal is allowed: fix or name.
     2. eb5f51dc Add here beginner (compact and wide): the new gate nearest the anchor 11.94 m out (limit 10).
-    3. A route course in the editor: wallsCheck (editor.ts reportProblems) flags 'gate-direction' on route gates whose
-       straight leg in is over 35 deg off (the kept lap of eb5f51dc medium: g4 39.4 deg), so Save is blocked on a generated
-       course the pilot did not touch. Verify on a route course and give the editor the route's acceptance (one mechanism
-       with joinHolds' KeptAcceptance, or a route-aware rule in check.ts).
+    3. DONE (run 2): the editor holds a route course to its route: editor.ts routeAccepted (wallsCheck's last step): a
+       'gate-direction' or 'leg-wall' of a route course (route.ts isRouteCourse) stands only where the route's own leg is
+       not flyable at the course's level for the flight's craft (route.ts routeFlyable: route() on the walls by
+       courseRouteLimits; courseLevelOf now also reads a route course's version letter). The page passes the craft
+       (course.ts craftOf: CheckQueue, checkOnPage, saveCheck; CheckMsg.craftRadiusM). Test route-editor.test.ts 4/4,
+       NEG OK vs 414d8ce6.
     4. Tests with NEG: the near-first change (a world where the level's opening fits only far and a smaller one by the
        anchor; NEG vs 1326ced4) and ROUTE_SHARE (a route block that runs to its slice still leaves the walk time).
     5. Then `gen-quality --set quick` once more (ledger on) and commit the ledger line; S3 done.

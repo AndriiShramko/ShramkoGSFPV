@@ -653,11 +653,13 @@ export const course: Feature = {
             const tr = ctx.session.transform;
             return [tr.s, tr.t[0] ?? 0, tr.t[1] ?? 0, tr.t[2] ?? 0];
         };
+        /** lane n-route2 S3: the craft a route course is judged for in the editor's checks (the generator's craftRadiusM) */
+        const craftOf = (): number | null => ctx.session.params?.boundRadius ?? null;
         /** lane editor3 E2.1: the editor's check worker, given these walls once (again only when the walls change) */
         const checksOn = (col: object): CheckQueue | null => {
             if (!checkWorker || !checks) {
                 const wk = new Worker(new URL('../../course/editor/check-worker.ts', import.meta.url), { type: 'module' });
-                const q = new CheckQueue((m, transfer) => wk.postMessage(m, transfer));
+                const q = new CheckQueue((m, transfer) => wk.postMessage(m, transfer), craftOf);
                 wk.onmessage = (e: MessageEvent<FromCheckWorker>) => {
                     const got = q.answer(e.data);
                     if (!got || !ed) return;
@@ -710,7 +712,7 @@ export const course: Feature = {
                 ? { ...tr0, gates: tr0.gates.map((g, i) => (i === move.gate ? { ...g, pos: [0, 1, 2].map((k) => ((move.pos[k] as number) - T[k + 1]!) / T[0]) as [number, number, number] } : g)) }
                 : tr0;
             const margin = marginOf(tr);
-            const problems = wallsCheck(col, T, margin)(upgradeTrack(tr));
+            const problems = wallsCheck(col, T, margin, craftOf())(upgradeTrack(tr));
             // never measured here: the free radii every 0.25 m of one Tunis course on 5 cm walls took about 20 min in Node
             // (fix3b Y1 pass 1, save-check-audit), the page's thread would hang; the failing legs give their ends (course frame)
             const rep = checkTrack(tr, col, T, margin, false);
@@ -1105,7 +1107,7 @@ export const course: Feature = {
             await new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done, 0)));
             if (!ed || ed.course !== from) return;
             const w = { col, transform: flownTransform(), margin: edMargin };
-            const r = confirmFixes(from, problems, proposeFixes(from, problems, w), (c) => checkOnPage(col, w.transform, w.margin, c));
+            const r = confirmFixes(from, problems, proposeFixes(from, problems, w), (c) => checkOnPage(col, w.transform, w.margin, c, craftOf()));
             fixHook = { offered: r.fixes.map((f) => ({ kind: f.kind, gates: f.gates.map((g) => g.index + 1) })), answer: null, left: r.problems.length };
             if (r.fixes.length === 0) return pointAtWrong();
             const all = r.problems.length === 0;
@@ -1872,7 +1874,7 @@ export const course: Feature = {
             // review ED-5: the worker failed or never answered this course: it is checked here, once, before the save
             const col = ctx.session.collision;
             if (ed && ed.course !== okCourse && col) {
-                ed = { ...ed, problems: checkOnPage(col, flownTransform(), edMargin, ed.course) };
+                ed = { ...ed, problems: checkOnPage(col, flownTransform(), edMargin, ed.course, craftOf()) };
                 okCourse = ed.course;
                 showEd();
             }

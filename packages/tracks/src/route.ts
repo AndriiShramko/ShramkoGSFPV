@@ -133,7 +133,7 @@ export function shrunkLimits(limits: RouteLimits, scale: number): RouteLimits {
 export function courseRouteLimits(track: TrackFile, level: CourseLevel, craftScale: number, closed: boolean): RouteLimits {
     const limits = levelLimits(level, craftScale, closed);
     const g = track.generator;
-    if (!g || !String(g.version).startsWith(`${GENERATOR_VERSION_ROUTE}.`)) return limits;
+    if (!g || !isRouteCourse(track)) return limits;
     const s = (g.params as { scale?: unknown } | undefined)?.scale;
     return typeof s === 'number' ? shrunkLimits(limits, s) : limits;
 }
@@ -509,10 +509,51 @@ export function craftScaleOf(craftRadiusM: number | null | undefined): number {
 const LEVELS_KNOWN: readonly CourseLevel[] = ['beginner', 'medium', 'pro'];
 
 /** The level a course is flown at: a generated course's own (the level its link id names), else `fallback` (the pilot's course.level). */
-export function courseLevelOf(track: Pick<TrackFile, 'id'>, fallback: unknown): CourseLevel {
+export function courseLevelOf(track: Pick<TrackFile, 'id'> & Partial<Pick<TrackFile, 'generator'>>, fallback: unknown): CourseLevel {
     const link = parseCourseLink(track.id);
     if (link && link.kind === 'request') return link.request.level;
+    // a route course saved under its own id still names its level: the first version letter (plan.ts '6.<letters>.v<n>')
+    if (isRouteCourse(track)) {
+        const code = String(track.generator!.version).split('.')[1]?.[0];
+        const known = LEVELS_KNOWN.find((l) => l[0] === code);
+        if (known) return known;
+    }
     return LEVELS_KNOWN.includes(fallback as CourseLevel) ? (fallback as CourseLevel) : 'beginner';
+}
+
+/** Lane n-route2 S3: a path-first course (generation 3, plan.ts layByRoute): flown along its route, accepted by it. */
+export function isRouteCourse(track: Partial<Pick<TrackFile, 'generator'>>): boolean {
+    const g = track.generator;
+    return !!g && String(g.version).startsWith(`${GENERATOR_VERSION_ROUTE}.`);
+}
+
+/** What the route of a course flies: the track indices of the gates whose route leg in is feasible, and of the gates whose
+ *  route leg out is feasible (the leg to the next gate; the last gate's is the leg back to gate 1 of a closed course). */
+export interface RouteFlyable {
+    readonly gatesIn: ReadonlySet<number>;
+    readonly legsFrom: ReadonlySet<number>;
+}
+
+/**
+ * The route of `track` on the flown walls `col` (route() pushed off the scan, as plan.ts routeHolds accepts a placed course),
+ * judged by the limits it was laid by (courseRouteLimits at the course's level, courseLevelOf; the craft of bound radius
+ * `craftRadiusM`, as the generator's craftScaleOf).
+ */
+export function routeFlyable(track: TrackFile, col: VoxelCollision, transform: SceneTransform, craftRadiusM: number | null | undefined): RouteFlyable {
+    const limits = courseRouteLimits(track, courseLevelOf(track, null), craftScaleOf(craftRadiusM), track.laps > 1);
+    // routeGates leaves out obstacles without an opening: route index k is track gate at[k]
+    const at: number[] = [];
+    track.gates.forEach((g, i) => {
+        if (openingOf(g.shape) > 0) at.push(i);
+    });
+    const r = route(routeGates(track, transform), limits, { col, transform });
+    const gatesIn = new Set<number>(), legsFrom = new Set<number>();
+    for (const l of r.legs) {
+        if (!l.feasible) continue;
+        gatesIn.add(at[l.to]!);
+        legsFrom.add(at[l.from]!);
+    }
+    return { gatesIn, legsFrom };
 }
 
 /** The clearance the start's straight is swept with: the craft and a hand's breadth (flown m). */

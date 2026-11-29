@@ -66,7 +66,7 @@ describe('editor3 fixes ED-5: no save without a check of the course as it stands
     it('course.ts remembers the course of the last ok answer and checks again before the save when it is not the course now', () => {
         expect(COURSE_TS).toMatch(/okCourse = q\.pending \? null : ed\.course/);
         expect(COURSE_TS).toMatch(/if \(ed && ed\.course !== okCourse && col\)/);
-        expect(COURSE_TS).toMatch(/checkOnPage\(col, flownTransform\(\), edMargin, ed\.course\)/);
+        expect(COURSE_TS).toMatch(/checkOnPage\(col, flownTransform\(\), edMargin, ed\.course, craftOf\(\)\)/);
         // the save paths wait for it
         expect((COURSE_TS.match(/await checked\(\);/g) ?? []).length).toBeGreaterThanOrEqual(2);
     });
