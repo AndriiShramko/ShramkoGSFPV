@@ -38,7 +38,7 @@ import { sayVia } from '../say-via';
 import type { CueEvent } from '@shramko/sonic-fpv';
 import { soundCourseSeed } from './sonic-flight';
 import { S } from '@gsfpv/sim-core';
-import { MAX_GATES_EDIT, REQUEST_DEFAULTS, canSave, courseLinkId, courseStartPose, checkTrack, densityFootprint, edit, flownCollision, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
+import { MAX_GATES_EDIT, REQUEST_DEFAULTS, canSave, courseAsk, courseLinkId, courseStartPose, checkTrack, densityFootprint, edit, flownCollision, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
 import type { CourseAsk, CourseRequest } from '@gsfpv/tracks';
 import { FROM_PILOT, pilotAnchor } from '../../course/anchor';
 import type { AnchorFrom } from '../../course/anchor';
@@ -153,11 +153,8 @@ export const course: Feature = {
             const level = ctx.prefs.get<CourseRequest['level']>('course.level');
             const spread = ctx.prefs.get<CourseRequest['spread']>('course.spread');
             const only = ctx.prefs.get<string>('voxels.show') === 'only';
-            return {
-                level: COURSE_LEVELS.includes(level) ? level : REQUEST_DEFAULTS.level,
-                spread: only || spread === 'wide' ? 'wide' : REQUEST_DEFAULTS.spread,
-                anyQuality: only
-            };
+            // lane n-route2 S3: courseAsk, so a generated course is the level's route (generation 3)
+            return courseAsk(COURSE_LEVELS.includes(level) ? level : REQUEST_DEFAULTS.level, only || spread === 'wide' ? 'wide' : REQUEST_DEFAULTS.spread, only);
         };
         /** what the next generate() asks the worker for (the dialog's choice; a link's or a room's seed keeps it) */
         let request: CourseAsk = remembered();

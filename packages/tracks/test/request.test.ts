@@ -88,7 +88,7 @@ describe('course link of a request', () => {
     }, 120_000);
 
     it('defaults and levels hold the design numbers', () => {
-        expect(REQUEST_DEFAULTS).toEqual({ level: 'medium', spread: 'compact', anyQuality: false, generation: 3 });
+        expect(REQUEST_DEFAULTS).toEqual({ level: 'beginner', spread: 'compact', anyQuality: false, generation: 3 });
         expect(LEVEL_NAMES.map((l) => LEVELS[l].openingD)).toEqual([10, 6, 4]);
         for (const l of LEVEL_NAMES) expect(LEVELS[l].gatesMin).toBeLessThanOrEqual(LEVELS[l].gatesMax);
     });

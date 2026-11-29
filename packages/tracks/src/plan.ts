@@ -55,7 +55,18 @@ export const FORBID_RESERVE = 0.25;
  *  last stops FORBID_RESERVE of the plan's time before the deadline; the last step has the deadline itself */
 export function shareStepAt(si: number, n: number, begun: number, at: number): number {
     return si < n - 1 ? at - (at - begun) * FORBID_RESERVE : at;
-}/** cityAbove: a gate's centre stands at least this many m x unit over the ground (ESTIMATE, design: 4 m) */
+}
+
+/** lane n-route2 S3: the share of a plan's deadline the route block (generation 3) may use before the walk, its fallback,
+ *  takes the rest; without it a scan where the route used all the time left the walk none (a refusal). ESTIMATE: half */
+export const ROUTE_SHARE = 0.5;
+
+/** the deadline of the route block of a plan begun at `begun` with deadline `at` (Infinity stays Infinity) */
+export function routeStepAt(begun: number, at: number): number {
+    return at === Infinity ? at : begun + (at - begun) * ROUTE_SHARE;
+}
+
+/** cityAbove: a gate's centre stands at least this many m x unit over the ground (ESTIMATE, design: 4 m) */
 export const CITY_LOW_M = 4;
 /** candidates per wanted gate below which a zone rule is dropped (ESTIMATE: generate.ts BAND_CANDS_PER_GATE) */
 export const ZONE_CANDS_PER_GATE = 8;
@@ -620,6 +631,8 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
         // do: 9baef54b beginner walked although the whole scan held a route course); the version letters stay the asked ones
         const overScan = request.spread === 'compact' && !request.anyQuality;
         const ground: RouteGround = { anchor, filter };
+        // the route's own slice of the deadline (the share ladder below sets stepAt again for the walk)
+        stepAt = routeStepAt(begun, hooks.deadline?.at ?? Infinity);
         const laid = layByRoute(input, a, craftR, late, ground) ?? (overScan && !late() ? routeOverScan(input, a, craftR, late, ground) : null);
         if (laid) {
             const named: CourseRequest = forbid === 'rough' ? request : { ...request, forbid };

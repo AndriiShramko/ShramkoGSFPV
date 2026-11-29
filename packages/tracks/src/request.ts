@@ -46,7 +46,16 @@ export type CourseForbid = 'rough' | 'mass' | 'none';
 export type CourseAnchor = readonly [number, number, number];
 /** the pilot's choice in the 'Generate a course' dialog: a request without its seed and its anchor (the page adds both) */
 export type CourseAsk = Omit<CourseRequest, 'seed' | 'anchor'>;
-export const REQUEST_DEFAULTS: Readonly<CourseAsk> = { level: 'medium', spread: 'compact', anyQuality: false, generation: ROUTE_GENERATION };
+/** lane n-route2 S3: the level is the setting course.level's default (packages/prefs defs/course.ts: beginner), one value */
+export const REQUEST_DEFAULTS: Readonly<CourseAsk> = { level: 'beginner', spread: 'compact', anyQuality: false, generation: ROUTE_GENERATION };
+/**
+ * lane n-route2 S3: the one way the page builds what it asks (the dialog's main button, Fly by Sound's direct press, the
+ * remembered choice): a new course is the level's route (generation 3); the walk is only plan.ts's fallback when no route
+ * of the level can be laid.
+ */
+export function courseAsk(level: CourseLevel, spread: CourseSpread, anyQuality: boolean): CourseAsk {
+    return { level, spread, anyQuality, generation: ROUTE_GENERATION };
+}
 /** the gates of a course in the voxels-only view (estimate; under SERVER_MAX_GATES 60) */
 export const VOXEL_VIEW_GATES = 40;
 

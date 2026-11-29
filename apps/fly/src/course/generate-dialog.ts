@@ -8,7 +8,7 @@
 // over the scan. One line says the course is laid where the drone is (fly there, pause, Shift+G: the owner's idea d).
 // S2 (idea c): Add here, offered only over a course: it keeps the course's gates and adds more round the drone
 // (packages/tracks extend.ts); the line beside it says that Here and Whole scan replace the course.
-import { LEVELS, VOXEL_VIEW_GATES } from '@gsfpv/tracks';
+import { LEVELS, VOXEL_VIEW_GATES, courseAsk } from '@gsfpv/tracks';
 import type { CourseAsk, CourseLevel, LevelRules } from '@gsfpv/tracks';
 import { h } from '../ui/dom';
 
@@ -90,7 +90,7 @@ export function dialogModel(s: DialogState, t: Words, rules: Readonly<Record<Cou
         lost: s.unsaved ? t('course.gen.lost') : null,
         main: t(add ? 'course.gen.add' : s.shownGates > 0 ? 'course.gen.replace' : 'course.gen.build'),
         cancel: t('course.gen.cancel'),
-        request: { level: s.level, spread: wide ? 'wide' : 'compact', anyQuality: s.voxelsOnly },
+        request: courseAsk(s.level, wide ? 'wide' : 'compact', s.voxelsOnly),
         add
     };
 }
