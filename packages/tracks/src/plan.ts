@@ -530,8 +530,16 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     };
     const version = `${GENERATOR_VERSION_PLAN}.${letters(request)}`;
     // set inside `lay` (a closure): the cast keeps TypeScript from narrowing it to null here
-    let best = null as { track: TrackFile; opening: number; ask: FallbackAsk; tier: number } | null;
+    let best = null as { track: TrackFile; opening: number; ask: FallbackAsk; tier: number; near: boolean } | null;
     const bestGates = (): number => best?.track.gates.length ?? 0;
+    // lane n-route2 S3, Add here: a joined course with a new gate within ANCHOR_GATE_M of the pilot outranks one without (the
+    // owner: generate where I am; eb5f51dc beginner joined its nearest new gate 11.9 m out while the walk had nearer ones); the
+    // ladder is not done before it has one (its time still bounds it). A new course: always `near` (its route or start rule).
+    const s0 = transform[0];
+    const nearAnchor = (part: TrackFile): boolean =>
+        !keep || part.gates.some((g) => Math.hypot(s0 * g.pos[0] + transform[1] - anchor[0], s0 * g.pos[2] + transform[3] - anchor[2]) <= ANCHOR_GATE_M);
+    const outranks = (track: TrackFile, near: boolean): boolean =>
+        !best || (near && !best.near) || (near === best.near && track.gates.length > bestGates());
     let lastMs = 0;
     /** the 4 D gate's room at this size (fitSize of a no-room answer) */
     let ratio = 0;
@@ -559,7 +567,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
             : [{ tiers: [0, 2], always: true }, { tiers: [1, LOOSEST_TIER], always: false }];
     /** the opening ladder of one level: `asks` at each opening, the passes in turn, until `want` gates */
     const ladder = (asks: Ask[], want: number, tierOk: ((t: number) => boolean) | null = null): void => {
-        const enough = (): boolean => bestGates() >= want;
+        const enough = (): boolean => bestGates() >= want && !!best?.near;
         const openings = asks[0]!.rules.openings;
         const elements = input.elements && asks[0]!.rules.level.elements.length > 1;
         for (const pass of passes) {
@@ -608,7 +616,8 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
                             lastMs = now() - t0;
                             longest = Math.max(longest, lastMs);
                         }
-                        if (track && track.gates.length > 0 && track.gates.length > bestGates() && legsWithinServer(track)) best = { track, opening, ask, tier: t };
+                        const near = nearAnchor(walked);
+                        if (track && track.gates.length > 0 && outranks(track, near) && legsWithinServer(track)) best = { track, opening, ask, tier: t, near };
                     };
                     // a tier with too few cells is not walked unless it is the pass's last; each tier's derived seeds are walked
                     // before the tier loosens
