@@ -60,6 +60,19 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
     20-36 m out, eb5f51dc beginner wide 66 m).
   - gen-quality --set quick (run q4 on 624818f7, --no-ledger, 13.7 min): every spawn and good course of both scans is
     laid by the route and passes every threshold, the six level rules included (routeShare 1). 8 breaks left, all Add here.
+  - S3 run 3 (commits 4f40363e, 40050422): item 2 FIXED: Add here's ladder ranks a joined course with a new gate within
+    ANCHOR_GATE_M of the anchor over one without (plan.ts `outranks`, `nearAnchor`; a new course is unchanged); eb5f51dc
+    Add here beginner 11.94 -> 9.11 m, `gen-quality --set quick --scans eb5f51dc --anchors add --no-ledger`: 0 breaks.
+    Item 4: the ROUTE_SHARE test is done (route-share.test.ts, NEG OK vs 90cbc0c8); the near-first test is NOT done: a
+    walled yard 30 m and then 10 m wide beside a field still holds a lap at the level's opening (the size ladder shrinks
+    within an opening), so old and new lay the same; the case needs a passage narrower than the level's gate room (Tunis).
+    The near-first change stands on gen-quality's numbers only (Tunis gate 1 20-36 m -> by the anchor). Item 1 NAMED (b),
+    not fixed: Add here 47 m from the kept course behind the medina's houses has no straight free splice leg, and growing
+    the part from the kept gate (a) would lay it by the kept course, not where the pilot is (the owner's 'generate where
+    I am'). The page then says course.addNone ('No new gates join the course here. Fly nearer to the course ... Or choose
+    Here for a new course'): a way on, not a dead end. These 6 rows stay gen-quality breaks (no threshold softened); the
+    same refusals stood on the w1-forbid base (its review: 'the breaks are Add here no-join'). For S4 D: say it in
+    docs/course-levels.md.
   - S3 run 2: item 3 done (commit 68c3f81a); item 1 diagnosed, not fixed. LEFT FOR S3 RUN 3 (exact):
     1. 887f27aa (Tunis) Add here at the good anchor refuses (no-join). DIAGNOSED (run 2, temporary prints in joinCourses,
        `gen-quality --set quick --scans 887f27aa --anchors add --no-ledger`, beginner compact, 119 s, log
