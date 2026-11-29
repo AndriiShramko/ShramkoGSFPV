@@ -378,8 +378,46 @@ Live checks and the hand-over cover what changed since origin/main 387dd0d1.)
       deploy/nginx* pnpm-lock.yaml packages/sim-core tools/bench/test/a6-reference.test.ts` is empty (package_sha '', api
       [], rooms and nginx false, the physics untouched). gen-catalog: everything up to date; pnpm -r typecheck rc 0 on
       6749fc8e. Held: none.
-- [ ] S2 the seams and the one full check (gen-quality --set full once, the lanes' probes on one release build,
-      accept-fly B6-B16, gates once).
+- [x] S2 the seams and the one full check. origin/main 33334cec (README.md: a demo video link; notes only) merged
+      first. Seam tests 747bb4b0 (packages/tracks/test/int4-car9-seams.test.ts 5 tests, tools/bench/test/int4-car9-seams.
+      test.ts 3 tests; both NEG OK against car 8's head 1048aa99); no product change was needed (see Seams). Release
+      build of 05e808be (1953 files, int4/logs-car9/build.log) with the walls in dist/walls, served on :6180
+      (int4/probes-car9.sh, logs-car9/summary.txt; evidence 2026-11-29/int4-car9): w1-forbid-map 5/5 PASS (eb5f51dc
+      2:dee595df and 887f27aa 2:6895c81e, page = Node), w1-forbid-accept 3/3 PASS (here, wholeScan, link),
+      fix-sonic-mouse-probe PASS, tutor-air-accept PASS, gap-sound-accept PASS; live checks against the build
+      (LIVE_ONLY): one-course, sonic-in-place-tunis, sonic-course-wroclaw, sonic-course-wroclaw-n, scans-open,
+      tutor-air-first-flight, n-save-dialog, w6-latency-quick, w6-mode3 PASS; w1-anchor-accept and w1-dialog-where FAILED
+      only at their link step: the probes' pattern did not know w1-forbid's map marker ('.m2'; the fresh context laid
+      the same gates in both); probes repaired (827ba984, the product untouched), then both PASS on the same build.
+      accept-fly B6 B7 B9 B10 B11 B12 B13 B14 B15 B16 all PASS. The sound package's tests 82 files / 1474 PASS (4
+      skipped). The physics untouched: `git diff 387dd0d1 HEAD -- packages/sim-core tools/bench/test/a6-reference.test.ts`
+      is empty (a6-reference in the vitest gate).
+      gen-quality --set full once on the merged tree (`--temp int4/genq`, 28.3 min, beside the build and the probes):
+      exit 1, 71 breaks (w1-forbid's own run d3fbf2b5: 72); ledger +6 committed (a74b91ef). The breaks and their owners:
+      gate1ToAnchorM 42 (70b50d42 7, 39e63ce9 2, eb5f51dc 4, 887f27aa 9, 2f1ddf5f 12, 7a475d38 8: gate 1 of the walk,
+      n-route2, car 10); gate1ToUsableM 8 (70b50d42 4, eb5f51dc 2, 887f27aa 1, 7a475d38 1: the map's allowed line is the
+      median, further in than the judge's rank 0.2: w1-forbid's finding, FORBID_SHARE); refusal 18 (70b50d42 6, 39e63ce9
+      2, 887f27aa 5, 7a475d38 5: Add here's no-join after the 120 s ladder: w1-dialog's decision, named by w1-forbid);
+      poorShare 1 (7a475d38 Add here medium wide 0.09: w1-forbid's ladder step 'no map'); seconds 1 (70b50d42 Add here
+      beginner compact 122.07 s against 120: Add here's ladder to its deadline with the machine loaded: w1-forbid's
+      FORBID_RESERVE / w1-dialog's deadline); legsInWallsPath 1 (887f27aa Add here medium wide seed 1: the straight legs
+      clear, the shown path (coursePath) crosses a wall: n-route2, car 10). The last two are new against the lane's
+      run: the same 887f27aa Add here jobs on w1-forbid's head 6d51e5f8 (without fix-live7) lay the very same 27 gates
+      with the same path break and a 'seconds' break of their own (int4/genq-cmp, --no-ledger, 9 min): not a car 9 seam.
+      Pictures (2, each looked at once; 768x365 at device scale 2, the large-text moment, render off):
+      int4-car9-large-text-dialog.png (the Generate dialog over the pause: Beginner / Medium / Pro, Here / Whole scan,
+      the hint, Cancel and Build the course; every button 44 px or more, nothing overlaps, inside the view),
+      int4-car9-large-text-progress.png (Building the course, 'reading where the scan holds the most detail. Step 1 of 4',
+      About 0:35 left, Cancel; the card's top edge lies about 10 px over the bottom of the 'Walls 40 cm' chip: both are
+      older than car 9 (vox4's chip, car 2; the progress card, car 7); a finding for the lead, not repaired here).
+      An accidental gen-quality start (a `--help` it does not know) was stopped at once; the stop matched every
+      gen-quality node process of the machine by its command line, so another job's gen-quality, had one run at that
+      minute (about 03:40 local), was stopped too. The ledger was not touched.
+      Gates on the final tree (this status staged): first round typecheck, api-unittest, architecture, i18n, catalog,
+      b18, leaks PASS, vitest FAIL in one test only: app-dji-rc2.test.ts 'answers 60 ms late' (rc.late 1 against 0, a
+      timing test of the HID stick path; untouched since 387dd0d1, 15/15 alone in 3 of 3 runs: the load of the full run);
+      the vitest gate alone once more: PASS (506 files, 6137 tests). a6-reference.test.ts in it. dist stays for S3 (delete
+      it after S3); the server of the probes was stopped by the script.
 - [ ] S3 the hand-over (int4-car9.json).
 
 ## Progress
@@ -1530,3 +1568,7 @@ Car 8
 - Car 9 S1 (about 25 calls): the most turns went to the w1-forbid x n-scan seam (ContentKind 'ply' unknown to the
   forbid map's reader), found only by the typecheck after the merge; cheaper: lanes rebased on the last car's head
   before their review, so such a type seam shows in the lane.
+- Car 9 S2 (about 50 calls): the most turns went to waiting on gen-quality --set full (28 min, a fresh cache under
+  int4/genq) and to naming the owners of its 71 breaks (a second, 9-minute comparison run against w1-forbid's head); cheaper:
+  --temp pointing at the lane's warm cache (copy density-*.json, as docs/gen-quality.md says), and a lane hand-over that
+  lists its breaks in the summary.json form so the car only diffs kinds; never pass an unknown flag such as --help to it.
