@@ -27,7 +27,7 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
     startsOf and the centres' order use the anchor; the route block is skipped for Add here (S2 decides); filterFor,
     forbidShares, allowedOf moved out of planCourse unchanged. Four route tests got `anchor: null` (an old request), one
     `adds: []`.
-- [x] S2 THE ANCHOR AND THE SCORE (commit: the one whose message starts 'n-route2 S2'). plan.ts layByRoute: a request
+- [x] S2 THE ANCHOR AND THE SCORE (commit 8aa38c0d; tracks + prefs suites 55 other files green, route-anchor 45/45). plan.ts layByRoute: a request
       laid by the splat mass map or by none (`filter.by !== 'rough'`, every request the page builds) is `anchored`: its
       laps are grown from the ANCHOR_CELLS zone cells nearest the anchor (one gate of the layout on such a cell, every
       gate, 16 yaws; cells within ANCHOR_GATE_M 10 m), scored only by the distance of the nearest gate to the anchor, the
