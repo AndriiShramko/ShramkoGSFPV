@@ -115,15 +115,37 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
     d10c5638 and ab5efa0e on that run (gen-quality's rule: kept, committed; they are in no set).
     Known: in the 10 x 8 x 4 m unit room the 5 inch beginner still gets the walk (5.bc.s4, 5 gates): neither a lap nor the
     open S fits (clearance 2 m against a 4 m ceiling above TINY_SCALE). Name it in D.
-  - LEFT FOR S4 RUN 2 (exact):
-    1. Rerun `--scans d10c5638,ab5efa0e --anchors spawn --no-map --no-ledger --report-only --out U:/Temp/gsfpv-train4/n-route2/o2`
-       (rejudge with the open row; d10c5638 has 2 poorShare breaks with --no-map: check them with the map).
-    2. C: ab5efa0e (plant tray) is judged enlarged or its x1 exception stated: look at how gen-quality/the page scale it
-       (grep 'enlarg' in tools/bench/src and apps/fly/src); beginner open lap there is 2.4-3.3 m at x1 for the 20 mm whoop.
-    3. D: docs/course-levels.md (the level table, the open row, shrinking: shrunkLimits/TINY_SCALE, compact vs whole scan:
-       notSmallerThan and WIDE_SPAN, the measured table from gen-quality, where the walk still comes: the 5 inch beginner
-       in a 10 m room, Add here behind houses (887f27aa no-join)).
-    4. `gen-quality --set full` ONCE (ledger on), in the background (about 13+ min), exit 0 the goal; name each break.
+  - S4 run 2 (commit 9fc259a2): `--report-only` cannot rejudge the o2 rows (they hold no `closed`: measured before the
+    open row), so d10c5638 and ab5efa0e were planned again WITH the map at spawn, good and poor (o3, 4.6 min): d10c5638
+    every course a route course; ab5efa0e 43 breaks: the good and poor beginner and most medium and pro courses were the
+    walk (157 deg turns for a beginner). Cause (debug child run, dbg3.log): at the map's first step (share 1) neither a
+    lap nor the open course fits by those anchors; the walk lays 5 gates at share 1; the open course at share 0.5 lays 7.
+    FIX: plan.ts, after the open course at share 1, the open course at the map's looser steps (never the last, 'no map'),
+    each with its own anchor, before the walk. Test route-open.test.ts 'first step allows only a strip' (5/5), NEG OK vs
+    af94fd35 (the walk '5.pc.e2' there). Rerun o4 (`--set full --scans d10c5638,ab5efa0e --anchors spawn,good,poor
+    --no-ledger`, 4.9 min): ab5efa0e every one of 30 courses laid by the route, every level rule held; 6 breaks left:
+    - ab5efa0e spawn medium seed 3 (compact and wide) poorShare 0.14: the open course laid at share 0.5 (debug run) put 1
+      of 7 gates on a judge-poor tile (min rank 0.17, poorRank 0.2). NEW with this fix (it was the walk at share 1, 112
+      deg turns against medium's 90).
+    - d10c5638 good anchor beginner and medium gate1ToAnchorM 10.58 and 10.52 m (limit 10): stood the same before the
+      fix (o3); the housefly scan's good anchor is 17.49 m from the spawn.
+  - C (measured, to be written in D): gen-quality plans every scan at Scene size x1, and x1 IS the size the page starts
+    ab5efa0e at: no owner default in the repository (apps/fly/public/showcase.json has no entry for it; fix3a: 'no
+    catalogue entry has one', the live admin is not read by rule); the scan's unit is about 1 cm of the real 6 cm plot, so
+    x1 is already about x100 the real plants; a larger size is the pilot's Scene size (keys [ ]), whose planning is held by
+    packages/tracks/test/scaled-scan.test.ts (x15, x20). Exception stated: judged at x1, not enlarged further.
+  - LEFT FOR S4 RUN 3 (exact):
+    1. ab5efa0e spawn medium seed 3 poorShare: cheapest first: (a) the open course at a looser step scores a placement by
+       the anchor distance AND, first, by its gates on tiles the map's first step allows (layByRoute anchored score, only
+       for si > 0); rerun `--scans ab5efa0e --anchors spawn --no-ledger` (2.5 min); (b) else name it (1 gate at rank
+       0.17 against the walk's 112 deg turns at medium).
+    2. d10c5638 good gate1ToAnchorM 10.5 m: one debug child run (jobs file filter as in dbg3: key good-beginner-compact-1)
+       printing the nearest gate per lap tried; fix if the 10 m cell ring is the cause, else name it.
+    3. D: docs/course-levels.md (the level table and its open row; shrinking: shrunkLimits, TINY_SCALE; compact vs whole
+       scan: notSmallerThan, WIDE_SPAN; the map's steps for the open course; C's text above; the measured table from the
+       full run; where the walk still comes: the 5 inch beginner in a 10 m room, Add here behind houses 887f27aa no-join).
+    4. `gen-quality --set full` ONCE (ledger on, 5 scans, about 25-40 min: run_in_background, then one blocking wait),
+       exit 0 the goal; name each break; commit the ledger lines; S4 done.
 - [ ] S5 THE LIGHT PATH AND THE ACCEPTANCE (merge n-path; the seam; the three settings; the mouse probe local and live;
       the gates; dist removed)
 
@@ -162,6 +184,10 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
    Proof: `npx vitest run packages/tracks/test/route-open.test.ts`: 4 passed; NEG OK against c900332a (the 5 inch pro
    course in the 10 m room was the walk there). gen-quality judges it by the open row: `npx vitest run
    tools/bench/test/gen-quality.test.ts`: 23 passed.
+11. With the splat map, the open course tries the map's looser steps (never 'no map') before the walk: on the plant tray
+   ab5efa0e every course at every level and anchor is laid by the route (was 43 breaks, the walk's 157 deg turns for a
+   beginner). Proof: `npx vitest run packages/tracks/test/route-open.test.ts`: 5 passed; NEG OK against af94fd35 (the
+   walk there); gen-quality o4 (Status S4 run 2).
 
 ## Not verified
 
@@ -190,3 +216,6 @@ No person, phone or real controller took part.
 - S4 run 1: the most replies went to finding a unit world where no lap fits but the open course does (empty rooms and
   halls hold tiny laps; corridors hold no S). Cheaper: run gen-quality on the named real scans first (3 min, it showed
   the open course working at once), then take the unit world from what the probe already printed (the 5 inch room pro).
+- S4 run 2: the most replies went to finding why ab5efa0e fell to the walk with the map (the rows of run 1 were planned
+  without it); a child run of a one-job jobs file with env-gated prints named the share at once. Cheaper: plan the named
+  scans with the map from the start (`--anchors spawn,good,poor`, 5 min), never `--no-map` for a judgement.
