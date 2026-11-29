@@ -651,6 +651,13 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
         // grown from the anchor, before the walk (whose turns of 112-157 deg a beginner must never get)
         stepAt = routeStepAt(begun, hooks.deadline?.at ?? Infinity);
         if (!laid && !late()) laid = layByRoute(input, a, craftR, late, ground, undefined, true);
+        // lane n-route2 S4 run 2: then the open course at the map's looser steps (never its last, 'no map'), each with its
+        // own anchor, as the walk steps down the shares: on the plant tray ab5efa0e the map's first step left the open
+        // course no room by the good and poor anchors and the walk laid 157 deg turns there, while share 0.5 held 7 gates
+        for (let si = 1; si < shares.length - 1 && !laid && !late(); si++) {
+            const f = filterAt(shares[si]!);
+            laid = layByRoute(input, a, craftR, late, { anchor: anchorOf(input, a, allowedOf(f)), filter: f }, undefined, true);
+        }
         if (laid) {
             const named: CourseRequest = forbid === 'rough' ? request : { ...request, forbid };
             const track = startOnStraight({ ...laid.track, id: courseLinkId(named), title: courseTitle(request.seed) }, walls, transform, request.level, craftR);
