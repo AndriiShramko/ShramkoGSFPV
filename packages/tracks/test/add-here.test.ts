@@ -111,3 +111,28 @@ describe('w1-dialog: the link of a course with Add here parts', () => {
         expect(parseCourseLink('g1.abc_zz.pc.40.2.-500')).toBeNull();
     });
 });
+
+// Lane n-route2 S3: the page asks every course as the level's route (generation 3), so Add here keeps a route course. A route
+// crosses each gate along its axis but its STRAIGHT leg into a gate may lie over 35 deg off it; the join held the whole
+// joined ring to the walk's straight-leg rule, so every splice failed on a kept gate (eb5f51dc medium and pro: no-join,
+// gen-quality --set quick). NEG: on 1808b439 the join refuses.
+describe('n-route2 S3: Add here over a route course', () => {
+    const field = fringeField();
+    for (const level of ['medium', 'pro'] as const) {
+        it(`${level}: the kept route course is joined (its gates stay, more round the drone), not refused`, () => {
+            const here = planCourse(input(field, { ...at(2, FRINGE_SPAWN), level, generation: 3 }));
+            expect(here.ok).toBe(true);
+            if (!here.ok) return;
+            const base = here.track;
+            // the kept course really breaks the walk's straight-leg rule somewhere (else this test proves nothing)
+            expect(checkTrack(base, field, IDENTITY, marginOf(base), false, true).gates.some((g) => !g.directionOk)).toBe(true);
+            const added = planCourse(input(field, { ...at(5, FRINGE_MOVED), level, generation: 3 }, base));
+            expect(added.ok).toBe(true);
+            if (!added.ok) return;
+            const key = (g: TrackFile['gates'][number]): string => JSON.stringify([g.pos, g.quat, g.shape]);
+            const keys = new Set(added.track.gates.map(key));
+            for (const g of base.gates) expect(keys.has(key(g))).toBe(true);
+            expect(added.track.gates.length).toBeGreaterThan(base.gates.length);
+        }, 240_000);
+    }
+});
