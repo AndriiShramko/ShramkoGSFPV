@@ -14,7 +14,8 @@
 // or, in a lesson that holds the craft still on purpose (cap 0), neither mouse axis moves anything (no half-alive page).
 //
 // Usage: node tools/bench/scripts/fix-sonic-mouse-probe.mjs <base, e.g. http://localhost:7820> <out.json> [scene] [places]
-// Prints one JSON verdict and exits 1 when a place FAILS.
+// Prints one JSON verdict and exits 1 when a place FAILS. Read only: every request that is not a GET, HEAD or OPTIONS is
+// aborted and listed in the verdict ('blocked'), so it runs as a live check (deploy/live-checks.sh, fix-sonic-mouse).
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -110,10 +111,13 @@ const pick = pickHarnessBrowser({ expected: chromium.executablePath() }, false);
 const browser = await chromium.launch({ ...pick.launch, args: [...(pick.launch.args ?? []), '--autoplay-policy=no-user-gesture-required'] });
 const rows = [];
 const errors = [];
+const blocked = [];
 
 async function measure(place) {
     const ctx = await browser.newContext({ viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25 });
     await ctx.addInitScript(fastSpeech);
+    // read-only on any site (a live check, int4 car 9): every request but GET, HEAD and OPTIONS is aborted and listed
+    await ctx.route('**/*', (r) => { const m = r.request().method(); if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return r.continue(); blocked.push(`${place}: ${m} ${r.request().url().slice(0, 120)}`); return r.abort(); });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${place}: ${String(e.message).slice(0, 160)}`));
     const row = { place, cap: null, askYaw: ASK_YAW, askPitch: ASK_PITCH };
@@ -209,7 +213,7 @@ try {
 } finally {
     await browser.close();
 }
-const verdict = { probe: 'fix-sonic-mouse', base, scene, viewport: '1536x730@1.25', asked: { yawDeg: ASK_YAW, pitchDeg: ASK_PITCH, settleS: SETTLE_S, tolDeg: TURN_TOL }, pass: rows.every((r) => r.verdict === 'PASS'), rows, errors: errors.slice(0, 10) };
+const verdict = { probe: 'fix-sonic-mouse', base, scene, viewport: '1536x730@1.25', asked: { yawDeg: ASK_YAW, pitchDeg: ASK_PITCH, settleS: SETTLE_S, tolDeg: TURN_TOL }, pass: rows.every((r) => r.verdict === 'PASS'), rows, blocked: blocked.slice(0, 20), errors: errors.slice(0, 10) };
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, JSON.stringify(verdict, null, 2));
 console.log(JSON.stringify({ pass: verdict.pass, rows: rows.map((r) => `${r.place} cap=${r.cap} lock=${r.locked} turn=${r.turn} head=${r.headingChange} aim=${r.aimChange} gimbal=${r.gimbalChange} reached=${r.reachedAt} noted=${r.noted} ${r.verdict}`) }));

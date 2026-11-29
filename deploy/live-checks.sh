@@ -473,6 +473,29 @@ run w6-latency-quick node scripts/w6-latency-probe.mjs "$SITE/en" "$OUT/w6-laten
 # left stick up is the pitch, the right stick up the throttle, the craft tilts forward in flight, a reload keeps Mode 3,
 # Mode 2 by mouse gives the old sticks back. Its flight wants a quiet machine. Exit 1 on a failed step.
 run w6-mode3 node scripts/w6-mode3-probe.mjs "$SITE/en" "$OUT/w6-mode3.json"
+# Train 5 integration, car 9 (w1-forbid, fix-sonic-mouse). Each: render off, no GPU lock, new throwaway browser contexts;
+# read-only on any site (every request but GET, HEAD and OPTIONS is aborted and listed in its JSON; nothing is saved).
+# w1-forbid-map.mjs (about 2 min): scans eb5f51dc and 887f27aa, two contexts each read the page's splat mass map and give
+# the same hash as gen-quality's Node runner (2:dee595df, 2:6895c81e); the two scans differ. Before train 5: no map.
+run w1-forbid-map node scripts/w1-forbid-map.mjs "$SITE/en" "$OUT/w1-forbid-map.json" eb5f51dc=2:dee595df 887f27aa=2:6895c81e
+# w1-forbid-accept.mjs (about 4 min): scan eb5f51dc, the drone held in the dark poor field 484 m from the camera, by the
+# mouse: pause, Shift+G, Here, Build: every gate on a tile both maps allow, gate 1 within one tile of the nearest allowed
+# cell; Whole scan: no gate on a forbidden tile; Share: a fresh context lays the same gates. Its two judge maps are
+# computed in Node from the splats (gen-quality's cache: FORBID_CACHE, default the w1-forbid lane's cache; derived from a
+# scan that is not ours, so not stored in the repository): a missing file fails the check with its name.
+forbidaccept() {
+  local c="${FORBID_CACHE:-U:/Temp/gsfpv-train4/w1-forbid/cache}"
+  for f in "$c/forbid-v2-eb5f51dc.json" "$c/density-eb5f51dc.json"; do
+    [ -s "$f" ] || { echo "missing $f (run tools/bench/src/gen-quality.ts once to make it)"; return 2; }
+  done
+  node scripts/w1-forbid-accept.mjs "$SITE/en" "$OUT/w1-forbid-accept.json" "$c/forbid-v2-eb5f51dc.json" "$c/density-eb5f51dc.json"
+}
+run w1-forbid-accept forbidaccept
+# fix-sonic-mouse-probe.mjs (about 3 min, the owner's message 84): W held and the mouse moved inside a real headless
+# pointer lock: in the game scheme, the free flight by sound and the lessons move-speed, hover-turn, free-garden the
+# heading follows a 30 degree mouse turn; ears-walls (cap 0) moves nothing and says why. Before train 5: the sound
+# places do not turn.
+run fix-sonic-mouse node scripts/fix-sonic-mouse-probe.mjs "$SITE" "$OUT/fix-sonic-mouse.json"
 
 if [ "$FAILED" = 0 ]; then echo "LIVE CHECKS: PASS"; exit 0; fi
 echo "LIVE CHECKS: FAIL"
