@@ -72,7 +72,7 @@ describe('n-route2 S5: the light path draws the course route', () => {
 
     it('a course with no level of its own (hand-made, no generator) follows course.level, live', () => {
         const track = { id: 'my-course', gates: [], laps: 2 } as never;
-        const g = (x: number, z: number, yaw: number) => ({ id: `g${x}${z}`, kind: 'gate', pos: [x, 1.5, z] as Vec3, quat: [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)] as [number, number, number, number], shape: { kind: 'ring' as const, diameter: 1.5, tube: 0.1 } });
+        const g = (x: number, z: number, yaw: number) => ({ id: `g${x}${z}`, kind: 'gate', pos: [x, 1.5, z] as Vec3, quat: [Math.cos(yaw / 2), 0, Math.sin(yaw / 2), 0] as [number, number, number, number], shape: { kind: 'ring' as const, diameter: 1.5, tube: 0.1 } });
         const gates = [g(0, 0, 0), g(-10, -20, Math.PI / 2), g(-20, 0, Math.PI), g(-10, 20, -Math.PI / 2)] as never[];
         const prefs = new FakePrefs();
         prefs.set('course.level', 'beginner');
