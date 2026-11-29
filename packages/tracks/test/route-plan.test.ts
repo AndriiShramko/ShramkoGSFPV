@@ -8,7 +8,7 @@ import {
 } from '../src';
 import type { CourseLevel, CourseRequest, PlanInput, TrackFile, Vec3, VoxelCollision } from '../src';
 import { IDENTITY } from './worlds';
-import { scannedRoom } from './scan-worlds';
+import { FIELD_AT, scannedRoom, villageBesideField } from './scan-worlds';
 
 const LEVELS: CourseLevel[] = ['beginner', 'medium', 'pro'];
 const WHOOP_R = 0.0425;
@@ -141,17 +141,11 @@ describe('n-route S4 planCourse lays the route first', () => {
     // the owner: courses stand where the scan has structure, the start gate never in haze. A village (houses 2 x 2 m, 5 m
     // high, on a 7 m pitch) beside an open field of the same size; the pilot spawns in the field
     let villageWalls: VoxelCollision | null = null;
-    const village = (): VoxelCollision =>
-        (villageWalls ??= analyticCollision([-6, -1, -6], [76, 10, 46], 0.2, (x, y, z) => {
-            if (x < 0 || z < 0 || x >= 70 || z >= 40) return false;
-            if (y < 0) return true;
-            const px = x - Math.floor(x / 7) * 7, pz = z - Math.floor(z / 7) * 7;
-            return x < 35 && y < 5 && px >= 3 && px < 5 && pz >= 3 && pz < 5;
-        }));
+    const village = (): VoxelCollision => (villageWalls ??= villageBesideField());
     for (const level of LEVELS)
         it(`${level}: most gates have a wall within reach at their own height; gate 1 and its start on good scan`, () => {
             const w = village();
-            const a = planCourse({ ...input(w, ask(level)), spawn: [55, 1.5, 20] });
+            const a = planCourse({ ...input(w, ask(level)), spawn: FIELD_AT });
             expect(a.ok).toBe(true);
             if (!a.ok) return;
             const t = a.track;

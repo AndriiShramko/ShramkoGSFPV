@@ -1149,7 +1149,11 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         for (const z of sizes) s = Math.max(s, scaleOf(v, z) ?? 0);
         unitReach = Math.max(unitReach, units[v]!.reachM * s);
     }
-    const tiers = a.kind === 'room' || a.kind === 'object' || a.kind === 'cityAbove' || a.kind === 'plants' ? [0, 1, 2, LOOSEST_TIER] : [0, 2, 1, LOOSEST_TIER];
+    // lane n-route2: a request laid by the splat mass map or by none grows from its anchor and is scored by its distance
+    // to it alone (anchoredScore); only an old link (the roughness filter) keeps the old score. Without the roughness
+    // filter tier 1 is tier 0 and tier 3 is tier 2 (zoneAt), so those are not tried twice
+    const anchored = filter.by !== 'rough';
+    const tiers = anchored ? [0, 2] : a.kind === 'room' || a.kind === 'object' || a.kind === 'cityAbove' || a.kind === 'plants' ? [0, 1, 2, LOOSEST_TIER] : [0, 2, 1, LOOSEST_TIER];
     /** the clearance a size is laid with (shrunkLimits: it shrinks only under TINY_SCALE) */
     const needAt = (z: RouteSize): number => Math.max(z.kind === 'scale' ? shrunkLimits(limits, z.s).clearanceM : limits.clearanceM, 0);
     for (const { opening, ladder } of routePasses(R.openings, sizes)) {
@@ -1212,28 +1216,42 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
             }
             cells.sort((x, y) => x.d - y.d);
             const stride = Math.max(1, Math.ceil(cells.length / PLACE_CENTRES));
-            return { zone, centres: cells.filter((_, i) => i % stride === 0).map((x) => x.c) };
+            // lane n-route2: the gate cells a lap is grown from (one of its gates stands on one), the nearest the anchor in
+            // space, within ANCHOR_GATE_M of it over the ground
+            const near = anchored ? nearestCells(cells.filter((x) => x.d <= ANCHOR_GATE_M * ANCHOR_GATE_M).map((x) => x.c), anchor) : [];
+            return { zone, centres: cells.filter((_, i) => i % stride === 0).map((x) => x.c), near };
         });
+        /** the placements of layout L whose gate j stands on cell q, at every yaw */
+        const grownFrom = (L: RouteLayout, q: Vec3): { c: Vec3; r: number }[] => {
+            const out: { c: Vec3; r: number }[] = [];
+            for (const g of L.gates)
+                for (let r = 0; r < 16; r++) {
+                    const o = placeAt(g.pos, [0, 0, 0], r);
+                    out.push({ c: [q[0] - o[0], q[1] - o[1], q[2] - o[2]], r });
+                }
+            return out;
+        };
         // the size is the level (a lap shrunk to a fifth is no longer the course he asked for): every tier at one size is
-        // tried before the lap shrinks; at one size the strictest tier that holds the loop wins
-        const atSize = (s: RouteSize): SizedCourse | null => {
+        // tried before the lap shrinks; at one size the strictest tier that holds the loop wins. `from` (lane n-route2):
+        // 'near' places only laps grown from the cells by the anchor, 'all' the centres over the whole zone
+        const atSize = (s: RouteSize, from: 'near' | 'all' = 'all'): SizedCourse | null => {
             const needS = needAt(s), gateNeedS = Math.max(RING_MIN_FREE_M * k, needS);
-            for (const { zone, centres } of zones) {
+            for (const { zone, centres, near } of zones) {
                 if (late()) return null;
-                if (!centres.length) continue;
+                if (!(from === 'near' ? near : centres).length) continue;
                 const found: Placed[] = [];
                 for (let v = 0; v < ROUTE_VARIANTS; v++) {
                     const L = layoutAt(v, s);
                     if (!L || gateSpanM(L.gates) > boxSpan) continue;
-                    for (const c of centres)
-                        for (let r = 0; r < 16; r++) {
-                            const sc = placeScore(L, c, r, zone, clearAt, needS, gateNeedS, wallNear, startBackM(limits), a, free, opening);
-                            if (sc !== null) found.push({ L, c, r, ...sc });
-                        }
+                    const tries = from === 'near' ? near.flatMap((q) => grownFrom(L, q)) : centres.flatMap((c) => Array.from({ length: 16 }, (_, r) => ({ c, r })));
+                    for (const { c, r } of tries) {
+                        const sc = placeScore(L, c, r, zone, clearAt, needS, gateNeedS, wallNear, startBackM(limits), a, free, opening, anchored ? anchor : null);
+                        if (sc !== null) found.push({ L, c, r, ...sc });
+                    }
                 }
                 found.sort((x, y) => y.score - x.score);
-                for (const f of found.slice(0, 3)) {
-                    const track = placedTrack(f, input, a, p, k, free, limits, gateNeedS);
+                for (const f of found.slice(0, anchored ? ANCHORED_TRIES : 3)) {
+                    const track = placedTrack(f, input, a, p, k, free, limits, gateNeedS, anchored ? anchor : null);
                     if (!legsWithinServer(track)) continue;
                     const rep = checkTrack(track, walls, transform, p.marginM, false);
                     if (rep.outside.length === 0 && rep.gates.every((g) => g.clear) && placementStats(track, a, transform).outside === 0 && routeHolds(track, walls, transform, level, craftScale)) return { track, opening, spanM: gateSpanM(f.L.gates), ready: f.ready, nearShare: f.nearShare };
@@ -1245,6 +1263,18 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
         // wall within reach; else the next STRUCTURE_SIZE_STEPS smaller sizes of the same kind are tried (a lap 0.85 x the
         // level's among the houses beats the full lap beside them in the open) and the first with that share wins, or the
         // best share (a start on good scan first, the larger size on a tie)
+        // lane n-route2: a course grown from the anchor takes the largest size that holds a lap with a gate by the anchor;
+        // only when no size does, the largest that places anywhere in the zone (its gate nearest the anchor is gate 1).
+        // No structure and no roughness pull: the voxels' roughness ranked the worst part of eb5f51dc best (w1-diag)
+        if (anchored) {
+            for (const from of ['near', 'all'] as const)
+                for (const z of ladder) {
+                    if (late()) return notSmaller(null);
+                    const c = atSize(z, from);
+                    if (c) return notSmaller(c);
+                }
+            continue;
+        }
         for (let i = 0; i < ladder.length; i++) {
             const first = atSize(ladder[i]!);
             if (!first) continue;
@@ -1332,12 +1362,17 @@ function startReady(L: RouteLayout, i: number, c: Vec3, r: number, backM: number
 /** the score of a placement (START_READY_SCORE when a gate can start on good scan, + share of gates on good scan + share
  *  with a wall within reach at their height), or null when a gate leaves the zone or lacks its free radius or a route
  *  point lacks the level's free air */
-function placeScore(L: RouteLayout, c: Vec3, r: number, zone: (p: Vec3) => boolean, clearAt: (q: Vec3, min: number) => number, need: number, gateNeed: number, wallNear: (i: number) => boolean, backM: number, a: ScanAnalysis, free: FreeSpace, openingM: number): { score: number; ready: boolean; nearShare: number } | null {
-    let good = 0, near = 0, ready = 0;
+function placeScore(L: RouteLayout, c: Vec3, r: number, zone: (p: Vec3) => boolean, clearAt: (q: Vec3, min: number) => number, need: number, gateNeed: number, wallNear: (i: number) => boolean, backM: number, a: ScanAnalysis, free: FreeSpace, openingM: number, anchor: Vec3 | null = null): { score: number; ready: boolean; nearShare: number } | null {
+    let good = 0, near = 0, ready = 0, nearest = Infinity;
     for (let k = 0; k < L.gates.length; k++) {
         const q = placeAt(L.gates[k]!.pos, c, r);
         const i = clearAt(q, gateNeed);
         if (i < 0 || free.room[i]! < 0 || !zone(q) || offScan(a, q, openingM)) return null;
+        // lane n-route2: grown from the anchor, the only score is how near it its nearest gate stands
+        if (anchor) {
+            nearest = Math.min(nearest, flat2(q, anchor));
+            continue;
+        }
         if (goodScanAt(a, q)) {
             good++;
             if (!ready && startReady(L, k, c, r, backM, a)) ready = START_READY_SCORE;
@@ -1345,18 +1380,34 @@ function placeScore(L: RouteLayout, c: Vec3, r: number, zone: (p: Vec3) => boole
         if (wallNear(i)) near++;
     }
     for (const pt of L.pts) if (clearAt(placeAt(pt, c, r), need) < 0) return null;
+    if (anchor) return { score: -Math.sqrt(nearest), ready: true, nearShare: 1 };
     return { score: ready + (good + near) / L.gates.length, ready: ready > 0, nearShare: near / L.gates.length };
 }
 
-/** the course of a placement, gate 1 the gate on good scan (its straight's start too) with the longest straight before it */
-function placedTrack(f: Placed, input: PlanInput, a: ScanAnalysis, p: CourseParams, k: number, free: FreeSpace, limits: RouteLimits, gateNeed: number): TrackFile {
+/** lane n-route2: a lap grown from the anchor has one gate within this many flown m of it over the ground (the owner: a course
+ *  where I am; the measure of gen-quality and of w1-anchor: gate 1 within 10 m of the anchor) */
+export const ANCHOR_GATE_M = 10;
+/** the gate cells by the anchor a lap is grown from (ESTIMATE: each tries every gate of every variant at 16 yaws) */
+export const ANCHOR_CELLS = 4;
+/** the best placements grown from the anchor checkTrack proves at one size (they tie often: one gate on the same cell) */
+const ANCHORED_TRIES = 6;
+
+/** the ANCHOR_CELLS of `cells` nearest `anchor` in space (over the ground and in height) */
+function nearestCells(cells: readonly Vec3[], anchor: Vec3): Vec3[] {
+    const d3 = (q: Vec3): number => flat2(q, anchor) + (q[1] - anchor[1]) * (q[1] - anchor[1]);
+    return [...cells].sort((x, y) => d3(x) - d3(y)).slice(0, ANCHOR_CELLS);
+}
+
+/** the course of a placement, gate 1 the gate on good scan (its straight's start too) with the longest straight before it;
+ *  lane n-route2: grown from `anchor` (not null), gate 1 the gate nearest it, the longer straight before it on a tie */
+function placedTrack(f: Placed, input: PlanInput, a: ScanAnalysis, p: CourseParams, k: number, free: FreeSpace, limits: RouteLimits, gateNeed: number, anchor: Vec3 | null = null): TrackFile {
     const { transform, request } = input;
     const L = f.L, n = L.gates.length;
     const world = L.gates.map((g) => placeAt(g.pos, f.c, f.r));
     const heads = L.heads.map((h) => h + 2 * f.r);
     let first = 0, bestKey = -Infinity;
     for (let i = 0; i < n; i++) {
-        const key = (startReady(L, i, f.c, f.r, startBackM(limits), a) ? 1e6 : 0) + L.before[i]!;
+        const key = anchor ? -Math.round(Math.sqrt(flat2(world[i]!, anchor)) * 1000) + L.before[i]! / 1e6 : (startReady(L, i, f.c, f.r, startBackM(limits), a) ? 1e6 : 0) + L.before[i]!;
         if (key > bestKey + 1e-9) {
             bestKey = key;
             first = i;
