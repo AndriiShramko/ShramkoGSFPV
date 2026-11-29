@@ -1,0 +1,353 @@
+{
+ "probe": "w1-forbid-accept",
+ "base": "https://gsfpv.flyreelstudio.eu/en",
+ "scene": "eb5f51dc",
+ "field": [
+  -429.9,
+  -20,
+  217.7
+ ],
+ "render": false,
+ "viewport": "1536x730@1.25",
+ "steps": [
+  {
+   "step": 1,
+   "name": "here: from the dark field, Here: every gate on a tile both maps allow, gate 1 on the dense part nearest to the drone",
+   "pass": false,
+   "detail": {
+    "lock": true,
+    "paused": true,
+    "how": "Shift+G in the pause",
+    "wheres": [
+     "here",
+     "scan"
+    ],
+    "pressed": [
+     true,
+     true
+    ],
+    "drone": [
+     -429.9,
+     -20,
+     217.7
+    ],
+    "droneGen": 0,
+    "droneRank": 0,
+    "genMedian": 254,
+    "map": "no hook",
+    "gates": 14,
+    "ms": 4730,
+    "nearestAllowed": [
+     -430.9000000000001,
+     -20,
+     214.29999999999995
+    ],
+    "gate1ToNearestAllowedM": 17.1,
+    "gate1ToDroneM": 19.8,
+    "spawnToDroneM": 484.3,
+    "offGen": 1,
+    "offJudge": 1,
+    "minRank": 0,
+    "gatesJudged": [
+     {
+      "at": [
+       -445.6,
+       205.6
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -444,
+       215.2
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -448.8,
+       208.8
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -450.4,
+       202.4
+      ],
+      "gen": 0,
+      "rank": 0
+     },
+     {
+      "at": [
+       -444,
+       210.4
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -440.8,
+       218.4
+      ],
+      "gen": 254,
+      "rank": 0.277
+     },
+     {
+      "at": [
+       -447.2,
+       212
+      ],
+      "gen": 762,
+      "rank": 0.917
+     },
+     {
+      "at": [
+       -445.6,
+       212
+      ],
+      "gen": 762,
+      "rank": 0.917
+     },
+     {
+      "at": [
+       -442.4,
+       218.4
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -444,
+       208.8
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -440.8,
+       213.6
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -442.4,
+       207.2
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -444,
+       200.8
+      ],
+      "gen": 254,
+      "rank": 0.277
+     },
+     {
+      "at": [
+       -440.8,
+       205.6
+      ],
+      "gen": 254,
+      "rank": 0.277
+     }
+    ],
+    "request": {
+     "seed": 1184440813,
+     "level": "medium",
+     "spread": "compact",
+     "anyQuality": false,
+     "anchor": [
+      -430,
+      -20,
+      218
+     ]
+    }
+   }
+  },
+  {
+   "step": 2,
+   "name": "wholeScan: the course is replaced, no gate on a tile either map forbids",
+   "pass": false,
+   "detail": {
+    "how": {
+     "item": true,
+     "dialog": true
+    },
+    "gates": 14,
+    "ms": 3878,
+    "offGen": 3,
+    "offJudge": 3,
+    "minRank": 0,
+    "reachM": 28.8,
+    "gatesJudged": [
+     {
+      "at": [
+       -442.4,
+       207.2
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -444,
+       200.8
+      ],
+      "gen": 254,
+      "rank": 0.277
+     },
+     {
+      "at": [
+       -447.2,
+       196
+      ],
+      "gen": 0,
+      "rank": 0
+     },
+     {
+      "at": [
+       -445.6,
+       205.6
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -440.8,
+       215.2
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -444,
+       202.4
+      ],
+      "gen": 254,
+      "rank": 0.277
+     },
+     {
+      "at": [
+       -448.8,
+       196
+      ],
+      "gen": 0,
+      "rank": 0
+     },
+     {
+      "at": [
+       -445.6,
+       205.6
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -444,
+       215.2
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -448.8,
+       210.4
+      ],
+      "gen": 508,
+      "rank": 0.808
+     },
+     {
+      "at": [
+       -450.4,
+       200.8
+      ],
+      "gen": 0,
+      "rank": 0
+     },
+     {
+      "at": [
+       -445.6,
+       210.4
+      ],
+      "gen": 762,
+      "rank": 0.917
+     },
+     {
+      "at": [
+       -440.8,
+       218.4
+      ],
+      "gen": 254,
+      "rank": 0.277
+     },
+     {
+      "at": [
+       -442.4,
+       210.4
+      ],
+      "gen": 508,
+      "rank": 0.808
+     }
+    ],
+    "request": {
+     "seed": 1350239415,
+     "level": "medium",
+     "spread": "wide",
+     "anyQuality": false,
+     "anchor": [
+      -430,
+      -20,
+      218
+     ]
+    },
+    "eased": null
+   }
+  },
+  {
+   "step": 3,
+   "name": "link: the address says the map was used ('.m2'); a fresh context waits for the map and lays the same gates",
+   "pass": false,
+   "detail": {
+    "share": true,
+    "course": "g2.mbwbef.mw.-430.-20.218",
+    "gates": 14,
+    "same": true,
+    "map": "no hook",
+    "ms": 1081
+   }
+  }
+ ],
+ "blocked": [
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/share",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e"
+ ],
+ "errors": [],
+ "verdict": {
+  "pass": false,
+  "failed": [
+   1,
+   2,
+   3
+  ]
+ }
+}

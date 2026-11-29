@@ -1,0 +1,103 @@
+{
+ "probe": "w1-forbid-map",
+ "base": "https://gsfpv.flyreelstudio.eu/en",
+ "steps": [
+  {
+   "step": 1,
+   "name": "eb5f51dc sameHash",
+   "pass": false,
+   "detail": {
+    "a": "no hook",
+    "b": "no hook",
+    "readS": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "step": 2,
+   "name": "eb5f51dc nodeHash",
+   "pass": false,
+   "detail": {
+    "page": null,
+    "node": "2:dee595df"
+   }
+  },
+  {
+   "step": 3,
+   "name": "887f27aa sameHash",
+   "pass": false,
+   "detail": {
+    "a": "no hook",
+    "b": "no hook",
+    "readS": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "step": 4,
+   "name": "887f27aa nodeHash",
+   "pass": false,
+   "detail": {
+    "page": null,
+    "node": "2:6895c81e"
+   }
+  },
+  {
+   "step": 5,
+   "name": "scans differ",
+   "pass": false,
+   "detail": {
+    "hashes": [
+     null,
+     null
+    ]
+   }
+  }
+ ],
+ "reads": [
+  {
+   "scene": "eb5f51dc",
+   "state": "no hook",
+   "openS": 3.3,
+   "readS": 0
+  },
+  {
+   "scene": "eb5f51dc",
+   "state": "no hook",
+   "openS": 2.9,
+   "readS": 0
+  },
+  {
+   "scene": "887f27aa",
+   "state": "no hook",
+   "openS": 3.3,
+   "readS": 0
+  },
+  {
+   "scene": "887f27aa",
+   "state": "no hook",
+   "openS": 3.1,
+   "readS": 0
+  }
+ ],
+ "blocked": [
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e"
+ ],
+ "errors": [],
+ "verdict": "FAIL"
+}

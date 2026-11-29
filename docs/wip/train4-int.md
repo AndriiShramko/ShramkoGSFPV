@@ -1183,6 +1183,45 @@ now follow the stick mode); all PASS on the S2 build (LIVE_ONLY against :6180).
 live_only (int4-car8.json, one line): accept-fly,w1-anchor-accept,one-course,sonic-course-wroclaw,
 tutor-air-first-flight,w6-latency-quick,w6-mode3
 
+Car 9. After the page: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names below (the hand-over's
+live_only), then the whole file as usual.
+
+New in deploy/live-checks.sh (79dd3f93; the lanes' 'For the lead'; each read-only: render off, no GPU lock, new throwaway
+browser contexts, every request but GET, HEAD and OPTIONS aborted and listed; each honours LIVE_ONLY through run(); a
+failed step exits non-zero):
+- w1-forbid-map (w1-forbid): scans eb5f51dc and 887f27aa, the page's splat mass map in two contexts has the hash of
+  gen-quality's Node runner (2:dee595df, 2:6895c81e) and the two scans differ.
+- w1-forbid-accept (w1-forbid): eb5f51dc, the drone held in the dark poor field, by the mouse: pause, Shift+G, Here,
+  Build; Whole scan; Share and a fresh context. It reads two map files made in Node (FORBID_CACHE, default
+  U:/Temp/gsfpv-train4/w1-forbid/cache; derived from a scan that is not ours, so not in the repository); a missing file
+  fails the check with its name.
+- fix-sonic-mouse (fix-sonic-mouse; fix-sonic-mouse-probe.mjs got the read-only request guard for it, 79dd3f93): W held,
+  a 30 degree mouse turn inside the pointer lock: the game scheme, the free flight by sound and the lessons move-speed,
+  hover-turn, free-garden turn; ears-walls moves nothing and says why.
+Changed versions that ship (merged in S1): sonic-course-wroclaw, sonic-course-wroclaw-n, sonic-in-place-tunis
+(fix-sonic-probe: how the flight before the press flies), scans-open, n-save-dialog (fix-live7: the probes and the
+check lines), w1-dialog-where and w1-anchor-accept (the map marker '.m2' in the link, car 9 S2).
+The sound start screen and the tutorial's first step already have their read-only checks (gap-sound-start,
+tutor-say-start, tutor-air-first-flight); car 9 added none for them.
+
+Positive side, the release build of the merged head (79dd3f93: product code of fb219eac, origin/main e3bec0f2 in) on
+:6180 (U:/Temp/gsfpv-train4/int4/logs-car9-s3; evidence/2026-11-29/int4-car9-s3): w1-forbid-map 5/5, w1-forbid-accept
+3/3, fix-sonic-mouse 6/6 places PASS (its guard aborted 15 POSTs to /api/e, the page's usage counter); one-course,
+sonic-in-place-tunis, sonic-course-wroclaw, sonic-course-wroclaw-n, scans-open, tutor-air-first-flight,
+w1-anchor-accept, n-save-dialog, w6-latency-quick, w6-mode3 PASS; w1-dialog-where FAILED once in that run before its
+first step (scan eb5f51dc did not reach 'ready' in 300 s while the run's other checks had loaded the machine; no step
+judged), then PASS alone on the same build. The probes behind gap-sound-start and tutor-air-first-flight
+(gap-sound-accept, tutor-air-accept) PASS; accept-fly B6 B7 B9 B10 B11 B12 B13 B14 B15 B16 PASS.
+Negative side against the live site before the release (release 82c55b3a, sonic 9ac7876; logs-car9-s3/live-neg,
+s3-*-live-neg.json): all three FAIL: w1-forbid-map 5 of 5 (no map hook on the old page), w1-forbid-accept 3 of 3 (Here
+lays 1 of 14 gates and Whole scan 3 of 14 on tiles both maps forbid, the link has no map), fix-sonic-mouse 5 of 6 places (the
+free flight and every lesson: the mouse turns nothing, ears-walls says nothing; the game scheme turns 29.4 degrees: the
+reference passes on both).
+
+live_only (int4-car9.json, one line): accept-fly,w1-anchor-accept,one-course,sonic-course-wroclaw,
+tutor-air-first-flight,w6-latency-quick,w6-mode3,sonic-course-wroclaw-n,sonic-in-place-tunis,scans-open,n-save-dialog,
+w1-dialog-where,gap-sound-start,w1-forbid-map,w1-forbid-accept,fix-sonic-mouse
+
 ## What the owner should try
 
 Car 1, in the order of his messages (tails4: train 2's leftovers; menu4: brief line 373; head4: the head tracking plan;
