@@ -11,6 +11,7 @@
     "language": "Language",
     "fly": "Fly now",
     "flySound": "Fly by Sound",
+    "goggles": "DJI Goggles 3",
     "anchors": {
       "locations": "Places",
       "features": "Features",
@@ -873,6 +874,7 @@
     "licenses": "Licenses",
     "supporters": "Supporters",
     "sound": "Fly by Sound",
+    "goggles": "DJI Goggles 3",
     "license": "MIT license",
     "disclaimer": "Not affiliated with or endorsed by PlayCanvas, BetaFPV, iFlight, RED Digital Cinema, the Betaflight project, LuGus Studios (Liftoff), DJI or RadioMaster. Trademarks belong to their owners."
   },
@@ -1209,6 +1211,148 @@
     "help": {
       "title": "Questions and feedback",
       "text": "Tell us what helped and what got in the way: say it in a recording, answer the survey after a recording, use the simulator's feedback form or email the author.",
+      "write": "Write to the author"
+    }
+  },
+  "goggles": {
+    "title": "Fly ShramkoGSFPV in DJI Goggles 3 with Shramko Goggles Link",
+    "description": "Shramko Goggles Link is a free, open-source Windows tool that shows your PC screen inside DJI Goggles 3 over their USB cable, about 100 fps at 1080p. Fly the ShramkoGSFPV simulator through your goggles.",
+    "eyebrow": "Shramko Goggles Link · free and open source",
+    "h1": "Fly ShramkoGSFPV in your DJI Goggles 3",
+    "lead": "Connect DJI Goggles 3 to a Windows PC with their USB cable, start Shramko Goggles Link, and the PC screen is inside the goggles: about 100 frames per second at 1080p. Open the simulator and fly real 3D scans the way you fly a real drone, through goggles.",
+    "pills": [
+      "Free",
+      "Open source, AGPL-3.0",
+      "One USB cable, no HDMI box",
+      "~100 fps at 1080p",
+      "Head tracking to opentrack"
+    ],
+    "get": "Get the free tool",
+    "code": "Source on GitHub",
+    "heroNote": "The tool runs on Windows with an NVIDIA graphics card. The simulator itself is free, in Chrome or Edge.",
+    "newTab": "(opens in a new tab)",
+    "video": {
+      "title": "Watch it work",
+      "lead": "Andrii Shramko connects DJI Goggles 3 to a computer by USB: the Windows desktop on the monitor, and the same desktop inside the goggles. 35 seconds, narrated in English.",
+      "play": "Watch the video on YouTube",
+      "short": "Vertical version for phones (YouTube Shorts)",
+      "alt": "Shramko Goggles Link: DJI Goggles 3 as a PC monitor over USB, free and open source",
+      "note": "The video plays on YouTube. This page loads nothing from YouTube: the picture above is stored on this site."
+    },
+    "why": {
+      "title": "Why fly the simulator in goggles",
+      "lead": "A real FPV drone is flown through goggles. Practise with the same view, and with the same hands on the radio.",
+      "items": [
+        {
+          "t": "The pilot's view",
+          "d": "With the browser in full screen, the goggles show only the flight. No room, no desk, no monitor edge: the scan around you, as in a real flight."
+        },
+        {
+          "t": "Not tied to one game",
+          "d": "The tool mirrors the whole monitor. ShramkoGSFPV, another FPV simulator on your PC, a video or the desktop: whatever is on the screen is in the goggles."
+        },
+        {
+          "t": "About 100 fps at 1080p",
+          "d": "Measured live on DJI Goggles 3: about 100 frames per second at 1920 × 1080, the picture size of the goggles' hardware decoder."
+        },
+        {
+          "t": "Head tracking at 100 Hz",
+          "d": "The goggles send your head position to the PC 100 times a second, and the tool hands it to opentrack. Simulators that take head tracking from opentrack can use it."
+        },
+        {
+          "t": "One launcher",
+          "d": "One program prepares the goggles and starts the picture. Nothing to set up by hand."
+        },
+        {
+          "t": "Free and open",
+          "d": "The code is public under AGPL-3.0-or-later. Read it, build it yourself, report a problem or send a fix."
+        }
+      ]
+    },
+    "steps": {
+      "title": "Fly ShramkoGSFPV in the goggles in five steps",
+      "items": [
+        "Install DJI Assistant 2 on the PC: it brings the USB driver for the goggles.",
+        "Get Shramko Goggles Link from its download page and install it.",
+        "Connect DJI Goggles 3 to the PC with their USB-C cable, switch them on and start Shramko Goggles Link. The PC screen appears in the goggles.",
+        "Open this site in Chrome or Edge, press “Fly now” and pick a scan. Press F11 for full screen, so the goggles show only the flight.",
+        "Connect your radio by USB, or take a gamepad or the keyboard, and fly."
+      ],
+      "note": "ShramkoGSFPV does not read opentrack: you fly with the drone's own camera, as on a real FPV drone. Head tracking is for simulators that take it from opentrack."
+    },
+    "need": {
+      "title": "What you need",
+      "lead": "Checked live on DJI Goggles 3. More goggles are in the works.",
+      "rows": [
+        {
+          "label": "System",
+          "value": "Windows 10 or 11, 64-bit",
+          "tag": "Required"
+        },
+        {
+          "label": "Graphics card",
+          "value": "NVIDIA with the NVENC hardware encoder",
+          "tag": "Required"
+        },
+        {
+          "label": "Goggles",
+          "value": "DJI Goggles 3 and their USB-C cable",
+          "tag": "Checked live"
+        },
+        {
+          "label": "Driver",
+          "value": "DJI Assistant 2 installed: it adds the goggles' USB driver",
+          "tag": "Required"
+        },
+        {
+          "label": "For the simulator",
+          "value": "Chrome or Edge with WebGPU",
+          "tag": "Required"
+        },
+        {
+          "label": "Other DJI goggles",
+          "value": "Integra and Goggles 2: support is in the works",
+          "tag": "In the works"
+        }
+      ]
+    },
+    "how": {
+      "title": "How the picture gets into the goggles",
+      "lead": "The picture travels from the PC to the goggles and your head position comes back, all over one USB cable.",
+      "items": [
+        {
+          "t": "Capture",
+          "d": "The tool takes the picture of the PC screen."
+        },
+        {
+          "t": "Hardware encoding",
+          "d": "The NVIDIA card packs it into H.264 with its NVENC encoder, and the processor is left for the simulator."
+        },
+        {
+          "t": "Over USB",
+          "d": "The video stream goes to the goggles through the USB cable."
+        },
+        {
+          "t": "In the goggles",
+          "d": "DJI Goggles 3 decode it in hardware and show it to you at 1080p."
+        },
+        {
+          "t": "Head position back",
+          "d": "The goggles report where you look 100 times a second; the tool passes it on to opentrack."
+        }
+      ]
+    },
+    "download": {
+      "title": "Download",
+      "text": "The installer is given out on Drony Bydgoszcz, the author's FPV site. Leave your e-mail there and the download button appears at once; the link also comes by e-mail, with news when the tool is updated.",
+      "button": "Go to the download page"
+    },
+    "open": {
+      "title": "Open source",
+      "text": "Shramko Goggles Link is open source under AGPL-3.0-or-later. Its code, its guide and its issues are on GitHub. If you have DJI Goggles Integra or Goggles 2, your tests and reports help bring them in.",
+      "more": "Need something like this for other goggles or other hardware? Write to the author, and let's talk.",
+      "repo": "Shramko Goggles Link on GitHub",
+      "sim": "ShramkoGSFPV on GitHub",
       "write": "Write to the author"
     }
   }
