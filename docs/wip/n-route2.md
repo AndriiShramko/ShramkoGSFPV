@@ -134,7 +134,17 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
     catalogue entry has one', the live admin is not read by rule); the scan's unit is about 1 cm of the real 6 cm plot, so
     x1 is already about x100 the real plants; a larger size is the pilot's Scene size (keys [ ]), whose planning is held by
     packages/tracks/test/scaled-scan.test.ts (x15, x20). Exception stated: judged at x1, not enlarged further.
-  - LEFT FOR S4 RUN 3 (exact):
+  - S4 run 3: items 1 and 2 NAMED, no code change:
+    - item 1 (a) tried and reverted: the open course at a looser step tried first the placements with fewest gates off
+      the map's first step (RouteGround.prefer); `--set full --scans ab5efa0e --anchors spawn --no-ledger` (o5, 2 min):
+      the same 2 breaks (medium seed 3 compact and wide, 1 of 7 gates at rank 0.17). No placement that holds lies wholly
+      on the first step's tiles; a change that changes nothing is not kept. (b): 1 gate of 7 on a poor tile of the plant
+      tray, against the walk's 112 deg turns that a medium pilot got there before.
+    - item 2 (debug child run dbg4, temporary prints, reverted): by the housefly's good anchor the 4 nearest gate cells lie
+      4.3-4.8 m out (the 10 m ring is not the cause), but no lap grown from them scores at any opening or size (the fly's
+      body); only the far pass at the smallest opening (0.61 m) holds a lap, a ring 10.5-13 m round the anchor. Gate 1
+      10.58 m (beginner) and 10.52 m (medium) against the 10 m limit: the scan's shape, named.
+  - LEFT FOR S4 RUN 3 (exact, as it was at the start of run 3):
     1. ab5efa0e spawn medium seed 3 poorShare: cheapest first: (a) the open course at a looser step scores a placement by
        the anchor distance AND, first, by its gates on tiles the map's first step allows (layByRoute anchored score, only
        for si > 0); rerun `--scans ab5efa0e --anchors spawn --no-ledger` (2.5 min); (b) else name it (1 gate at rank
