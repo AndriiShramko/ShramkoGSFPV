@@ -100,7 +100,13 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
     4. Tests with NEG: the near-first change (a world where the level's opening fits only far and a smaller one by the
        anchor; NEG vs 1326ced4) and ROUTE_SHARE (a route block that runs to its slice still leaves the walk time).
     5. Then `gen-quality --set quick` once more (ledger on) and commit the ledger line; S3 done.
-- [ ] S4 THE LEFT LIST (B open course of the level; C ab5efa0e enlarged; D docs/course-levels.md; gen-quality --set full)
+- [x] S4 THE LEFT LIST (B open course of the level; C ab5efa0e enlarged; D docs/course-levels.md; gen-quality --set full)
+      Done in run 3: D written (commit 3ef950db, the measured table and the breaks added in the ledger commit); C stated
+      there (judged at x1); `gen-quality --set full` ONCE with the ledger (run f1 on 7f1f5d9b, 23.7 min, 6 scans, exit 1):
+      49 breaks, NOT ONE a level rule; every spawn, good and poor course at the three levels laid by the route (routeShare
+      1 on every scan, 180 courses); the base w1-forbid 7a691131 had 72 on the same scans, no scan worse (70b50d42 18->12,
+      39e63ce9 4->4, eb5f51dc 6->0 PASS, 887f27aa 16->8, 2f1ddf5f 12->12, 7a475d38 16->13). Each break is named with its
+      scan, number and cause in docs/course-levels.md 'Measured' (no threshold softened); the ones not diagnosed say so.
   - S4 run 1: B DONE (this commit). route.ts LevelTarget.open (OpenTarget: beginner 5-7 gates 60-120 m, the brief's own
     row; medium 6-8, 60-160 m; pro 8-12, 80-250 m, ESTIMATE); plan.ts openTurns (beginner soft S, medium slalom, pro Z of
     two hairpins), openLayout, routeLayout(..., open), layByRoute(..., open): compact sizes, grown from gate 1 only, laps 1,
@@ -198,6 +204,11 @@ items 3 and 4; design t7-plan.md section 1 and Part C 1, 2, 6, 7; diagnosis w1-d
    ab5efa0e every course at every level and anchor is laid by the route (was 43 breaks, the walk's 157 deg turns for a
    beginner). Proof: `npx vitest run packages/tracks/test/route-open.test.ts`: 5 passed; NEG OK against af94fd35 (the
    walk there); gen-quality o4 (Status S4 run 2).
+12. On the full set (6 scans, three levels, Here and whole scan, spawn, good and poor) every course is laid by the route
+   and holds its level's numbers: turn, radius, gates, start, lap, climb (0 level breaks of 180 courses; largest turn
+   beginner 33.75, medium 90, pro 180 deg). Proof: `cd tools/bench && npx tsx src/gen-quality.ts --set full` (23.7 min):
+   exit 1 with 49 named placement and Add here breaks (base 72), ledger lines of 7f1f5d9b in
+   evidence/gen-quality/ledger.jsonl; the table in docs/course-levels.md.
 
 ## Not verified
 
@@ -229,3 +240,7 @@ No person, phone or real controller took part.
 - S4 run 2: the most replies went to finding why ab5efa0e fell to the walk with the map (the rows of run 1 were planned
   without it); a child run of a one-job jobs file with env-gated prints named the share at once. Cheaper: plan the named
   scans with the map from the start (`--anchors spawn,good,poor`, 5 min), never `--no-map` for a judgement.
+- S4 run 3: the most replies went to waiting on the 24 min full run (the 10 min tool limit cuts a blocking wait into
+  three) and to naming 49 breaks; a fix tried for one break (prefer the first step's tiles) changed nothing and was
+  reverted. Cheaper: start the full run first thing in the run and write the doc while it runs; print the break rows
+  with one awk line and compare per scan with the base's ledger line before reading any row.

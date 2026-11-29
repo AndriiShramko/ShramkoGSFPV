@@ -95,6 +95,37 @@ x1, not enlarged further.
 - **A route block that runs out of its time slice** leaves the rest of the plan's time to the walk: a course, never a
   refusal.
 
+## Measured (gen-quality --set full, commit 7f1f5d9b, 2026-11-29)
+
+Six scans (70b50d42, 39e63ce9, eb5f51dc, 887f27aa, 2f1ddf5f, 7a475d38), anchors spawn (3 seeds), good and poor, Here and
+whole scan, with the splat mass map; Add here rows left out (the walk lays them). gen-quality flies the 0.077 m craft (a
+whoop), so every length is the table's times the craft's scale, and a scan too small shrinks the lap further. Run folder
+U:/Temp/gsfpv-train4/n-route2/f1, 23.7 min; the ledger lines are in `evidence/gen-quality/ledger.jsonl`.
+
+| level | courses | laid by the route | gates | largest turn, deg | smallest radius, m | lap, m | start to gate 1, m (median) | gate 1 to the pilot, m (median) | level rule breaks |
+|---|---|---|---|---|---|---|---|---|---|
+| beginner | 60 | 60 | 11-13 (median 12) | 33.75 | 0.33 | 7-47 (median 16) | 2.56 | 2.74 | 0 |
+| medium | 60 | 60 | 8-11 (median 10) | 90 | 0.15 | 5-57 (median 19) | 1.50 | 0.49 | 0 |
+| pro | 60 | 60 | 12-16 (median 14) | 180 | 0.13 | 8-125 (median 22) | 1.50 | 2.39 | 0 |
+
+The run's exit is 1: 49 breaks, none of them a level rule (the base w1-forbid, 7a691131, had 72 on the same scans; no
+scan is worse). eb5f51dc passes with 0. The breaks, by scan and cause:
+
+- 70b50d42 (12): 6 at the poor anchor, `gate1ToUsableM` 14.8-16.7 m at every level (the poor anchor's nearest usable
+  tile is far from where the lap by the anchor fits; not diagnosed further); 2 spawn medium seed 1 and 4 Add here
+  `legsInWallsPath` (one leg of the flown path touches a wall voxel; not diagnosed).
+- 39e63ce9 (4): good anchor beginner (shrunk) 12.16 m and pro 10.06 m `gate1ToAnchorM` (the base's walk laid its gates
+  nearer: median 4.54 m against 10.06 m; why no lap of the 21 m room fits by that anchor is not diagnosed); 1 Add here
+  `legsInWallsPath`.
+- 887f27aa (8): 6 Add here no-join refusals (above, named since S3) and 1 of them over 120 s (`seconds` 120.06); 1 poor
+  pro whole scan `legsInWallsPath` (2 legs).
+- 2f1ddf5f (12): good anchor, every level and Add here, `gate1ToAnchorM` 31-37 m: the same 12 breaks the base had (its
+  median 38.56 m), the anchor's rule, not the route's.
+- 7a475d38 (13): good medium and pro 15-20 m `gate1ToAnchorM`; 4 poor `gate1ToUsableM`; 2 poor pro `poorShare` (0.08 and
+  0.54 of the gates on poor tiles by the poor anchor; at that anchor the map's first step allows little, the step the
+  lap was laid at is not diagnosed); 3 Add here no-join refusals; 1 Add here
+  `legsInWallsPath`.
+
 ## Named breaks of the route (gen-quality)
 
 - ab5efa0e, spawn, medium, seed 3 (compact and wide): the open course laid at the map's step 0.5 puts 1 of 7 gates on a
