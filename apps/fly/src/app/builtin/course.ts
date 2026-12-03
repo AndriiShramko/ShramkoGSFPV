@@ -298,10 +298,14 @@ export const course: Feature = {
         let saveHook: { problem: SaveProblem | null; key: string | null; again: SaveAgain | null } = { problem: null, key: null, again: null };
         /** the problem of the last 'Save for everyone' (save()), for saveAll's words */
         let lastSaveProblem: SaveProblem | null = null;
-        /** one accepted change of the gates: unsaved, and a draft follows (lane edit4s) */
-        const markChanged = (by: string): void => {
+        /**
+         * The one place the change mark is set (lane p-save-msg): every accepted change of the gates, and a course that is not the
+         * saved one (a restored draft, a new empty course). `draft: false` when the course came from a draft or replaces a course
+         * the keeper has just kept itself: no second draft of it is written. Only a save clears the mark.
+         */
+        const markChanged = (by: ChangeBy, { draft = true }: { draft?: boolean } = {}): void => {
             edChanged = true;
-            keeper?.changed(by);
+            if (draft) keeper?.changed(by);
             // lane edit4s (E7), n-save: the Save dialog and the line after Fix all, made for the course before this change, go
             if (by !== 'fix') {
                 panel?.askSave(null);
@@ -1569,7 +1573,7 @@ export const course: Feature = {
                 restore: (tr) => {
                     if (!ed) return;
                     ed = restoredState(ed, upgradeTrack(tr), keepProblems);
-                    edChanged = true;
+                    markChanged('restore', { draft: false });
                     askedFor = null;
                     checks?.ask(ed.course, flownTransform(), edMargin);
                     showEd();
@@ -1958,7 +1962,7 @@ export const course: Feature = {
             hook.source = 'new';
             ed = openEditor(upgradeTrack(edSource), keepProblems, -1);
             checks?.ask(ed.course, flownTransform(), edMargin);
-            edChanged = true;
+            markChanged('new', { draft: false });
             askedFor = null;
             edHook.refused = null;
             panel?.defaults('', edSource.title);
@@ -2125,8 +2129,9 @@ export const course: Feature = {
             // lane edit4s (E9): an emptied title keeps the course's own (as the admin's save does), it is no refusal
             const title = titleIn.trim().normalize('NFC') || edSource.title;
             const serverId = hook.saved ?? (hook.source === 'server' ? edSource.id : null);
-            // review TK-10: an unchanged course already on the server is not posted again (a new title is a change)
-            if (!edChanged && serverId !== null && title === edSource.title) return say(t('course.edit.nothing'), true);
+            // review TK-10: an unchanged course already on the server is not posted again (a new title is a change).
+            // lane p-save-msg: that is true and no fault, so a calm note with the next step, not a problem to send to the author
+            if (!edChanged && serverId !== null && title === edSource.title) return say(t('course.edit.nothing'));
             // lane n-save: only what the server refuses stops the save; warnings ask once (askSave)
             const v = verdictNow({ name, title });
             if (!v) return;
@@ -2180,7 +2185,7 @@ export const course: Feature = {
             const serverId = hook.saved ?? (hook.source === 'server' ? edSource.id : null);
             if (serverId === null) return say(t('course.edit.adminFirst'), true);
             const title = titleIn.trim().normalize('NFC') || edSource.title;
-            if (!edChanged && title === edSource.title) return say(t('course.edit.nothing'), true);
+            if (!edChanged && title === edSource.title) return say(t('course.edit.nothing'));
             // lane n-save: the same verdict and dialog as the pilot's own save
             const v = verdictNow({ title });
             if (!v) return;

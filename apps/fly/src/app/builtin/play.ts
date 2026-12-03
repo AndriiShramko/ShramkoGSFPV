@@ -28,7 +28,7 @@ import type { PlayProfile } from '../../play/keys';
 import { headingDeg } from '../../play/game';
 import type { CameraAim } from '../../play/gimbal';
 import { GAME_KEYS } from '../../play/keys';
-import { FirstFlightReminder, gameCaps } from '../../ui/controls-card-logic';
+import { FirstFlightReminder, gameCaps, upDownPressed } from '../../ui/controls-card-logic';
 import { MouseLook, cursorWindowOpen } from '../../play/mouse-look';
 import { isFullscreen, toggleFullscreen } from '../../play/fullscreen';
 import { dialogOpen } from '../../devices/keyboard';
@@ -89,8 +89,8 @@ export const play: Feature = {
         const reminder = h('div', { class: 'game-reminder', role: 'status', 'data-testid': 'game-reminder', hidden: true },
             ...gc.up.map(cap), ' ', t('play.reminder.up'), h('span', { class: 'sep', 'aria-hidden': 'true' }, '·'), ...gc.down.map(cap), ' ', t('play.reminder.down'));
         const remind = new FirstFlightReminder();
-        // a new press only: holding Space from the take-off sends repeats, and that is not the pilot finding the keys
-        const onKeyUsed = (e: KeyboardEvent): void => { if (!e.repeat && (e.code === 'Space' || e.code.startsWith('Shift'))) remind.used(); };
+        // a new press only (repeats and Chrome's code-less 'keydown' of a picked suggestion are no press: upDownPressed)
+        const onKeyUsed = (e: KeyboardEvent): void => { if (upDownPressed(e)) remind.used(); };
         addEventListener('keydown', onKeyUsed);
         ctx.ui.append(hint, reminder);
         const mouse = new MouseLook({

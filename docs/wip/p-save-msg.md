@@ -5,17 +5,24 @@ Base: origin/main 62e07d7d (branch p-save-msg made from it on 2026-12-03).
 ## Status
 
 - [x] S1 Q1, Q2, Q3: the answers with their proofs below; the scratch work tree removed; no repair (9ddaebe3)
-- [ ] S2 the repairs 1 to 4 with their tests and negative controls (neg_control.py against the base)
+- [x] S2 the repairs 1 to 4 with their tests and negative controls (neg_control.py against the base) (this commit, see Claims 1-4)
 - [ ] S3 the acceptance by the mouse on a local release build of the head; live negative control (read only); gates; dist removed
 
-Left for S2 (the plan, from the answers):
-1. play.ts: the first-flight reminder's keydown listener reads `e.code` only when it is a string. The predicate goes to a
-   pure, testable place beside `FirstFlightReminder` (apps/fly/src/ui/controls-card-logic.ts), play.ts calls it. Test
-   tools/bench/test/p-save-msg-key.test.ts: an `Event('keydown')` with no code, a repeat, a real Space and Shift.
-2. The change mark: the two paths that set `edChanged = true` by hand (the draft restore, New empty course) go through
-   the one marking place; a table test over the ways of Q3.
-3. course.edit.nothing becomes a calm note (no error level, no report tail) that says the next step; en, es, pl, ru.
-4. The guard of c35b0035 stays: a test that an unchanged saved course is not posted.
+S2 repaired a slip of S1: commit 2985bcea had moved the packages/sonic-fpv pin from the base's 9ac7876d to a stale
+checkout 719aaf54 (apps/fly typecheck then failed in src/sonic). The pin is back to 9ac7876d (the base's), fetched read
+only from the submodule's public repository; `git diff 62e07d7d -- packages/sonic-fpv` is empty.
+
+The repairs of S2:
+1. play.ts: the first-flight reminder's keydown listener calls `upDownPressed(e)` (apps/fly/src/ui/controls-card-logic.ts,
+   beside FirstFlightReminder): a repeat or a `code` that is no string is no press, never a throw.
+2. The change mark: markChanged is the one place that sets `edChanged = true`; the draft restore and New empty course call
+   `markChanged('restore' | 'new', { draft: false })` instead of setting it by hand (`draft: false`: no second draft of a
+   course that came from a draft or replaces the one the keeper has just kept). Behaviour is the same; one path.
+3. course.edit.nothing is said at the plain level (`say(t('course.edit.nothing'))`): the window line in its normal
+   colour, no problem on the HUD, so no "If it comes again, send it to the author" and no report button. The text says
+   the next step, en: "This course is saved already: nothing has changed since. To save a new version, change a gate or
+   the course name" (es, pl, ru the same).
+4. The guard of c35b0035 stays in saveMine and saveAdmin, before the post (tested).
 
 ## Q1. Where is `startsWith` called on a missing value?
 
@@ -86,7 +93,18 @@ message was true, but it was said as an error, with "If it comes again, send it 
 
 ## Claims
 
-(S2, S3)
+1. A `keydown` without `code` (Chrome's picked suggestion) no longer throws in play.ts; a new Space or Shift still ends the
+   reminder. `npx vitest run tools/bench/test/p-save-msg-key.test.ts`: 3 passed. Negative control:
+   `neg_control.py --repo . --ref 62e07d7d --files apps/fly/src/app/builtin/play.ts apps/fly/src/ui/controls-card-logic.ts
+   -- npx.cmd vitest run tools/bench/test/p-save-msg-key.test.ts`: NEG OK (3 of 3 fail on the base).
+2. Every way of Q3 sets the change mark through markChanged, the only place with `edChanged = true`; the mark is cleared
+   only by saveMine, saveAdmin and openEdit. 3. The true 'nothing changed' is a calm note with the next step in en, es,
+   pl, ru. 4. The guard stands before the post in both saves. `npx vitest run tools/bench/test/p-save-msg.test.ts`: 21
+   passed. Negative control: `neg_control.py --repo . --ref 62e07d7d --files apps/fly/src/app/builtin/course.ts
+   packages/i18n/locales/fly/course/{en,es,pl,ru}.json -- npx.cmd vitest run tools/bench/test/p-save-msg.test.ts`: NEG OK
+   (9 of 21 fail on the base: the two hand-set marks, the error level in both saves, the old text in four languages).
+5. `pnpm --filter ./apps/fly typecheck`: rc 0. `npx vitest run --changed 62e07d7d` with the tests that name the touched
+   files (app-centre-throttle-ui, app-controls-card, w6-stick-words, both p-save-msg): 5 files, 75 passed.
 
 ## Not verified
 
@@ -96,10 +114,14 @@ message was true, but it was said as an error, with "If it comes again, send it 
 
 ## For the lead
 
-(S3)
+(S3 writes this part.) Known from S2: one file outside the owned list, apps/fly/src/ui/controls-card-logic.ts (the pure
+`upDownPressed`, beside FirstFlightReminder, so the listener of play.ts is testable without the page).
 
 ## Cost notes
 
 - S1: the most replies went to reading the editor's edit paths for the Q3 table; the build of 737cbf3e (about 8 min in
   the background) gave the exact place at once. Cheaper: a source map kept beside each release would answer Q1 without a
   build.
+- S2: the most replies went to the typecheck failing in src/sonic (S1 had committed a stale submodule pin) and to fitting
+  the source checks to course.ts's closure; cheaper: `git add` by file name only, never the whole tree, and
+  `git submodule status` before each commit.

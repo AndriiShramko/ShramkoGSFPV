@@ -296,3 +296,13 @@ export class FirstFlightReminder {
     /** Space or Shift pressed: the reminder has done its work. */
     used(): void { if (this.startedAt !== null) this.over = true; }
 }
+
+/**
+ * A new press of Space or Shift (the keys the reminder names). Holding Space sends repeats: those are not the pilot finding
+ * the keys. Lane p-save-msg (report R-20261128-0003): Chrome also sends a plain `Event` named 'keydown', with no `code`, when
+ * a suggestion of its own is picked in a text field; that is no key at all, never a failure.
+ */
+export function upDownPressed(e: { readonly repeat?: boolean; readonly code?: unknown }): boolean {
+    if (e.repeat || typeof e.code !== 'string') return false;
+    return e.code === 'Space' || e.code.startsWith('Shift');
+}

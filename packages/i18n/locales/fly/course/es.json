@@ -114,7 +114,7 @@
   "course.edit.allDone": "Este circuito ya está guardado para todos",
   "course.edit.unsaved": "Los cambios no están guardados. Esc otra vez sale sin guardar",
   "course.edit.unsavedAgain": "Los cambios no están guardados. Hazlo otra vez para descartarlos",
-  "course.edit.nothing": "No hay cambios: este circuito ya está guardado",
+  "course.edit.nothing": "Este circuito ya está guardado: no ha cambiado nada desde entonces. Para guardar una versión nueva, cambia una puerta o el nombre del circuito",
   "course.edit.noCourse": "Aún no hay circuito: Shift+G crea uno, luego Shift+B lo edita",
   "course.edit.list": "Circuitos de esta escena",
   "course.edit.listEmpty": "Todavía no hay circuitos guardados para esta escena",
