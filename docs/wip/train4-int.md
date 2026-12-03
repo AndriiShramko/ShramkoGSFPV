@@ -450,6 +450,25 @@ int4-car9.json; car 9 held no lane, so car 10's only lane is n-route2: courses b
       of 220320fb on :6180 (int4/probes-car10.sh, logs-car10). The dialog's level line said the walk's numbers (beginner
       '5 to 8 gates, turns up to 60 degrees') while the route lays 11-13 gates, turns up to 35: levelLine now reads
       route.ts LEVEL_TABLE (openings still LEVELS); generate-dialog.test.ts 12 PASS, NEG OK vs 220320fb.
+      gen-quality --set full once (generator of 6b42d29c = the head's, 30 min): exit 1, 41 breaks, ledger bbdc37e6 (see
+      Progress). On the build of 220320fb (logs-car10/summary.txt, evidence 2026-12-03/int4-car10): n-route2-accept
+      eb5f51dc 5/5 and 887f27aa 4/4, n-path-accept 9/9, w1-forbid-map 5/5, w1-forbid-accept 3/3, fix-sonic-mouse-probe,
+      tutor-air-accept, gap-sound-accept PASS; live checks against the build: one-course, sonic-in-place-tunis,
+      sonic-course-wroclaw, -n, scans-open, tutor-air-first-flight, n-save-dialog, w6-latency-quick, w6-mode3,
+      w1-forbid-map, w1-forbid-accept, fix-sonic-mouse PASS; w1-dialog-where and w1-anchor-accept FAIL (steps 2, 3: probes
+      out of date, see Seams); accept-fly B6 B7 B9-B16 all PASS. Large-text pictures 3 of 8 (dialog, flight, settings).
+      The run stopped here (past its size). LEFT for S2, exactly:
+      1. repair tools/bench/scripts/w1-anchor-accept.mjs and w1-dialog-accept.mjs for the start pose: the link pattern
+         takes g[23]; 'away' is measured from the flight's takeoff point (t0) and course 1's gates, not s2.spawn (the spawn
+         moves to the new course's start); the flight from the start pose faces gate 1 and stops about 10 m on (crash):
+         make it reach 30 m (turn away from the course first, or climb above the gates); the product is not changed.
+      2. one release build of the head (dist is 220320fb: it lacks cb8d5bd5's dialog line), serve on :6180; the two
+         repaired probes and LIVE_ONLY=w1-dialog-where,w1-anchor-accept against it; zz-car10-large-text.mjs once more for
+         the dialog line (picture int4-car10-large-text-dialog.png again).
+      3. one drawn run (GPU lock): RENDER=on SHOTS=U:/Temp/gsfpv-train4/shots/int4-car10-beginner n-route2-accept.mjs
+         eb5f51dc (the pilot's eye with the ribbon, and from above); look at each once, one sentence each in Seams.
+      4. the package's tests once (packages/sonic-fpv, untouched), the gates once on the final tree (a6-reference in
+         vitest), kill the server, keep dist for S3; S2 checked off.
 - [ ] S3 the hand-over (int4-car10.json).
 
 ## Progress
@@ -529,6 +548,15 @@ Car 9 (job int4-car9, on car 8's head 1048aa99 and origin/main 387dd0d1; one lin
 Car 10 (job int4-car10, on car 9's head 93e3576a and origin/main 79349d0a; one line a lane)
 
 - held lanes of car 9: none (int4-car9.json 'held' is empty)
+- S2 gen-quality --set full (int4/genq10, ledger bbdc37e6; the full set's sixth scan is 9baef54b now, was 7a475d38):
+  exit 1, 41 breaks, the same counts as n-route2's own run 7f1f5d9b on the five shared scans (887f27aa 7, was 8); every
+  course laid by the route (routeShare 1). The breaks and their owners: legsInWallsPath 8 (70b50d42 spawn medium compact
+  and wide, Add here beginner and medium x2 = 6; 39e63ce9 Add here beginner compact 1; 887f27aa poor pro wide 1: the drawn
+  route crosses a wall: n-route2, car 10); gate1ToAnchorM 15 (39e63ce9 good beginner compact 12.16 m, pro compact and
+  wide 10.06 m; 2f1ddf5f good 36-37 m x6 and Add here 31-33 m x6: gate 1 farther than 10 m from the anchor on the city:
+  n-route2, car 10); gate1ToUsableM 12 (70b50d42 poor 12.3-14.3 m x6, 9baef54b poor 20.8-54.9 m x6: the map's allowed line
+  is the median, further in than the judge's rank 0.2: w1-forbid's finding, FORBID_SHARE); refusal 6 (887f27aa Add here
+  no-join at every level and spread: w1-dialog's decision, named by n-route2 claim 9).
 - n-route2: merged 97133eac (review SHIP, head ff845c80). Generated files (README.md, llms.txt twice, docs/settings.md, features.json, evidence/2026-11-29/b-repo-b18.json) ours, then gen-catalog. course.ts: the import line has both (car 7's courseWarnings, fixAll, saveVerdict; the lane's courseAsk, courseStartPose); askSave keeps n-save's Save-with-warnings dialog (HEAD), the lane's only change there (craftOf() into the old fix offer's checkOnPage) is in the other checkOnPage calls already. session/index.ts imports both. editor.ts: imports both; wallsCheck takes the lane's craftRadiusM and routeAccepted AND n-save's NEAR_GRID_M. plan.ts: both sides added the same Add-here rule (a new gate within 10 m of the pilot outranks a far one): fix-live7's (ADD_NEAR_M, squared distance, walk variants up to 6; released and live-checked) is kept, the lane's nearAnchor/outranks dropped. prefs tests: 91 + 2 = 93 settings; levels 14 / 40 / 84 (course.arrows and course.lightPath at level first beside camera.uptiltDeg), the control moves camera.fovDeg: 15. Typecheck rc 0; prefs, tracks and the lane's 26 test files: 72 files, 739 tests PASS
 - held: none
 
@@ -837,6 +865,50 @@ Car 9 (the seams of w1-gentest, w1-forbid, fix-sonic-probe, fix-sonic-mouse, fix
 - The four locale files: w1-forbid adds progress.step.density (fly/course), fix-sonic-mouse adds play.game.nothingToSteer
   (fly/play) and rewords one fly/sonic line; en, es, pl, ru each, no key in two lanes (the i18n gate).
 - fix-sonic-probe and fix-live7 changed only probes and deploy/live-checks.sh; fix-live7 also plan.ts's Add here (above).
+
+Car 10 (the seams of n-route2, which holds n-path's light path, with cars 1-9)
+
+- Race rooms (repaired, 220320fb): the host's generated course travels as courseLinkId(request), now 'g3.'; rooms.py's
+  COURSE_RE takes it (the longest anchor too), but the page's rooms/race.ts parseCourse knew 'g2.' only, so every racer
+  got no course from a g3 id (the proposal, the board, the race page). parseCourse takes g2 and g3; adoptOf hands the
+  host's ask with generation 3, the anchor and the map marker, and host and guest lay the same gates. Test
+  tools/bench/test/int4-car10-seams.test.ts, NEG OK vs 6b42d29c. No change to apps/rooms or apps/api.
+- The Generate dialog (repaired, cb8d5bd5): its level line named the walk's numbers (beginner '5 to 8 gates, turns up to
+  60 degrees') while every ask is the route (11 to 13 gates, turns up to 35; medium 8-12 / 90, pro 12-20 / 180):
+  levelLine reads route.ts LEVEL_TABLE for gates and turns, LEVELS for the openings (the route's opening ladder is the
+  level's). generate-dialog.test.ts 12 PASS, NEG OK vs 220320fb. Not yet seen on a build (the build is 220320fb).
+- The dialog's three choices against the anchor and the map: Here and Whole scan lay the route (layByRoute) from the
+  anchor with the map (route-anchor.test.ts, the lane's 45 tests, in the vitest gate); Add here (keep set) never takes the
+  route block (plan.ts: generation 3 and no keep), so its part is laid by the walk as before and a g2 or g3 link with Add
+  parts lays the same gates again. On the build: w1-forbid-accept 3/3 (here, wholeScan, link), w1-forbid-map 5/5,
+  n-route2-accept eb5f51dc 5/5 (beginner, pro, link, poor edge: no gate on a poor tile, least rank 0.81) and 887f27aa 4/4.
+- Old links: a 'g2.' link (with or without the anchor and w1-forbid's marker) stays the walk, 'g1.' the old generator
+  (seam test; the lane's old-link hashes in route-anchor.test.ts); a 'g3.' link is path first and lays its course again
+  in a fresh context with its level (n-route2-accept step link; w1-anchor-accept step 4 same=true).
+- Fly by Sound: its course goes through the same generate() with elements off (course4 CU-1); the route lays single
+  upright gates only (placedTrack: square or ring, a turn about y), the same gates as the eyes' mode (seam test). So the
+  sound courses change from the walk to the level's route (one-course, sonic-course-wroclaw, -n, sonic-in-place-tunis
+  PASS on the build: they judge that a course is made, not its gates). A change the lane's 'For the lead' does not name:
+  for the lead and the owner, a blind pilot at Beginner now gets 11-13 gates with turns up to 35 degrees.
+- The start pose (n-route2, t7 Decision 6): every course shown (a new one, a link, a stored one, a room's, Fly by Sound's,
+  Add here's joined course, the editor closed, the course toggled on) puts the craft on the straight before gate 1 and
+  makes that the spawn (session.placeAtStart, a 'start' respawn). n-save's stored courses keep their gates (loadServer
+  untouched; n-save-dialog PASS); the tutorial's lessons build no generated course (tutor-air-first-flight and
+  tutor-air-accept PASS). Add here from far away therefore takes the pilot back to the kept course's START: for the lead
+  (the message 'You are at the start gate' says so; not changed here). Two probes assumed the spawn stays where the flight
+  began: w1-anchor-accept steps 2 and 3, w1-dialog-where steps 2 and 3 FAIL on the build (see Progress: probes out of date,
+  the products' courses right: gate 1 0.4 m from the drone, the fresh context the same gates).
+- The light path against the HUD, the course chip, Fly by Sound and the delayed view: the ribbon is a mesh under the
+  course's root in the 3D scene, so every DOM element (HUD, chip, messages, top row) lies over it, never under; it moves
+  with the scene under car 8's video delay like the gates. Picture int4-car10-large-text-flight.png (768x365 at device
+  scale 2, render off: the gates and the ribbon still drawn as primitives): the ribbon runs through the gates under the
+  'Click to fly' pill. Seen there, older than car 10: the course message 'Gates: 11. You are at the start gate...'
+  (gen4b's text, ux4a's message place) lies over the scene credit and the 'Walls 40 cm' chip at 200 % zoom; a finding
+  for the lead, not repaired here.
+- The three settings: course.level, course.lightPath, course.arrows have a label, a help line and every option in en,
+  es, pl, ru (seam test); on the build at 200 % zoom (int4-car10-large-text-settings.png) Light path (Off / To the next
+  gate / Whole lap) and Arrows to the next gate sit in Display, inside the view, options 44 px high or more (the probe's
+  '13 px' was the hidden native radio input); n-path-accept 9/9 (settings by the mouse).
 
 ## Deploy order
 
@@ -1720,3 +1792,6 @@ Car 9
 - car 10 S1: the most turns went to the plan.ts conflict (two equal Add-here rules from fix-live7 and n-route2); a
   small hunk resolver (U:/Temp/gsfpv-train4/int4/resolve.py FILE o/t/b per hunk) kept it to one command a file;
   cheaper: a lane rebased on the released head before its review would have no such duplicate.
+- car 10 S2 run 1: the most turns went to waiting on the probe run (three 10 min waits) and to reading why two live
+  checks failed; cheaper: a probe script that writes one verdict line a check into summary.txt (no log digging), and
+  one wait of the full length in the background with a notification instead of foreground polls.

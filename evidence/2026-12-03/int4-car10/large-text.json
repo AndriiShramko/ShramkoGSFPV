@@ -1,0 +1,71 @@
+{
+ "probe": "int4-car10-large-text",
+ "viewport": "768x365@2",
+ "errors": [],
+ "refused": [
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e"
+ ],
+ "dialog": {
+  "text": "Generate a course\u00d7BeginnerMediumPro5 to 8 gates, openings 10 drone widths across, turns up to 60 degreesHereWhole scanGates close together round the drone, start and finish side by sideThe course is laid where the drone is. For another place, fly there, press key Esc, then key Shift+GCancelBuild the",
+  "box": {
+   "x": 104,
+   "y": 25.40625,
+   "w": 560,
+   "h": 314.1875
+  },
+  "btns": [
+   "gen-x:44x44",
+   "gen-level-beginner:171x48",
+   "gen-level-medium:171x48",
+   "gen-level-pro:171x48",
+   "gen-where-here:261x48",
+   "gen-where-scan:261x48",
+   "gen-cancel:140x45",
+   "gen-build:151x45"
+  ],
+  "bad": []
+ },
+ "hud": {
+  "text": "Fly through START to start the clock",
+  "box": {
+   "x": 16,
+   "y": 135,
+   "w": 223.984375,
+   "h": 56
+  },
+  "bad": []
+ },
+ "settings": {
+  "group": "display",
+  "rows": [
+   {
+    "id": "course.lightPath",
+    "text": "Light path?A line of light along the course shows where to fly: the whole lap, only the way to the next gate, or none.applies nowfrom the link, this visit onlyO",
+    "x": 235,
+    "y": 16.578125,
+    "w": 508,
+    "h": 95,
+    "W": 768,
+    "H": 365,
+    "minOptH": 13
+   },
+   {
+    "id": "course.arrows",
+    "text": "Arrows to the next gate?Arrows point to the next gate. They also show when the light path is off.applies nowfrom the link, this visit onlyOffReset",
+    "x": 235,
+    "y": 111.578125,
+    "w": 508,
+    "h": 68.390625,
+    "W": 768,
+    "H": 365,
+    "minOptH": 21.75
+   }
+  ],
+  "bad": [
+   "course.lightPath option 13 px high"
+  ]
+ },
+ "pass": false
+}
