@@ -31,8 +31,9 @@ t7-base copy, does not hold it); nothing in it was changed.
          index it answers, says 'Placing the gate...' meanwhile (course.edit.placing, four locales), drops a click whose
          course changed. level-add-worker.test.ts 5 passed, NEG OK on d1f3525d; `npx vitest run --changed d1f3525d`
          68 files, 748 passed (editor3-check, level-add, editor3-g2, int4-add-eye, editor3-flying among them).
-      2. then a release build of the head, n-level2-accept.mjs again (local PASS expected; the Add steps b and c are the ones
-         the change touches), the dist folder removed.
+      2. DONE: release build of 2ec814d3 (sha256 0d15c148...), n-level2-accept.mjs 10/10 PASS (Pro laid g3.og2unt, 14
+         gates, path pro 180 deg, 2 sharp turns; chip 'Course og2unt - Pro'; b: leg 5, problems [], warn null; c: gate 1
+         at the first click, problems [], warn null; evidence accept-s5.json, accept-s5-editor.json); dist removed.
       3. gates once more: typecheck,vitest,architecture,i18n,b18,leaks,catalog (B18 now clean of the level tests).
       4. gen-quality quick: FAIL 6 breaks, all '887f27aa refusal' (this ISO week's rotating scan; every Add here case, three
          levels by two spreads, 0 gates, no-join). Not this lane's: gen-quality reads packages/tracks, collision, sim-core and
