@@ -21,8 +21,23 @@ t7-base copy, does not hold it); nothing in it was changed.
       leg puts the gate on the route along its tangent; the first Add of an empty course in free air in front of the eye
       with its start; level-add.test.ts 7 passed, NEG OK on d1f3525d; the defects probe on a release build of 87f6e7b3: 5/5
       PASS (cea19746, 87f6e7b3, this commit)
-- [x] S5 THE ACCEPTANCE BY MOUSE: n-level2-accept.mjs on a release build of 152d2379 10/10 PASS, live 5/5 FAIL on the page
-      steps; gen-quality quick and the gates below (ef67ccda, 71e6334e, this commit)
+- [ ] S5 THE ACCEPTANCE BY MOUSE. Done: n-level2-accept.mjs on a release build of 152d2379 10/10 PASS, live 5/5 FAIL on
+      the page steps (ef67ccda, 71e6334e); status parts written (4d732efb); B18 repaired (the two level tests' Cyrillic as
+      \u escapes, this commit). LEFT, exactly:
+      1. gates FAIL vitest: tools/bench/test/editor3-check.test.ts:79 'the page edits with no walls check on its thread'
+         (lane editor3 E2.1) fails since S4 cea19746: course.ts addHolds calls wallsCheck on the page thread (3 or 4 gates
+         per candidate, up to 25 candidates a click). S4's test list missed that suite. Repair, not a softened test: the
+         Add test goes to the editor's check worker (one message with the candidate sub-courses; the worker answers the
+         first that holds; the click waits on it, the page says it is placing), placeFor stays pure (candidates out,
+         the chosen index in); level-add.test.ts and editor3-check.test.ts both pass; neg_control on d1f3525d.
+      2. then a release build of the head, n-level2-accept.mjs again (local PASS expected; the Add steps b and c are the ones
+         the change touches), the dist folder removed.
+      3. gates once more: typecheck,vitest,architecture,i18n,b18,leaks,catalog (B18 now clean of the level tests).
+      4. gen-quality quick: FAIL 6 breaks, all '887f27aa refusal' (this ISO week's rotating scan; every Add here case, three
+         levels by two spreads, 0 gates, no-join). Not this lane's: gen-quality reads packages/tracks, collision, sim-core and
+         tools/bench/src only, and `git diff d1f3525d HEAD` of those is empty. Not softened; named under For the lead. A
+         rerun is needed only if the lead wants the base's run beside it (`--versions ref:d1f3525d --scans 887f27aa
+         --temp U:/Temp/gsfpv-train4/n-level2`).
 
 ### The readings (S1)
 
@@ -131,6 +146,10 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
   (a red gate, said so). Two head runs FAILED b and c that way (U:/Temp/gsfpv-train4/n-level2/accept-head.json,
   defects-s5b.json); the probe now clicks only a leg its ray reaches before the scan, in the view the editor opens with
   first. Not a placement fault; Home framing from inside the scan is a finding for the editor's owner.
+- S5: gen-quality was run without `--temp`, so its out folder and cache went to the default U:/Temp/gsfpv-train4/w1-gentest
+  (run-quick-2026-12-03; the first run was stopped at 33 jobs and rerun). It is another lane's temp folder; nothing there
+  was deleted. Next runs pass `--temp U:/Temp/gsfpv-train4/n-level2`.
+- S5: gen-quality quick FAIL, 6 breaks '887f27aa refusal' (Status S5 left 4); the base's run on that scan was not made.
 - S5: a click into a wall 2 to 4 m from the eye in an empty course still gives a red gate (no free air on that ray): said
   in words, not refused.
 - S4: the probe's leg click aims at the route's middle point as the hook gives it (every 4th route point); on the short legs
@@ -160,11 +179,13 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
   the read-only hook __gsfpvEditRoute. Deploy: page only.
 - Dropped: the old plan's first-minute question (decided 2026-11-29: the first visit is the tutorial of cars 4 and 5).
 - Not verified: no person or real controller; the editor's Home frames some courses from behind the scan (Not verified).
+- gen-quality quick FAILS on this week's rotating scan 887f27aa: every Add here case refused (no-join); inputs equal base.
 
 ## Cost notes
 
-- S5: the most replies went to the editor steps b and c failing on the head: the Home view stood behind the scan; the
-  probe's place.hit against the leg's distance showed it in one run. Cheaper: probes that click a leg check the ray first.
+- S5: the most replies went to the editor steps b and c failing on the head (the Home view stood behind the scan; the
+  probe's place.hit against the leg's distance showed it in one run) and to the gates finding editor3-check late: S4 should
+  have run `npx vitest run --changed d1f3525d`, not a hand list. Cheaper: probes that check the ray; --changed for tests.
 
 - S4: a background server stopped at the default 10 min limit under a running probe (one probe run lost); start servers
   with the longest timeout. The pure tests passed at the first run because the route code was read before writing.

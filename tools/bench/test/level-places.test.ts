@@ -49,7 +49,7 @@ describe('one name per level in every place', () => {
         });
     }
     it('Intermediate in English, Srednii in Russian', () => {
-        expect([levelName('medium', t), levelName('medium', tOf(ru))]).toEqual(['Intermediate', 'Средний']);
+        expect([levelName('medium', t), levelName('medium', tOf(ru))]).toEqual(['Intermediate', '\u0421\u0440\u0435\u0434\u043d\u0438\u0439']);
     });
 });
 
@@ -97,7 +97,7 @@ describe('the course chip names the course\'s own level', () => {
         expect(chipLevel(track('g1.12345'))).toBeNull();
         expect(chipLevel({ id: 'cd-ab12', generator: null })).toBeNull();
         expect(chipText('Course 9', 'pro', t)).toBe('Course 9 · Pro');
-        expect(chipText('Course 9', 'medium', tOf(ru))).toBe('Course 9 · Средний');
+        expect(chipText('Course 9', 'medium', tOf(ru))).toBe('Course 9 · \u0421\u0440\u0435\u0434\u043d\u0438\u0439');
         expect(chipText('My lap', null, t)).toBe('My lap');
     });
 });
