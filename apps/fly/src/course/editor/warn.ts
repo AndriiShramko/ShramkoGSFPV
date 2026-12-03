@@ -3,8 +3,8 @@
 // the gate `index` stands at `pose` (flown frame, the gizmo's stand-in), the rest of the course where it is; the walls are
 // the flown-frame walls (or null before they load: then no wall warning). A warning never refuses anything.
 import { quatRotate } from '@shramko/sonic-fpv';
-import { APART_GAP_M, AXIS_TOLERANCE_DEG, MARGIN_M, MAX_LEG_M, entryDeg, freeRadius, sweepFree } from '@gsfpv/tracks';
-import type { Course } from '@gsfpv/tracks';
+import { APART_GAP_M, AXIS_TOLERANCE_DEG, MARGIN_M, MAX_LEG_M, TURN_TOL_DEG, entryDeg, freeRadius, route, sweepFree } from '@gsfpv/tracks';
+import type { Course, RouteGate, RouteLimits } from '@gsfpv/tracks';
 import type { VoxelCollision } from '@gsfpv/collision';
 import { openingOf, type Flown, type FlownPose, type V3 } from './drag';
 
@@ -41,12 +41,31 @@ export function turnDeg(legIn: V3, legOut: V3): number {
     return (Math.acos(Math.max(-1, Math.min(1, c))) * 180) / Math.PI;
 }
 
+/** Lane n-level2 S4: a route course's rule (its own level's limits, as the check accepts it: routeFlyable) and the scan the
+ *  route is pushed off (route()'s third argument; null: the turns alone). */
+export interface RouteRule {
+    readonly limits: RouteLimits;
+    readonly walls: Parameters<typeof route>[2] | null;
+}
+
+/** The route leg from gate `a` to gate `b` by `rule` (route(): a straight out, a join, a straight in): too sharp (a turn over
+ *  the level's largest or a radius under its smallest) and pushed clear of the walls or not. */
+export function routeLegOf(a: RouteGate, b: RouteGate, rule: RouteRule): { sharp: boolean; clear: boolean } {
+    const lim = rule.limits;
+    const leg = route([a, b], { ...lim, closed: false }, rule.walls).legs[0];
+    if (!leg) return { sharp: false, clear: true };
+    const sharp = leg.turnDeg > lim.maxTurnDeg + TURN_TOL_DEG || leg.minRadiusM < lim.minRadiusM * (1 - 1e-6);
+    // route() feasible = clear and not sharp and the climb inside: a leg not feasible for none of the other two is not clear
+    const climbOk = Math.abs(leg.climbM) <= lim.maxClimbM + 1e-3;
+    return { sharp, clear: leg.feasible || sharp || !climbOk };
+}
+
 /**
  * What the gate `index` at `pose` breaks: a turn too sharp to enter it or the next gate forward, a frame too close to another gate's,
  * a wall inside its opening, a leg in or out longer than the server takes, or a leg in or out through a wall (the walls
  * check's sweep at `marginM`, only the two legs of the moved gate).
  */
-export function placeWarnings(course: Course, index: number, pose: FlownPose, flown: Flown, walls: VoxelCollision | null, marginM = MARGIN_M): Warning[] {
+export function placeWarnings(course: Course, index: number, pose: FlownPose, flown: Flown, walls: VoxelCollision | null, marginM = MARGIN_M, rule: RouteRule | null = null): Warning[] {
     const s = flown[0];
     const toFlown = (p: readonly number[]): V3 => [s * p[0]! + flown[1], s * p[1]! + flown[2], s * p[2]! + flown[3]];
     const pts: V3[] = course.gates.map((g, i) => (i === index ? pose.pos : toFlown(g.pos)));
@@ -60,16 +79,15 @@ export function placeWarnings(course: Course, index: number, pose: FlownPose, fl
     // the moved gate's leg in and the next gate's leg in change: either gate may no longer be entered forward
     // (lane edit4c C2: the check's own entryDeg, so a piece's turn round is no sharp turn)
     const axisOf = (j: number): V3 => quatRotate((j === index ? pose.quat : course.gates[j]!.quat) as [number, number, number, number], [0, 0, -1]);
+    // lane n-level2 S4: a route course's legs are its route's at its level (sharp-turn by the level's turn and radius,
+    // leg-wall by the route pushed off the scan): the straight chord the old rule measured is not what it flies
+    if (rule) return [...routeWarnings(index, pts, open, axisOf, course.laps > 1, rule), ...nearWarnings(index, pts, open, pose, walls)];
     for (const j of [index, index + 1]) {
         if (j >= n) continue;
         const prev = before(j);
         if (prev && entryDeg(axisOf(j), sub(pts[j]!, prev), j > 0 ? axisOf(j - 1) : null) > SHARP_TURN_DEG) out.push({ code: 'sharp-turn', gate: j });
     }
-    for (let k = 0; k < n; k++) {
-        if (k === index) continue;
-        if (len(sub(pts[k]!, pose.pos)) < (open[k]! + pose.opening) / 2 + CLOSE_GAP_M) out.push({ code: 'too-close', gate: index, other: k });
-    }
-    if (walls && pose.opening > 0 && freeRadius(walls, pose.pos, pose.opening) < pose.opening / 2) out.push({ code: 'wall-in-opening', gate: index });
+    out.push(...nearWarnings(index, pts, open, pose, walls));
     const legs: [number, number][] = [];
     if (index > 0 || start) legs.push([index - 1, index]);
     if (index + 1 < n) legs.push([index, index + 1]);
@@ -78,6 +96,37 @@ export function placeWarnings(course: Course, index: number, pose: FlownPose, fl
         const pb = pts[b]!;
         if (a >= 0 && len(sub(pb, pa)) > LEG_LONG_M) out.push({ code: 'leg-long', gate: a, other: b });
         if (walls && !sweepFree(walls, pa, pb, marginM)) out.push({ code: 'leg-wall', gate: a, other: b });
+    }
+    return out;
+}
+
+/** too-close and wall-in-opening of the gate `index` at `pose` (both rules) */
+function nearWarnings(index: number, pts: readonly V3[], open: readonly number[], pose: FlownPose, walls: VoxelCollision | null): Warning[] {
+    const out: Warning[] = [];
+    for (let k = 0; k < pts.length; k++) {
+        if (k === index) continue;
+        if (len(sub(pts[k]!, pose.pos)) < (open[k]! + pose.opening) / 2 + CLOSE_GAP_M) out.push({ code: 'too-close', gate: index, other: k });
+    }
+    if (walls && pose.opening > 0 && freeRadius(walls, pose.pos, pose.opening) < pose.opening / 2) out.push({ code: 'wall-in-opening', gate: index });
+    return out;
+}
+
+/** The route rule's warnings of the legs into gate `index` and into the next one (a lap: round to gate 1), and leg-long. */
+function routeWarnings(index: number, pts: readonly V3[], open: readonly number[], axisOf: (j: number) => V3, closed: boolean, rule: RouteRule): Warning[] {
+    const n = pts.length;
+    const out: Warning[] = [];
+    const gate = (j: number): RouteGate => ({ pos: pts[j]!, normal: axisOf(j), openingM: open[j]! });
+    const seen = new Set<number>();
+    for (const raw of [index, index + 1]) {
+        const j = raw < n ? raw : closed && n > 1 ? 0 : -1;
+        if (j < 0 || seen.has(j)) continue;
+        seen.add(j);
+        const i = j > 0 ? j - 1 : closed && n > 1 ? n - 1 : -1;
+        if (i < 0 || i === j) continue;
+        const leg = routeLegOf(gate(i), gate(j), rule);
+        if (leg.sharp) out.push({ code: 'sharp-turn', gate: j });
+        if (len(sub(pts[j]!, pts[i]!)) > LEG_LONG_M) out.push({ code: 'leg-long', gate: i, other: j });
+        if (!leg.clear) out.push({ code: 'leg-wall', gate: i, other: j });
     }
     return out;
 }

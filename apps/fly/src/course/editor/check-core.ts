@@ -30,10 +30,47 @@ export interface CheckMsg {
     /** the flight's craft (bound radius m): a route course is judged by its route for this craft (wallsCheck) */
     craftRadiusM: number | null;
 }
-export type ToCheckWorker = WallsMsg | CheckMsg;
+/**
+ * Lane n-level2 S5: one place an Add click may take, as the walls check sees it: `course` the few gates around the place (the
+ * gate before, the new ones, the gate after; laps 1) or, for an empty course, its whole one gate course with its new start;
+ * `fresh` the new gates' ids, `nextId` the gate after them (its way in changes), `empty` the course had no gate.
+ */
+export interface AddTry {
+    course: Course;
+    fresh: string[];
+    nextId: string | null;
+    empty: boolean;
+}
+/** Lane n-level2 S5: the places of one Add click in the order they are tried; the answer is the first that stands clear */
+export interface HoldsMsg {
+    t: 'holds';
+    seq: number;
+    walls: number;
+    tries: AddTry[];
+    transform: FlownTransform;
+    margin: number;
+    craftRadiusM: number | null;
+}
+export type ToCheckWorker = WallsMsg | CheckMsg | HoldsMsg;
 export type FromCheckWorker =
     | { t: 'checked'; seq: number; problems: CourseProblem[]; ms: number }
+    | { t: 'held'; seq: number; index: number; ms: number }
     | { t: 'error'; seq: number; message: string };
+
+/**
+ * Lane n-level2 S5 (S4's addHolds, moved off the page): does the check's answer on an Add try leave the new gates clear: no
+ * leg into or out of a new gate in a wall, no new gate in a wall or outside, the new gates and the next gate entered forward;
+ * an empty course's one gate course: no problem at all.
+ */
+export function addClear(problems: readonly CourseProblem[], at: AddTry): boolean {
+    const fresh = new Set(at.fresh);
+    return !problems.some((q) => {
+        if (q.code === 'leg-wall') return fresh.has(q.from) || fresh.has(q.to);
+        if (q.code === 'gate-direction') return fresh.has(q.gate) || q.gate === at.nextId;
+        if (q.code === 'gate-wall' || q.code === 'outside') return fresh.has(q.gate);
+        return at.empty;
+    });
+}
 
 const message = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
@@ -55,7 +92,9 @@ export function checkAnswerer(build: (m: WallsMsg) => Walls, now: () => number =
         const t0 = now();
         if (!held || held.id !== m.walls) return { t: 'error', seq: m.seq, message: broken ?? 'no walls' };
         try {
-            const problems = wallsCheck(held.walls, m.transform, m.margin, m.craftRadiusM)(m.course);
+            const check = wallsCheck(held.walls, m.transform, m.margin, m.craftRadiusM);
+            if (m.t === 'holds') return { t: 'held', seq: m.seq, index: m.tries.findIndex((at) => addClear(check(at.course), at)), ms: Math.round(now() - t0) };
+            const problems = check(m.course);
             return { t: 'checked', seq: m.seq, problems, ms: Math.round(now() - t0) };
         } catch (err) {
             return { t: 'error', seq: m.seq, message: message(err) };
@@ -81,6 +120,7 @@ export class CheckQueue {
     private flying: number | null = null;
     private want: CheckMsg | null = null;
     private waiters: (() => void)[] = [];
+    private holding = new Map<number, (index: number | null) => void>();
 
     /** `craft`: the flight's craft bound radius (m) at the time of each ask, null when unknown */
     constructor(private readonly post: (m: ToCheckWorker, transfer: Transferable[]) => void, private readonly craft: () => number | null = () => null) {}
@@ -101,6 +141,19 @@ export class CheckQueue {
         return m.seq;
     }
 
+    /**
+     * Lane n-level2 S5: the index of the first Add try that stands clear (-1: none), null when the worker failed. It goes to
+     * the worker at once (beside the course checks: the worker answers in order, a holds ask is a few small checks).
+     */
+    holds(tries: AddTry[], transform: FlownTransform, margin: number): Promise<number | null> {
+        const seq = ++this.seq;
+        const m: HoldsMsg = { t: 'holds', seq, walls: this.wallsId, tries, transform, margin, craftRadiusM: this.craft() };
+        return new Promise((resolve) => {
+            this.holding.set(seq, resolve);
+            this.post(m, []);
+        });
+    }
+
     /** a course is asked and its answer has not come yet */
     get pending(): boolean {
         return this.flying !== null || this.want !== null;
@@ -108,6 +161,12 @@ export class CheckQueue {
 
     /** an answer from the worker: the result when it is for the newest course, else null (the waiting course goes now) */
     answer(a: FromCheckWorker): CheckAnswer | null {
+        const hold = this.holding.get(a.seq);
+        if (hold) {
+            this.holding.delete(a.seq);
+            hold(a.t === 'held' ? a.index : null);
+            return null;
+        }
         if (a.seq !== this.flying) return null;
         this.flying = null;
         if (this.want) {
@@ -117,7 +176,7 @@ export class CheckQueue {
             this.post(w, []);
             return null;
         }
-        const out: CheckAnswer = a.t === 'checked' ? { ok: true, problems: a.problems } : { ok: false, message: a.message };
+        const out: CheckAnswer = a.t === 'checked' ? { ok: true, problems: a.problems } : { ok: false, message: a.t === 'error' ? a.message : 'a holds answer for a check' };
         const ws = this.waiters;
         this.waiters = [];
         for (const f of ws) f();
@@ -126,6 +185,8 @@ export class CheckQueue {
 
     /** the worker died: nothing is in it any more, whoever waits goes on */
     drop(): void {
+        for (const hold of this.holding.values()) hold(null);
+        this.holding.clear();
         this.flying = null;
         this.want = null;
         const ws = this.waiters;

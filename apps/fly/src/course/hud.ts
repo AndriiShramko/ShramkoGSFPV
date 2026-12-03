@@ -25,6 +25,8 @@ export class CourseHud {
     readonly closeBtn: HTMLButtonElement;
     onClose: (() => void) | null = null;
     private readonly time: HTMLDivElement;
+    /** lane n-level2 S2: the course chip, the course's name and its level (course/level-switch.ts chipText) */
+    readonly chip: HTMLDivElement;
     private readonly lines: HTMLDivElement;
     private shown = '';
     /** the note's slot (lane look L2): the block's top stays under the lowest bottom the flash note had since the last resize */
@@ -68,6 +70,10 @@ export class CourseHud {
         this.el.className = 'course-hud';
         this.el.setAttribute('data-testid', 'course-hud');
         this.el.hidden = true;
+        this.chip = document.createElement('div');
+        this.chip.className = 'course-chip';
+        this.chip.setAttribute('data-testid', 'course-chip');
+        this.chip.hidden = true;
         this.time = document.createElement('div');
         this.time.className = 'course-time';
         this.lines = document.createElement('div');
@@ -80,7 +86,7 @@ export class CourseHud {
         this.closeBtn.dataset.action = 'course-hud-close';
         this.closeBtn.setAttribute('aria-keyshortcuts', 'Shift+T');
         this.closeBtn.addEventListener('click', () => this.onClose?.());
-        this.el.append(this.time, this.lines, this.closeBtn);
+        this.el.append(this.chip, this.time, this.lines, this.closeBtn);
         parent.appendChild(this.el);
         this.guideEl = document.createElement('div');
         this.guideEl.className = 'course-guide';
@@ -214,6 +220,19 @@ export class CourseHud {
         this.guideEl.classList.toggle(COVERED_CLASS, on);
         this.splashEl.classList.toggle(COVERED_CLASS, on);
         if (!on) this.again();
+    }
+
+    /** lane n-level2 S2: the chip's words (empty: no chip) and the level it names (data-level; null: none) */
+    setChip(text: string, level: string | null): void {
+        if (this.chip.textContent !== text) this.chip.textContent = text;
+        this.chip.hidden = text === '';
+        if (level) this.chip.setAttribute('data-level', level);
+        else this.chip.removeAttribute('data-level');
+    }
+
+    /** the clock's words alone (the lap time and its lines, never the chip): the page hook course.clockText */
+    clockText(): string {
+        return `${this.time.textContent ?? ''}${this.lines.textContent ?? ''}`.trim();
     }
 
     update(v: LapView | null, gates: number): void {

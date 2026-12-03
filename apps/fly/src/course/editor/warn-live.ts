@@ -4,7 +4,7 @@
 import type { Course } from '@gsfpv/tracks';
 import type { VoxelCollision } from '@gsfpv/collision';
 import { gateFlownPose, type Flown, type FlownPose } from './drag';
-import { WARN_EVERY_MS, placeWarnings, warnedGates, type Warning } from './warn';
+import { WARN_EVERY_MS, placeWarnings, warnedGates, type RouteRule, type Warning } from './warn';
 
 export interface LiveWarningsHost {
     /** the flown transform [s, tx, ty, tz] */
@@ -13,6 +13,8 @@ export interface LiveWarningsHost {
     walls(): VoxelCollision | null;
     /** the course's margin for the leg sweeps, flown m */
     margin(): number;
+    /** lane n-level2 S4: a route course's rule (its level's route), null or absent: the check's straight rule */
+    rule?(course: Course): RouteRule | null;
 }
 
 export class LiveWarnings {
@@ -31,7 +33,7 @@ export class LiveWarnings {
     during(course: Course, index: number, pose: FlownPose, now: number): Warning[] | null {
         if (now - this.last < WARN_EVERY_MS) return null;
         this.last = now;
-        const ws = placeWarnings(course, index, pose, this.host.flown(), this.host.walls(), this.host.margin());
+        const ws = placeWarnings(course, index, pose, this.host.flown(), this.host.walls(), this.host.margin(), this.host.rule?.(course) ?? null);
         this.live = warnedGates(ws, index);
         return ws;
     }
@@ -48,7 +50,7 @@ export class LiveWarnings {
         const g = course.gates[index];
         if (!g) return [];
         const fl = this.host.flown();
-        return placeWarnings(course, index, gateFlownPose(g, fl), fl, this.host.walls(), this.host.margin());
+        return placeWarnings(course, index, gateFlownPose(g, fl), fl, this.host.walls(), this.host.margin(), this.host.rule?.(course) ?? null);
     }
 
     /** the pilot kept gate `id` where it warns: it stays orange until its warnings are gone */

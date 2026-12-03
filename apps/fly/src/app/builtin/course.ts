@@ -38,16 +38,18 @@ import { sayVia } from '../say-via';
 import type { CueEvent } from '@shramko/sonic-fpv';
 import { soundCourseSeed } from './sonic-flight';
 import { S } from '@gsfpv/sim-core';
-import { MAX_GATES_EDIT, REQUEST_DEFAULTS, courseAsk, courseLinkId, courseStartPose, courseWarnings, fixAll, saveVerdict, checkTrack, densityFootprint, edit, flownCollision, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
+import { MAX_GATES_EDIT, REQUEST_DEFAULTS, courseAsk, courseLinkId, courseStartPose, courseWarnings, fixAll, saveVerdict, checkTrack, densityFootprint, edit, flownCollision, isRouteCourse, route, routeGates, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
 import type { CourseAsk, CourseRequest, FixWalls, SaveVerdict, StoreBlocker } from '@gsfpv/tracks';
 import { FROM_PILOT, pilotAnchor } from '../../course/anchor';
 import type { AnchorFrom } from '../../course/anchor';
 import { askedForbid, densityNow, densityState, densitySteps, sceneDensity, withMap } from '../../course/density';
 import type { SceneDensity } from '../../course/density';
-import { COURSE_LEVELS, DEFAULT_WHERE, GenerateDialog, pressAction, type GenerateFrom } from '../../course/generate-dialog';
+import { COURSE_LEVELS, DEFAULT_WHERE, GenerateDialog, levelLine, pressAction, type GenerateFrom } from '../../course/generate-dialog';
+import { chipLevel, chipText, levelRow } from '../../course/level-switch';
+import { PauseMenu } from '../menu';
 import { dialogOpen } from '../../devices/keyboard';
-import { CheckQueue, checkOnPage } from '../../course/editor/check-core';
-import type { FromCheckWorker } from '../../course/editor/check-core';
+import { CheckQueue, addClear, checkOnPage } from '../../course/editor/check-core';
+import type { AddTry, FromCheckWorker } from '../../course/editor/check-core';
 import { aimAt, gateCamera, type GateView } from '../../course/editor/camera';
 import { FRAME_GLIDE_MS, frameGate } from '../../course/editor/frame';
 import type { FixAnswer } from '../../course/editor/fixes';
@@ -57,11 +59,14 @@ import { EditView } from '../../course/editor/view-mouse';
 import { GateBar } from '../../course/editor/gate-bar';
 import { WarnBar } from '../../course/editor/warn-bar';
 import { LiveWarnings } from '../../course/editor/warn-live';
-import { addClosesQuestion, escTarget } from '../../course/editor/warn';
+import { addClosesQuestion, escTarget, placeWarnings, type RouteRule } from '../../course/editor/warn';
+import { pathRouteOf } from '../../course/light-path';
+import { LOWER_SHARE } from '../../course/light-path-geom';
 import { ADD_CHOICE_KEYS, KEPT_KEY, PIECE_ADDED_KEY, PIECE_HINT_KEY, type AddChoice } from '../../course/editor/pieces-texts';
 import { AddChooser } from '../../course/editor/piece-menu';
 import { TopBar } from '../../course/editor/top-bar';
-import { ADD_RAY_M, addAction, addLift, facingFrom, hitPastEye, pieceAction, pieceLift, placeFor } from '../../course/editor/add-place';
+import { ADD_RAY_M, addAction, addLift, facingFrom, hitPastEye, pieceAction, pieceLift, placeCandidates, type FirstStart, type PlaceSight, type Placement } from '../../course/editor/add-place';
+import { regenEnd, regenStart, waitingCourse, type RegenEnd, type RegenWait } from '../../course/editor/regen-wait';
 import { flyShows, modeStep, openStep, type EditMode } from '../../course/editor/fly-mode';
 import { setKeyboardArm, stopKeyboardArm } from '../../devices/keyboard';
 import { SeamBus, type ChangeBy, type EditorSeam, type MenuItem } from '../../course/editor/seam';
@@ -143,9 +148,10 @@ export const course: Feature = {
             }
             generate(c.seed >>> 0, 'legacy');
         };
-        hook.clockText = () => document.querySelector('[data-testid=course-hud]')?.textContent?.trim() ?? null;
         const stage = new CourseStage(ctx.renderer, ctx.prefs);
         const hud = new CourseHud(ctx.ui);
+        // lane n-level2 S2: the lap block holds the course chip too; the clock's text stays the clock's alone
+        hook.clockText = () => (document.querySelector('[data-testid=course-hud]') ? hud.clockText() : null);
         hud.setCloseLabel(t('course.hide'));
         // lane gen4b B1 (G7-G9): the level the pilot picked last (store course.level); the voxels-only view asks for the whole
         // scene at any scan quality (gen4 design section 3). Lane w1-dialog: the dialog opens on Here every time (its where is
@@ -177,6 +183,9 @@ export const course: Feature = {
                 }
                 // lane w1-dialog, Add here: the course shown is kept and the new gates join it (packages/tracks extend.ts)
                 generate(f?.seed ?? (f?.from === 'flight' ? pressSeed() : randomSeed()), 'request', FROM_PILOT, add ? run?.track ?? null : null);
+                // lane n-level2 S3 (the owner's eye, 2026-11-20): from the editor the old gates go at once while the progress
+                // box counts; Add here keeps them (course/editor/regen-wait.ts)
+                if (f?.from === 'editor') waitInEditor(regenStart(ed ? trackNow() : null, add, busy, hook.source, hook.seed));
             },
             cancel: () => {
                 dialogFor = null;
@@ -348,7 +357,28 @@ export const course: Feature = {
             frame();
         };
 
+        /** lane n-level2 S3: the editor's course before its Generate, while the new one is built (null: nothing waits) */
+        let regenWait: RegenWait<TrackFile> | null = null;
+        /** the editor shows `w`'s course with no gate until the build ends (a null `w`: nothing changes) */
+        const waitInEditor = (w: RegenWait<TrackFile> | null): void => {
+            if (!w || !ed) return;
+            regenWait = w;
+            ed = openEditor(upgradeTrack(waitingCourse(w)), keepProblems, -1);
+            showEd();
+        };
+        /** the build the editor waited on ended: after Cancel or a failure its old course comes back as it was */
+        const endWait = (how: RegenEnd): void => {
+            const back = regenEnd(regenWait, how);
+            regenWait = null;
+            if (!back) return;
+            if (ed) {
+                ed = openEditor(upgradeTrack(back.before), keepProblems, 0);
+                checks?.ask(ed.course, flownTransform(), edMargin);
+                showEd();
+            } else setRun(back.before, back.source as CourseHook['source'], back.seed);
+        };
         const setTrack = (track: TrackFile | null, source: CourseHook['source'], seed: number | null): void => {
+            regenWait = null;
             const wasEditing = ed !== null;
             if (wasEditing) closeEdit(true);
             setRun(track, source, seed);
@@ -365,6 +395,9 @@ export const course: Feature = {
             hook.seed = track ? seed : null;
             hook.on = !!track;
             hook.saved = null;
+            // lane n-level2 S2: the course chip names the course and, for a generated one, its own level
+            const lv = track ? chipLevel(track) : null;
+            hud.setChip(track ? chipText(track.title, lv, t) : '', lv);
             draw();
         };
 
@@ -484,6 +517,7 @@ export const course: Feature = {
         const fail = (problem: string, text: string | null, spoken: string | null = text): void => {
             stopProgress();
             hook.problem = problem;
+            endWait('fail'); // lane n-level2 S3: the editor's old course back after a failed Generate
             reopenAfter = false; // review TK-4: a failed load or generation does not open the editor later
             // lane ux4a: a problem stays until the pilot closes it (or the next course line takes its place); gen4b: a null
             // text means the caller shows its own box
@@ -525,6 +559,7 @@ export const course: Feature = {
             busy = false;
             stopProgress();
             hook.problem = 'cancelled';
+            endWait('cancel');
             ctx.hud.flash(t('course.gen.cancelled'), 4000);
         };
 
@@ -670,6 +705,95 @@ export const course: Feature = {
         };
         /** lane n-route2 S3: the craft a route course is judged for in the editor's checks (the generator's craftRadiusM) */
         const craftOf = (): number | null => ctx.session.params?.boundRadius ?? null;
+        /** lane n-level2 S4: a route course's rule for the editor's warnings and Add: the route of its own level (the one the
+         *  light path draws and the check accepts it by: pathRouteOf), off the scan; any other course: null (the straight rule) */
+        const routeRuleOf = (course: EditorState['course']): RouteRule | null => {
+            const track = toTrackV1(course);
+            if (!isRouteCourse(track)) return null;
+            const col = ctx.session.collision;
+            const p = pathRouteOf({ track, craftRadiusM: craftOf(), walls: col ? { col, transform: flownTransform() } : null }, ctx.prefs.get('course.level'), track.laps > 1);
+            return { limits: p.limits, walls: p.walls };
+        };
+        /** lane n-level2 S4: an empty course's first gate brings its start (flown -> the course's frame) */
+        const withStart = (st: EditorState, start: FirstStart | undefined): EditorState => {
+            if (!start || st.course.gates.length > 0) return st;
+            const tr = flownTransform();
+            const pos: [number, number, number] = [(start.pos[0] - tr[1]) / tr[0], (start.pos[1] - tr[2]) / tr[0], (start.pos[2] - tr[3]) / tr[0]];
+            return { ...st, course: { ...st.course, start: { pos, yawDeg: Math.round(start.yawDeg * 1000) / 1000 } } };
+        };
+        /**
+         * lane n-level2 S4, S5: Add `what` at `p` as the walls check sees it, or null when it cannot stand: the edit refuses it or
+         * its first gate has a warning (placeWarnings, the live rule, a few sweeps on this thread). The check itself (S4 ran it
+         * here: up to 25 a click, editor3 E2.1 forbids it on the page) runs in the check worker on the few gates around the
+         * place only (the gate before, the new ones, the gate after, laps 1); an empty course: its one gate with its new start.
+         */
+        const addTry = (st: EditorState, p: Placement, what: AddChoice, rule: RouteRule | null): AddTry | null => {
+            const col = ctx.session.collision;
+            const tr = flownTransform();
+            const empty = st.course.gates.length === 0;
+            const s0 = withStart(st, p.start);
+            const act = what === 'gate' ? addAction(p.pos, p.quat, tr, p.after) : pieceAction(what, p.pos, p.quat, tr, p.after);
+            const full = edit(s0, act, () => []);
+            if (!full.ok) return null;
+            const course = full.state.course;
+            const gates = course.gates;
+            const old = new Set(st.course.gates.map((g) => g.id));
+            const fresh: string[] = [];
+            let k0 = -1;
+            let k1 = -1;
+            gates.forEach((g, i) => {
+                if (old.has(g.id)) return;
+                fresh.push(g.id);
+                if (k0 < 0) k0 = i;
+                k1 = i;
+            });
+            if (k0 < 0) return null;
+            if (col && placeWarnings(course, k0, gateFlownPose(gates[k0]!, tr), tr, col, edMargin, rule).length > 0) return null;
+            const closed = course.laps > 1;
+            const sub = gates.slice(Math.max(0, k0 - 1), Math.min(gates.length, k1 + 2));
+            if (k1 + 1 >= gates.length && closed && gates.length > sub.length) sub.push(gates[0]!);
+            const nextId = k1 + 1 < gates.length ? gates[k1 + 1]!.id : closed ? gates[0]!.id : null;
+            return { course: { ...course, gates: sub, laps: empty ? course.laps : 1 }, fresh, nextId, empty };
+        };
+        /** lane n-level2 S4: what placeFor knows of the course: its route (a route course) and the ribbon's drop */
+        const addSight = (st: EditorState): { sight: Omit<PlaceSight, 'holds'>; rule: RouteRule | null } => {
+            const rule = routeRuleOf(st.course);
+            let at: PlaceSight['route'] = null;
+            let lowerM = 0;
+            if (rule) {
+                const rg = routeGates(toTrackV1(st.course), flownTransform());
+                if (rg.length === st.course.gates.length && rg.length > 1) {
+                    at = route(rg, rule.limits, rule.walls).points.map((q) => ({ pos: q.pos, tangent: q.tangent, leg: q.leg, s: q.s }));
+                    lowerM = LOWER_SHARE * Math.min(...rg.map((g) => g.openingM));
+                }
+            }
+            return { sight: { route: at, lowerM }, rule };
+        };
+        /**
+         * lane n-level2 S5: the place an Add click takes, handed to `then`: of placeCandidates' places (nearest to the click
+         * first), the first with no warning that the check worker finds clear; none: the first (the clicked place, the check
+         * then paints why). No walls or one place: the first, at once. The worker failed or is not there: the first with no
+         * warning (its check comes as after every edit). While the worker answers the page says it is placing; a click whose
+         * course changed meanwhile (an edit, Undo, the editor closed) is dropped.
+         */
+        const whenPlaced = (st0: EditorState, cands: Placement[], what: AddChoice, rule: RouteRule | null, then: (p: Placement) => void): void => {
+            if (!ctx.session.collision || cands.length < 2) return then(cands[0]!);
+            const tries: { i: number; at: AddTry }[] = [];
+            cands.forEach((p, i) => {
+                const at = addTry(st0, p, what, rule);
+                if (at) tries.push({ i, at });
+            });
+            const q = checks;
+            if (tries.length === 0) return then(cands[0]!);
+            if (!q) return then(cands[tries[0]!.i]!);
+            say(t('course.edit.placing'));
+            edHook.placing = true;
+            void q.holds(tries.map((x) => x.at), flownTransform(), edMargin).then((got) => {
+                edHook.placing = false;
+                if (!ed || ed.course !== st0.course) return;
+                then(got === null ? cands[tries[0]!.i]! : got >= 0 ? cands[tries[got]!.i]! : cands[0]!);
+            });
+        };
         /** lane editor3 E2.1: the editor's check worker, given these walls once (again only when the walls change) */
         const checksOn = (col: object): CheckQueue | null => {
             if (!checkWorker || !checks) {
@@ -996,6 +1120,25 @@ export const course: Feature = {
             openGenerateDialog('flight');
         });
         ctx.menu.add({ id: 'pause.course', action: 'course.generate', labelKey: 'course.menu.generate', order: 72, section: 'tools', run: () => openGenerateDialog('menu') });
+        // lane n-level2 S1 (the owner: "Beginner, intermediate or professional ... as conveniently as possible"): the pause
+        // menu's Course row holds the level switch (course/level-switch.ts). A press sets course.level and lays the scene's
+        // course anew at that level from the pilot's place, as the dialog's Here does (a shown course keeps its own level, so a
+        // new one is laid, never a redraw); when the course shown has a lap time, one confirm line comes first.
+        const buildAtLevel = (level: CourseRequest['level']): void => {
+            ctx.prefs.set('course.level', level);
+            if (ctx.menu.isOpen) ctx.menu.close();
+            const only = remembered().anyQuality;
+            request = courseAsk(level, only ? 'wide' : 'compact', only);
+            generate(randomSeed(), 'request', FROM_PILOT, null);
+        };
+        if (ctx.menu instanceof PauseMenu) {
+            ctx.menu.addRow(() => levelRow({
+                level: ctx.prefs.get('course.level'), t,
+                timed: () => run !== null && (hook.bestLapMs !== null || hook.lastLapMs !== null),
+                build: buildAtLevel,
+                line: (level) => levelLine(level, t)
+            }));
+        }
         ctx.menu.add({
             id: 'pause.course.toggle', action: 'course.toggle', labelKey: 'course.menu.off', order: 73, section: 'tools',
             run: () => toggle(), enabled: () => run !== null, label: () => t(hook.on ? 'course.menu.off' : 'course.menu.on')
@@ -1372,7 +1515,7 @@ export const course: Feature = {
                     return { top: top?.root.getBoundingClientRect().bottom ?? 0, left: b?.left ?? 8 };
                 }
             });
-            warns = new LiveWarnings({ flown: () => flownTransform(), walls: () => ctx.session.collision ?? null, margin: () => edMargin });
+            warns = new LiveWarnings({ flown: () => flownTransform(), walls: () => ctx.session.collision ?? null, margin: () => edMargin, rule: (c) => routeRuleOf(c) });
             warnBar = new WarnBar(ctx.ui, {
                 where: () => view?.standScreen() ?? null,
                 topClear: () => top?.root.getBoundingClientRect().bottom ?? 0,
@@ -1386,6 +1529,11 @@ export const course: Feature = {
                 }
             });
             // read only, for the page probes (tools/bench/src/editor3-smoke.ts); lane edit4c: the warning box and the kept gates
+            // n-level2 S4, read only for the page probes: the route Add places on (flown points, every 4th), null for a straight course
+            (window as unknown as { __gsfpvEditRoute?: () => unknown }).__gsfpvEditRoute = () => {
+                const r = ed ? addSight(ed).sight.route : null;
+                return r ? r.filter((_: unknown, i: number) => i % 4 === 0).map((q) => ({ pos: q.pos.map((v) => Math.round(v * 1000) / 1000), leg: q.leg })) : null;
+            };
             (window as unknown as { __gsfpvEditView?: () => unknown }).__gsfpvEditView = () => (view ? { ...view.debug(), mode, bar: bar?.debug() ?? null, warn: warnBar ? { ...warnBar.debug(), kept: warns?.keptIds() ?? [] } : null, add: chooser?.debug() ?? null, place: lastPlace, wrong: lastWrong, course: ed ? { gates: ed.course.gates, start: (ed.course as { start?: unknown }).start ?? null, problems: ed.problems } : null, camTaken, crashCleared, crashActive: ctx.crash.active, drone: [S.px, S.py, S.pz].map((i) => Math.round((ctx.session.runner.sim.s[i] ?? 0) * 100) / 100), override: ctx.session.cameraOverride, edit4: { ...edit4Hook, s: { ...(edit4Hook.s ?? {}), ...keepHook, save: saveHook, fix: fixHook } } } : null);
             // lane editor3 H1, read only: the shown handles' shape under a page point (the probe finds the ring it presses)
             (window as unknown as { __gsfpvEditHit?: (x: number, y: number, own?: boolean) => unknown }).__gsfpvEditHit = (x, y, own) => view?.hitAt(x, y, own === true) ?? null;
@@ -1529,10 +1677,21 @@ export const course: Feature = {
                 ? hitPastEye((from) => cast([ray.o[0] + ray.d[0] * from, ray.o[1] + ray.d[1] * from, ray.o[2] + ray.d[2] * from], ray.d, ADD_RAY_M - from))
                 : null;
             if (what !== 'gate') return placePiece(ray, hit, what);
+            const st0 = ed;
             // G1: lane course3's EditAction add (its kind and opening, one undo step). Lane edit4c C1 (E11): placeFor puts it
             // after the gate whose leg passes nearest to the click, facing the course's line there (add-place.ts)
             const tr = flownTransform();
-            const { pos: at, quat, after } = placeFor(ed, tr, { o: ray.o, d: ray.d, hit }, addLift(ed, flownTransform(), edMargin));
+            const look = addSight(st0);
+            const cands = placeCandidates(st0, tr, { o: ray.o, d: ray.d, hit }, addLift(ed, flownTransform(), edMargin), look.sight);
+            // S5: the places are tested in the check worker (whenPlaced), never by a walls check on this thread
+            whenPlaced(st0, cands, 'gate', look.rule, (p) => addGateAt(ray, hit, tr, p));
+        };
+        /** the Add gate change at the place whenPlaced chose (lane editor3 E3, edit4c C1, n-level2 S4) */
+        const addGateAt = (ray: Ray, hit: number | null, tr: [number, number, number, number], p: Placement): void => {
+            if (!ed) return;
+            const { pos: at, quat, after, start } = p;
+            // n-level2 S4: an empty course's first gate moves the start onto the straight before it
+            ed = withStart(ed, start);
             const out = edit(ed, addAction(at, quat, tr, after), keepProblems);
             const pg = ed.course.gates[after];
             const prev: [number, number, number] | null = pg ? [pg.pos[0] * tr[0] + tr[1], pg.pos[1] * tr[0] + tr[2], pg.pos[2] * tr[0] + tr[3]] : null;
@@ -1562,8 +1721,17 @@ export const course: Feature = {
          *  line, the rest stacked or in a row from it (packages/tracks pieces.ts), all one undo step */
         const placePiece = (ray: Ray, hit: number | null, what: PieceKind): void => {
             if (!ed) return;
+            const st0 = ed;
             const tr = flownTransform();
-            const { pos: at, quat, after } = placeFor(ed, tr, { o: ray.o, d: ray.d, hit }, pieceLift(edMargin));
+            const look = addSight(st0);
+            const cands = placeCandidates(st0, tr, { o: ray.o, d: ray.d, hit }, pieceLift(edMargin), look.sight);
+            whenPlaced(st0, cands, what, look.rule, (p) => addPieceAt(ray, hit, what, tr, p));
+        };
+        /** the piece change at the place whenPlaced chose (lane edit4c C2) */
+        const addPieceAt = (ray: Ray, hit: number | null, what: PieceKind, tr: [number, number, number, number], p: Placement): void => {
+            if (!ed) return;
+            const { pos: at, quat, after, start } = p;
+            ed = withStart(ed, start);
             const out = edit(ed, pieceAction(what, at, quat, tr, after), keepProblems);
             lastPlace = { o: ray.o, d: ray.d, hit, at, prev: null, after, quat, tr: [tr[0], tr[1], tr[2], tr[3]], camEye: camView ? [...camView.eye] : null, piece: what };
             if (!out.ok) {

@@ -92,6 +92,8 @@ export interface CourseEditorHook {
     problems: number;
     /** the code of the last refusal (editor.ts EditRefusal), null after an accepted change */
     refused: string | null;
+    /** lane n-level2 S5: an Add click waits on the check worker's answer for its place */
+    placing?: boolean;
     /** the last line said in the live region */
     said: string;
     /** the votes this browser gave, by course id */

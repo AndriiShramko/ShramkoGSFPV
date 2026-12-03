@@ -21,6 +21,15 @@
 .hud-off .course-hud {
     display: none;
 }
+/* lane n-level2 S2: the course chip, the course's name and its level, one quiet line over the clock */
+.course-chip {
+    font-weight: 500;
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+.course-chip[hidden] {
+    display: none;
+}
 .course-time {
     font-size: 1.6rem;
     font-variant-numeric: tabular-nums;
@@ -180,6 +189,7 @@
         border-radius: 8px;
         background: rgba(0, 0, 0, .6);
     }
+    .course-hud > .course-chip,
     .course-hud > .course-time,
     .course-hud > .course-lines {
         grid-column: 1;
