@@ -5,12 +5,12 @@ on scene 39e63ce9). Is the PAGE or the CHECK wrong? Base: origin/main 62e07d7dbc
 
 ## Status
 
-- [ ] S1 Q1 and Q2: the two tables and the decision (no repair)
+- [x] S1 Q1 and Q2: the two tables and the decision (no repair)
   - [x] probe records the page's state with every trail sample (readState; FSM_REPEAT, FSM_WALLS=off switches)
   - [x] local release build of the base (dist, walls copied), render off
-  - [ ] Q1: 30 runs of the row game
-  - [ ] Q2: 30 runs in open air
-  - [ ] the decision
+  - [x] Q1: 30 runs of the row game local (0 stand) and 20 live (2 stand)
+  - [x] Q2: 30 runs in open air (median 0.6, worst 0.6 degrees)
+  - [x] the decision: CHECK is wrong
 - [ ] S2 repair of the probe by the decision rule, negative control 3 of 3, 20 of 20 local, 5 live runs
 - [ ] S3 gates, dist removed, tree clean, For the lead
 
@@ -22,7 +22,48 @@ on scene 39e63ce9). Is the PAGE or the CHECK wrong? Base: origin/main 62e07d7dbc
 
 ## Q1: the state in which the heading stands
 
-(to fill)
+Method: the probe (tools/bench/scripts/fix-sonic-mouse-probe.mjs) records, with every trail sample and once before the move: tick and frame
+counters, pause, crashed, armed, position, speed, height over ground (groundM), landed, throttle, the contact, crash and respawn counts
+(the page keeps the last 500 events, so the contact count saturates at 500), open cards. The page gives no wall distance. Raw files:
+U:/Temp/gsfpv-train4/fix-mouse2/{q1,q1-space3,q1-live,q2}.json. Local = release build of the base (dist, walls from train3), port 7940, render off.
+
+| series | runs | heading stands | FAIL | state when it stands |
+|---|---|---|---|---|
+| local, probe as it is (Space 0.7 s) | 30 | 0 | 0 | none stands |
+| local, Space held 3 s (diagnostic) | 6 | 0 | 1 | run 2: the page rewound the craft in the middle of the mouse move (respawns 1), aim reset: turn 22.6 of 30, heading 20 degrees off before |
+| LIVE (read only, the same probe) | 20 | 2 (runs 10 and 14) | 2 | see below |
+
+The state in every row, local and live, at the moment of the move: armed true, crashed false, paused false, the tick moves by about
+1000 every 0.1 s sample (the page steps; it did not stop), no card (only the walls panel that is always there), height over ground
+0.02 m (on the ground at the spawn, 30 of 30 local and 20 of 20 live), in contact with the scan (117 to 255 contacts counted before the move).
+The craft leaves the ground only during the trail, after W is let go (groundM above 0.5 at some sample in 28 of 30 local and 17 of 20 live rows).
+The two live rows where the heading stands:
+- run 10: position frozen (0.84, 1.87, 0.72) over the whole trail while the speed state reads 3.0 m/s and the throttle 0.03: the craft is
+  pinned against the scan's collision by W (heading -85.1 for 12 samples); aim -77.2 and gimbal 5 are right.
+- run 14: position frozen (0.88, 1.89, 1.46), speed 0.02, throttle 0.46, never above 0.02 m: the craft sits on the ground wedged in the
+  collision (heading -123.3 for 12 samples); aim -77.2 and gimbal 5 are right.
+Not crashed in either (crash count 0, no respawn), so "crashed and waits for the respawn", "paused", "a card holds the game" and "the headless
+page stopped stepping" are all refuted; the live failure of ship-car11/live (-125.2 for 12 samples, armed, not crashed) is the same state.
+Local 0 of 30 against live 2 of 20 is not explained by this lane (same code, sha 62e07d7d; the walls copy or the timing may differ); the
+live stands are the proof of the state.
+
+## Q2: the overshoot in open air
+
+Open air = the walls switched off (window.__gsfpv.wallsSwitch.set(false), FSM_WALLS=off): nothing to bump, the craft climbs to 5.1 - 5.4 m.
+30 runs, row game, the same path (Space 0.7 s, W held, 300 px right and 50 px up): the heading before the move -107.2 exactly (the aim);
+the heading goes to the new aim and stays; the largest sample past the asked 30 degrees: median 0.6, worst 0.6 degrees; the final
+turn 29.9 to 30.0 in all 30. With the walls on (the ordinary row) the swing is 21 to 66 degrees past the ask (local median 44, live median 48):
+that swing is the craft scraping the scan at the spawn, not the page's turn.
+
+## Decision (S1)
+
+CHECK is wrong. The page follows the mouse (aim moved 30 and gimbal 5 in every row, both live failures included; open-air overshoot 0.6 degrees,
+below the 10 degree line), and the heading stands only while the craft is on the ground at the spawn and pinned or wedged in the scan's
+collision: not the flying state, nothing a pilot steers (he presses the respawn key or lifts off and flies on). S2: the probe waits for the
+flying state (armed, not crashed, in the air) before it measures, flies the row again after a crash or a pin (at most twice, said in the JSON
+and the terminal line), and FAILS a row that is in the flying state and does not follow the mouse, or never reached it (with that reason).
+Side note for the lead (not a mouse matter): at this scan's spawn the craft needs several seconds to get off the ground and can pin there.
+
 
 ## Q2: the overshoot in open air
 
