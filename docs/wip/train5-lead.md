@@ -456,6 +456,16 @@ gate B18 for every lane; name a vault note by words, not by its Russian file nam
 - n-route2 ended LANE-DONE at 03:17 UTC (9 runs). Its check r-n-route2 is ready and waits for the weekly reset (the stop of 83 %); then car10, ship-car10, n-level2, r-n-level2, car11, ship-car11 follow by themselves.
 - FIRST ACTIONS FOR THE NEXT LEAD (or this one after the reset of 2026-12-03 12:00 UTC); they replace the list of 2026-11-28 21:25 UTC: (1) `train4.py status` and the last lines of events.log; (2) the watcher in the background: `LEAD_WATCH_QUIET=1 bash U:/documents/Obsidian/AndriiShramko/.claude/tools/gsfpv/lead_watch.sh 0 5`; (3) on DONE ship-car10: the LIVE CHECKS line of U:/Temp/gsfpv-train4/ship-car10/live.log, STATE's top item, a Daily line, the report to the owner with his path (Car 10); the same for car 11; (4) the Facebook item RR-2026-11-28-01 (see the block above); (5) after car 11: the pilots' ideas queue, then stage 1 of the Unreal plan.
 
+### 2026-12-03 15:10 UTC: CAR 10 IS LIVE (d1f3525d), live checks 18 of 18; the week was reset and the train runs again; n-level2 started
+
+- After the weekly reset of 2026-12-03 12:00 UTC the conductor went on by itself: r-n-route2 (1 run, Verdict: SHIP, its .ship file written), car10 (4 runs), ship-car10 (exit 0 at 15:02 UTC). release.json: sha d1f3525d, built 2026-12-03T14:04:08Z. ship.log: neighbours equal True, problems [], 303 checks passed. live.log: LIVE CHECKS: PASS, 18 names (car 9's sixteen, n-route2-accept, n-path-accept).
+- STATE.md has the top item; the owner got the report with his path (docs/wip/train4-int.md, 'What the owner should try', Car 10).
+- `gen-quality --set full`: 41 breaks on car 10's tree (71 on car 9's), each named in the status file. The check's DOUBT stays open: on a small lap the start pose before gate 1 can put another gate's frame right before the camera (70b50d42, beginner); not measured over many scans; a small lane after car 11 when the owner or a pilot meets it.
+- n-level2 (car 11) started at 15:02 UTC. Its prompt gained one sentence for S2: the window says 'Medium' where Settings says 'Intermediate': one word everywhere after the lane.
+- THE WEEK after the reset: 1 % at 15:05 UTC; the hook's border for work outside publications is 83 % again; the train's stop is put back to 80 (three points under the border).
+- The Facebook item RR-2026-11-28-01 was STILL `open` on 2026-12-03 15:02 UTC, four days after the owner's words; the lead's watcher of 2026-11-29 did not wake the chat. The lead looks into it in this turn with the skill /fb-engage: the outcome is in the vault's Daily of 2026-12-03.
+- Left of the function queue: car 11 (n-level2, r-n-level2, car11, ship-car11: all queued). Then the pilots' ideas queue and stage 1 of the Unreal plan, as the block of 2026-11-29 02:55 UTC says.
+
 ## How the lead works (the owner's economy rule; written into the skills on 2026-11-26, W4 done)
 
 - The lead runs on the top model (Fable); every worker is Opus or Sonnet. NEVER leave `model` out of an Agent call or
