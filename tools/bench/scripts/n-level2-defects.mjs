@@ -2,7 +2,7 @@
 //   a  Course > Generate a new course, Yes, Build: within 1 s a progress box is shown and the old gates are gone
 //   b  Add, a click on a leg of the new course (its middle, projected by the eye and one calibration click): the new gate has
 //      no problem of the walls check (red) and no warning
-//   c  Course > New empty course, Yes, Add, one click into free air in front of the eye: one gate is added
+//   c  Course > New empty course, Yes, Add, one click into free air in front of the eye (b's seen leg pixel): one gate is added
 //   d  the gates b and c put stand level (tilt of the gate's up from the vertical under 2 deg)
 // A step PASS means the defect does NOT reproduce. Never presses Save, send, vote or create (nothing is stored).
 //   node tools/bench/scripts/n-level2-defects.mjs <address with /en> <scan> <WxH> <device scale> <out.json>
@@ -180,7 +180,7 @@ try {
         const proj = (p) => { const v = sub(p, e); const z = dot(v, f); return z > 2 ? [W / 2 + dot(v, right) / z / kx, H / 2 + dot(v, up) / z / ky, z] : null; };
         const gs = s.gates || [];
         const sel = await page.evaluate(() => window.__gsfpv?.course?.editor?.selected ?? 0);
-        let best = null;
+        const cands = [];
         // S4: a route course's leg is its route (the light path), not the straight chord: its middle point, when the page shows one
         const route = await page.evaluate(() => (window.__gsfpvEditRoute ? window.__gsfpvEditRoute() : null)).catch(() => null);
         res.routeShown = Array.isArray(route) ? route.length : null;
@@ -195,14 +195,33 @@ try {
             const b = flown(gs[i + 1]);
             const pa = proj(a);
             const pb = proj(b);
-            const m = proj(middleOf(i, a, b));
+            const mid = middleOf(i, a, b);
+            const m = proj(mid);
             if (!pa || !pb || !m || m[0] < 80 || m[0] > W - 80 || m[1] < 120 || m[1] > H - 80) continue;
-            const len = Math.hypot(pa[0] - pb[0], pa[1] - pb[1]);
-            if (!best || len > best.len) best = { i, m, len };
+            cands.push({ i, m, len: Math.hypot(pa[0] - pb[0], pa[1] - pb[1]), distM: Math.hypot(...sub(mid, e)) });
         }
-        if (!best) throw new Error('no leg in view');
-        await armAdd();
-        await clickAt(best.m[0], best.m[1], 900);
+        cands.sort((p, q) => q.len - p.len);
+        if (!cands.length) throw new Error('no leg in view');
+        // S5: a leg the pilot SEES: the click's ray must reach the leg's middle before the scan (the Home view of the S5 runs
+        // stood about 3 m behind a scan surface: a leg projected behind it is hidden, the click hits the wall, and the page then
+        // places by the wall hit, as edit4c C3 means it). A hidden leg's click is undone and the next leg tried, at most 4.
+        let best = null;
+        res.hiddenLegs = [];
+        for (const c of cands.slice(0, 4)) {
+            await armAdd();
+            await clickAt(c.m[0], c.m[1], 900);
+            const x = await snap();
+            const hit = x.place?.hit ?? null;
+            if (hit !== null && Number.isFinite(hit) && hit < c.distM - 0.5) {
+                res.hiddenLegs.push({ leg: c.i, distM: Math.round(c.distM * 10) / 10, hitM: Math.round(hit * 10) / 10 });
+                if ((x.ids?.length ?? 0) > gs.length) await press('[data-top="undo"]', 800);
+                continue;
+            }
+            best = c;
+            break;
+        }
+        if (!best) throw new Error(`every leg in view is hidden behind the scan: ${JSON.stringify(res.hiddenLegs)}`);
+        res.seenPx = best.m.slice(0, 2);
         const added = await until(snap, (x) => (x.ids?.length ?? 0) === gs.length + 1, 2000);
         await sleep(3500); // the walls check answers in the worker
         const a = await snap();
@@ -218,14 +237,17 @@ try {
     {
         const r = await courseItem('new', 'yes');
         await until(snap, (x) => x.ids?.length === 0, 2000);
+        // S5: the click goes into free air the pilot sees: the pixel of the leg b found in front of the scan (the view stays),
+        // else the centre
+        const [fx, fy] = res.seenPx ?? [W / 2, H * 0.42];
         await armAdd();
-        await clickAt(W / 2, H * 0.42, 1500);
+        await clickAt(fx, fy, 1500);
         const s = await until(snap, (x) => (x.ids?.length ?? 0) === 1, 2500);
         // the same click once more: does a second click add what the first did not?
         let second = null;
         if (!s.ok) {
             await armAdd();
-            await clickAt(W / 2, H * 0.42, 1500);
+            await clickAt(fx, fy, 1500);
             const s2 = await snap();
             second = { gates: s2.ids?.length ?? null, said: s2.said, refused: s2.refused, place: s2.place ? { hit: s2.place.hit, after: s2.place.after } : null };
         }
