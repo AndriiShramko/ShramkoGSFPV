@@ -32,7 +32,7 @@
   "usb.part.none": "nothing Chrome could read",
   "usb.verdict.connect": "It has a joystick part: close this and press \"Radio or controller over USB (EdgeTX, DJI)\".",
   "usb.verdict.drone": "This is the drone itself, not its controller. Connect the controller instead.",
-  "usb.verdict.goggles": "These are DJI goggles. Goggles do not send the sticks to a computer. To fly, plug the controller itself in with a data cable and switch it on, then press \"Look for my DJI controller\" again.",
+  "usb.verdict.goggles": "These are DJI goggles. Goggles do not send the sticks to a computer. To fly, plug the controller itself in with a data cable and switch it on, then press \"Connect my controller\" again.",
   "usb.goggles.see": "To see the simulator inside the goggles there is a free tool:",
   "usb.goggles.link": "Shramko Goggles Link",
   "usb.goggles.send": "I think my goggles should work as a controller: send this list",

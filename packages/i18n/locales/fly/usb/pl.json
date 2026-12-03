@@ -32,7 +32,7 @@
   "usb.part.none": "nic, co Chrome mógłby odczytać",
   "usb.verdict.connect": "Ma część joystick: zamknij to i naciśnij \"Aparatura albo kontroler przez USB (EdgeTX, DJI)\".",
   "usb.verdict.drone": "To jest sam dron, a nie jego kontroler. Podłącz kontroler.",
-  "usb.verdict.goggles": "To są gogle DJI. Gogle nie wysyłają drążków do komputera. Aby latać, podłącz sam kontroler kablem do transmisji danych i włącz go, potem naciśnij jeszcze raz \"Szukaj mojego kontrolera DJI\".",
+  "usb.verdict.goggles": "To są gogle DJI. Gogle nie wysyłają drążków do komputera. Aby latać, podłącz sam kontroler kablem do transmisji danych i włącz go, potem naciśnij jeszcze raz \"Podłącz mój kontroler\".",
   "usb.goggles.see": "Aby zobaczyć symulator w goglach, jest darmowe narzędzie:",
   "usb.goggles.link": "Shramko Goggles Link",
   "usb.goggles.send": "Uważam, że moje gogle powinny działać jak kontroler: wyślij tę listę",

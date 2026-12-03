@@ -1,5 +1,5 @@
 // Lane p-goggles (train 5, car 12; reports R-20261202-0001 and R-20261202-0002): a pilot who plugs DJI Goggles 3 in and
-// presses "Look for my DJI controller" was told "This is the drone itself" and offered "Send this list". Goggles carry
+// presses "Look for my DJI controller" (after "Connect my controller") was told "This is the drone itself" and offered "Send this list". Goggles carry
 // the product id 0x0020 of the Avata 360 drone but the product name "Goggles3-<serial>". The look now has its own
 // verdict 'goggles': the goggles send no sticks, the controller itself is the way to fly, Shramko Goggles Link (the
 // site's goggles page, in the page's language) is the way to see the simulator inside them, and the report stays as a
@@ -131,8 +131,8 @@ describe('the words in every language', () => {
             expect(d['usb.verdict.goggles']).not.toBe(d['usb.verdict.drone']);
             expect(d['usb.goggles.link']).toBe('Shramko Goggles Link');
             expect(d['usb.goggles.send']).not.toBe(d['usb.send']);
-            // the same button name the block's own Connect step uses
-            expect(d['usb.verdict.goggles']).toContain(d['usb.connect.dji']);
+            // the same button name the Controls screen's main button shows after a look (radio.ts connectAny)
+            expect(d['usb.verdict.goggles']).toContain(d['usb.connect.go']);
         }
     });
 });
