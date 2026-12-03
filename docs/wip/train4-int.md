@@ -432,6 +432,20 @@ Live checks and the hand-over cover what changed since origin/main 387dd0d1.)
       tools/bench/test/a6-reference.test.ts packages/sonic-fpv apps/api apps/rooms deploy/nginx.conf` empty. A second
       fetch found nothing new on origin/main. dist deleted. U:/Temp/gsfpv-train4/int4-car9.json written for this head.
 
+Car 10 (job int4-car10, work copy C:/dev/gsfpv-v13-int, branch train4 on car 9's head 93e3576a, the sha of
+int4-car9.json; car 9 held no lane, so car 10's only lane is n-route2: courses by level and the light path).
+
+- [x] S1 the merges. origin/main 79349d0a merged first (the lead's notes only: STATE.md, docs/wip/train5-lead.md; no
+      code). 97133eac n-route2 (review SHIP, head ff845c80; holds w1-forbid, released by car 9). Conflicts and calls in
+      Progress. Every lane head of the order is an ancestor of HEAD. gen-catalog (84 shown settings) and pnpm -r
+      typecheck rc 0; vitest on the merged tree (one run, the filter came out empty so it was the whole suite): 524
+      files, 6284 tests PASS.
+- [ ] S2 the seams (generation x dialog Here / Whole scan / Add here, anchor, forbid map; links old and new; rooms;
+      n-save's stored courses; the tutorial's and the sound courses; the light path against the HUD, course chip, Fly by
+      Sound and the delayed view; the three settings in four locales), gen-quality --set full once, the gates once, the
+      release build, the lane's acceptance probe, accept-fly B6-B16.
+- [ ] S3 the hand-over (int4-car10.json).
+
 ## Progress
 
 Car 1 (one line a lane, in the merge order)
@@ -504,6 +518,12 @@ Car 9 (job int4-car9, on car 8's head 1048aa99 and origin/main 387dd0d1; one lin
 - fix-sonic-probe: merged 82a833f6 (review SHIP, head 28e1afd3), no conflict
 - fix-sonic-mouse: merged df74eda0 (review SHIP, head 58afdbf2), no conflict; packages/sonic-fpv not touched
 - fix-live7: merged 6749fc8e (review SHIP, head 614cce15); evidence/2026-11-28/b-repo-b18.json ours (generated)
+- held: none
+
+Car 10 (job int4-car10, on car 9's head 93e3576a and origin/main 79349d0a; one line a lane)
+
+- held lanes of car 9: none (int4-car9.json 'held' is empty)
+- n-route2: merged 97133eac (review SHIP, head ff845c80). Generated files (README.md, llms.txt twice, docs/settings.md, features.json, evidence/2026-11-29/b-repo-b18.json) ours, then gen-catalog. course.ts: the import line has both (car 7's courseWarnings, fixAll, saveVerdict; the lane's courseAsk, courseStartPose); askSave keeps n-save's Save-with-warnings dialog (HEAD), the lane's only change there (craftOf() into the old fix offer's checkOnPage) is in the other checkOnPage calls already. session/index.ts imports both. editor.ts: imports both; wallsCheck takes the lane's craftRadiusM and routeAccepted AND n-save's NEAR_GRID_M. plan.ts: both sides added the same Add-here rule (a new gate within 10 m of the pilot outranks a far one): fix-live7's (ADD_NEAR_M, squared distance, walk variants up to 6; released and live-checked) is kept, the lane's nearAnchor/outranks dropped. prefs tests: 91 + 2 = 93 settings; levels 14 / 40 / 84 (course.arrows and course.lightPath at level first beside camera.uptiltDeg), the control moves camera.fovDeg: 15. Typecheck rc 0; prefs, tracks and the lane's 26 test files: 72 files, 739 tests PASS
 - held: none
 
 ## Seams
@@ -1691,3 +1711,6 @@ Car 9
   (the Goggles page) asked for, and to the three live checks the lanes named but S2 had not added; cheaper: S2 adds
   each lane's named live check to deploy/live-checks.sh with its negative control, and the gates script finds python
   itself (a bare `python` is not on the Bash PATH here).
+- car 10 S1: the most turns went to the plan.ts conflict (two equal Add-here rules from fix-live7 and n-route2); a
+  small hunk resolver (U:/Temp/gsfpv-train4/int4/resolve.py FILE o/t/b per hunk) kept it to one command a file;
+  cheaper: a lane rebased on the released head before its review would have no such duplicate.
