@@ -17,10 +17,10 @@ t7-base copy, does not hold it); nothing in it was changed.
 - [x] S3 GENERATE IN THE EDITOR: the old gates go at once on Build (Add here keeps them; Cancel or a failure puts the old
       course back), the progress box counts over the emptied editor; the progress card under the credit's walls chip at
       768x365 x2 (bb650a4d, this commit)
-- [ ] S4 THE EDITOR BY ROUTE (only what reproduced): warn.ts sharp-turn by level; Add on the route; first Add in free air
-      - [x] code and pure tests: add-place.ts placeOnRoute / placeFirst / PlaceSight, warn.ts RouteRule, course.ts addSight
-            and addHolds, warn-live.ts host rule; level-add.test.ts 7 passed, NEG OK on d1f3525d
-      - [ ] the defects probe on a release build of the head (b and c), Claims, Status
+- [x] S4 THE EDITOR BY ROUTE: warn.ts sharp-turn and leg-wall by the route at the course's level; Add on a route course's
+      leg puts the gate on the route along its tangent; the first Add of an empty course in free air in front of the eye
+      with its start; level-add.test.ts 7 passed, NEG OK on d1f3525d; the defects probe on a release build of 87f6e7b3: 5/5
+      PASS (cea19746, 87f6e7b3, this commit)
 - [ ] S5 THE ACCEPTANCE BY MOUSE (n-level2-accept.mjs, local build PASS, live FAIL on the pause switch), gen-quality, gates
 
 ### The readings (S1)
@@ -43,8 +43,8 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
 |---|---|---|---|
 | a1 Generate in the editor: no progress about 10 s | no: CLOSED | a-generate-progress boxMs 5 and 4 (gen4b's box, 'Course: finding the best scanned part. Step 1 of 3') | none |
 | a2 Generate in the editor: the old gates stay | YES, 2 of 2 | a-generate-progress oldGatesGoneMs null (old ids in the editor 1.5 s after Build; the new course came 15 s later) | S3: REPAIRED, head bb650a4d: oldGatesGoneMs 2, boxMs 2, the editor back on 12 new gates after 17 s |
-| b a gate added on a leg is red | S1: no on a leg; S3 run on the head (add-place.ts unchanged): YES, REOPENED for S4 | b-add-on-leg run 2: leg 3, after 3, problems [], warn null (run 1 clicked a handle of the selected gate: 'Turned', no add, a probe fault, repaired) | none for the leg; see c |
-| c the first click in an empty course adds nothing | YES, 1 of 2; the other run added a RED gate (S3 head run: a RED gate again) | c-first-click-empty run 1: gates 0, said 'Click the place for the new gate'; run 2: gates 1, problems leg-wall, gate-wall, gate-direction ('The new gate is red') | S4 |
+| b a gate added on a leg is red | S1: no on a leg; S3 run on the head (add-place.ts unchanged): YES (leg 2: leg-wall x2, gate-wall, gate-direction) | b-add-on-leg run 2: leg 3, after 3, problems [], warn null (run 1 clicked a handle of the selected gate: 'Turned', no add, a probe fault, repaired) | S4: REPAIRED, head 87f6e7b3: leg 8, after 8, problems [], warn null, tilt 0 |
+| c the first click in an empty course adds nothing | YES, 1 of 2; the other run added a RED gate (S3 head run: a RED gate again) | c-first-click-empty run 1: gates 0, said 'Click the place for the new gate'; run 2: gates 1, problems leg-wall, gate-wall, gate-direction ('The new gate is red') | S4: REPAIRED, head 87f6e7b3: gates 1 at the first click, problems [], warn null, tilt 0 (the probe's c now also asks for no problem) |
 | d a gate stood tilted in the air | no: CLOSED | d-level-on-leg and d-level-first tilt 0 deg in every placement; every facing of add-place.ts and course-line.ts is a turn about the vertical only (facingFrom, courseFacing, yawFacing) | none |
 
 ## What the owner does
@@ -86,7 +86,35 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
    n-level2-card.mjs <address>/en 70b50d42 768x365 2 <out>`: head card t 113..238, chip 'Walls 10 cm' b 105, overPx 0,
    PASS; live (the negative control) card t 90, chip b 105, overPx 15, FAIL (evidence/2026-11-19/n-level2/card-*.json).
 
+8. S4: on a route course (isRouteCourse) a click on a leg puts the gate ON the route between its gates (the curve the light
+   path draws and the check accepts the course by; the click may hit the ribbon drawn under it), after the leg's first
+   gate, upright, turned along the route's tangent there (add-place.ts placeOnRoute). Of the places along the leg (2 m from
+   its gates), the nearest to the click that the page accepts: no warning (placeWarnings) and no problem of the editor's
+   check on the new gates, their legs and the next gate's way in (course.ts addHolds: wallsCheck on the few gates around
+   the place, laps 1, never the whole course). A straight (non-route) course keeps the edit4c placement.
+9. S4: the first click in an empty course puts gate 1 on the click's ray in free air (from the wall hit less 1.5 m, at most
+   12 m, toward the eye down to 2 m, the first place the page accepts), upright, facing away from the eye, and moves the
+   course's start 3 m before it on that line (add-place.ts placeFirst; course.ts withStart). A ready piece: the same
+   placeFor, its first gate so placed, all its gates checked by addHolds.
+10. S4: warn.ts on a route course judges the legs into the moved gate and into the next one by the route at the course's
+   level (RouteRule: pathRouteOf's limits, a generated course's own level, else course.level): 'sharp-turn' when the
+   route's turn is over the level's largest or its radius under its smallest, 'leg-wall' when the route cannot be pushed
+   clear of the scan; a straight course keeps the check's 35 degree rule. Proof: `npx vitest run tools/bench/test/
+   level-add.test.ts` 7 passed (a 30 degree off-chord gate: Beginner sharp-turn, Medium and Pro none, the straight rule
+   none); neg_control --ref d1f3525d --files add-place.ts warn.ts NEG OK (6 of 7 fail); the editor's placement and warning
+   tests (edit4c-place, -pieces, -warn, editor3-flying, editor3-g2, int4-add-eye): 56 passed with it.
+11. S4 on the page: `QUERY='&render=off' node tools/bench/scripts/n-level2-defects.mjs http://localhost:7840/en 70b50d42
+   1536x730 1.25 <out>` on a release build of 87f6e7b3: a, b, c, d 5/5 PASS (evidence/2026-11-19/n-level2/defects-s4.json);
+   the negative control is the S3 head run (61ea71ec, add-place.ts as the base's): b FAIL, c a red gate.
+
 ## Not verified
+
+- S4: the probe's leg click aims at the route's middle point as the hook gives it (every 4th route point); on the short legs
+  of the scan's generated lap (about 2 m) route and chord lie close, so b on 70b50d42 does not separate the two placements
+  by itself; the pure test does (a corner whose chord passes 2 m off the route).
+- S4: the time addHolds takes per click was not measured (up to 25 small checks of 3 or 4 gates).
+- S4: the first click's 'nothing added' of the base run 1 was not seen again (two head runs added a gate at the first click);
+  its cause was not found.
 
 - No person, phone or real controller took part in any check of this lane.
 - S3: while the editor waits on a Generate, its emptied course still takes edits (Add, a piece); they are dropped when the
@@ -96,6 +124,10 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
 
 ## For the lead
 
+- Files outside the owned list (S4): apps/fly/src/course/editor/warn-live.ts (the host's optional rule), course.ts also
+  outside the pause part and Generate flow: routeRuleOf / addSight / addHolds / withStart beside the Add click, the read
+  only page hook __gsfpvEditRoute (the route Add places on, for the probes).
+
 - Files outside the owned list (S3): apps/fly/src/ui/top-row.ts (clearTop, --gen-top), apps/fly/src/fly.css (.gen-box
   top reads --gen-top), new apps/fly/src/course/editor/regen-wait.ts. Deploy: page only.
 - Live check to add (S3): n-level2-card.mjs at 768x365 x2 (command in Claims 7) must PASS after the deploy.
@@ -103,6 +135,9 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
   fresh profile is Beginner by default, one press changes it).
 
 ## Cost notes
+
+- S4: a background server stopped at the default 10 min limit under a running probe (one probe run lost); start servers
+  with the longest timeout. The pure tests passed at the first run because the route code was read before writing.
 
 - S3: the most replies went to the card probe reading the instant before the layout step (four runs to see it); reading
   after requestAnimationFrame from the start would have saved three. Printing the layout variables in the probe line helped.
