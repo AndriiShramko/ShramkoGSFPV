@@ -1511,6 +1511,11 @@ export const course: Feature = {
                 }
             });
             // read only, for the page probes (tools/bench/src/editor3-smoke.ts); lane edit4c: the warning box and the kept gates
+            // n-level2 S4, read only for the page probes: the route Add places on (flown points, every 4th), null for a straight course
+            (window as unknown as { __gsfpvEditRoute?: () => unknown }).__gsfpvEditRoute = () => {
+                const r = ed ? addSight(ed, 'gate').route : null;
+                return r ? r.filter((_, i) => i % 4 === 0).map((q) => ({ pos: q.pos.map((v) => Math.round(v * 1000) / 1000), leg: q.leg })) : null;
+            };
             (window as unknown as { __gsfpvEditView?: () => unknown }).__gsfpvEditView = () => (view ? { ...view.debug(), mode, bar: bar?.debug() ?? null, warn: warnBar ? { ...warnBar.debug(), kept: warns?.keptIds() ?? [] } : null, add: chooser?.debug() ?? null, place: lastPlace, wrong: lastWrong, course: ed ? { gates: ed.course.gates, start: (ed.course as { start?: unknown }).start ?? null, problems: ed.problems } : null, camTaken, crashCleared, crashActive: ctx.crash.active, drone: [S.px, S.py, S.pz].map((i) => Math.round((ctx.session.runner.sim.s[i] ?? 0) * 100) / 100), override: ctx.session.cameraOverride, edit4: { ...edit4Hook, s: { ...(edit4Hook.s ?? {}), ...keepHook, save: saveHook, fix: fixHook } } } : null);
             // lane editor3 H1, read only: the shown handles' shape under a page point (the probe finds the ring it presses)
             (window as unknown as { __gsfpvEditHit?: (x: number, y: number, own?: boolean) => unknown }).__gsfpvEditHit = (x, y, own) => view?.hitAt(x, y, own === true) ?? null;

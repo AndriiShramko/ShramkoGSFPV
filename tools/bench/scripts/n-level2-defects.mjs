@@ -181,6 +181,13 @@ try {
         const gs = s.gates || [];
         const sel = await page.evaluate(() => window.__gsfpv?.course?.editor?.selected ?? 0);
         let best = null;
+        // S4: a route course's leg is its route (the light path), not the straight chord: its middle point, when the page shows one
+        const route = await page.evaluate(() => (window.__gsfpvEditRoute ? window.__gsfpvEditRoute() : null)).catch(() => null);
+        res.routeShown = Array.isArray(route) ? route.length : null;
+        const middleOf = (i, a, b) => {
+            const pts = Array.isArray(route) ? route.filter((q) => q.leg === i) : [];
+            return pts.length > 2 ? pts[Math.floor(pts.length / 2)].pos : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+        };
         // a leg away from the selected gate: its handles lie round it, and a click on them turns it (base run 1: 'Turned')
         for (let i = 0; i + 1 < gs.length; i++) {
             if (Math.abs(i - sel) <= 1 || Math.abs(i + 1 - sel) <= 1) continue;
@@ -188,7 +195,7 @@ try {
             const b = flown(gs[i + 1]);
             const pa = proj(a);
             const pb = proj(b);
-            const m = proj([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
+            const m = proj(middleOf(i, a, b));
             if (!pa || !pb || !m || m[0] < 80 || m[0] > W - 80 || m[1] < 120 || m[1] > H - 80) continue;
             const len = Math.hypot(pa[0] - pb[0], pa[1] - pb[1]);
             if (!best || len > best.len) best = { i, m, len };
@@ -225,7 +232,8 @@ try {
         await sleep(2500);
         const a = await snap();
         const bad = badOf(a, a.ids?.[0]);
-        judge('c-first-click-empty', r.asked && s.ok, { ...r, gates: s.v.ids?.length ?? null, said: s.v.said, refused: s.v.refused, ...bad, second });
+        // S4: the first gate must also stand with no problem and no warning (the S3 head run: a red gate)
+        judge('c-first-click-empty', r.asked && s.ok && bad.problems.length === 0 && !bad.warn, { ...r, gates: s.v.ids?.length ?? null, said: s.v.said, refused: s.v.refused, ...bad, second });
         judge('d-level-first', s.ok && tiltDeg(a.place?.quat) !== null && tiltDeg(a.place?.quat) < 2, { tilt: tiltDeg(a.place?.quat), at: a.place?.at, hit: a.place?.hit ?? null });
     }
 } catch (e) {
