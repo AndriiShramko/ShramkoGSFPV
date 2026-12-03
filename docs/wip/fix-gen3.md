@@ -23,8 +23,8 @@ Work copy C:/dev/gsfpv-t7-n-route, branch fix-gen3. Temp U:/Temp/gsfpv-train4/fi
     START in the camera's cone (`gatesInStartCone`, the sweep's measure moved into packages/tracks); test
     packages/tracks/test/start-cone.test.ts (recorded course here-spawn-medium-1141340654), NEG OK against 62e07d7d.
   - [x] the Add here proof measured (tools/bench/src/fix-gen3-join.ts): 4 of 6 cases logged, beginner wide and medium wide were running.
-  - [ ] LEFT 1: the beginner wide and medium wide lines of fix-gen3-join (join-bw.log, join-m.log in the temp folder; rerun:
-    `cd tools/bench && npx tsx src/fix-gen3-join.ts 887f27aa 35.47,2,30.4 --levels beginner,medium --spreads wide`, about 10 min).
+  - [x] LEFT 1: the beginner wide and medium wide lines of fix-gen3-join: no-join, 25.52 and 24.81 m (all 6 in the table).
+    The ledger finding written (`--note`, evidence/gen-quality/ledger.jsonl).
   - [x] LEFT 2: gen-quality's EXPECTATION for the case '887f27aa add': set.json `expect` (scan, anchor kind, place,
     reason 'no-join', why, proof); gen-quality-core `expectedRefusal`: that refusal alone is no break, any other reason,
     place, anchor or scan still breaks `refusal`; refusalsMax stays 0. The child row carries the plan's `reason`. Test
@@ -180,7 +180,7 @@ space from the kept gates):
 | beginner compact | 12 | 41.23 | no-join | 27.76 | 53.5 (to 0.62 m) |
 | beginner wide | 12 | 42.79 | no-join | 25.52 | 52.5 (to 0.62 m) |
 | medium compact | 8 | 42.04 | no-join | 24.28 | 50.3 (to 0.62 m) |
-| medium wide | (LEFT 1: U:/Temp/gsfpv-train4/fix-gen3/join-m.log) | | | | |
+| medium wide | 8 | 42.06 | no-join | 24.81 | 50.6 (to 0.62 m) |
 | pro compact | 13 | 41.34 | no-join | 25.79 | 55.2 (to 0.62 m) |
 | pro wide | 16 | 40.73 | no-join | 25.79 | 55.2 (to 0.62 m) |
 
