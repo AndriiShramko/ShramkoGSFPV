@@ -2,7 +2,7 @@
 // row is flown again; a craft that flew and did not follow the mouse is a FAIL; a row that never lifts is a FAIL with its reason.
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs helper, no types
-import { MAX_RETRIES, attemptKind, crashedBetween, isFlying, openCards, rowVerdict } from '../scripts/fix-sonic-mouse-judge.mjs';
+import { MAX_RETRIES, attemptKind, crashIndex, crashedBetween, isFlying, openCards, rowVerdict } from '../scripts/fix-sonic-mouse-judge.mjs';
 
 const air = { armed: true, crashed: false, paused: false, cards: ['walls-panel'], groundM: 2.4, pos: [0.7, 4.0, 0.7], crashes: 0, respawns: 0 };
 const ground = { ...air, groundM: 0.02, pos: [0.7, 1.88, 0.7] };
@@ -42,6 +42,15 @@ describe('fix-sonic-mouse judge', () => {
         expect(attemptKind(ground, [ground], 1.58)).toBe('not-flying');
         expect(attemptKind(air, [air, { ...air, crashes: 1 }], 1.58)).toBe('crashed');
         expect(attemptKind(air, [air, air], 1.58)).toBe('measure');
+    });
+
+    it('a free flight that missed the mouse and then crashed is judged, not flown again (review of fix-mouse2)', () => {
+        const crash = { ...air, crashes: 1 };
+        expect(attemptKind(air, [air, air, crash], 1.58, -1)).toBe('measure'); // free for 2 samples, never reached the turn
+        expect(attemptKind(air, [air, air, crash], 1.58, 5)).toBe('measure'); // reached only after the crash: the scan's doing, not the mouse's
+        expect(attemptKind(air, [air, air, crash], 1.58, 0)).toBe('crashed'); // followed, then crashed: flown again
+        expect(attemptKind(air, [crash, crash], 1.58, -1)).toBe('crashed'); // crashed at once: nothing to judge, flown again
+        expect(crashIndex(air, [air, air, crash])).toBe(2);
     });
 
     it('the verdict: a flying craft that does not follow the mouse FAILs, a row that never lifted FAILs with its reason', () => {

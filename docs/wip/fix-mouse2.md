@@ -96,3 +96,8 @@ Side note for the lead (not a mouse matter): at this scan's spawn the craft need
 - S3: one gates run, no repeats.
 - S1 (so far): the page exposes no wall distance; the probe records position, speed, ground height, counters, pause and cards instead.
 - S2: the take-off took most replies: with the walls on the craft never lifts at this spawn (measured 9 s of Space), the ground reading at the spawn is bogus (1.75 m while the craft sits on the surface) and with the walls off it reads null. Reading a short take-off trail into the row first would have saved three runs.
+- Review: the most turns went to the two builds and their servers; a ready release dist of the head in the temp folder would save two.
+
+## Review
+
+Verdict: SHIP (independent check, train 5). Recorded live rows 11 and 15 of q1-live.json (the lane wrote 10 and 14, counted from 0) show the held state: groundM 0.02, position frozen 12 of 12 samples, armed, not crashed, aim -77.2 and gimbal 5 right. Own runs: game row 15 of 15 PASS local (release of the head, render off), 0 retries, overshoot 0.5 to 0.6 degrees, take-off 0.7 to 0.8 s; own negative control (the mouse turns the aim and craft only half: look() yaw x0.5 in a scratch copy of the built main js) 3 of 3 FAIL flying-no-follow, turn 15 of 30; live once (LIVE_ONLY=fix-sonic-mouse, release 62e07d7d) PASS, six rows, 0 retries, game overshoot 0.6 degrees at 1536x730 x1.25 with the pointer lock. Repaired (PROVEN by code and a unit test that fails on the old code): a flight that was free and had not reached the turn when it crashed was flown again; it is now judged (FAIL flying-no-follow), and a crash retry records the crash sample (crashAt, crashState) in the JSON. Other five rows unchanged; nothing under apps/ or packages/.

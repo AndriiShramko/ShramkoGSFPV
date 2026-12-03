@@ -49,12 +49,21 @@ export function crashedBetween(from, to) {
  *  - 'not-flying': the craft was not in the flying state when the mouse was to move (the row is flown again);
  *  - 'crashed': it crashed or was respawned during the move (flown again);
  *  - 'measure': it flew all the way: the heading is judged.
+ * `reachedAt` (the first trail sample at which the heading reached the asked turn, -1 never; null unknown): a crash after free
+ * samples in which the heading had NOT reached the turn is not flown again: that flight was free and did not follow the mouse,
+ * so it is judged ('measure', and the heading never reached the turn: FAIL). A crash at the first sample, or after the heading
+ * reached the turn, is flown again.
  */
-export function attemptKind(before, states, y0 = null) {
+export function attemptKind(before, states, y0 = null, reachedAt = null) {
     if (!isFlying(before, y0)) return 'not-flying';
-    if (states.some((s) => crashedBetween(before, s))) return 'crashed';
+    const k = crashIndex(before, states);
+    if (k < 0) return 'measure';
+    if (reachedAt === null || k === 0 || (reachedAt >= 0 && reachedAt < k)) return 'crashed';
     return 'measure';
 }
+
+/** the first trail sample at which the craft had crashed or been put back since `before`, -1 none */
+export const crashIndex = (before, states) => states.findIndex((s) => crashedBetween(before, s));
 
 /**
  * The row's final verdict from its attempts. `kind` is the last attempt's kind, `followed` whether the heading and the camera followed

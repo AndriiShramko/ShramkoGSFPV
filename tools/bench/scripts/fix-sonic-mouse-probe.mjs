@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { pickHarnessBrowser } from './visual-browser.mjs';
-import { AIR_M, MAX_RETRIES, TAKEOFF_S, attemptKind, isFlying, rowVerdict } from './fix-sonic-mouse-judge.mjs';
+import { AIR_M, MAX_RETRIES, TAKEOFF_S, attemptKind, crashIndex, isFlying, rowVerdict } from './fix-sonic-mouse-judge.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)).replace(/\\/g, '/').replace(/\/$/, '');
 const require = createRequire(ROOT + '/tools/bench/package.json');
@@ -274,7 +274,8 @@ async function measure(place) {
         // a place is right when both axes act, or (a lesson held still on purpose) neither does and the page says why
         const followed = a.locked && ((turned && pitchLive) || (row.cap === 0 && still && row.noted));
         // the game row: a crash or a respawn in the move is flown again; a craft that flew and did not follow is a FAIL
-        row.kind = place === 'game' ? attemptKind(row.stateBefore, states, y0) : 'measure';
+        row.kind = place === 'game' ? attemptKind(row.stateBefore, states, y0, row.reachedAt) : 'measure';
+        row.crashAt = place === 'game' ? crashIndex(row.stateBefore, states) : -1;
         Object.assign(row, rowVerdict(row.kind, followed));
     } catch (e) {
         row.error = String(e).slice(0, 200);
@@ -293,7 +294,7 @@ async function measureRow(place) {
         const again = place === 'game' && (row.kind === 'not-flying' || row.kind === 'crashed') && !row.error && attempt <= MAX_RETRIES;
         if (!again) break;
         const why = row.kind === 'crashed' ? 'crashed' : 'not-flying';
-        retries.push({ attempt, reason: why, takeoffS: row.takeoffS ?? null, state: row.stateBefore ? { armed: row.stateBefore.armed, crashed: row.stateBefore.crashed, groundM: row.stateBefore.groundM, pos: row.stateBefore.pos } : null });
+        retries.push({ attempt, reason: why, takeoffS: row.takeoffS ?? null, state: row.stateBefore ? { armed: row.stateBefore.armed, crashed: row.stateBefore.crashed, groundM: row.stateBefore.groundM, pos: row.stateBefore.pos } : null, crashAt: row.crashAt ?? -1, crashState: row.crashAt >= 0 ? (({ crashed, crashes, respawns, pos }) => ({ crashed, crashes, respawns, pos }))(row.states[row.crashAt]) : null });
         log(`RETRY ${place}: attempt ${attempt} ${why}; the row is flown again`);
     }
     row.attempts = retries.length + 1;
