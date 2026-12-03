@@ -42,7 +42,7 @@ describe('course link of a request', () => {
     });
 
     it('refuses what names no generated course', () => {
-        for (const bad of ['', 'g1.', 'g2.7', 'g2.7.mx', 'g2.7.zc', 'g3.7.mx', 'g4.7.mc', 'g2.zzzzzzz.mc', 'g2.12345678.mc', 'abcdef-0123abcd']) {
+        for (const bad of ['', 'g1.', 'g2.7', 'g2.7.mx', 'g2.7.zc', 'g3.7.mx', 'g5.7.mc', 'g2.zzzzzzz.mc', 'g2.12345678.mc', 'abcdef-0123abcd']) {
             expect(parseCourseLink(bad)).toBeNull();
         }
     });
@@ -88,7 +88,7 @@ describe('course link of a request', () => {
     }, 120_000);
 
     it('defaults and levels hold the design numbers', () => {
-        expect(REQUEST_DEFAULTS).toEqual({ level: 'beginner', spread: 'compact', anyQuality: false, generation: 3 });
+        expect(REQUEST_DEFAULTS).toEqual({ level: 'beginner', spread: 'compact', anyQuality: false, generation: 4 });
         expect(LEVEL_NAMES.map((l) => LEVELS[l].openingD)).toEqual([10, 6, 4]);
         for (const l of LEVEL_NAMES) expect(LEVELS[l].gatesMin).toBeLessThanOrEqual(LEVELS[l].gatesMax);
     });
