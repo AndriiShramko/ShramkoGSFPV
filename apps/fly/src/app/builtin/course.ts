@@ -44,7 +44,9 @@ import { FROM_PILOT, pilotAnchor } from '../../course/anchor';
 import type { AnchorFrom } from '../../course/anchor';
 import { askedForbid, densityNow, densityState, densitySteps, sceneDensity, withMap } from '../../course/density';
 import type { SceneDensity } from '../../course/density';
-import { COURSE_LEVELS, DEFAULT_WHERE, GenerateDialog, pressAction, type GenerateFrom } from '../../course/generate-dialog';
+import { COURSE_LEVELS, DEFAULT_WHERE, GenerateDialog, levelLine, pressAction, type GenerateFrom } from '../../course/generate-dialog';
+import { levelRow } from '../../course/level-switch';
+import { PauseMenu } from '../menu';
 import { dialogOpen } from '../../devices/keyboard';
 import { CheckQueue, checkOnPage } from '../../course/editor/check-core';
 import type { FromCheckWorker } from '../../course/editor/check-core';
@@ -996,6 +998,25 @@ export const course: Feature = {
             openGenerateDialog('flight');
         });
         ctx.menu.add({ id: 'pause.course', action: 'course.generate', labelKey: 'course.menu.generate', order: 72, section: 'tools', run: () => openGenerateDialog('menu') });
+        // lane n-level2 S1 (the owner: "Beginner, intermediate or professional ... as conveniently as possible"): the pause
+        // menu's Course row holds the level switch (course/level-switch.ts). A press sets course.level and lays the scene's
+        // course anew at that level from the pilot's place, as the dialog's Here does (a shown course keeps its own level, so a
+        // new one is laid, never a redraw); when the course shown has a lap time, one confirm line comes first.
+        const buildAtLevel = (level: CourseRequest['level']): void => {
+            ctx.prefs.set('course.level', level);
+            if (ctx.menu.isOpen) ctx.menu.close();
+            const only = remembered().anyQuality;
+            request = courseAsk(level, only ? 'wide' : 'compact', only);
+            generate(randomSeed(), 'request', FROM_PILOT, null);
+        };
+        if (ctx.menu instanceof PauseMenu) {
+            ctx.menu.addRow(() => levelRow({
+                level: ctx.prefs.get('course.level'), t,
+                timed: () => run !== null && (hook.bestLapMs !== null || hook.lastLapMs !== null),
+                build: buildAtLevel,
+                line: (level) => levelLine(level, t)
+            }));
+        }
         ctx.menu.add({
             id: 'pause.course.toggle', action: 'course.toggle', labelKey: 'course.menu.off', order: 73, section: 'tools',
             run: () => toggle(), enabled: () => run !== null, label: () => t(hook.on ? 'course.menu.off' : 'course.menu.on')

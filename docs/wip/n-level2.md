@@ -8,9 +8,9 @@ t7-base copy, does not hold it); nothing in it was changed.
 
 ## Status
 
-- [ ] S1 THE BASE AND THE SWITCH: branch, the two readings, the table of the four editor defects, the component
+- [x] S1 THE BASE AND THE SWITCH: branch, the two readings, the table of the four editor defects, the component
       (course/level-switch.ts) and the pause menu's Course part (a press rebuilds at that level from the pilot's place, one
-      confirm line when a time exists; kept across a reload); tests with a negative control
+      confirm line when a time exists; kept across a reload); tests with a negative control (3fa47b22, this commit)
 - [ ] S2 THE OTHER PLACES: the dialog's level control is the component; the chip shows the level; links and rooms table test
 - [ ] S3 GENERATE IN THE EDITOR (only what reproduced) and the progress card clear of the 'Walls 40 cm' chip at 768x365 x2
 - [ ] S4 THE EDITOR BY ROUTE (only what reproduced): warn.ts sharp-turn by level; Add on the route; first Add in free air
@@ -26,13 +26,33 @@ t7-base copy, does not hold it); nothing in it was changed.
   plus whole-width rows, `PauseMenu.addRow`); the 'Course part' is such a row at the top. The progress line of the
   editor's Generate is now gen4b's box (course/progress-box.ts, `.gen-box`), not COURSE_LINE.
 
+### The four editor defects on the base (S1)
+
+Probe: `QUERY='&render=off' node tools/bench/scripts/n-level2-defects.mjs http://localhost:7840/en 70b50d42 1536x730 1.25
+<out>` against a release build of the base (3fa47b22 = d1f3525d plus this status file), two runs (U:/Temp/gsfpv-train4/
+n-level2/defects-base.json, defects-base2.json). A step PASS means the defect does NOT reproduce.
+
+| defect (2026-11-20) | reproduces on the base | the probe's line | stage |
+|---|---|---|---|
+| a1 Generate in the editor: no progress about 10 s | no: CLOSED | a-generate-progress boxMs 5 and 4 (gen4b's box, 'Course: finding the best scanned part. Step 1 of 3') | none |
+| a2 Generate in the editor: the old gates stay | YES, 2 of 2 | a-generate-progress oldGatesGoneMs null (old ids in the editor 1.5 s after Build; the new course came 15 s later) | S3 |
+| b a gate added on a leg is red | no on a leg: CLOSED for the leg | b-add-on-leg run 2: leg 3, after 3, problems [], warn null (run 1 clicked a handle of the selected gate: 'Turned', no add, a probe fault, repaired) | none for the leg; see c |
+| c the first click in an empty course adds nothing | YES, 1 of 2; the other run added a RED gate | c-first-click-empty run 1: gates 0, said 'Click the place for the new gate'; run 2: gates 1, problems leg-wall, gate-wall, gate-direction ('The new gate is red') | S4 |
+| d a gate stood tilted in the air | no: CLOSED | d-level-on-leg and d-level-first tilt 0 deg in every placement; every facing of add-place.ts and course-line.ts is a turn about the vertical only (facingFrom, courseFacing, yawFacing) | none |
+
 ## What the owner does
 
 (written in S5)
 
 ## Claims
 
-(written per stage)
+1. One level switch exists (apps/fly/src/course/level-switch.ts): Beginner, Intermediate, Pro, `data-testid=course-level`,
+   buttons `data-level`; the pause menu's Course row (a whole-width row at the menu's top, `data-testid=course-level-row`)
+   holds it; a press sets course.level and lays a new course at that level from the pilot's place (courseAsk compact, as
+   the dialog's Here); with a lap time shown, one confirm line first (Keep / Build); course.level survives a reload.
+   Proof: `npx vitest run tools/bench/test/level-switch.test.ts` 5 passed; neg_control.py --ref d1f3525d --files
+   level-switch.ts + the four locale files: NEG OK. `pnpm --filter ./apps/fly typecheck` exit 0.
+2. The label of the code key `medium` is Intermediate (en), Intermedio (es); ru stays Sredni, pl Sredni (same test).
 
 ## Not verified
 
@@ -44,4 +64,8 @@ t7-base copy, does not hold it); nothing in it was changed.
   fresh profile is Beginner by default, one press changes it).
 
 ## Cost notes
+
+- S1: the most replies went to the defect probe (the editor's leg had to be projected by a calibration click; the first run
+  clicked a gizmo handle) and to the sound package pin (its remote copy lacked the commit; fetched from GitHub). Cheaper:
+  a page hook that projects a flown point to the screen, and lane copies made with the pin present.
 
