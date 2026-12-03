@@ -21,7 +21,8 @@ t7-base copy, does not hold it); nothing in it was changed.
       leg puts the gate on the route along its tangent; the first Add of an empty course in free air in front of the eye
       with its start; level-add.test.ts 7 passed, NEG OK on d1f3525d; the defects probe on a release build of 87f6e7b3: 5/5
       PASS (cea19746, 87f6e7b3, this commit)
-- [ ] S5 THE ACCEPTANCE BY MOUSE (n-level2-accept.mjs, local build PASS, live FAIL on the pause switch), gen-quality, gates
+- [x] S5 THE ACCEPTANCE BY MOUSE: n-level2-accept.mjs on a release build of 152d2379 10/10 PASS, live 5/5 FAIL on the page
+      steps; gen-quality quick and the gates below (ef67ccda, 71e6334e, this commit)
 
 ### The readings (S1)
 
@@ -49,7 +50,12 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
 
 ## What the owner does
 
-(written in S5)
+1. In flight, key Esc: the pause menu. Its row "Course level" shows Beginner, Intermediate, Pro; press Pro (with a lap time
+   shown, one line asks first: press Build). The menu closes and a new Pro course is laid where the drone is.
+2. The lap block's first line names the course and its level, e.g. "Course ... - Pro". A reload keeps Pro.
+3. Key Shift+G: the Generate window shows the same switch on Pro; a press on Beginner there is the pause menu's level too.
+4. Key Shift+B, Course > Generate a new course: the old gates go at once and the progress box counts until the new course
+   stands. Add, a click on a leg you see: a gate on the light path, not red. New empty course, Add, a click into open air: gate 1.
 
 ## Claims
 
@@ -107,8 +113,26 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
    1536x730 1.25 <out>` on a release build of 87f6e7b3: a, b, c, d 5/5 PASS (evidence/2026-11-19/n-level2/defects-s4.json);
    the negative control is the S3 head run (61ea71ec, add-place.ts as the base's): b FAIL, c a red gate.
 
+12. S5, the acceptance by mouse: `QUERY='&render=off' node tools/bench/scripts/n-level2-accept.mjs http://localhost:7840/en
+   70b50d42 1536x730 1.25 <out>` on a release build of 152d2379 (pointer captured by a click first; every target by
+   data-testid or data-action): 10/10 PASS (evidence/2026-11-19/n-level2/accept-head.json and -editor.json): the pause row's
+   Pro laid g3.jt9iz.pc.-12.3.-17.m2, 15 gates, request and light path pro, largest turn 180 deg, 2 sharp turns; chip
+   data-level pro; a reload keeps Pro; Shift+G shows Pro, Beginner pressed there and the pause row shows Beginner; a fresh
+   profile shows no switch before the pause and Beginner in it; the editor's a, b, c, d PASS (Generate: box and old gates
+   gone within 1 s).
+13. S5, the negative control: the same probe with EDITOR=0 against https://gsfpv.flyreelstudio.eu/en: steps 1 to 5 FAIL (no
+   level row in the pause, no switch in the dialog, no chip level; evidence accept-live.json). The editor steps were not run
+   live (they lay and edit courses; nothing would be stored, but they are this lane's S1 base runs already).
+
 ## Not verified
 
+- S5: the editor's key Home (view-mouse.ts frameAll, not this lane's) framed the S5 runs' regenerated course from an eye
+  1.3 to 4 m behind a scan surface: every leg in view was hidden, a click hit the wall and the page added by the wall hit
+  (a red gate, said so). Two head runs FAILED b and c that way (U:/Temp/gsfpv-train4/n-level2/accept-head.json,
+  defects-s5b.json); the probe now clicks only a leg its ray reaches before the scan, in the view the editor opens with
+  first. Not a placement fault; Home framing from inside the scan is a finding for the editor's owner.
+- S5: a click into a wall 2 to 4 m from the eye in an empty course still gives a red gate (no free air on that ray): said
+  in words, not refused.
 - S4: the probe's leg click aims at the route's middle point as the hook gives it (every 4th route point); on the short legs
   of the scan's generated lap (about 2 m) route and chord lie close, so b on 70b50d42 does not separate the two placements
   by itself; the pure test does (a corner whose chord passes 2 m off the route).
@@ -124,17 +148,23 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
 
 ## For the lead
 
-- Files outside the owned list (S4): apps/fly/src/course/editor/warn-live.ts (the host's optional rule), course.ts also
-  outside the pause part and Generate flow: routeRuleOf / addSight / addHolds / withStart beside the Add click, the read
-  only page hook __gsfpvEditRoute (the route Add places on, for the probes).
-
-- Files outside the owned list (S3): apps/fly/src/ui/top-row.ts (clearTop, --gen-top), apps/fly/src/fly.css (.gen-box
-  top reads --gen-top), new apps/fly/src/course/editor/regen-wait.ts. Deploy: page only.
-- Live check to add (S3): n-level2-card.mjs at 768x365 x2 (command in Claims 7) must PASS after the deploy.
-- Dropped: the old plan's 'first-minute question' (decided 2026-11-29: the first visit is the tutorial of cars 4 and 5; a
-  fresh profile is Beginner by default, one press changes it).
+- The pilot gets ONE level switch (Beginner, Intermediate, Pro; data-testid course-level, data-level buttons): the pause
+  menu's Course level row (a press lays a new course at that level where the drone is; one confirm line when a lap time
+  shows), the Generate window's level row (the same value, course.level), the lap block's chip names the course's level.
+- Editor defects of 2026-11-20: a1 no progress: CLOSED (did not reproduce); a2 old gates stayed: REPAIRED (S3); b red gate on
+  a leg: REPAIRED (S4); c first click adds nothing or red: REPAIRED (S4); d tilted gate: CLOSED (did not reproduce).
+- Live checks to add after the deploy (both must PASS): `QUERY='&render=off' EDITOR=0 node tools/bench/scripts/
+  n-level2-accept.mjs https://gsfpv.flyreelstudio.eu/en 70b50d42 1536x730 1.25 <out>` and n-level2-card.mjs (Claims 7).
+- Outside apps/fly: packages/i18n/locales/fly/course/{en,es,pl,ru}.json only. In apps/fly outside the owned list:
+  ui/top-row.ts, fly.css, course/hud.css, course/editor/regen-wait.ts (new), warn-live.ts, course.ts's Add helpers and
+  the read-only hook __gsfpvEditRoute. Deploy: page only.
+- Dropped: the old plan's first-minute question (decided 2026-11-29: the first visit is the tutorial of cars 4 and 5).
+- Not verified: no person or real controller; the editor's Home frames some courses from behind the scan (Not verified).
 
 ## Cost notes
+
+- S5: the most replies went to the editor steps b and c failing on the head: the Home view stood behind the scan; the
+  probe's place.hit against the leg's distance showed it in one run. Cheaper: probes that click a leg check the ray first.
 
 - S4: a background server stopped at the default 10 min limit under a running probe (one probe run lost); start servers
   with the longest timeout. The pure tests passed at the first run because the route code was read before writing.
