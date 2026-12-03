@@ -478,6 +478,19 @@ int4-car9.json; car 9 held no lane, so car 10's only lane is n-route2: courses b
       written with the head of the commit that ticks this box: api [], rooms false, nginx false, package_sha '', held [],
       live_only as in Live checks, car 10.
 
+Car 11 (job int4, work copy C:/dev/gsfpv-v13-int, branch train4 on car 10's head d1f3525d, released: int4-car10.json
+'sha'; the lane n-level2, the level switch outside the dialog and the editor's Generate/Add defects).
+
+- [x] S1 the merges: `git fetch origin`: origin/main brought 0e776519 (STATE.md, docs/wip/train5-lead.md: the lead's
+      note, no code), a fast-forward (no merge commit). Car 10 held nothing; n-level2's review says
+      SHIP (head 2f85f96e): merged 7e31eff5 with no conflict. n-level2 is an ancestor of HEAD; gen-catalog everything
+      up to date; pnpm -r typecheck rc 0; the lane's tests with generate-dialog and int4-car10-seams: 7 files, 52 tests
+      PASS (node 22: the default node v20 cannot start vitest 5, put C:/Users/andri/node-v22 first on PATH).
+- [ ] S2 the seams (switch x dialog x course.level; links and rooms; first visit; pause menu and Simple / Sim / Expert;
+      editor Generate + Add here, a route's gate and n-save's verdict; four locales), gen-quality --set quick once, the
+      gates once, the release build, n-level2's probes, accept-fly B6-B16.
+- [ ] S3 the hand-over (int4-car11.json).
+
 ## Progress
 
 Car 1 (one line a lane, in the merge order)
@@ -566,6 +579,11 @@ Car 10 (job int4-car10, on car 9's head 93e3576a and origin/main 79349d0a; one l
   no-join at every level and spread: w1-dialog's decision, named by n-route2 claim 9).
 - n-route2: merged 97133eac (review SHIP, head ff845c80). Generated files (README.md, llms.txt twice, docs/settings.md, features.json, evidence/2026-11-29/b-repo-b18.json) ours, then gen-catalog. course.ts: the import line has both (car 7's courseWarnings, fixAll, saveVerdict; the lane's courseAsk, courseStartPose); askSave keeps n-save's Save-with-warnings dialog (HEAD), the lane's only change there (craftOf() into the old fix offer's checkOnPage) is in the other checkOnPage calls already. session/index.ts imports both. editor.ts: imports both; wallsCheck takes the lane's craftRadiusM and routeAccepted AND n-save's NEAR_GRID_M. plan.ts: both sides added the same Add-here rule (a new gate within 10 m of the pilot outranks a far one): fix-live7's (ADD_NEAR_M, squared distance, walk variants up to 6; released and live-checked) is kept, the lane's nearAnchor/outranks dropped. prefs tests: 91 + 2 = 93 settings; levels 14 / 40 / 84 (course.arrows and course.lightPath at level first beside camera.uptiltDeg), the control moves camera.fovDeg: 15. Typecheck rc 0; prefs, tracks and the lane's 26 test files: 72 files, 739 tests PASS
 - held: none
+
+Car 11 (head of car 10: d1f3525d).
+- origin/main: 0e776519 (the lead's STATE note; docs only) taken first, a fast-forward.
+- n-level2: merged 7e31eff5 (review SHIP, head 2f85f96e), no conflict; typecheck rc 0.
+- held: none (car 10 held nothing; n-level2 is the only lane).
 
 ## Seams
 
@@ -1908,3 +1926,4 @@ Car 10
   one wait of the full length in the background with a notification instead of foreground polls.
 - car 10 S2 run 2 (about 35 tool calls): the most turns went to the w1-dialog probe's flight (two rounds: the first turn led to the scan's edge, where Add here lays far) and to a faded dialog picture taken mid fade-in; cheaper: probes that steer to a named point instead of a timed turn, and a picture script that waits for the dialog's opacity 1.
 - car 10 S3 (about 30 tool calls): the most turns went to reading car 9's four status parts as patterns and to finding the dialog's words; cheaper: a template of the four hand-over parts in the common prompt, and the lane's 'For the lead' naming the live checks with their exact command lines.
+- car 11 S1 (about 15 tool calls): one clean merge; the most turns went to vitest failing to start under the default node v20 (rolldown needs node:util styleText); cheaper: name C:/Users/andri/node-v22 on PATH in the common prompt's checks.
