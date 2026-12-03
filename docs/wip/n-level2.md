@@ -34,7 +34,9 @@ t7-base copy, does not hold it); nothing in it was changed.
       2. DONE: release build of 2ec814d3 (sha256 0d15c148...), n-level2-accept.mjs 10/10 PASS (Pro laid g3.og2unt, 14
          gates, path pro 180 deg, 2 sharp turns; chip 'Course og2unt - Pro'; b: leg 5, problems [], warn null; c: gate 1
          at the first click, problems [], warn null; evidence accept-s5.json, accept-s5-editor.json); dist removed.
-      3. gates once more: typecheck,vitest,architecture,i18n,b18,leaks,catalog (B18 now clean of the level tests).
+      3. DONE: gates on d3e2a6aa: typecheck, architecture, i18n, catalog, b18 PASS; vitest and leaks first FAILED on the
+         shell (no `python` on PATH: rooms tests spawn it, leaks runs it), rerun with Python311 on PATH: PASS (85 s; it holds
+         a6-reference). Logs U:/Temp/gsfpv-gates-20261203-183050 and -183301.
       4. gen-quality quick: FAIL 6 breaks, all '887f27aa refusal' (this ISO week's rotating scan; every Add here case, three
          levels by two spreads, 0 gates, no-join). Not this lane's: gen-quality reads packages/tracks, collision, sim-core and
          tools/bench/src only, and `git diff d1f3525d HEAD` of those is empty. Not softened; named under For the lead. A
@@ -140,6 +142,13 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
 13. S5, the negative control: the same probe with EDITOR=0 against https://gsfpv.flyreelstudio.eu/en: steps 1 to 5 FAIL (no
    level row in the pause, no switch in the dialog, no chip level; evidence accept-live.json). The editor steps were not run
    live (they lay and edit courses; nothing would be stored, but they are this lane's S1 base runs already).
+14. S5: an Add click runs no walls check on the page's thread (lane editor3 E2.1 holds again): add-place.ts placeCandidates
+   gives the places in the order S4 tried them, course.ts whenPlaced drops those with a warning (placeWarnings, sweeps on
+   the page) and sends the rest in one 'holds' message to the editor's check worker (check-core.ts: addClear is S4's
+   filter); the worker answers the index of the first clear one; the page says 'Placing the gate...' (course.edit.placing)
+   meanwhile and drops a click whose course changed. Proof: `npx vitest run tools/bench/test/level-add-worker.test.ts`
+   5 passed, neg_control --ref d1f3525d (add-place.ts, check-core.ts, course.ts) NEG OK 5 of 5; editor3-check passes;
+   n-level2-accept.mjs on a release build of 2ec814d3 10/10 PASS (evidence/2026-11-19/n-level2/accept-s5*.json).
 
 ## Not verified
 
@@ -148,7 +157,7 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
   (a red gate, said so). Two head runs FAILED b and c that way (U:/Temp/gsfpv-train4/n-level2/accept-head.json,
   defects-s5b.json); the probe now clicks only a leg its ray reaches before the scan, in the view the editor opens with
   first. Not a placement fault; Home framing from inside the scan is a finding for the editor's owner.
-- S5: gen-quality was run without `--temp`, so its out folder and cache went to the default U:/Temp/gsfpv-train4/w1-gentest
+- S5 (first run of the stage): gen-quality was run without `--temp`, so its out folder and cache went to the default U:/Temp/gsfpv-train4/w1-gentest
   (run-quick-2026-12-03; the first run was stopped at 33 jobs and rerun). It is another lane's temp folder; nothing there
   was deleted. Next runs pass `--temp U:/Temp/gsfpv-train4/n-level2`.
 - S5: gen-quality quick FAIL, 6 breaks '887f27aa refusal' (Status S5 left 4); the base's run on that scan was not made.
@@ -157,7 +166,9 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
 - S4: the probe's leg click aims at the route's middle point as the hook gives it (every 4th route point); on the short legs
   of the scan's generated lap (about 2 m) route and chord lie close, so b on 70b50d42 does not separate the two placements
   by itself; the pure test does (a corner whose chord passes 2 m off the route).
-- S4: the time addHolds takes per click was not measured (up to 25 small checks of 3 or 4 gates).
+- S4, S5: the time the worker's holds answer takes per click was not measured (up to 25 small checks of 3 or 4 gates);
+  the 'Placing the gate...' line was not seen by a person (the probe reads the result 2.5 to 3.5 s after the click).
+- S5: an Add click while a holds answer is pending is not refused; whichever answer comes for an unchanged course applies.
 - S4: the first click's 'nothing added' of the base run 1 was not seen again (two head runs added a gate at the first click);
   its cause was not found.
 
@@ -178,7 +189,8 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
   n-level2-accept.mjs https://gsfpv.flyreelstudio.eu/en 70b50d42 1536x730 1.25 <out>` and n-level2-card.mjs (Claims 7).
 - Outside apps/fly: packages/i18n/locales/fly/course/{en,es,pl,ru}.json only. In apps/fly outside the owned list:
   ui/top-row.ts, fly.css, course/hud.css, course/editor/regen-wait.ts (new), warn-live.ts, course.ts's Add helpers and
-  the read-only hook __gsfpvEditRoute. Deploy: page only.
+  the read-only hook __gsfpvEditRoute, course/editor/check-core.ts (the Add test's 'holds' message), course/hook.ts
+  (editor.placing). Deploy: page only.
 - Dropped: the old plan's first-minute question (decided 2026-11-29: the first visit is the tutorial of cars 4 and 5).
 - Not verified: no person or real controller; the editor's Home frames some courses from behind the scan (Not verified).
 - gen-quality quick FAILS on this week's rotating scan 887f27aa: every Add here case refused (no-join); inputs equal base.
