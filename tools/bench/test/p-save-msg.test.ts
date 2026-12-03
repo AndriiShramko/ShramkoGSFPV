@@ -95,17 +95,17 @@ describe('p-save-msg repairs 3 and 4: the true "nothing changed" is a calm note,
         const w = words(l);
         const text = w['course.edit.nothing'];
         expect(text).toBeTruthy();
-        expect(text).not.toMatch(/author|autor|автор/i);
+        expect(text).not.toMatch(/author|autor|\u0430\u0432\u0442\u043e\u0440/i);
         // the next step: change a gate or the course name (the field's own word, course.edit.courseTitle)
         const step: Record<string, [string, string]> = {
-            en: ['a gate', 'course name'], es: ['una puerta', 'nombre del circuito'], pl: ['bramkę', 'nazwę toru'], ru: ['ворота', 'название трассы'],
+            en: ['a gate', 'course name'], es: ['una puerta', 'nombre del circuito'], pl: ['bramk\u0119', 'nazw\u0119 toru'], ru: ['\u0432\u043e\u0440\u043e\u0442\u0430', '\u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u0442\u0440\u0430\u0441\u0441\u044b'],
         };
         for (const part of step[l]!) expect(text).toContain(part);
         const old: Record<string, string> = {
             en: 'Nothing changed: this course is already saved',
-            es: 'No hay cambios: este circuito ya está guardado',
-            pl: 'Nic się nie zmieniło: ten tor jest już zapisany',
-            ru: 'Ничего не изменено: эта трасса уже сохранена',
+            es: 'No hay cambios: este circuito ya est\u00e1 guardado',
+            pl: 'Nic si\u0119 nie zmieni\u0142o: ten tor jest ju\u017c zapisany',
+            ru: '\u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u043e: \u044d\u0442\u0430 \u0442\u0440\u0430\u0441\u0441\u0430 \u0443\u0436\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0430',
         };
         expect(text).not.toBe(old[l]);
     });

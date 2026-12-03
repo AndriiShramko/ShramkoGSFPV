@@ -6,7 +6,25 @@ Base: origin/main 62e07d7d (branch p-save-msg made from it on 2026-12-03).
 
 - [x] S1 Q1, Q2, Q3: the answers with their proofs below; the scratch work tree removed; no repair (9ddaebe3)
 - [x] S2 the repairs 1 to 4 with their tests and negative controls (neg_control.py against the base) (f437cc58, see Claims 1-5)
-- [ ] S3 the acceptance by the mouse on a local release build of the head; live negative control (read only); gates; dist removed
+- [x] S3 the acceptance by the mouse on a local release build of the head (da77345a); live negative control (read only);
+  gates; dist removed (47090c94 the probe and its evidence; this commit the status, the B18 repair of the test's letters)
+
+S3 acceptance: `node tools/bench/scripts/p-save-msg-accept.mjs dist eb5f51dc <out>` (release build of da77345a, local API,
+1536x730 at 1.25, the mouse, the pointer lock first): PASS on two runs in a row, steps open, codeless (Chrome's code-less
+keydown on the title field: no page error), seed (a new 2-gate course saved on the local API: 201), calmNote (the page
+loaded again, the course opened from the list, the name typed, Save: the note in the normal colour, not `.refused`, no HUD
+problem, no report button, no 'send it to the author', nothing posted), noteFits (the note wraps the top bar to two lines;
+every button of the top row still takes a press at its centre, the line is not cut), moved (one gate clicked, its up arrow
+dragged into the scan, Save: the Save dialog comes, nothing posted before the answer). Evidence:
+evidence/2026-11-19/p-save-msg/accept-local.json. Negative control, the same probe read only against the live site
+(https://gsfpv.flyreelstudio.eu/en, the first course of the scene's list): FAIL on codeless ("reading 'startsWith'") and
+calmNote ("Nothing changed: this course is already saved", `.refused`, colour rgb(255,179,71)); seed and moved not run
+there (they would store); the only requests stopped were six POSTs to /api/e; nothing was stored.
+Evidence: evidence/2026-11-19/p-save-msg/accept-live.json. Pictures (U:/Temp/gsfpv-train4/shots, looked at):
+p-save-msg-nothing.png: the top bar's line and the window's line say the calm note in white, in two lines, nothing red;
+p-save-msg-nothing-live.png: the old text in orange on the top bar and in red in the window.
+Gates: typecheck, vitest, architecture, i18n, leaks PASS; b18 FAIL at first (the test's Cyrillic and Polish letters, an
+indented error line of this file read as prose): letters escaped as \u in the test, the lines fenced; b18 then PASS.
 
 S2 repaired a slip of S1: commit 2985bcea had moved the packages/sonic-fpv pin from the base's 9ac7876d to a stale
 checkout 719aaf54 (apps/fly typecheck then failed in src/sonic). The pin is back to 9ac7876d (the base's), fetched read
@@ -49,9 +67,11 @@ tracks editor.ts:57, server.ts:73: each runs on a string it made or checked itse
 Yes. play.ts:93 is the same line on 62e07d7d. Proof (one node command, recorded 2026-12-03): the exact listener body,
 taken by a regular expression from each version's play.ts, called with `new Event('keydown')`:
 
-    737cbf3e       TypeError: Cannot read properties of undefined (reading 'startsWith')
-    base 62e07d7d  TypeError: Cannot read properties of undefined (reading 'startsWith')
-    (a real Shift press counts once on both)
+```
+737cbf3e       TypeError: Cannot read properties of undefined (reading 'startsWith')
+base 62e07d7d  TypeError: Cannot read properties of undefined (reading 'startsWith')
+(a real Shift press counts once on both)
+```
 
 The unit test that fails on the base comes with the repair in S2 (the listener has no export on the base).
 
@@ -89,7 +109,9 @@ message was true, but it was said as an error, with "If it comes again, send it 
 
 ## What the owner does
 
-(S3)
+1. In the course editor (key Shift+B), open a course you saved before (Course, Courses, Open), type your name, press Save without changing anything: the top bar says in white "This course is saved already: nothing has changed since. To save a new version, change a gate or the course name"; nothing red, no report button.
+2. Pick your name from Chrome's own suggestion list in the name field: no error comes up any more.
+3. Drag one gate with its arrow, press Save: the save goes on (the Save dialog when a gate has a warning, else "Saved as your course ...").
 
 ## Claims
 
@@ -105,17 +127,39 @@ message was true, but it was said as an error, with "If it comes again, send it 
    (9 of 21 fail on the base: the two hand-set marks, the error level in both saves, the old text in four languages).
 5. `pnpm --filter ./apps/fly typecheck`: rc 0. `npx vitest run --changed 62e07d7d` with the tests that name the touched
    files (app-centre-throttle-ui, app-controls-card, w6-stick-words, both p-save-msg): 5 files, 75 passed.
+6. The pilot's path by the mouse on a release build of the head: `node tools/bench/scripts/p-save-msg-accept.mjs dist
+   eb5f51dc <out>`: PASS (open, codeless, seed, calmNote, noteFits, moved), twice. The same probe on the live site, read
+   only: FAIL on codeless and calmNote (the negative control). After the B18 repair: the two p-save-msg tests 24 passed,
+   `gates.py --only b18` PASS; the full gate run before it: typecheck, vitest, architecture, i18n, leaks PASS.
 
 ## Not verified
 
 - That Chrome's autofill was what sent the code-less keydown: the report holds no event details. It is the one known
-  source of a `keydown` without `code` in Chrome; any other code-less keydown fails the same way.
+  source of a `keydown` without `code` in Chrome; any other code-less keydown fails the same way. The probe sends that
+  event by script (a headless Chrome shows no autofill list).
+- On the live site the probe saw the old note only as the orange top-bar line and the red window line: no HUD problem line
+  and no report button showed there in the probe's run, so the "send it to the author" tail the owner read was not seen
+  by the probe itself (it is the problem kind's fallback fix, messages-logic.ts; S2's test covers that the note is no
+  longer said at the problem level).
+- The probe's `moved` step drags the gate into the scan, so its Save shows the Save dialog; a moved gate with no warning
+  posts straight away (seen in the seed step, not in moved).
+- After the B18 repair (escaped letters in the test, a fenced block in this file) only b18 and the two lane tests ran
+  again, not the whole gate set.
 - No person, phone or real controller took part.
 
 ## For the lead
 
-(S3 writes this part.) Known from S2: one file outside the owned list, apps/fly/src/ui/controls-card-logic.ts (the pure
-`upDownPressed`, beside FirstFlightReminder, so the listener of play.ts is testable without the page).
+- The TypeError: play.ts's first-flight reminder listener (`e.code.startsWith` on a keydown with no code: Chrome's picked
+  suggestion in a text field); live on 737cbf3e and still live today (the probe's codeless step fails on the live site).
+- 'Nothing changed': the owner had changed nothing (every edit path sets the mark, the error cannot stop an edit); the
+  true note was said as an error. A pilot now reads a calm white note with the next step.
+- Files: course.ts (saves, the mark), play.ts, apps/fly/src/ui/controls-card-logic.ts (outside the owned list: the pure
+  `upDownPressed`), the four course locales, two tests, the probe, the evidence, this file. Deploy: the page only.
+- Live check to add (read only): p-save-msg-accept, `node tools/bench/scripts/p-save-msg-accept.mjs
+  https://gsfpv.flyreelstudio.eu/en eb5f51dc <out.json>`: after the deploy codeless and calmNote must PASS.
+- Answer: "Your course was saved already and unchanged, so there was nothing new to save; the page said it like an error.
+  Now it says it calmly with the next step. The error before it (a picked Chrome suggestion) is repaired, your course
+  was never touched." Not verified: no person; the autofill event is sent by script.
 
 ## Cost notes
 
@@ -125,3 +169,5 @@ message was true, but it was said as an error, with "If it comes again, send it 
 - S2: the most replies went to the typecheck failing in src/sonic (S1 had committed a stale submodule pin) and to fitting
   the source checks to course.ts's closure; cheaper: `git add` by file name only, never the whole tree, and
   `git submodule status` before each commit.
+- S3: the most replies went to the probe's moved step (a gate under the editor's window took no click) and to B18
+  (non-ASCII letters in S2's test); cheaper: run `gates.py --only b18` right after any test with other languages' words.
