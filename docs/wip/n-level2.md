@@ -21,9 +21,8 @@ t7-base copy, does not hold it); nothing in it was changed.
       leg puts the gate on the route along its tangent; the first Add of an empty course in free air in front of the eye
       with its start; level-add.test.ts 7 passed, NEG OK on d1f3525d; the defects probe on a release build of 87f6e7b3: 5/5
       PASS (cea19746, 87f6e7b3, this commit)
-- [ ] S5 THE ACCEPTANCE BY MOUSE. Done: n-level2-accept.mjs on a release build of 152d2379 10/10 PASS, live 5/5 FAIL on
-      the page steps (ef67ccda, 71e6334e); status parts written (4d732efb); B18 repaired (the two level tests' Cyrillic as
-      \u escapes, this commit). LEFT, exactly:
+- [x] S5 THE ACCEPTANCE BY MOUSE: n-level2-accept.mjs on a release build of 152d2379 10/10 PASS, live 5/5 FAIL on the
+      page steps (ef67ccda, 71e6334e); status parts (4d732efb); B18 repaired (8d327872); then, in this run:
       1. DONE: the Add test off the page thread. editor3-check failed since S4 cea19746 (addHolds ran wallsCheck on the
          page, up to 25 a click). Now add-place.ts gives placeCandidates (the places in the order tried) and pickPlacement
          (placeFor = pickPlacement of placeCandidates); course.ts whenPlaced filters them by placeWarnings on the page and
@@ -37,11 +36,13 @@ t7-base copy, does not hold it); nothing in it was changed.
       3. DONE: gates on d3e2a6aa: typecheck, architecture, i18n, catalog, b18 PASS; vitest and leaks first FAILED on the
          shell (no `python` on PATH: rooms tests spawn it, leaks runs it), rerun with Python311 on PATH: PASS (85 s; it holds
          a6-reference). Logs U:/Temp/gsfpv-gates-20261203-183050 and -183301.
-      4. gen-quality quick: FAIL 6 breaks, all '887f27aa refusal' (this ISO week's rotating scan; every Add here case, three
-         levels by two spreads, 0 gates, no-join). Not this lane's: gen-quality reads packages/tracks, collision, sim-core and
-         tools/bench/src only, and `git diff d1f3525d HEAD` of those is empty. Not softened; named under For the lead. A
-         rerun is needed only if the lead wants the base's run beside it (`--versions ref:d1f3525d --scans 887f27aa
-         --temp U:/Temp/gsfpv-train4/n-level2`).
+      4. gen-quality quick: FAIL 6 breaks, all '887f27aa refusal' (this ISO week's rotating scan Tunis; every Add here
+         case, three levels by two spreads: 0 gates, no-join, fit null). The BASE breaks the same: `npx tsx src/gen-quality.ts
+         --set quick --versions ref:d1f3525d --scans 887f27aa --no-ledger --temp U:/Temp/gsfpv-train4/n-level2 --out
+         U:/Temp/gsfpv-train4/n-level2/gq-base` -> 'GEN-QUALITY quick FAIL: ref:d1f3525d breaks 6 {"887f27aa refusal":6}'.
+         gen-quality reads packages/tracks, collision, sim-core and tools/bench/src only; `git diff d1f3525d HEAD` of those
+         is empty. Not this lane's (the generator is not this lane's); not softened; named under For the lead.
+      The tree is clean, dist removed.
 
 ### The readings (S1)
 
@@ -160,7 +161,7 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
 - S5 (first run of the stage): gen-quality was run without `--temp`, so its out folder and cache went to the default U:/Temp/gsfpv-train4/w1-gentest
   (run-quick-2026-12-03; the first run was stopped at 33 jobs and rerun). It is another lane's temp folder; nothing there
   was deleted. Next runs pass `--temp U:/Temp/gsfpv-train4/n-level2`.
-- S5: gen-quality quick FAIL, 6 breaks '887f27aa refusal' (Status S5 left 4); the base's run on that scan was not made.
+- S5: gen-quality quick exit 0 was NOT reached: 6 breaks '887f27aa refusal', the same on the base (Status S5 item 4).
 - S5: a click into a wall 2 to 4 m from the eye in an empty course still gives a red gate (no free air on that ray): said
   in words, not refused.
 - S4: the probe's leg click aims at the route's middle point as the hook gives it (every 4th route point); on the short legs
@@ -187,15 +188,21 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
   a leg: REPAIRED (S4); c first click adds nothing or red: REPAIRED (S4); d tilted gate: CLOSED (did not reproduce).
 - Live checks to add after the deploy (both must PASS): `QUERY='&render=off' EDITOR=0 node tools/bench/scripts/
   n-level2-accept.mjs https://gsfpv.flyreelstudio.eu/en 70b50d42 1536x730 1.25 <out>` and n-level2-card.mjs (Claims 7).
-- Outside apps/fly: packages/i18n/locales/fly/course/{en,es,pl,ru}.json only. In apps/fly outside the owned list:
-  ui/top-row.ts, fly.css, course/hud.css, course/editor/regen-wait.ts (new), warn-live.ts, course.ts's Add helpers and
-  the read-only hook __gsfpvEditRoute, course/editor/check-core.ts (the Add test's 'holds' message), course/hook.ts
-  (editor.placing). Deploy: page only.
+- Outside apps/fly: packages/i18n/locales/fly/course/{en,es,pl,ru}.json only. Outside the owned list in apps/fly: ui/top-row.ts,
+  fly.css, course/hud.css, course/hook.ts, editor/regen-wait.ts (new), warn-live.ts, check-core.ts (Add's 'holds' message to
+  the check worker), course.ts's Add helpers and read-only hook __gsfpvEditRoute. Deploy: page only.
 - Dropped: the old plan's first-minute question (decided 2026-11-29: the first visit is the tutorial of cars 4 and 5).
 - Not verified: no person or real controller; the editor's Home frames some courses from behind the scan (Not verified).
-- gen-quality quick FAILS on this week's rotating scan 887f27aa: every Add here case refused (no-join); inputs equal base.
+- gen-quality quick FAILS on this week's rotating scan 887f27aa: every Add here case refused (no-join), and the base d1f3525d
+  fails the same 6 (`--versions ref:d1f3525d --scans 887f27aa`); inputs equal base. A generator break for its owner.
 
 ## Cost notes
+
+- S5 (resume): the most replies went to other lanes' source-text tests pinning `const placeAt = (ray: Ray): void` and
+  `addLift(ed, flownTransform(), edMargin)` (an async placeAt broke three); `vitest --changed` found them in one run.
+  The shell had no `python` (only `py`): two gates failed on that and ran again. Cheaper: keep a pinned signature, put the
+  async step behind it; put Python311 on PATH before the gates. Python edit scripts were written by heredoc (the common
+  rules ask for the Write tool).
 
 - S5: the most replies went to the editor steps b and c failing on the head (the Home view stood behind the scan; the
   probe's place.hit against the leg's distance showed it in one run) and to the gates finding editor3-check late: S4 should
