@@ -1,0 +1,147 @@
+{
+ "address": "https://gsfpv.flyreelstudio.eu/en",
+ "live": true,
+ "scan": "eb5f51dc",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "date": "2026-12-03T21:27:41.888Z",
+ "steps": {
+  "open": {
+   "ok": true,
+   "status": "ready",
+   "lock": "CANVAS",
+   "open": true,
+   "gates": 12
+  },
+  "codeless": {
+   "ok": false,
+   "field": true,
+   "errors": [
+    "pageerror: Cannot read properties of undefined (reading 'startsWith')"
+   ]
+  },
+  "calmNote": {
+   "ok": false,
+   "row": {
+    "row": true,
+    "id": "eb5f51dc-a36bf6a6",
+    "pressed": true,
+    "gates": 28,
+    "saved": null
+   },
+   "pressed": true,
+   "line": "Nothing changed: this course is already saved",
+   "said": "Nothing changed: this course is already saved",
+   "refused": true,
+   "colour": "rgb(255, 179, 71)",
+   "hudProblems": [],
+   "reportButton": false,
+   "posts": [],
+   "errors": []
+  },
+  "noteFits": {
+   "ok": true,
+   "bar": [
+    305,
+    8,
+    1231,
+    48
+   ],
+   "lineCut": false,
+   "row": [
+    {
+     "name": "Motor sound: on — tu",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Full screen (F)",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Messages (Shift+J): ",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Share this scene (L)",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Settings (O)",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Feedback",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Controls",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Pause",
+     "top": 38,
+     "reaches": true
+    }
+   ]
+  }
+ },
+ "posts": [
+  {
+   "aborted": "https://gsfpv.flyreelstudio.eu/api/e",
+   "method": "POST",
+   "at": 1796333264649
+  },
+  {
+   "aborted": "https://gsfpv.flyreelstudio.eu/api/e",
+   "method": "POST",
+   "at": 1796333267581
+  },
+  {
+   "aborted": "https://gsfpv.flyreelstudio.eu/api/e",
+   "method": "POST",
+   "at": 1796333267895
+  },
+  {
+   "aborted": "https://gsfpv.flyreelstudio.eu/api/e",
+   "method": "POST",
+   "at": 1796333283906
+  },
+  {
+   "aborted": "https://gsfpv.flyreelstudio.eu/api/e",
+   "method": "POST",
+   "at": 1796333285261
+  },
+  {
+   "aborted": "https://gsfpv.flyreelstudio.eu/api/e",
+   "method": "POST",
+   "at": 1796333285268
+  }
+ ],
+ "notRun": [
+  "seed: nothing is saved on the live site; the first course the list offers for the scene is used",
+  "moved: a moved gate and Save on the live site could store a course; not run there"
+ ],
+ "shots": [
+  "U:\\Temp\\gsfpv-train4\\shots\\p-save-msg-nothing-live.png"
+ ],
+ "fails": [
+  "codeless",
+  "calmNote"
+ ],
+ "log": [
+  {
+   "at": 1796333282618,
+   "text": "pageerror: Cannot read properties of undefined (reading 'startsWith')"
+  }
+ ]
+}
