@@ -44,7 +44,7 @@ import { FROM_PILOT, pilotAnchor } from '../../course/anchor';
 import type { AnchorFrom } from '../../course/anchor';
 import { askedForbid, densityNow, densityState, densitySteps, sceneDensity, withMap } from '../../course/density';
 import type { SceneDensity } from '../../course/density';
-import { COURSE_LEVELS, DEFAULT_WHERE, GenerateDialog, levelLine, pressAction, type GenerateFrom } from '../../course/generate-dialog';
+import { COURSE_LEVELS, DEFAULT_WHERE, GenerateDialog, levelLine, notHereModel, pressAction, wideOf, type GenerateFrom } from '../../course/generate-dialog';
 import { chipLevel, chipText, levelRow } from '../../course/level-switch';
 import { PauseMenu } from '../menu';
 import { dialogOpen } from '../../devices/keyboard';
@@ -469,9 +469,17 @@ export const course: Feature = {
         };
         // lane gen4b B2 (G9): the course's own box (16 px, bar, step, percent, time left, Cancel) stays until the answer; the
         // old HUD note hid itself 2 s after a late tick
+        /** lane fix-gen3: the seed of a Here ask answered 'not-here' while its box shows (its press builds it over the whole scan) */
+        let notHereSeed: number | null = null;
         const box = new CourseBox(ctx.ui, {
             cancel: () => cancelBuild(),
             grow: (to) => {
+                if (notHereSeed !== null) {
+                    const seed = notHereSeed;
+                    notHereSeed = null;
+                    request = wideOf(request);
+                    return generate(seed);
+                }
                 // the no-room box's one press: the size it named (generate() sets it first), else another layout
                 resizeTo = to;
                 if (to !== null) resizeFrom = ctx.hook.scale?.size() ?? 1;
@@ -613,6 +621,15 @@ export const course: Feature = {
                 // lane w1-dialog: Add here found no join; the course shown stays as it was and the line says what to do
                 linkAdds = [];
                 return fail('no join', t('course.addNone'));
+            }
+            if (!m.track && m.plan && !m.plan.ok && m.plan.reason === 'not-here') {
+                // lane fix-gen3: no course of the level round the drone; the box says so and its one press builds the same
+                // course over the whole scan (the generator never lays a Here course elsewhere by itself)
+                const model = notHereModel(t);
+                fail('not here', null, model.text);
+                notHereSeed = hook.request?.seed ?? randomSeed();
+                box.show(model);
+                return;
             }
             if (!m.track) {
                 // course4 review CU-4: no dead end; the line names the Scene size the next Shift+G sets, and that press sets it
@@ -922,6 +939,7 @@ export const course: Feature = {
             busy = true;
             hook.problem = null;
             box.close();
+            notHereSeed = null;
             pending = seed;
             // lane w1-anchor: the pilot's place is read now, after a resize and the walls (a size changes the flown frame)
             const anchor = from.kind === 'named' ? from.anchor : pilotAnchor(ctx.session.runner.sim.s, s.spawn);

@@ -482,6 +482,37 @@ function allowedOf(f: ZoneFilter): Uint8Array | null {
 export interface RouteGround {
     readonly anchor: Vec3;
     readonly filter: ZoneFilter;
+    /** lane fix-gen3: a Here ask of generation 4 (absent: no bound, every older link) */
+    readonly here?: HereBound;
+}
+
+/**
+ * Lane fix-gen3: a Here ask of generation 4 is laid by the pilot or not at all (the owner, 2026-11-25: 'generate here' lays
+ * the course round the pilot; the quality map only forbids, it never pulls the course away from him). A course counts only
+ * when its gate 1 stands within ANCHOR_GATE_M of `at` (the anchor of the plan's first step, anchorOf) over the ground; every
+ * step of planCourse that lays a Here ask (layByRoute's near and far laps, routeOverScan, the open course, the walk) asks
+ * hereHolds. `far` counts the courses refused for that alone: planCourse then answers 'not-here', not 'no-room'. The far
+ * course it repairs: 'g3.iviw32.bc.0.2.0.m2' on 887f27aa, gate 1 41.5 m from the pilot (docs/wip/fix-gen3.md S1).
+ */
+export interface HereBound {
+    readonly at: Vec3;
+    far: number;
+}
+
+/** the bound of a request at anchor `at` (planCourse's first anchor): generation 4, Here (compact, not voxels only), no kept course */
+export function hereBoundOf(request: CourseRequest, at: Vec3, keep: boolean): HereBound | undefined {
+    return request.generation === 4 && !keep && request.spread === 'compact' && !request.anyQuality ? { at: [at[0], at[1], at[2]], far: 0 } : undefined;
+}
+
+/** gate 1 of `track` (the course frame) within ANCHOR_GATE_M of the bound's place over the ground (always, without a bound);
+ *  a course refused counts in `here.far` */
+export function hereHolds(track: TrackFile, transform: SceneTransform, here: HereBound | undefined): boolean {
+    const g = track.gates[0];
+    if (!here || !g) return true;
+    const dx = transform[0] * g.pos[0] + transform[1] - here.at[0], dz = transform[0] * g.pos[2] + transform[3] - here.at[2];
+    if (dx * dx + dz * dz <= ANCHOR_GATE_M * ANCHOR_GATE_M) return true;
+    here.far++;
+    return false;
 }
 
 /** the route's ground at the first step of the request's share ladder (planCourse's own first step) */
@@ -518,6 +549,8 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     let filter = filterAt(shares[0]!);
     // lane w1-anchor: every start, the compact zone and its box grow from the pilot's place, never the core (an old link: the core)
     let anchor = anchorOf(input, a, allowedOf(filter));
+    // lane fix-gen3: a Here ask of generation 4 keeps gate 1 by this first anchor at every step below, or answers 'not-here'
+    const here = hereBoundOf(request, anchor, !!(input.keep && input.keep.gates.length > 0));
     const craftR = input.craftRadiusM || SMALLEST_DRONE_RADIUS_M;
     const rules = planRules(request, craftR, a);
     // lane w1-dialog, Add here: the kept course's places are taken, the walk lays at most the gates the server has room for,
@@ -639,7 +672,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
                             lastMs = now() - t0;
                             longest = Math.max(longest, lastMs);
                         }
-                        if (track && track.gates.length > 0 && legsWithinServer(track)) {
+                        if (track && track.gates.length > 0 && legsWithinServer(track) && hereHolds(track, transform, here)) {
                             const near = nearOf(track);
                             if (beats(track.gates.length, near)) best = { track, opening, ask, tier: t, near };
                         }
@@ -661,11 +694,11 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     };
     // lane n-route S4: generation 3 lays the route first (layByRoute); the walk below is its fallback, so a scan where no
     // loop fits still gets a course (never a refusal)
-    if (request.generation === 3 && !keep) {
+    if ((request.generation === 3 || request.generation === 4) && !keep) {
         // a compact ask with no loop in the anchor's zone is laid over the whole scan before the walk (as the walk's own asks
         // do: 9baef54b beginner walked although the whole scan held a route course); the version letters stay the asked ones
         const overScan = request.spread === 'compact' && !request.anyQuality;
-        const ground: RouteGround = { anchor, filter };
+        const ground: RouteGround = here ? { anchor, filter, here } : { anchor, filter };
         // the route's own slice of the deadline (the share ladder below sets stepAt again for the walk)
         stepAt = routeStepAt(begun, hooks.deadline?.at ?? Infinity, ROUTE_SHARE - OPEN_SHARE);
         let laid = layByRoute(input, a, craftR, late, ground) ?? (overScan && !late() ? routeOverScan(input, a, craftR, late, ground) : null);
@@ -678,7 +711,8 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
         // course no room by the good and poor anchors and the walk laid 157 deg turns there, while share 0.5 held 7 gates
         for (let si = 1; si < shares.length - 1 && !laid && !late(); si++) {
             const f = filterAt(shares[si]!);
-            laid = layByRoute(input, a, craftR, late, { anchor: anchorOf(input, a, allowedOf(f)), filter: f }, undefined, true);
+            const g: RouteGround = { anchor: anchorOf(input, a, allowedOf(f)), filter: f };
+            laid = layByRoute(input, a, craftR, late, here ? { ...g, here } : g, undefined, true);
         }
         if (laid) {
             const named: CourseRequest = forbid === 'rough' ? request : { ...request, forbid };
@@ -720,6 +754,8 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
         ladder(asksOf(best.ask.req, HARDER[best.ask.walk]), need, (t) => t === own || t === 0 || own === LOOSEST_TIER);
     }
     if (!best && keep) return { ok: false, reason: 'no-join', kind: a.kind, fitSize: null };
+    // lane fix-gen3: courses of the level fit, but none by the pilot: said so, never laid elsewhere
+    if (!best && here && here.far > 0) return { ok: false, reason: 'not-here', kind: a.kind, fitSize: null };
     if (!best) return { ok: false, reason: 'no-room', kind: a.kind, fitSize: fitSizeFor(transform[0], ratio) };
     // Add here: the kept course's link with this part (the kept id when it is no 'g2.' link: such a course has no link)
     // lane w1-forbid: the link names the filter the course was laid by (a map asked for but not given: 'none')
@@ -1395,7 +1431,8 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
                 found.sort((x, y) => y.score - x.score);
                 for (const f of found.slice(0, anchored ? ANCHORED_TRIES : 3)) {
                     const track = placedTrack(f, input, a, p, k, free, limits, gateNeedS, anchored ? anchor : null);
-                    if (!legsWithinServer(track)) continue;
+                    // lane fix-gen3: a Here ask's lap with gate 1 away from the pilot is no answer (the far step laid one 41.5 m off)
+                    if (!legsWithinServer(track) || !hereHolds(track, transform, ground.here)) continue;
                     const rep = checkTrack(track, walls, transform, p.marginM, false);
                     if (rep.outside.length === 0 && rep.gates.every((g) => g.clear) && placementStats(track, a, transform).outside === 0 && routeHolds(track, walls, transform, level, craftScale)) return { track, opening, spanM: gateSpanM(f.L.gates), ready: f.ready, nearShare: f.nearShare };
                 }

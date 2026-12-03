@@ -100,6 +100,18 @@ export function dialogModel(s: DialogState, t: Words, rules: Readonly<Record<Cou
     };
 }
 
+/** lane fix-gen3: the answer to Here when no course of the level fits round the drone (planCourse 'not-here'), shown in the
+ *  course box of 'no room' (progress-box.ts NoRoomModel): what is wrong, what to do, and the one press on (`to` null: the
+ *  page builds the same ask over the whole scan) */
+export function notHereModel(t: Words): { kind: 'noRoom'; text: string; action: string; to: null; close: string } {
+    return { kind: 'noRoom', text: t('course.gen.notHere'), action: t('course.gen.notHereWide'), to: null, close: t('course.gen.close') };
+}
+
+/** lane fix-gen3: the ask the not-here box's press builds: the same level, over the whole scan */
+export function wideOf(ask: CourseAsk): CourseAsk {
+    return { ...ask, spread: 'wide' };
+}
+
 export type PressAction = 'dialog' | 'direct' | 'wait';
 /**
  * What Shift+G, the pause menu's item and the editor's G do: open the dialog (G9: no course is replaced before a yes). A press

@@ -245,6 +245,8 @@
   "course.gen.noRoom": "Ninguna puerta por la que pase tu dron cabe con el tamaño de escena x{s}.",
   "course.gen.noRoomGrow": "Poner la escena en x{to} y crear",
   "course.gen.noRoomAgain": "Probar otra disposición",
+  "course.gen.notHere": "Aquí no cabe ningún circuito de este nivel alrededor del dron. Vuela a un lugar más abierto, pulsa la tecla Esc y luego la tecla Shift+G. O constrúyelo sobre todo el escaneo",
+  "course.gen.notHereWide": "Construir sobre todo el escaneo",
   "course.gen.close": "Cerrar",
   "course.gen.startHere": "Puertas: {n}. Estás en la puerta de salida: pasa por START para iniciar el reloj",
   "course.gen.startAhead": "Puertas: {n}. La puerta de salida está a {m} m: sigue la flecha. La tecla Shift+T oculta el circuito",
