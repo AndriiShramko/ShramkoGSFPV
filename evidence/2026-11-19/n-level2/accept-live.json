@@ -1,0 +1,75 @@
+{
+ "address": "https://gsfpv.flyreelstudio.eu/en",
+ "scan": "70b50d42",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "query": "&render=off",
+ "date": "2026-12-03T16:46:53.576Z",
+ "steps": {
+  "1-pause-switch-pro": {
+   "ok": false,
+   "paused": true,
+   "row": 0,
+   "rowLevelBefore": null,
+   "pressed": false,
+   "confirmed": null,
+   "ms": 0,
+   "trackBefore": null,
+   "track": null,
+   "gates": 0,
+   "request": null,
+   "path": {
+    "level": null,
+    "maxTurnDeg": 0,
+    "sharpTurns": 0
+   },
+   "problem": null
+  },
+  "2-chip-pro": {
+   "ok": false,
+   "chip": null
+  },
+  "3-reload-keeps-pro": {
+   "ok": false,
+   "paused": true,
+   "rowLevel": null
+  },
+  "4-dialog-one-value": {
+   "ok": false,
+   "opened": true,
+   "via": "Shift+G",
+   "dialogLevel": null,
+   "picked": false,
+   "dialogLevelAfter": null,
+   "cancelled": true,
+   "paused": true,
+   "rowLevel": null
+  },
+  "5-fresh-beginner-no-question": {
+   "ok": false,
+   "switchesBeforePause": 0,
+   "dialog": false,
+   "asks": [
+    "screen radio interactive"
+   ],
+   "paused": true,
+   "rowLevel": null
+  }
+ },
+ "log": [],
+ "shots": [],
+ "readyMs": 30273,
+ "lock": true,
+ "editor": "skipped (EDITOR=0)",
+ "fails": [
+  "1-pause-switch-pro",
+  "2-chip-pro",
+  "3-reload-keeps-pro",
+  "4-dialog-one-value",
+  "5-fresh-beginner-no-question"
+ ],
+ "verdict": "FAIL"
+}

@@ -158,8 +158,10 @@ try {
 
     // b: Add on a leg (the middle of the leg nearest the view's centre, projected by one calibration click)
     {
-        await page.keyboard.press('Home');
-        await sleep(2500);
+        // S5: the view the editor opened with first; key Home (frameAll) only when no leg there is seen in front of the scan
+        for (const view of ['opened', 'Home']) {
+        if (view === 'Home') { await page.keyboard.press('Home'); await sleep(2500); }
+        res.view = view;
         await armAdd();
         const cx = W * 0.62;
         const cy = H * 0.3;
@@ -201,6 +203,7 @@ try {
             cands.push({ i, m, len: Math.hypot(pa[0] - pb[0], pa[1] - pb[1]), distM: Math.hypot(...sub(mid, e)) });
         }
         cands.sort((p, q) => q.len - p.len);
+        if (!cands.length && view === 'opened') continue;
         if (!cands.length) throw new Error('no leg in view');
         // S5: a leg the pilot SEES: the click's ray must reach the leg's middle before the scan (the Home view of the S5 runs
         // stood about 3 m behind a scan surface: a leg projected behind it is hidden, the click hits the wall, and the page then
@@ -220,7 +223,8 @@ try {
             best = c;
             break;
         }
-        if (!best) throw new Error(`every leg in view is hidden behind the scan: ${JSON.stringify(res.hiddenLegs)}`);
+        if (!best && view === 'opened') { res.hiddenOpened = res.hiddenLegs; continue; }
+        if (!best) throw new Error(`every leg in view is hidden behind the scan: ${JSON.stringify({ opened: res.hiddenOpened, home: res.hiddenLegs })}`);
         res.seenPx = best.m.slice(0, 2);
         const added = await until(snap, (x) => (x.ids?.length ?? 0) === gs.length + 1, 2000);
         await sleep(3500); // the walls check answers in the worker
@@ -231,6 +235,8 @@ try {
         judge('b-add-on-leg', added.ok && a.place?.after === best.i && bad.problems.length === 0 && !bad.warn,
             { leg: best.i, px: best.m.slice(0, 2).map(Math.round), added: added.ok, after: a.place?.after ?? null, ...bad, said: a.said, refused: a.refused });
         judge('d-level-on-leg', added.ok && tiltDeg(a.place?.quat) !== null && tiltDeg(a.place?.quat) < 2, { tilt: tiltDeg(a.place?.quat) });
+        break;
+        }
     }
 
     // c: a new empty course, one click into the air in front of the eye
