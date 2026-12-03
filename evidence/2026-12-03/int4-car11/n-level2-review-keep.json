@@ -1,0 +1,94 @@
+{
+ "address": "http://localhost:6180/en",
+ "scan": "70b50d42",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "date": "2026-12-03T18:49:47.505Z",
+ "log": [],
+ "lock": true,
+ "lockAtMenu": [
+  false,
+  false,
+  false
+ ],
+ "layPressed": true,
+ "laid": {
+  "status": "ready",
+  "track": "g3.tu1m5f.bc.-12.3.-17.m2",
+  "gates": 11,
+  "problem": null,
+  "best": null,
+  "pause": false,
+  "rowLevel": null,
+  "confirm": null
+ },
+ "paused": true,
+ "proPressed": true,
+ "keepPressed": true,
+ "reads": {
+  "before": {
+   "status": "ready",
+   "track": "g3.tu1m5f.bc.-12.3.-17.m2",
+   "gates": 11,
+   "problem": null,
+   "best": 61234,
+   "pause": false,
+   "rowLevel": null,
+   "confirm": null
+  },
+  "asked": {
+   "status": "ready",
+   "track": "g3.tu1m5f.bc.-12.3.-17.m2",
+   "gates": 11,
+   "problem": null,
+   "best": 61234,
+   "pause": true,
+   "rowLevel": "pro",
+   "confirm": {
+    "text": "A new Pro course takes the place of this one, and its lap times goKeep this courseBuild a Pro course",
+    "box": [
+     185,
+     592,
+     1351,
+     692
+    ],
+    "inView": true
+   }
+  },
+  "kept": {
+   "status": "ready",
+   "track": "g3.tu1m5f.bc.-12.3.-17.m2",
+   "gates": 11,
+   "problem": null,
+   "best": 61234,
+   "pause": true,
+   "rowLevel": "beginner",
+   "confirm": null
+  },
+  "after": {
+   "status": "ready",
+   "track": "g3.tu1m5f.bc.-12.3.-17.m2",
+   "gates": 11,
+   "problem": null,
+   "best": 61234,
+   "pause": false,
+   "rowLevel": null,
+   "confirm": null
+  },
+  "again": {
+   "status": "ready",
+   "track": "g3.tu1m5f.bc.-12.3.-17.m2",
+   "gates": 11,
+   "problem": null,
+   "best": 61234,
+   "pause": true,
+   "rowLevel": "beginner",
+   "confirm": null,
+   "reopened": true
+  }
+ },
+ "verdict": "PASS"
+}

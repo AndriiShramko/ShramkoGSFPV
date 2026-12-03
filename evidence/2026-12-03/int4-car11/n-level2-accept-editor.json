@@ -1,0 +1,142 @@
+{
+ "address": "http://localhost:6180/en",
+ "scan": "70b50d42",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "query": "&render=off",
+ "date": "2026-12-03T18:39:31.843Z",
+ "steps": {
+  "a-generate-progress": {
+   "ok": true,
+   "menu": true,
+   "item": true,
+   "asked": true,
+   "answered": true,
+   "dialog": true,
+   "boxMs": 3,
+   "oldGatesGoneMs": 3,
+   "seen": [
+    {
+     "ms": 3,
+     "box": true,
+     "progress": "Course: finding the best scanned part. Step 1 of 3, 0 %. 0:0",
+     "old": false,
+     "open": true
+    },
+    {
+     "ms": 111,
+     "box": true,
+     "progress": "Course: finding the best scanned part. Step 1 of 3, 0 %. 0:0",
+     "old": false,
+     "open": true
+    },
+    {
+     "ms": 219,
+     "box": true,
+     "progress": "Course: finding the best scanned part. Step 1 of 3, 0 %. 0:0",
+     "old": false,
+     "open": true
+    },
+    {
+     "ms": 328,
+     "box": true,
+     "progress": "Course: finding the best scanned part. Step 1 of 3, 0 %. 0:0",
+     "old": false,
+     "open": true
+    },
+    {
+     "ms": 436,
+     "box": true,
+     "progress": "Course: finding the best scanned part. Step 1 of 3, 0 %. 0:0",
+     "old": false,
+     "open": true
+    },
+    {
+     "ms": 548,
+     "box": true,
+     "progress": "Course: finding the best scanned part. Step 1 of 3, 0 %. 0:0",
+     "old": false,
+     "open": true
+    }
+   ]
+  },
+  "b-add-on-leg": {
+   "ok": true,
+   "leg": 4,
+   "px": [
+    1331,
+    263
+   ],
+   "added": true,
+   "after": 4,
+   "problems": [],
+   "warn": null,
+   "said": "Add gate. Gate 6 of 14: ring, 1.2 m",
+   "refused": null
+  },
+  "d-level-on-leg": {
+   "ok": true,
+   "tilt": 0
+  },
+  "c-first-click-empty": {
+   "ok": true,
+   "menu": true,
+   "item": true,
+   "asked": true,
+   "answered": true,
+   "gates": 1,
+   "said": "Add gate. Gate 1 of 1: square, 1.5 m",
+   "refused": null,
+   "problems": [],
+   "warn": null,
+   "second": null
+  },
+  "d-level-first": {
+   "ok": true,
+   "tilt": 0,
+   "at": [
+    -6.084630644877183,
+    4.608821613473182,
+    -19.441143139824526
+   ],
+   "hit": 13.381533378555499
+  }
+ },
+ "log": [],
+ "ready": {
+  "status": "ready",
+  "ms": 3066
+ },
+ "course": {
+  "ok": true,
+  "ms": 12109,
+  "gates": 13
+ },
+ "regen": {
+  "ok": false,
+  "ms": 480166,
+  "gates": 13
+ },
+ "view": "opened",
+ "routeShown": 18,
+ "hiddenLegs": [],
+ "seenPx": [
+  1330.5137523667418,
+  262.67497342752324
+ ],
+ "legPlace": {
+  "leg": 4,
+  "at": [
+   -7.096861472556133,
+   4.4058058502897,
+   -18.655348820942788
+  ],
+  "after": 4,
+  "tilt": 0
+ },
+ "fails": [],
+ "verdict": "PASS"
+}

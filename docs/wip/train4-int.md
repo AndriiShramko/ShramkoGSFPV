@@ -486,18 +486,27 @@ Car 11 (job int4, work copy C:/dev/gsfpv-v13-int, branch train4 on car 10's head
       SHIP (head 2f85f96e): merged 7e31eff5 with no conflict. n-level2 is an ancestor of HEAD; gen-catalog everything
       up to date; pnpm -r typecheck rc 0; the lane's tests with generate-dialog and int4-car10-seams: 7 files, 52 tests
       PASS (node 22: the default node v20 cannot start vitest 5, put C:/Users/andri/node-v22 first on PATH).
-- [ ] S2 the seams (switch x dialog x course.level; links and rooms; first visit; pause menu and Simple / Sim / Expert;
+- [x] S2 the seams (switch x dialog x course.level; links and rooms; first visit; pause menu and Simple / Sim / Expert;
       editor Generate + Add here, a route's gate and n-save's verdict; four locales), gen-quality --set quick once, the
       gates once, the release build, n-level2's probes, accept-fly B6-B16.
-      Done so far (run 1): seam test tools/bench/test/int4-car11-seams.test.ts 11 PASS (route Add x n-save's Save verdict
+      Run 1: seam test tools/bench/test/int4-car11-seams.test.ts 11 PASS (route Add x n-save's Save verdict
       on cityFromAbove Beginner and Pro; the Course row at menu levels first / sim / expert; a fresh profile Beginner, no
       tutorial module imports the switch; editor Generate with Add here starts no wait; the row's words in four locales);
       neg_control --ref d1f3525d (add-place.ts, warn.ts, check-core.ts, course.ts) NEG OK (4 fail). No seam broke.
-      LEFT (in this order): gen-quality --set quick once (temp U:/Temp/gsfpv-train4/int4/genq11; expected the 6
-      '887f27aa refusal' breaks of the base, name them); gates.py once (python on PATH: Python311; node v22 first);
-      a6-reference hash; packages/sonic-fpv tests once (pin unchanged since car 10: may cite car 10's run if the gitlink
-      is equal); one release build of the head on :6180; n-level2-accept.mjs and n-level2-card.mjs (768x365 x2) on it;
-      accept-fly B6-B16; pictures (at most eight, the large-text card among them); S2 tick.
+      Run 2 (2026-12-03): gen-quality --set quick once on d93e6e2f (12.5 min, U:/Temp/gsfpv-train4/int4/genq11/run):
+      exit 1, 6 breaks, all '887f27aa refusal' (Add here 'no-join fit null' at beginner, medium, pro x compact, wide):
+      the base's breaks, named by n-route2 claim 9 and n-level2 S5; no other break, eb5f51dc none; ledger +2 (e6e0b0bb).
+      packages/sonic-fpv tests once (pin 9ac7876, the same gitlink as car 10's head): 82 files, 1471 tests PASS, 1 file
+      and 7 tests skipped. One release build of d93e6e2f (1999 files + the nine walls, 2027 files; the commit after it
+      changes the ledger only) on :6180 (int4/probes-car11.sh, logs-car11/summary.txt, evidence 2026-12-03/int4-car11),
+      render=off: n-level2-accept 10/10 PASS (steps 1-5 and the editor's a, b, c, d x2), n-level2-card 768x365 x2 twice
+      PASS (card t 113, chip b 105, overPx 0), n-level2-defects 5/5 PASS, n-level2-review-keep PASS (confirm in view,
+      Keep keeps Beginner); accept-fly B6 B7 B9 B10 B11 B12 B13 B14 B15 B16 all PASS. One drawn run (GPU lock,
+      EDITOR=0) for pictures: see Seams and Not verified (the probe's pointer lock in a drawn headless run). Pictures 3
+      of 8. Gates once on the final tree: typecheck, vitest (531 files, 6335 tests PASS, 4 skipped), api-unittest,
+      architecture, i18n, catalog, b18, leaks all PASS, rc 0 (U:/Temp/gsfpv-gates-20261203-200010); a6-reference alone
+      1/1 PASS; packages/sim-core, the a6 test, apps/api, apps/rooms, deploy/ and the sound gitlink unchanged since
+      d1f3525d. No seam broke; no source change in S2. Server killed; dist kept (d93e6e2f) for S3.
 - [ ] S3 the hand-over (int4-car11.json).
 
 ## Progress
@@ -594,6 +603,8 @@ Car 11 (head of car 10: d1f3525d).
 - n-level2: merged 7e31eff5 (review SHIP, head 2f85f96e), no conflict; typecheck rc 0.
 - held: none (car 10 held nothing; n-level2 is the only lane).
 - S2 seams: int4-car11-seams.test.ts 11 PASS, NEG OK vs d1f3525d; nothing repaired (no seam broke).
+- S2 checks: gen-quality quick exit 1 with the base's 6 '887f27aa refusal' breaks only; gates rc 0; release build of
+  d93e6e2f: n-level2's four probes and accept-fly B6-B16 PASS (render=off).
 
 ## Seams
 
@@ -976,6 +987,19 @@ Car 11 (the seams of n-level2 with cars 1-10; tools/bench/test/int4-car11-seams.
   the dialog's add flag into regenStart).
 - Four locales: course.level.title / confirm / keep / build and course.edit.placing in en, es, pl, ru, {level} kept,
   translated (not English copies).
+- Pictures (one drawn run on the build of d93e6e2f, U:/Temp/gsfpv-train4/shots/): int4-car11-pause-row.png (1536x730
+  x1.25): the pause menu shows a 'Course level' row under the drone card, Beginner lit, Intermediate and Pro beside it,
+  the line '11 to 13 gates, openings 10 drone widths across, turns up to 35 degrees' below, Continue under it.
+  int4-car11-large-text-dialog.png (768x365 x2, the large-text moment): the Generate window fills the view and fits
+  inside it, the level row (Beginner / Intermediate / Pro), Here / Whole scan, both lines and Cancel / Build the course
+  all readable, nothing cut. int4-car11-after-reload-no-lock.png: after the reload the page stands on the Pro course
+  ('Course f9t3qy - Pro' on the start banner, 'Gates: 13'), 'Click to fly' showing: the probe's click did not take the
+  pointer, so its Shift+G and pause key went nowhere.
+- The drawn run's verdicts (not a seam; the same build passed every step with render=off): 1536x730 steps 1-3 and 5
+  PASS (Pro laid, 13 gates, max turn 180, chip 'Course f9t3qy - Pro', reload keeps Pro), step 4 FAIL (the dialog did
+  not open after the reload: the pointer lock not taken, see the picture above); 768x365 x2: the first click took no
+  pointer lock (lock false), so steps 1-5 FAIL there while the dialog itself opened by Shift+G and drew right. The
+  probe is made for 1536x730 render=off; not changed here (named under Not verified).
 
 ## Deploy order
 
@@ -1869,6 +1893,13 @@ Car 10
   fails with "missing" until gen-quality made them once.
 - The light path on phones, Firefox and Safari, and its cost in frame time on a weak GPU: not measured in this car.
 
+Car 11 (n-level2; S3 completes this part)
+- n-level2-accept passed every step only with render=off. In the one drawn headless run the probe's click into the scene
+  did not take the pointer twice (after the reload at 1536x730: step 4 FAIL; from the first click at 768x365 x2: steps
+  1-5 FAIL), so its keys went nowhere. Not repaired: no second drawn run this stage (one GPU lock a stage), and the
+  same build passed with render=off. A person clicks again when 'Click to fly' shows; a real pilot's click after a
+  reload with drawing on was not measured.
+
 ## Cost notes
 
 - S1 (car 1): about 20 replies; the most went to deciding whether gen4b stands without gen4a (its status file and the
@@ -1956,3 +1987,4 @@ Car 10
 - car 10 S3 (about 30 tool calls): the most turns went to reading car 9's four status parts as patterns and to finding the dialog's words; cheaper: a template of the four hand-over parts in the common prompt, and the lane's 'For the lead' naming the live checks with their exact command lines.
 - car 11 S1 (about 15 tool calls): one clean merge; the most turns went to vitest failing to start under the default node v20 (rolldown needs node:util styleText); cheaper: name C:/Users/andri/node-v22 on PATH in the common prompt's checks.
 - car 11 S2 run 1 (about 40 tool calls): the most turns went to the route-Add seam (Beginner's 2-3 m legs gave one place, refused by the page's warning: a diagnostic run each to see it) and to neg_control's path (limit-safe-work, not gsfpv/scripts) and 'python' missing in Git Bash (use py). Cheaper: name neg_control's full path and 'py' in the int prompt.
+- car 11 S2 run 2 (about 25 tool calls): the most turns went to waiting (gen-quality quick 12.5 min, the n-level2 acceptance 10 min with render=off) and to reading the drawn run's failures. Cheaper: run gen-quality while the release build runs, and give the probe a COURSE_MS and a lock check before a drawn run.

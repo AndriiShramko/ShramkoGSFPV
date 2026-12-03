@@ -7,8 +7,8 @@
       "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
       "why": "installed"
     },
-    "date": "2026-12-03T13:19:45.302Z",
-    "gitHead": "bbdc37e6",
+    "date": "2026-12-03T18:55:56.049Z",
+    "gitHead": "e6e0b0bb",
     "gitDirty": true,
     "node": "v22.13.0",
     "platform": "win32 10.0.19045",
@@ -31,28 +31,28 @@
       "py": 2.1660896045074054,
       "pz": 0.8999678014733062
     },
-    "tick": 30100
+    "tick": 30313
   },
   "saved": {
-    "hash": "09c738ac520b7d5a72d06d0ab382a0a0e219d43d699ed116c080f8caece1333c",
-    "endTick": 30100,
+    "hash": "e99be6522bb24cc68608848f96cd0967b66bf642aa4b462b9aca87f353ae7a6e",
+    "endTick": 30313,
     "records": 5631,
     "lives": 2
   },
   "newTab": {
-    "saved": "09c738ac520b7d5a72d06d0ab382a0a0e219d43d699ed116c080f8caece1333c",
-    "hash": "09c738ac520b7d5a72d06d0ab382a0a0e219d43d699ed116c080f8caece1333c",
-    "endTick": 30100,
+    "saved": "e99be6522bb24cc68608848f96cd0967b66bf642aa4b462b9aca87f353ae7a6e",
+    "hash": "e99be6522bb24cc68608848f96cd0967b66bf642aa4b462b9aca87f353ae7a6e",
+    "endTick": 30313,
     "lives": 2,
     "refused": null
   },
   "cpuThrottle": {
     "x1": {
-      "stepsPerWallSecond": 994.2714819427149,
+      "stepsPerWallSecond": 996.9344266499359,
       "hitches": 0
     },
     "x4": {
-      "stepsPerWallSecond": 1004.1580559042345,
+      "stepsPerWallSecond": 1004.2570141213232,
       "hitches": 0
     }
   },
@@ -60,7 +60,7 @@
     "atTick": 9305,
     "channel": "throttle",
     "lsb": {
-      "hash": "5f8207cb74366fee6d4bb10b04487ec117c440383650fd0cdab7139616031634",
+      "hash": "476578401d0690dee6b8d8e30eb1dffef56066e0385ac59a552594cd581ac8ba",
       "differs": true,
       "maxDivergenceM": 0.016339622024639514,
       "tamperedValue": -0.37452176213264465,
@@ -68,7 +68,7 @@
     },
     "twitch": {
       "delta": 0.05,
-      "hash": "eac2ac1b4754a15ecbd6a4fca200f45b9bbcfb4e5622ec3309d4d3dd52ecf567",
+      "hash": "91ee2339f4b7ed48a0d6b738d98c492308afb196b9dbee7363e13c5f1425f36d",
       "differs": true,
       "maxDivergenceM": 0.3440556679024438,
       "tamperedValue": -0.37452176213264465,
