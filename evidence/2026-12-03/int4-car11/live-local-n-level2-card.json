@@ -1,0 +1,92 @@
+{
+ "address": "http://localhost:6180/en",
+ "scan": "70b50d42",
+ "size": [
+  768,
+  365
+ ],
+ "dsf": 2,
+ "query": "&render=off",
+ "date": "2026-12-03T19:10:21.643Z",
+ "blocked": [
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e"
+ ],
+ "status": "ready",
+ "raf": "ran",
+ "last": {
+  "credit": {
+   "l": 16,
+   "t": 44,
+   "r": 284,
+   "b": 105
+  },
+  "dbg": {
+   "found": true,
+   "op": "ui",
+   "w": 460,
+   "h": 125,
+   "cls": "gen-box interactive"
+  },
+  "chain": [
+   "ui:82px:113px",
+   "flying:-:-",
+   "HTML:-:-"
+  ],
+  "creditInUi": true,
+  "genTop": "113px",
+  "card": {
+   "l": 154,
+   "t": 113,
+   "r": 614,
+   "b": 238
+  },
+  "chip": {
+   "l": 173,
+   "t": 61,
+   "r": 272,
+   "b": 105
+  },
+  "cardText": "Building the course19 %reading where the",
+  "chipText": "Walls 10 cm ▾"
+ },
+ "worst": {
+  "over": 0,
+  "credit": {
+   "l": 16,
+   "t": 44,
+   "r": 284,
+   "b": 105
+  },
+  "dbg": {
+   "found": true,
+   "op": "ui",
+   "w": 460,
+   "h": 125,
+   "cls": "gen-box interactive"
+  },
+  "chain": [
+   "ui:82px:113px",
+   "flying:-:-",
+   "HTML:-:-"
+  ],
+  "creditInUi": true,
+  "genTop": "113px",
+  "card": {
+   "l": 154,
+   "t": 113,
+   "r": 614,
+   "b": 238
+  },
+  "chip": {
+   "l": 173,
+   "t": 61,
+   "r": 272,
+   "b": 105
+  },
+  "cardText": "Building the course0 %reading where the ",
+  "chipText": "Walls 10 cm ▾"
+ },
+ "verdict": "PASS"
+}

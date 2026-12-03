@@ -507,7 +507,15 @@ Car 11 (job int4, work copy C:/dev/gsfpv-v13-int, branch train4 on car 10's head
       architecture, i18n, catalog, b18, leaks all PASS, rc 0 (U:/Temp/gsfpv-gates-20261203-200010); a6-reference alone
       1/1 PASS; packages/sim-core, the a6 test, apps/api, apps/rooms, deploy/ and the sound gitlink unchanged since
       d1f3525d. No seam broke; no source change in S2. Server killed; dist kept (d93e6e2f) for S3.
-- [ ] S3 the hand-over (int4-car11.json).
+- [x] S3 the hand-over (int4-car11.json). `git fetch origin`: origin/main (0e776519) has no commit that is not in HEAD:
+      nothing to merge, the S2 gates stand for the code (since 12ad2bb0 only deploy/live-checks.sh, the two n-level2
+      probes' request guard, evidence and this file changed). Two live checks added (b7b03a7e: n-level2-accept with
+      EDITOR=0, n-level2-card): PASS on the build of d93e6e2f, FAIL on the live site d1f3525d (the negative control; see
+      Live checks, car 11). Deploy order (the page only), Live checks, What the owner should try, Not verified written.
+      `git diff d1f3525d HEAD -- apps/api apps/rooms deploy/nginx.conf packages/sonic-fpv packages/sim-core
+      tools/bench/test/a6-reference.test.ts` gives nothing. dist deleted. U:/Temp/gsfpv-train4/int4-car11.json written
+      with the head of the commit that ticks this box: api [], rooms false, nginx false, package_sha '', held [],
+      live_only as in Live checks, car 11.
 
 ## Progress
 
@@ -605,6 +613,9 @@ Car 11 (head of car 10: d1f3525d).
 - S2 seams: int4-car11-seams.test.ts 11 PASS, NEG OK vs d1f3525d; nothing repaired (no seam broke).
 - S2 checks: gen-quality quick exit 1 with the base's 6 '887f27aa refusal' breaks only; gates rc 0; release build of
   d93e6e2f: n-level2's four probes and accept-fly B6-B16 PASS (render=off).
+- S3: origin/main nothing new; live checks n-level2-accept, n-level2-card added (b7b03a7e), PASS local, FAIL live
+  (negative control); gates b18, leaks, architecture PASS on the S3 tree (the rest stand from S2: no product code
+  changed); hand-over int4-car11.json (held: none).
 
 ## Seams
 
@@ -1158,6 +1169,23 @@ pnpm-lock.yaml` gives deploy/live-checks.sh only; S3's `git fetch origin` found 
    llms.txt and features.json, generated). sim-core untouched (SIM_CORE_VERSION stays, a6-reference.test.ts unchanged).
    New course links are 'g3.<seed>.<level><spread>.<anchor>.m2'; 'g2.' and older links lay what they laid.
 
+Car 11 (what changed since car 10's head d1f3525d, the live release: `git diff d1f3525d HEAD -- apps/api apps/rooms deploy
+packages/sonic-fpv packages/sim-core tools/bench/test/a6-reference.test.ts` gives deploy/live-checks.sh only; S3's
+`git fetch origin` found nothing on origin/main that is not in HEAD)
+
+1. Walls: no new walls (no gap lane; the build used the nine release walls); deploy/release-walls.sh need not run.
+2. The sound package: nothing. The pin of packages/sonic-fpv stays 9ac7876dee42b8a874e51e6d46eb7cf8d70c3a48 (live);
+   package_sha is empty.
+3. The API files: none (apps/api unchanged). Nothing restarts.
+4. Rooms: no (apps/rooms and apps/api/rooms unchanged; the level rides inside the 'g3.' course string the rooms carry
+   already, seam test int4-car11-seams).
+5. nginx: no (deploy/nginx.conf unchanged).
+6. The page: one release of this head (apps/fly: the pause menu's Course level row, the lap block's chip with the level,
+   the Generate window's switch on the same setting course.level, the progress card under the walls chip, the editor's
+   Generate that clears the old gates at once and counts, Add on a route course on the light path, the first gate of an
+   empty course in free air; packages/i18n: fly/course in four locales). sim-core untouched (SIM_CORE_VERSION stays,
+   a6-reference.test.ts unchanged).
+
 ## Live checks
 
 Car 1. After the release and the nginx reload: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names
@@ -1467,6 +1495,35 @@ live_only (int4-car10.json, one line): accept-fly,w1-anchor-accept,one-course,so
 tutor-air-first-flight,w6-latency-quick,w6-mode3,sonic-course-wroclaw-n,sonic-in-place-tunis,scans-open,n-save-dialog,
 w1-dialog-where,gap-sound-start,w1-forbid-map,w1-forbid-accept,fix-sonic-mouse,n-route2-accept,n-path-accept
 
+Car 11. After the page: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names below (the hand-over's
+live_only), then the whole file as usual.
+
+New in deploy/live-checks.sh (b7b03a7e; the lane's 'For the lead'; each read-only: render off, no GPU lock, throwaway
+browser contexts, every request but GET, HEAD and OPTIONS, and analytics, aborted and listed in its JSON as 'blocked'
+(both probes got that guard in b7b03a7e); no save button pressed; each honours LIVE_ONLY through run(); a failed step
+exits non-zero):
+- n-level2-accept (scan 70b50d42, 1536x730 x1.25, EDITOR=0: the editor steps lay and edit courses and stay the lane's
+  own runs): Esc, the Course level row, Pro: a new Pro course where the drone is; the chip says Pro; a reload keeps Pro;
+  Shift+G shows the same switch on Pro; a fresh profile is Beginner and meets no new question.
+- n-level2-card (scan 70b50d42, 768x365 x2): the Generate progress card never lies over the credit's walls chip.
+The sound start screen and the tutorial's first step keep their read-only checks (gap-sound-start, tutor-say-start,
+tutor-air-first-flight); car 11 added none for them (n-level2 does not touch them; seam test: no tutorial module imports
+the switch).
+
+Positive side, the release build of d93e6e2f (the product code of the head; later commits change probes, evidence and
+docs only) on :6180 (U:/Temp/gsfpv-train4/int4/live-car11/local; evidence/2026-12-03/int4-car11/live-local-*.json):
+LIVE_ONLY=n-level2-accept,n-level2-card: both PASS (accept 5/5; card t 113, chip b 105, overPx 0; the guards aborted only
+POSTs to /api/e, the page's usage counter). The other names of live_only ran against car 10's builds (car 10 S2, S3) and
+accept-fly B6-B16 against the build of d93e6e2f (Status, car 11 S2): all PASS.
+Negative side against the live site before the release (release d1f3525d, sonic 9ac7876; live-car11/live,
+live-live-*.json): both FAIL: n-level2-accept fails steps 1-5 (no level row in the pause, no level on the chip);
+n-level2-card: card t 90 over the chip's b 105, overPx 15.
+
+live_only (int4-car11.json, one line): accept-fly,w1-anchor-accept,one-course,sonic-course-wroclaw,
+tutor-air-first-flight,w6-latency-quick,w6-mode3,sonic-course-wroclaw-n,sonic-in-place-tunis,scans-open,n-save-dialog,
+w1-dialog-where,gap-sound-start,w1-forbid-map,w1-forbid-accept,fix-sonic-mouse,n-route2-accept,n-path-accept,
+n-level2-accept,n-level2-card
+
 ## What the owner should try
 
 Car 1, in the order of his messages (tails4: train 2's leftovers; menu4: brief line 373; head4: the head tracking plan;
@@ -1752,6 +1809,30 @@ For the answer to the pilots (plain words a pilot can follow):
 - The simulator remembers the level you chose last. Share gives a link that lays the same course at the same level for
   anyone; old links still work as before.
 
+Car 11 (the site is https://gsfpv.flyreelstudio.eu after the release; his words of 2026-11-20: he must be able to say how
+hard the course is, Beginner, Intermediate or Professional, in the most convenient place)
+
+1. The switch in the pause: open /en/fly/?scene=70b50d42 (or any scan), click into the picture, fly a few metres. Key
+   Esc: the pause menu has a row "Course level" with Beginner, Intermediate, Pro. Press Pro (if a lap time is shown, one
+   line asks first: press "Build a Pro course"). The menu closes and a new, visibly harder course is laid where the
+   drone is: more gates, sharper turns, dives, tighter gates.
+2. The chip: the lap block's first line names the course and its level, e.g. "Course ... - Pro" (a middle dot on the page).
+3. Kept: reload the page. The chip still says Pro; Esc shows Pro pressed. Shift+G (Generate a course) shows the same
+   switch on Pro: it is one setting; a press on Beginner there is Beginner in the pause menu too.
+4. A first visit (a private window): Beginner, and no new screen or question; the tutorial starts as before.
+5. The editor: Shift+B, Course, "Generate a new course": the old gates go at once and the progress box counts until the
+   new course stands. Add, then a click on a leg of the light path: the new gate sits on the path and is not red.
+   "New empty course", Add, a click into open air: gate 1 stands there in free air, not red.
+
+For the answer to the pilots (plain words a pilot can follow):
+- Choosing how hard the course is now takes two clicks: press Escape, and in the pause menu's "Course level" row press
+  Beginner, Intermediate or Pro. A new course of that level is built right where your drone is. If you already have lap
+  times on the old course, it asks once before replacing it.
+- The level is shown next to the course name above your lap times, and the simulator remembers it after a reload.
+- The Generate window (Shift+G) has the same switch: change it in either place, it is one setting.
+- In the course editor, "Generate a new course" now clears the old gates at once and shows its progress, and a gate you
+  add on the light path sits on the path instead of turning red.
+
 ## Not verified
 
 Car 1
@@ -1893,7 +1974,17 @@ Car 10
   fails with "missing" until gen-quality made them once.
 - The light path on phones, Firefox and Safari, and its cost in frame time on a weak GPU: not measured in this car.
 
-Car 11 (n-level2; S3 completes this part)
+Car 11 (n-level2)
+- No person, no real mouse in a visible window, no phone, no real controller, no screen reader and no real ears took
+  part: every step was a headless probe (Chromium only) or a unit test. Whether the pause row is "the most convenient
+  place" and whether Pro feels hard enough is the owner's and the testers' judgement: they are the real check.
+- The live check n-level2-accept runs with EDITOR=0: the editor's steps (Generate's progress, Add on a leg, the first
+  gate in free air) were checked on the release build only (n-level2-accept 10/10 and n-level2-defects 5/5, car 11 S2),
+  not on the live site after the release.
+- gen-quality --set quick exits 1 with the base's 6 '887f27aa refusal' breaks (Add here, no-join, every level and
+  spread); the train releases with them (a generator break for its owner, named by n-route2 claim 9 and n-level2 S5).
+- The lane's own Not verified stands (docs/wip/n-level2.md): the editor's Home framing some courses from behind the
+  scan; an Add click while a holds answer is pending; the 'Placing the gate...' line not seen by a person.
 - n-level2-accept passed every step only with render=off. In the one drawn headless run the probe's click into the scene
   did not take the pointer twice (after the reload at 1536x730: step 4 FAIL; from the first click at 768x365 x2: steps
   1-5 FAIL), so its keys went nowhere. Not repaired: no second drawn run this stage (one GPU lock a stage), and the
@@ -1988,3 +2079,4 @@ Car 11 (n-level2; S3 completes this part)
 - car 11 S1 (about 15 tool calls): one clean merge; the most turns went to vitest failing to start under the default node v20 (rolldown needs node:util styleText); cheaper: name C:/Users/andri/node-v22 on PATH in the common prompt's checks.
 - car 11 S2 run 1 (about 40 tool calls): the most turns went to the route-Add seam (Beginner's 2-3 m legs gave one place, refused by the page's warning: a diagnostic run each to see it) and to neg_control's path (limit-safe-work, not gsfpv/scripts) and 'python' missing in Git Bash (use py). Cheaper: name neg_control's full path and 'py' in the int prompt.
 - car 11 S2 run 2 (about 25 tool calls): the most turns went to waiting (gen-quality quick 12.5 min, the n-level2 acceptance 10 min with render=off) and to reading the drawn run's failures. Cheaper: run gen-quality while the release build runs, and give the probe a COURSE_MS and a lock check before a drawn run.
+- car 11 S3 (about 20 tool calls): the most turns went to finding the section boundaries of the 1900-line status file and checking the lane's probes were read-only (they had no request guard). Cheaper: a lane's live-check probe should carry the GET-only guard from the start (say so in the lane prompt).
