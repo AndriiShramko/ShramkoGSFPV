@@ -21,6 +21,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { pickHarnessBrowser } from './visual-browser.mjs';
+import { AIR_M, MAX_RETRIES, TAKEOFF_S, attemptKind, isFlying, rowVerdict } from './fix-sonic-mouse-judge.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)).replace(/\\/g, '/').replace(/\/$/, '');
 const require = createRequire(ROOT + '/tools/bench/package.json');
@@ -28,10 +29,11 @@ const { chromium } = require('playwright');
 const [base = 'http://localhost:7820', outFile = 'U:/Temp/gsfpv-train4/fix-sonic-mouse/probe.json', scene = '39e63ce9', placesArg = ''] = process.argv.slice(2);
 const ALL = ['game', 'free', 'ears-walls', 'move-speed', 'hover-turn', 'free-garden'];
 const places = placesArg ? placesArg.split(',') : ALL;
-/** S1 measuring switches (lane fix-mouse2): FSM_REPEAT=<n> runs the places n times; FSM_WALLS=off flies the game place with the walls switched off (open air) */
+/** measuring switches (lane fix-mouse2): FSM_REPEAT=<n> runs the places n times; FSM_WALLS=on flies the game place with the walls ON (a diagnostic: at this scan's spawn the craft is held down by the collision, see the comment at the take-off) */
 const REPEAT = Math.max(1, Number(process.env.FSM_REPEAT ?? 1) || 1);
 const SPACE_MS = Number(process.env.FSM_SPACE_MS ?? 700) || 700;
-const WALLS_OFF = process.env.FSM_WALLS === 'off';
+/** the game row flies in open air: the walls switched off (the page's own switch), so that the scan cannot hold the craft; the lessons keep their walls */
+const WALLS_OFF_FOR = (place) => place === 'game' && process.env.FSM_WALLS !== 'on';
 /** the mouse turn asked: px right at sensitivity 1 (play/game.ts MOUSE_DEG_PER_PX 0.1 -> 30 degrees) and px up (-> 5 degrees) */
 const DX_PX = 300;
 const DY_PX = -50;
@@ -190,18 +192,44 @@ async function measure(place) {
         }
         row.cap = place === 'game' ? null : place === 'free' ? capOf('scan-free') : capOf(place);
         // click into the scene: the pointer lock
-        if (WALLS_OFF) row.wallsOff = await page.evaluate(() => { const w = window.__gsfpv?.wallsSwitch; if (!w) return false; w.set(false); return !w.on(); });
+        if (WALLS_OFF_FOR(place)) row.wallsOff = await page.evaluate(() => { const w = window.__gsfpv?.wallsSwitch; if (!w) return false; w.set(false); return !w.on(); });
         await page.mouse.click(768, 420);
         await sleep(600);
-        // Space: the motors start and the craft climbs a little (W held from rest for 1.5 s flies the game scheme into the
-        // spawn's wall in this scan); then key W held while the mouse turns, as the owner flew
+        // Space: the motors start and the craft climbs. The game row (the reference) flies in open air (the page's walls switch off:
+        // with the walls on, the craft at this scan's spawn sits under the collision, in contact with it, whatever Space does, and the
+        // page's own rescue puts it back every few seconds: measured 9 s of Space, no lift, docs/wip/fix-mouse2.md) and holds Space
+        // until the craft is in the flying state (armed, not crashed, AIR_M over the ground AND over where it started; at most
+        // TAKEOFF_S). The lessons keep the short Space of before. Then key W held while the mouse turns, as the owner flew.
+        const y0 = place === 'game' ? (await page.evaluate(readState)).pos?.[1] ?? null : null;
+        row.y0 = y0;
         await page.keyboard.down('Space');
-        await sleep(SPACE_MS);
+        if (place === 'game') {
+            const t = Date.now();
+            let s = null;
+            row.takeoff = [];
+            while (Date.now() - t < TAKEOFF_S * 1000) {
+                await sleep(100);
+                s = await page.evaluate(readState);
+                row.takeoff.push([s.groundM, s.pos?.[1] ?? null, s.crashed ? 'X' : s.armed ? 'A' : '-']);
+                if (isFlying(s, y0) || s.crashed) break;
+            }
+            row.takeoffS = Math.round((Date.now() - t) / 100) / 10;
+        } else await sleep(SPACE_MS);
         await page.keyboard.up('Space');
         await sleep(800);
         await page.keyboard.down('KeyW');
         const a = await page.evaluate(read);
         row.stateBefore = await page.evaluate(readState);
+        if (place === 'game' && !isFlying(row.stateBefore, y0)) {
+            // never in the flying state: no mouse move (a craft on the ground steers nothing); the attempt is flown again or FAILs
+            await page.keyboard.up('KeyW');
+            row.kind = 'not-flying';
+            row.before = { heading: r1(a.headingDeg), aim: r1(a.aimYawDeg), gimbal: r1(a.gimbalDeg), armed: a.armed, crashed: a.crashed };
+            row.locked = a.locked;
+            Object.assign(row, rowVerdict(row.kind, false));
+            await ctx.close();
+            return row;
+        }
         for (let i = 0; i < 10; i++) {
             await page.evaluate(([dx, dy]) => { document.dispatchEvent(new MouseEvent('mousemove', { movementX: dx, movementY: dy, bubbles: true })); }, [DX_PX / 10, DY_PX / 10]);
             await sleep(30);
@@ -244,23 +272,43 @@ async function measure(place) {
         const still = row.headingChange !== null && Math.abs(row.headingChange) < 2 && Math.abs(row.gimbalChange ?? 0) < 0.5 && Math.abs(row.aimChange ?? 0) < 0.5;
         const pitchLive = row.gimbalChange !== null && Math.abs(row.gimbalChange - ASK_PITCH) < 1;
         // a place is right when both axes act, or (a lesson held still on purpose) neither does and the page says why
-        row.verdict = a.locked && ((turned && pitchLive) || (row.cap === 0 && still && row.noted)) ? 'PASS' : 'FAIL';
+        const followed = a.locked && ((turned && pitchLive) || (row.cap === 0 && still && row.noted));
+        // the game row: a crash or a respawn in the move is flown again; a craft that flew and did not follow is a FAIL
+        row.kind = place === 'game' ? attemptKind(row.stateBefore, states, y0) : 'measure';
+        Object.assign(row, rowVerdict(row.kind, followed));
     } catch (e) {
         row.error = String(e).slice(0, 200);
         row.verdict = 'FAIL';
     }
+    await ctx.close();
+    return row;
+}
+
+/** One row, flown again (at most MAX_RETRIES times, each said in the row and on the terminal) after a crash or a craft that never lifted */
+async function measureRow(place) {
+    const retries = [];
+    let row;
+    for (let attempt = 1; ; attempt++) {
+        row = await measure(place);
+        const again = place === 'game' && (row.kind === 'not-flying' || row.kind === 'crashed') && !row.error && attempt <= MAX_RETRIES;
+        if (!again) break;
+        const why = row.kind === 'crashed' ? 'crashed' : 'not-flying';
+        retries.push({ attempt, reason: why, takeoffS: row.takeoffS ?? null, state: row.stateBefore ? { armed: row.stateBefore.armed, crashed: row.stateBefore.crashed, groundM: row.stateBefore.groundM, pos: row.stateBefore.pos } : null });
+        log(`RETRY ${place}: attempt ${attempt} ${why}; the row is flown again`);
+    }
+    row.attempts = retries.length + 1;
+    row.retries = retries;
     log(row.verdict, JSON.stringify(row));
     rows.push(row);
-    await ctx.close();
 }
 
 try {
-    for (let k = 0; k < REPEAT; k++) for (const p of places) await measure(p);
+    for (let k = 0; k < REPEAT; k++) for (const p of places) await measureRow(p);
 } finally {
     await browser.close();
 }
-const verdict = { probe: 'fix-sonic-mouse', base, scene, viewport: '1536x730@1.25', asked: { yawDeg: ASK_YAW, pitchDeg: ASK_PITCH, settleS: SETTLE_S, tolDeg: TURN_TOL }, pass: rows.every((r) => r.verdict === 'PASS'), rows, blocked: blocked.slice(0, 20), errors: errors.slice(0, 10) };
+const verdict = { probe: 'fix-sonic-mouse', base, scene, viewport: '1536x730@1.25', asked: { yawDeg: ASK_YAW, pitchDeg: ASK_PITCH, settleS: SETTLE_S, tolDeg: TURN_TOL, airM: AIR_M, takeoffS: TAKEOFF_S, maxRetries: MAX_RETRIES }, retries: rows.flatMap((r) => (r.retries ?? []).map((x) => ({ place: r.place, ...x }))), pass: rows.every((r) => r.verdict === 'PASS'), rows, blocked: blocked.slice(0, 20), errors: errors.slice(0, 10) };
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, JSON.stringify(verdict, null, 2));
-console.log(JSON.stringify({ pass: verdict.pass, rows: rows.map((r) => `${r.place} cap=${r.cap} lock=${r.locked} turn=${r.turn} head=${r.headingChange} aim=${r.aimChange} gimbal=${r.gimbalChange} reached=${r.reachedAt} noted=${r.noted} ${r.verdict}`) }));
+console.log(JSON.stringify({ pass: verdict.pass, rows: rows.map((r) => `${r.place} cap=${r.cap} lock=${r.locked} turn=${r.turn} head=${r.headingChange} aim=${r.aimChange} gimbal=${r.gimbalChange} reached=${r.reachedAt} noted=${r.noted} ${r.verdict}${r.reason ? ` (${r.reason})` : ''}${r.retries?.length ? ` RETRIED ${r.retries.map((x) => x.reason).join('+')}` : ''}`) }));
 process.exit(verdict.pass ? 0 : 1);
