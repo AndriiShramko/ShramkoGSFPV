@@ -11,11 +11,11 @@ on scene 39e63ce9). Is the PAGE or the CHECK wrong? Base: origin/main 62e07d7dbc
   - [x] Q1: 30 runs of the row game local (0 stand) and 20 live (2 stand)
   - [x] Q2: 30 runs in open air (median 0.6, worst 0.6 degrees)
   - [x] the decision: CHECK is wrong
-- [ ] S2 repair of the probe by the decision rule, negative control 3 of 3, 20 of 20 local, 5 live runs
+- [x] S2 repair of the probe by the decision rule, negative control 3 of 3, 20 of 20 local, 5 live runs
   - [x] the probe: the game row flies in open air (walls off) and holds Space until the flying state (armed, not crashed, 1.5 m over ground and over the start); crash or never-lifted row flown again at most twice, said in JSON and line; judge helpers in fix-sonic-mouse-judge.mjs with a unit test (6 pass)
   - [x] negative control: scratch dist (yaw loop gain set to 0 in a copy of the built main js): 3 of 3 FAIL flying-no-follow
   - [x] 20 of 20 PASS local, 0 retries, largest overshoot 0.6 degrees, take-off at most 0.8 s
-  - [ ] 5 live runs
+  - [x] 5 live runs against https://gsfpv.flyreelstudio.eu (release 62e07d7d), LIVE_ONLY=fix-sonic-mouse: 5 of 5 PASS, all six rows each, 0 retries, game overshoot 0.5 to 0.6 degrees; evidence/2026-12-03/fix-mouse2/s2-summary.json (dist and the scratch dist removed, servers stopped)
 - [ ] S3 gates, dist removed, tree clean, For the lead
 
 ## Facts from the five live runs (ship-car9/live .. ship-car11/live-r3, row game)
@@ -71,7 +71,10 @@ Side note for the lead (not a mouse matter): at this scan's spawn the craft need
 
 ## Claims
 
-(to fill)
+1. The game row of the probe flies in open air and measures only in the flying state. Proof: `FSM_REPEAT=20 node tools/bench/scripts/fix-sonic-mouse-probe.mjs <base> <out.json> 39e63ce9 game` against the local release build: 20 of 20 PASS, 0 retries, overshoot at most 0.6 degrees, take-off at most 0.8 s.
+2. It FAILs when the craft flies and does not follow the mouse: a scratch copy of the built main js with the yaw loop gain set to 0: 3 of 3 FAIL (flying-no-follow). Proof: evidence/2026-12-03/fix-mouse2/s2-negative-control.json.
+3. The judge helpers are tested: `npx vitest run tools/bench/test/fix-sonic-mouse-judge.test.ts` (6 pass).
+4. Live: 5 of 5 runs of `LIVE_ONLY=fix-sonic-mouse bash deploy/live-checks.sh <folder>` PASS (release 62e07d7d).
 
 ## Not verified
 
@@ -79,8 +82,9 @@ Side note for the lead (not a mouse matter): at this scan's spawn the craft need
 
 ## For the lead
 
-(to fill)
+(S3 writes it)
 
 ## Cost notes
 
 - S1 (so far): the page exposes no wall distance; the probe records position, speed, ground height, counters, pause and cards instead.
+- S2: the take-off took most replies: with the walls on the craft never lifts at this spawn (measured 9 s of Space), the ground reading at the spawn is bogus (1.75 m while the craft sits on the surface) and with the walls off it reads null. Reading a short take-off trail into the row first would have saved three runs.
