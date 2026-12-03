@@ -524,6 +524,17 @@ run n-route2-accept nroute2
 # back), Next gates lights the next two legs, Whole lap all; the editor's drag of a gate rebuilds the ribbon under it;
 # Home's overview shows every gate's number. Before n-path: no light path.
 run n-path-accept node scripts/n-path-accept.mjs "$SITE/en" eb5f51dc "$OUT/n-path-accept.json"
+# Train 5 integration, car 11 (n-level2: the level switch outside the dialog). Render off, no GPU lock, throwaway browser
+# contexts; read-only on any site (every request but GET, HEAD and OPTIONS, and analytics, is aborted and listed in its
+# JSON; no save button is pressed). Each exits non-zero on a failed step.
+# n-level2-accept.mjs (about 3 min, EDITOR=0: the editor steps lay and edit courses, they are the lane's own runs), scan
+# 70b50d42 at 1536x730 x1.25, by the mouse: Esc, the pause menu's Course level row, Pro: a new Pro course where the drone
+# is, the lap block's chip says Pro; a reload keeps Pro; Shift+G shows the same switch on Pro; a fresh profile is
+# Beginner and meets no new question. Before car 11: no level row in the pause, no chip level.
+run n-level2-accept env QUERY='&render=off' EDITOR=0 node scripts/n-level2-accept.mjs "$SITE/en" 70b50d42 1536x730 1.25 "$OUT/n-level2-accept.json"
+# n-level2-card.mjs (about 1 min), scan 70b50d42 at 768x365 x2: the Generate progress card never lies over the credit's
+# walls chip (overPx 0). Before car 11: the card 15 px over the chip.
+run n-level2-card env QUERY='&render=off' node scripts/n-level2-card.mjs "$SITE/en" 70b50d42 768x365 2 "$OUT/n-level2-card.json"
 
 if [ "$FAILED" = 0 ]; then echo "LIVE CHECKS: PASS"; exit 0; fi
 echo "LIVE CHECKS: FAIL"

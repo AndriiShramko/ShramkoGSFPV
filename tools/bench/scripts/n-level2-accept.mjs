@@ -75,7 +75,19 @@ async function until(fn, ok, ms, step = 250) {
 const pick = pickBrowser({ expected: chromium.executablePath() });
 const browser = await chromium.launch({ ...pick.launch, headless: true });
 
+// Read-only on any site (a live check): every request but GET, HEAD and OPTIONS, and analytics, is aborted and listed
+// in res.blocked.
+res.blocked = [];
 async function openPage(ctx) {
+    await ctx.route('**/*', (route) => {
+        const r = route.request();
+        const u = r.url();
+        if (!['GET', 'HEAD', 'OPTIONS'].includes(r.method()) || /google-analytics|googletagmanager|doubleclick/.test(u)) {
+            res.blocked.push(`${r.method()} ${u.slice(0, 120)}`);
+            return route.abort();
+        }
+        return route.continue();
+    });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => res.log.push(`pageerror: ${e.message}`.slice(0, 300)));
     await page.goto(`${base}/fly/?scene=${scan}&nowarn=1${QUERY}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
