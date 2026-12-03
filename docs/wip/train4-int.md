@@ -489,6 +489,15 @@ Car 11 (job int4, work copy C:/dev/gsfpv-v13-int, branch train4 on car 10's head
 - [ ] S2 the seams (switch x dialog x course.level; links and rooms; first visit; pause menu and Simple / Sim / Expert;
       editor Generate + Add here, a route's gate and n-save's verdict; four locales), gen-quality --set quick once, the
       gates once, the release build, n-level2's probes, accept-fly B6-B16.
+      Done so far (run 1): seam test tools/bench/test/int4-car11-seams.test.ts 11 PASS (route Add x n-save's Save verdict
+      on cityFromAbove Beginner and Pro; the Course row at menu levels first / sim / expert; a fresh profile Beginner, no
+      tutorial module imports the switch; editor Generate with Add here starts no wait; the row's words in four locales);
+      neg_control --ref d1f3525d (add-place.ts, warn.ts, check-core.ts, course.ts) NEG OK (4 fail). No seam broke.
+      LEFT (in this order): gen-quality --set quick once (temp U:/Temp/gsfpv-train4/int4/genq11; expected the 6
+      '887f27aa refusal' breaks of the base, name them); gates.py once (python on PATH: Python311; node v22 first);
+      a6-reference hash; packages/sonic-fpv tests once (pin unchanged since car 10: may cite car 10's run if the gitlink
+      is equal); one release build of the head on :6180; n-level2-accept.mjs and n-level2-card.mjs (768x365 x2) on it;
+      accept-fly B6-B16; pictures (at most eight, the large-text card among them); S2 tick.
 - [ ] S3 the hand-over (int4-car11.json).
 
 ## Progress
@@ -584,6 +593,7 @@ Car 11 (head of car 10: d1f3525d).
 - origin/main: 0e776519 (the lead's STATE note; docs only) taken first, a fast-forward.
 - n-level2: merged 7e31eff5 (review SHIP, head 2f85f96e), no conflict; typecheck rc 0.
 - held: none (car 10 held nothing; n-level2 is the only lane).
+- S2 seams: int4-car11-seams.test.ts 11 PASS, NEG OK vs d1f3525d; nothing repaired (no seam broke).
 
 ## Seams
 
@@ -948,6 +958,24 @@ Car 10 (the seams of n-route2, which holds n-path's light path, with cars 1-9)
   es, pl, ru (seam test); on the build at 200 % zoom (int4-car10-large-text-settings.png) Light path (Off / To the next
   gate / Whole lap) and Arrows to the next gate sit in Display, inside the view, options 44 px high or more (the probe's
   '13 px' was the hidden native radio input); n-path-accept 9/9 (settings by the mouse).
+
+Car 11 (the seams of n-level2 with cars 1-10; tools/bench/test/int4-car11-seams.test.ts 11 PASS, NEG OK vs d1f3525d)
+- The switch x the dialog x course.level (one value, both ways), links and rooms (a Pro link in a fresh profile, an old
+  g2 link gate for gate, a Beginner guest lays the host's Pro course): the lane's level-switch and level-places tests
+  hold them on the merged tree (S1: 52 PASS); packages/tracks, course/link.ts and rooms/ are car 10's.
+- Pause menu x menu4's Simple / Sim / Expert: the Course row is a row of the summary panel (PauseMenu.addRow), drawn at
+  every menu level; at 'first' the Generate item folds under "More", the switch does not. In Settings course.level is a
+  'sim' row (n-route2's definition, untouched): a plain-menu pilot's way to the level is the pause row.
+- The tutorial's first visit: course.level defaults to Beginner; no tutorial module imports the switch; the probe's step
+  'a fresh profile shows no switch before the pause' covers the page (S2 run 2).
+- Editor x n-save: a gate Add places on a route course's leg and the page accepts (placeWarnings at the level, the check
+  worker's addClear) raises nothing in courseWarnings (in-scan, under-ground, same-place, too-close, wrong-way) on
+  cityFromAbove's Pro course (3 or more legs). On its Beginner course the legs are 2 to 3 m: one place each, which the
+  page's own warning refuses (sharp-turn, too-close), so the clicked place is added and the page says why.
+- Editor Generate x w1-dialog: Add here starts no wait (the old gates stay); Build empties the editor (course.ts passes
+  the dialog's add flag into regenStart).
+- Four locales: course.level.title / confirm / keep / build and course.edit.placing in en, es, pl, ru, {level} kept,
+  translated (not English copies).
 
 ## Deploy order
 
@@ -1927,3 +1955,4 @@ Car 10
 - car 10 S2 run 2 (about 35 tool calls): the most turns went to the w1-dialog probe's flight (two rounds: the first turn led to the scan's edge, where Add here lays far) and to a faded dialog picture taken mid fade-in; cheaper: probes that steer to a named point instead of a timed turn, and a picture script that waits for the dialog's opacity 1.
 - car 10 S3 (about 30 tool calls): the most turns went to reading car 9's four status parts as patterns and to finding the dialog's words; cheaper: a template of the four hand-over parts in the common prompt, and the lane's 'For the lead' naming the live checks with their exact command lines.
 - car 11 S1 (about 15 tool calls): one clean merge; the most turns went to vitest failing to start under the default node v20 (rolldown needs node:util styleText); cheaper: name C:/Users/andri/node-v22 on PATH in the common prompt's checks.
+- car 11 S2 run 1 (about 40 tool calls): the most turns went to the route-Add seam (Beginner's 2-3 m legs gave one place, refused by the page's warning: a diagnostic run each to see it) and to neg_control's path (limit-safe-work, not gsfpv/scripts) and 'python' missing in Git Bash (use py). Cheaper: name neg_control's full path and 'py' in the int prompt.
