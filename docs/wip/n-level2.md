@@ -14,7 +14,9 @@ t7-base copy, does not hold it); nothing in it was changed.
 - [x] S2 THE OTHER PLACES: the dialog's level control is the component (one value with the setting, both ways); one locale
       key per level (set.course.level.opt.*, the dialog's course.gen.level.* removed); the chip in the lap block; the links and
       rooms table (tools/bench/test/level-places.test.ts); NEG OK twice (this commit)
-- [ ] S3 GENERATE IN THE EDITOR (only what reproduced) and the progress card clear of the 'Walls 40 cm' chip at 768x365 x2
+- [x] S3 GENERATE IN THE EDITOR: the old gates go at once on Build (Add here keeps them; Cancel or a failure puts the old
+      course back), the progress box counts over the emptied editor; the progress card under the credit's walls chip at
+      768x365 x2 (bb650a4d, this commit)
 - [ ] S4 THE EDITOR BY ROUTE (only what reproduced): warn.ts sharp-turn by level; Add on the route; first Add in free air
 - [ ] S5 THE ACCEPTANCE BY MOUSE (n-level2-accept.mjs, local build PASS, live FAIL on the pause switch), gen-quality, gates
 
@@ -37,9 +39,9 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
 | defect (2026-11-20) | reproduces on the base | the probe's line | stage |
 |---|---|---|---|
 | a1 Generate in the editor: no progress about 10 s | no: CLOSED | a-generate-progress boxMs 5 and 4 (gen4b's box, 'Course: finding the best scanned part. Step 1 of 3') | none |
-| a2 Generate in the editor: the old gates stay | YES, 2 of 2 | a-generate-progress oldGatesGoneMs null (old ids in the editor 1.5 s after Build; the new course came 15 s later) | S3 |
-| b a gate added on a leg is red | no on a leg: CLOSED for the leg | b-add-on-leg run 2: leg 3, after 3, problems [], warn null (run 1 clicked a handle of the selected gate: 'Turned', no add, a probe fault, repaired) | none for the leg; see c |
-| c the first click in an empty course adds nothing | YES, 1 of 2; the other run added a RED gate | c-first-click-empty run 1: gates 0, said 'Click the place for the new gate'; run 2: gates 1, problems leg-wall, gate-wall, gate-direction ('The new gate is red') | S4 |
+| a2 Generate in the editor: the old gates stay | YES, 2 of 2 | a-generate-progress oldGatesGoneMs null (old ids in the editor 1.5 s after Build; the new course came 15 s later) | S3: REPAIRED, head bb650a4d: oldGatesGoneMs 2, boxMs 2, the editor back on 12 new gates after 17 s |
+| b a gate added on a leg is red | S1: no on a leg; S3 run on the head (add-place.ts unchanged): YES, REOPENED for S4 | b-add-on-leg run 2: leg 3, after 3, problems [], warn null (run 1 clicked a handle of the selected gate: 'Turned', no add, a probe fault, repaired) | none for the leg; see c |
+| c the first click in an empty course adds nothing | YES, 1 of 2; the other run added a RED gate (S3 head run: a RED gate again) | c-first-click-empty run 1: gates 0, said 'Click the place for the new gate'; run 2: gates 1, problems leg-wall, gate-wall, gate-direction ('The new gate is red') | S4 |
 | d a gate stood tilted in the air | no: CLOSED | d-level-on-leg and d-level-first tilt 0 deg in every placement; every facing of add-place.ts and course-line.ts is a turn about the vertical only (facingFrom, courseFacing, yawFacing) | none |
 
 ## What the owner does
@@ -69,16 +71,38 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
    locales only, the S1 switch kept) NEG OK; the 9 test files that touch the dialog, the HUD or clockText: 77 passed;
    `pnpm --filter ./apps/fly typecheck` exit 0.
 
+6. S3: Build from the editor's Generate empties the editor at once (the same course with no gate; course/editor/
+   regen-wait.ts) while gen4b's progress box counts; the new course reopens the editor; Cancel or a failed build puts the
+   old course back as it was; Add here keeps the gates. Proof: `npx vitest run tools/bench/test/level-regen.test.ts` 4
+   passed (a fake clock: the box counts up 0..12 s, the old gates gone at t 0); neg_control --ref d1f3525d NEG OK; the
+   probe `QUERY='&render=off' node tools/bench/scripts/n-level2-defects.mjs http://localhost:7840/en 70b50d42 1536x730
+   1.25 <out>` on a release build of bb650a4d: a-generate-progress PASS, oldGatesGoneMs 2, boxMs 2
+   (evidence/2026-11-19/n-level2/defects-s3.json).
+7. S3: the progress card never lies over the credit's walls chip: ui/top-row.ts writes --gen-top (clearTop: under every
+   box the centred card would meet), fly.css .gen-box reads it. Probe line, `QUERY='&render=off' node tools/bench/scripts/
+   n-level2-card.mjs <address>/en 70b50d42 768x365 2 <out>`: head card t 113..238, chip 'Walls 10 cm' b 105, overPx 0,
+   PASS; live (the negative control) card t 90, chip b 105, overPx 15, FAIL (evidence/2026-11-19/n-level2/card-*.json).
+
 ## Not verified
 
 - No person, phone or real controller took part in any check of this lane.
+- S3: while the editor waits on a Generate, its emptied course still takes edits (Add, a piece); they are dropped when the
+  new course comes. Not blocked; not seen by a person.
+- S3: the card probe reads both boxes after a painted frame; read in the same task as the card's insertion (before the
+  page's layout step) the old place (t 90) shows; no frame is painted there (the ResizeObserver runs before paint).
 
 ## For the lead
 
+- Files outside the owned list (S3): apps/fly/src/ui/top-row.ts (clearTop, --gen-top), apps/fly/src/fly.css (.gen-box
+  top reads --gen-top), new apps/fly/src/course/editor/regen-wait.ts. Deploy: page only.
+- Live check to add (S3): n-level2-card.mjs at 768x365 x2 (command in Claims 7) must PASS after the deploy.
 - Dropped: the old plan's 'first-minute question' (decided 2026-11-29: the first visit is the tutorial of cars 4 and 5; a
   fresh profile is Beginner by default, one press changes it).
 
 ## Cost notes
+
+- S3: the most replies went to the card probe reading the instant before the layout step (four runs to see it); reading
+  after requestAnimationFrame from the start would have saved three. Printing the layout variables in the probe line helped.
 
 - S2: the fake DOM has no descendant selectors and the dialog repaints on a press (re-query); Git Bash's node is 20: vitest
   needs C:/Users/andri/node-v22 first on PATH, neg_control needs npx.cmd by full path. A stray `cat` on stdin cost 3 replies.

@@ -1,0 +1,146 @@
+{
+ "address": "http://localhost:7840/en",
+ "scan": "70b50d42",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "query": "&render=off",
+ "date": "2026-12-03T15:51:23.281Z",
+ "steps": {
+  "a-generate-progress": {
+   "ok": true,
+   "menu": true,
+   "item": true,
+   "asked": true,
+   "answered": true,
+   "dialog": true,
+   "boxMs": 2,
+   "oldGatesGoneMs": 2,
+   "seen": [
+    {
+     "ms": 2,
+     "box": true,
+     "progress": "Course: finding the best scanned part. Step 1 of 3, 0 %. 0:0",
+     "old": false,
+     "open": true
+    },
+    {
+     "ms": 110,
+     "box": true,
+     "progress": "Course: finding the best scanned part. Step 1 of 3, 0 %. 0:0",
+     "old": false,
+     "open": true
+    },
+    {
+     "ms": 218,
+     "box": true,
+     "progress": "Course: finding the best scanned part. Step 1 of 3, 0 %. 0:0",
+     "old": false,
+     "open": true
+    },
+    {
+     "ms": 326,
+     "box": true,
+     "progress": "Course: finding the best scanned part. Step 1 of 3, 0 %. 0:0",
+     "old": false,
+     "open": true
+    },
+    {
+     "ms": 436,
+     "box": true,
+     "progress": "Course: finding the best scanned part. Step 1 of 3, 0 %. 0:0",
+     "old": false,
+     "open": true
+    },
+    {
+     "ms": 545,
+     "box": true,
+     "progress": "Course: finding the best scanned part. Step 1 of 3, 0 %. 0:0",
+     "old": false,
+     "open": true
+    }
+   ]
+  },
+  "b-add-on-leg": {
+   "ok": false,
+   "leg": 2,
+   "px": [
+    737,
+    476
+   ],
+   "added": true,
+   "after": 2,
+   "problems": [
+    "leg-wall",
+    "leg-wall",
+    "gate-wall",
+    "gate-direction"
+   ],
+   "warn": null,
+   "said": "The new gate is red. The way from gate 3 to gate 4 goes through a wall. Pull the arrows of gate 4 until the straight way between them is clear, or delete it with the cross on its bar.",
+   "refused": null
+  },
+  "d-level-on-leg": {
+   "ok": true,
+   "tilt": 0
+  },
+  "c-first-click-empty": {
+   "ok": true,
+   "menu": true,
+   "item": true,
+   "asked": true,
+   "answered": true,
+   "gates": 1,
+   "said": "The new gate is red. The way from the start to gate 1 goes through a wall. Pull the arrows of gate 1 toward the start until the straight way to it is clear.",
+   "refused": null,
+   "problems": [
+    "leg-wall",
+    "gate-wall",
+    "gate-direction"
+   ],
+   "warn": null,
+   "second": null
+  },
+  "d-level-first": {
+   "ok": true,
+   "tilt": 0,
+   "at": [
+    -16.62203813039712,
+    6.081804967493543,
+    -19.939678337026468
+   ],
+   "hit": 5.841112502952821
+  }
+ },
+ "log": [],
+ "ready": {
+  "status": "ready",
+  "ms": 2213
+ },
+ "course": {
+  "ok": true,
+  "ms": 22367,
+  "gates": 11
+ },
+ "regen": {
+  "ok": true,
+  "ms": 17151,
+  "gates": 12
+ },
+ "legPlace": {
+  "leg": 2,
+  "at": [
+   -19.45238850488183,
+   6.888346387290761,
+   -20.03167192780488
+  ],
+  "after": 2,
+  "tilt": 0
+ },
+ "fails": [
+  "b-add-on-leg"
+ ],
+ "verdict": "FAIL"
+}
