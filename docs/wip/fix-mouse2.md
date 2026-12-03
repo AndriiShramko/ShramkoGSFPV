@@ -65,10 +65,6 @@ and the terminal line), and FAILS a row that is in the flying state and does not
 Side note for the lead (not a mouse matter): at this scan's spawn the craft needs several seconds to get off the ground and can pin there.
 
 
-## Q2: the overshoot in open air
-
-(to fill)
-
 ## Claims
 
 (to fill)
