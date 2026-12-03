@@ -171,3 +171,21 @@ message was true, but it was said as an error, with "If it comes again, send it 
   `git submodule status` before each commit.
 - S3: the most replies went to the probe's moved step (a gate under the editor's window took no click) and to B18
   (non-ASCII letters in S2's test); cheaper: run `gates.py --only b18` right after any test with other languages' words.
+- Review: the most replies went to reading the probe and waiting for the one release build; cheaper: a behaviour test of
+  the top bar's hold time beside every change of a message's level (a plain line lives 3 s, DONE_MS).
+
+## Review
+
+Verdict: SHIP (independent check, 2026-12-03; review file U:/Temp/gsfpv-train4/reviews/p-save-msg.md).
+
+- PROVEN and repaired (commit 6cb15868): the lane made the true note a plain line, and a plain line on the top bar went back
+  to the standing hint after DONE_MS (3 s, line-hold.ts): a 20-word sentence with the next step was gone before it was read
+  (on the base, as a refusal, it stayed until the next action). Repair: say level 'note' in course.ts (normal colour, no
+  HUD problem, no report button) held on the top bar until the pilot's next action (LineHold.tell and TopBar.tell take
+  `stay`, default `refused`). Test tools/bench/test/p-save-msg-review.test.ts (3 passed), negative control against the
+  lane's head: NEG OK. The lane's own test now expects `say(t('course.edit.nothing'), 'note')` and `refused === true`.
+- The probe gained two steps: noteStays (the note is still the line 5 s after Save) and savedAgain (a moved course saved by
+  Save as it is, then Save at once: the note, no second POST). Release build of 6cb15868, local API, 1536x730 at 1.25:
+  PASS on all 8 steps (evidence/2026-11-19/p-save-msg/accept-review-local.json).
+- Not checked: noteStays on a build of the lane's head before the repair (one build a run; the unit negative control
+  covers it); the two-row note at 1366x768 and 844x390.

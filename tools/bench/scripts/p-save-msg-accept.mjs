@@ -255,7 +255,11 @@ try {
     const t1 = Date.now();
     const saveB = await clickSel('.ce-topbar [data-top="save"]', 1500);
     s = await snap();
+    // review of p-save-msg: the note stays long enough to read (the owner's rule): 5 s later, with no action, it is still the line
+    await sleep(5000);
+    const sLate = await snap();
     await shot('nothing');
+    judge('noteStays', /saved already|already saved/i.test(sLate.topLine ?? '') && sLate.refused === false, { line: sLate.topLine, refused: sLate.refused, afterMs: 5000 + 1500 });
     const probs = s.hud.filter((m) => m.kind === 'problem');
     const noteShown = /saved already|already saved/i.test(s.topLine ?? '') || /saved already|already saved/i.test(s.said);
     judge('calmNote', o2.open && row.row && !!saveB && noteShown && s.refused === false && probs.length === 0 && !s.hud.some((m) => m.send) && !TAIL.test(`${s.topLine} ${s.said} ${s.hud.map((m) => m.text).join(' ')}`) && postsSince(t1).length === 0 && !(await dialogOf()),
@@ -298,6 +302,16 @@ try {
         s = await snap();
         judge('moved', gi !== null && dist3(before?.[gi], after?.[gi]) > 1e-3 && !!saveC && d.ok && !/saved already|already saved/i.test(s.topLine ?? ''),
             { clicked: gp, gate: gi, stand: !!s.stand, moved: gi !== null ? Math.round(dist3(before?.[gi], after?.[gi]) * 1000) / 1000 : null, bury, dialog: d.v, posts: postsSince(t2), line: s.topLine });
+        // ---- savedAgain (review of p-save-msg): the moved course saved (Save as it is), then Save again at once: the calm note,
+        // nothing posted a second time
+        if (d.v !== 'posted') await clickSel('[data-testid="save-as-is"]', 500);
+        const sv2 = await until(() => postsSince(t2), (p) => p.includes(201), 20000, 300);
+        await sleep(800);
+        const t3 = Date.now();
+        await clickSel('.ce-topbar [data-top="save"]', 1500);
+        s = await snap();
+        judge('savedAgain', sv2.ok && /saved already|already saved/i.test(s.topLine ?? '') && s.refused === false && postsSince(t3).length === 0,
+            { saved: sv2.v, line: s.topLine, refused: s.refused, postsAfter: postsSince(t3) });
     } else res.notRun.push('moved: a moved gate and Save on the live site could store a course; not run there');
 } catch (e) {
     res.error = String(e).slice(0, 400);
