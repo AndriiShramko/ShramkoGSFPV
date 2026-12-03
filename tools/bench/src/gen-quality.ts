@@ -21,7 +21,7 @@ import { openVoxelCollision, placeStart, sphereOverlaps } from '@gsfpv/collision
 import type { VoxelCollision, VoxelMetadata } from '@gsfpv/collision';
 import { compileParams } from '@gsfpv/sim-core';
 // the head generator and the page's path: what the page lays and shows (the judge below never reads them)
-import { coursePath, densityFromJson, massAt as genMassAt, planCourse } from '@gsfpv/tracks';
+import { analyzeScan, coursePath, densityFromJson, massAt as genMassAt, planCourse, routeGround } from '@gsfpv/tracks';
 import type { CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
 import { loadScene, sceneSettings } from './scenes';
 import { REPO } from './evidence';
@@ -33,6 +33,8 @@ import type { ForbidMap } from './forbid-map';
 import { doneKeys, pool, runChild } from './job-runner';
 import type { Density } from './splat-rank';
 import { levelChecks, measureRoute } from './route-measure';
+import { frameRadius, hereCells, hereKey, hereSeeds } from './gen-quality-here';
+import type { HereCell, HereRow } from './gen-quality-here';
 
 function arg(name: string): string | null {
     const i = process.argv.indexOf(name);
@@ -132,7 +134,9 @@ function resolveVersion(v: string, cache: string): Version {
 
 // ------------------------------------------------------------------------------------------------------- the child
 
-interface Job { key: string; anchor: AnchorKind; at: V3; level: CourseLevel | 'old'; spread: CourseSpread | 'old'; seed: number }
+/** sweep (lane fix-gen3, --sweep here): a job of the Here sweep, judged by numbers only (its row adds the start, the ground anchor, the
+ *  laps, the frames' radii; no route measure) */
+interface Job { key: string; anchor: AnchorKind; at: V3; level: CourseLevel | 'old'; spread: CourseSpread | 'old'; seed: number; sweep?: true }
 /** density: lane w1-forbid, the cache file of the generator's own splat mass map (forbid-map.ts); a plan version is handed
  *  it with forbid 'mass', as the page does; absent (--no-map, the old flow): the request names no filter */
 /** generation: what the page asks (3, the level's route, apps/fly courseAsk), or 2 with --generation 2 (the walk alone) */
@@ -194,6 +198,19 @@ async function child(jobsFile: string): Promise<void> {
     const mod = J.version.src ? await import(pathToFileURL(J.version.src).href) : null;
     const plan: PlanFn = (mod?.planCourse ?? planCourse) as PlanFn;
     const density = J.density ? densityFromJson((JSON.parse(readFileSync(J.density, 'utf8')) as { density: Parameters<typeof densityFromJson>[0] }).density) : null;
+    // the Here sweep: the anchor the generator grows a course from (anchorOf at the map's first step), once a place
+    const grounds = new Map<string, V3 | null>();
+    const groundOf = (at: V3, level: CourseLevel): V3 | null => {
+        const k = at.join(',');
+        if (!grounds.has(k)) {
+            try {
+                const a = analyzeScan(w.walls, T);
+                const g = routeGround({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: 1, level, spread: 'compact', anyQuality: false, anchor: at.map((v) => Math.round(v) + 0) as V3, ...(density ? { forbid: 'mass' } : {}), generation: 3 }, elements: true, ...(density ? { density } : {}) }, a);
+                grounds.set(k, [g.anchor[0], g.anchor[1], g.anchor[2]]);
+            } catch { grounds.set(k, null); }
+        }
+        return grounds.get(k)!;
+    };
     for (const j of J.jobs) {
         if (done.has(j.key)) continue;
         // Add here: the base course is laid under PREP (a clock of its own in the runner), Add here itself under BEGIN
@@ -238,7 +255,9 @@ async function child(jobsFile: string): Promise<void> {
         // lane n-route2: the level's numbers of the route the course is flown by (route-measure.ts); Add here joins a part to a
         // kept course (its gates and lap are the sum) and the old generator has no level: neither is measured
         let levelRow: Record<string, unknown> = {};
-        if (track && start && gates.length >= 2 && j.level !== 'old' && j.anchor !== 'add') {
+        if (j.sweep) {
+            levelRow = { start, laps: track?.laps ?? null, version: track?.generator?.version ?? null, radii: track ? track.gates.map((g) => frameRadius(g.shape)) : [], ground: groundOf(j.at, j.level as CourseLevel) };
+        } else if (track && start && gates.length >= 2 && j.level !== 'old' && j.anchor !== 'add') {
             try {
                 const m = measureRoute(track, start, w.walls, T, j.level, J.craftR, planClosed ?? closed);
                 levelRow = { laidBy: m.generation, measure: m, checks: levelChecks(m, j.level, J.craftR) };
@@ -343,6 +362,8 @@ async function parent(): Promise<void> {
     if (process.argv.includes('--calibrate')) { calibrate(scans, th.poorRank.value, outDir); return; }
     // arrays of plain values on one line: the file stays readable by a person
     if (setChanged) writeFileSync(SET_FILE, JSON.stringify(setFile, null, 1).replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, inner: string) => `[${inner.split(/,\s*/).join(', ')}]`) + '\n');
+
+    if (arg('--sweep') === 'here') { await hereSweep(scans, versions, craftR, cache, outDir, hangMs, date, commit, setName); return; }
 
     // the jobs: every level and spread; the spawn with the set's seeds, each flown anchor with its seeds
     const work: { label: string; jobs: string; rows: string }[] = [];
@@ -452,6 +473,56 @@ async function parent(): Promise<void> {
 }
 
 /** the centre of the usable judge tile nearest to p (flat), at p's height; null when the scan has none */
+// ------------------------------------------------------------------------------------------------- the Here sweep
+
+/** the seeds the live check met on 887f27aa beginner Here (car 10 and car 11 releases: iviw32 laid gate 1 41.51 m away) */
+const HERE_LIVE_SEEDS = ['iviw32', 'rk5t19', 'jbfukg', 'rm9vad'].map((s) => parseInt(s, 36));
+
+/** lane fix-gen3, `--sweep here [--seeds 67] [--jobs 6]`: the dialog's Here at every level, `--seeds` fixed seeds (and the live
+ *  ones) at the spawn, the good and the poor anchor of every scan of the set; numbers only (gen-quality-here.ts). Writes
+ *  here-sweep.json in the run folder (and --evidence <file>); exit 1 when a course of head lays gate 1 farther than
+ *  HERE_FAR_M from the place it was grown from */
+async function hereSweep(scans: { id: string; rec: ScanRec; map: ForbidMap | null }[], versions: Version[], craftR: number, cache: string, outDir: string, hangMs: number, date: string, commit: string, setName: string): Promise<void> {
+    const seeds = hereSeeds(Number(arg('--seeds') ?? 67), HERE_LIVE_SEEDS);
+    const work: { label: string; jobs: string; rows: string; scan: string; version: string; at: Record<string, V3> }[] = [];
+    for (const s of scans) for (const v of versions) {
+        if (v.flow !== 'plan') continue;
+        const density = s.map ? forbidMapFile(s.id, cache) : undefined;
+        const at: Record<string, V3> = {};
+        for (const k of ['spawn', 'good', 'poor'] as const) {
+            const rec = s.rec[k];
+            if (!rec) continue;
+            at[k] = rec.pos;
+            const jobs: Job[] = [];
+            for (const level of LEVELS) for (const seed of seeds) jobs.push({ key: hereKey(k, level, seed), anchor: k, at: rec.pos, level, spread: 'compact', seed, sweep: true });
+            const rows = join(outDir, `here-${s.id}-${v.file}-${k}.jsonl`), jf = join(outDir, `here-jobs-${s.id}-${v.file}-${k}.json`);
+            writeFileSync(jf, JSON.stringify({ scan: s.id, version: v, spawn: s.rec.spawn.pos, craftR, rows, jobs, density, generation: 3 } satisfies JobsFile));
+            work.push({ label: `${s.id} ${v.name} ${k}`, jobs: jf, rows, scan: s.id, version: v.name, at });
+        }
+    }
+    const t0 = performance.now();
+    const lostRow = (rows: string) => (key: string | null, hang: boolean, code: number | null): void => {
+        if (key !== null) appendFileSync(rows, JSON.stringify({ key, ok: false, hang, crash: !hang, note: hang ? 'hang' : `crash ${code}`, seconds: 0, gates: [] }) + '\n');
+    };
+    if (!process.argv.includes('--report-only')) await pool(work, Number(arg('--jobs') ?? 6), async (x) => { await runChild({ label: x.label, args: [x.jobs], hangMs, lost: lostRow(x.rows), nodeArgs: ['--max-old-space-size=8192'] }); });
+    const cells: (HereCell & { version: string })[] = [];
+    for (const s of scans) for (const v of versions) {
+        const mine = work.filter((x) => x.scan === s.id && x.version === v.name);
+        if (!mine.length) continue;
+        const rows: HereRow[] = mine.flatMap((x) => (existsSync(x.rows) ? readFileSync(x.rows, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as HereRow) : []));
+        for (const c of hereCells(s.id, rows, mine[0]!.at)) cells.push({ ...c, version: v.name });
+    }
+    const far = cells.filter((c) => decidingVersions(versions.map((v) => v.name)).includes(c.version)).reduce((n, c) => n + c.far, 0);
+    const out = { what: 'gen-quality --sweep here (lane fix-gen3): the dialog\'s Here at every level, fixed seeds at the spawn, the good and the poor anchor; far = gate 1 farther than 10 m (flat) from the anchor the course grew from (anchorOf)', set: setName, date, commit, versions: versions.map((v) => v.name), seedsPerAnchor: seeds.length, wallMinutes: r2((performance.now() - t0) / 60_000), cells };
+    writeFileSync(join(outDir, 'here-sweep.json'), JSON.stringify(out, null, 1));
+    const ev = arg('--evidence');
+    if (ev) { mkdirSync(dirname(ev), { recursive: true }); writeFileSync(ev, JSON.stringify(out, null, 1) + '\n'); }
+    console.log('scan\tversion\tlevel\tcourses\tfar\tworstM\trefused\topen\tcone\tlost');
+    for (const c of cells) console.log([c.scan, c.version, c.level, c.courses, c.farShare, c.worstM, c.refusedShare, c.openShare, c.coneShare, c.lost].join('\t'));
+    console.log(`GEN-QUALITY here ${far ? 'FAIL' : 'PASS'}: far courses ${far}; ${out.wallMinutes} min; ${outDir}`);
+    process.exitCode = far ? 1 : 0;
+}
+
 function nearestUsable(tiles: readonly RankedTile[], p: readonly number[]): V3 | null {
     let best: RankedTile | null = null, bd = Infinity;
     for (const t of tiles) { const e = Math.hypot(t.x - p[0]!, t.z - p[2]!); if (e < bd) { bd = e; best = t; } }
