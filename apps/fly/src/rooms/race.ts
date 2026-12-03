@@ -40,7 +40,7 @@ export interface CourseNow {
     request?: CourseRequest;
 }
 
-/** 'seed': the old generator ('g1.<seed>'); 'request': the asked course ('g2.' link); 'saved': a course on the server */
+/** 'seed': the old generator ('g1.<seed>'); 'request': the asked course ('g2.' or 'g3.' link); 'saved': a course on the server */
 export type CourseRef = { kind: 'seed'; seed: number } | { kind: 'request'; request: CourseRequest } | { kind: 'saved'; id: string; version: number };
 
 /** What the course feature's hook.adopt is handed for a room's course (apps/fly/src/app/builtin/course.ts). */
@@ -78,7 +78,8 @@ export function parseCourse(id: string): CourseRef | null {
         const seed = Number(g[1]);
         return seed <= 0xffffffff ? { kind: 'seed', seed } : null;
     }
-    if (id.startsWith('g2.')) {
+    // int4 car 10: 'g3.' too (lane n-route2: every course the page asks is path first), so every racer lays the host's course
+    if (/^g[23]\./.test(id)) {
         const l = parseCourseLink(id);
         return l?.kind === 'request' ? { kind: 'request', request: l.request } : null;
     }
