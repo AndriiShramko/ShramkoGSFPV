@@ -8,7 +8,7 @@
   "POST http://localhost:6180/api/e"
  ],
  "dialog": {
-  "text": "Generate a course\u00d7BeginnerMediumPro5 to 8 gates, openings 10 drone widths across, turns up to 60 degreesHereWhole scanGates close together round the drone, start and finish side by sideThe course is laid where the drone is. For another place, fly there, press key Esc, then key Shift+GCancelBuild the",
+  "text": "Generate a course×BeginnerMediumPro11 to 13 gates, openings 10 drone widths across, turns up to 35 degreesHereWhole scanGates close together round the drone, start and finish side by sideThe course is laid where the drone is. For another place, fly there, press key Esc, then key Shift+GCancelBuild t",
   "box": {
    "x": 104,
    "y": 25.40625,

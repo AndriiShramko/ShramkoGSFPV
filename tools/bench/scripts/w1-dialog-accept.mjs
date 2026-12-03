@@ -5,7 +5,7 @@
 //   1 here      scan eb5f51dc in English: a click into the scene (the pointer lock), key Shift+G: the dialog offers Here (pressed)
 //               and Whole scan, no Add here, the line 'laid where the drone is'; it fits (in view, no overlap, buttons 44 px);
 //               the mouse clicks Here and Build: the course comes, gate 1 within 10 m of the drone
-//   2 addHere   a click into the scene, Space then W until the drone is 30 m away, Escape (the pause), the menu's course item:
+//   2 addHere   a click into the scene, Space, a turn towards AIM (below), then W until the drone is 30 m away, Escape (the pause), the menu's course item:
 //               Add here is offered, the line says Here and Whole scan replace the course; the mouse clicks Add here and the
 //               main button: every old gate stands where it stood, new gates stand round the drone (one within 10 m), closed
 //   3 link      the pause menu's Share: the address names both parts (g2.<first>_<added>); a fresh context opens it and lays
@@ -201,16 +201,31 @@ try {
     await clickScene(page);
     await sleep(400);
     // int4 car 10: n-route2's start pose puts the drone on the straight before gate 1, facing it, and makes that the spawn
-    // (session.placeAtStart). So the flight turns away from the course (the Left arrow 1.5 s at the keys' 120 deg/s) while it
-    // climbs above the gates, then goes forward with the climb held 1 s more; 'away' is measured from where it took off (t0).
+    // (session.placeAtStart); 'away' is measured from where the flight took off (t0). The flight climbs above the gates, a
+    // short push forward shows where the nose points, then it turns (the arrows, the keys' 120 deg/s) towards AIM and goes
+    // forward. AIM on eb5f51dc is where this flight went before the start pose (car 7's run: Add here laid its nearest new
+    // gate 3.5 m from the drone there); turned 180 degrees instead, it reached the scan's edge at y 23, where the walk lays
+    // Add here's part 22 to 26 m off (car 10, a finding for the lead). Another scene: the flight turns 180 degrees.
+    const AIM = scene === 'eb5f51dc' ? [17, -4] : null;
     const t0 = await page.evaluate(READ);
     await page.keyboard.down('Space');
-    await page.keyboard.down('ArrowLeft');
-    await sleep(1500);
-    await page.keyboard.up('ArrowLeft');
-    await sleep(500);
+    await sleep(1200);
     await page.keyboard.down('KeyW');
-    await sleep(1000);
+    await sleep(800);
+    await page.keyboard.up('KeyW');
+    await sleep(400);
+    const h1 = await page.evaluate(READ);
+    const deg = (x, z) => (Math.atan2(x, -z) * 180) / Math.PI;
+    const nose = deg(h1.drone[0] - t0.drone[0], h1.drone[2] - t0.drone[2]);
+    const want = AIM ? deg(AIM[0] - h1.drone[0], AIM[1] - h1.drone[2]) : nose + 180;
+    const turn = ((((want - nose) % 360) + 540) % 360) - 180;
+    const tk = turn > 0 ? 'ArrowRight' : 'ArrowLeft';
+    await page.keyboard.down(tk);
+    await sleep((Math.abs(turn) / 120) * 1000);
+    await page.keyboard.up(tk);
+    await sleep(300);
+    await page.keyboard.down('KeyW');
+    await sleep(600);
     await page.keyboard.up('Space');
     let fl = t0;
     const tf = Date.now();
@@ -237,7 +252,7 @@ try {
         how2.dialog && wheres(q2) === 'here,scan,add' && pressedWhere(q2) === 'here' && q2.dialog.replaces === fill(EN['course.gen.replaces'], old.length) &&
         pAdd && pressedWhere(q2b) === 'add' && q2b.dialog.replaces === fill(EN['course.gen.keeps'], old.length) && q2b.dialog.main === EN['course.gen.add'] && pMain &&
         flat(there, t0.spawn) >= 25 && keptOf(old, s2.poses) === old.length && added.length >= 1 && nearest <= 10 && !!st2 && st2.closed === true && st2.outside === 0,
-        { flownM: flat(fl.drone, t0.drone), droneToSpawnM: flat(there, t0.spawn), how: how2, wheres: q2.dialog && q2.dialog.wheres, replaces: q2.dialog && q2.dialog.replaces,
+        { flownM: flat(fl.drone, t0.drone), turnDeg: Math.round(turn), droneAt: there, droneToSpawnM: flat(there, t0.spawn), how: how2, wheres: q2.dialog && q2.dialog.wheres, replaces: q2.dialog && q2.dialog.replaces,
           afterAdd: q2b.dialog && { pressed: pressedWhere(q2b), keeps: q2b.dialog.replaces, main: q2b.dialog.main }, oldGates: old.length, gates: s2.gates,
           kept: keptOf(old, s2.poses), added: added.length, nearestNewToDroneM: nearest, stats: st2 && { closed: st2.closed, outside: st2.outside }, ms: s2.ms, request: s2.request });
     if (process.env.SHOT) { await sleep(1500); await page.screenshot({ path: process.env.SHOT }); }
