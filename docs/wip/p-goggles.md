@@ -28,9 +28,9 @@ Pictures (U:/Temp/gsfpv-train4/shots/p-goggles-en-1366x768.png and p-goggles-en-
 3. The texts exist in en, es, pl, ru with the same keys (the strings test of app-usb-look.test.ts lists them). Same proof as 1.
 4. In a real page (Vite dev server, ?render=off, fake navigator.usb with the pilot's record) at 1366x768 and 844x390 in all four languages: verdict text whole, link and small link at least 44 px high, nothing past the right edge, no overlap, no page error. Proof: `node tools/bench/scripts/p-goggles-look.mjs <base> <out.json> --langs en,es,pl,ru` with a dev server (`npx vite --port 7980` in apps/fly); last result 72 of 72 PASS.
 5. Negative control of the unit tests on origin/main: NEG OK (S1, command in the S1 line). The probe has no control of its own on the old code: on the old code the verdict is 'drone' and its first check fails by construction; not run (the unit control covers it).
-6. Gates (typecheck, vitest, architecture, i18n, b18, leaks): see the line "Gates" at the end of this section.
+6. Gates (typecheck, vitest, architecture, i18n, b18, leaks) pass; the line "Gates" below has the command and result.
 
-Gates: (to be filled by the gate run)
+Gates: `python -X utf8 gates.py --only typecheck,vitest,architecture,i18n,b18,leaks` on commit a191f9ea: all six PASS, rc 0 (typecheck 53 s, vitest 143 s, b18 PASS).
 
 ## Not verified
 
