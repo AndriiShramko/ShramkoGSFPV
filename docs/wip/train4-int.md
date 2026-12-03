@@ -1064,6 +1064,22 @@ merged head)
    the Goggles page from origin/main). sim-core untouched (SIM_CORE_VERSION stays, a6-reference.test.ts unchanged). Old
    course links (without '.m2') lay the course they always laid; new links carry '.m2'.
 
+Car 10 (what changed since origin/main 79349d0a, car 9's release merge, which car 9's head 93e3576a is in: `git diff
+93e3576a HEAD -- apps/api apps/rooms deploy packages/sonic-fpv packages/sim-core tools/bench/test/a6-reference.test.ts
+pnpm-lock.yaml` gives deploy/live-checks.sh only; S3's `git fetch origin` found nothing on origin/main that is not in HEAD)
+
+1. Walls: no new walls (no gap lane; the builds used the nine release walls); deploy/release-walls.sh need not run.
+2. The sound package: nothing. The pin of packages/sonic-fpv stays 9ac7876dee42b8a874e51e6d46eb7cf8d70c3a48 (live);
+   package_sha is empty.
+3. The API files: none (apps/api unchanged; rooms.py's COURSE_RE already takes a 'g3.' course). Nothing restarts.
+4. Rooms: no (apps/rooms and apps/api/rooms unchanged; the rooms seam was the page's rooms/race.ts, 220320fb).
+5. nginx: no (deploy/nginx.conf unchanged).
+6. The page: one release of this head (apps/fly: the route course by level, the start pose before gate 1, the light path
+   and its setting, the dialog's level line from LEVEL_TABLE, the rooms' 'g3.' course; packages/tracks: route.ts and the
+   plan; packages/prefs: course.level, course.lightPath, course.arrows; packages/i18n: the four locales; the site's
+   llms.txt and features.json, generated). sim-core untouched (SIM_CORE_VERSION stays, a6-reference.test.ts unchanged).
+   New course links are 'g3.<seed>.<level><spread>.<anchor>.m2'; 'g2.' and older links lay what they laid.
+
 ## Live checks
 
 Car 1. After the release and the nginx reload: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names
@@ -1597,6 +1613,36 @@ For the answer to the pilots (plain words a pilot can follow):
   move the mouse left or right to turn. The arrow keys and Q / E still turn too. In the listening lessons the craft
   stays still on purpose, and the game says so.
 
+Car 10 (the site is https://gsfpv.flyreelstudio.eu after the release; his words of 2026-11-20: for a beginner the
+generated courses are hard and for a professional very easy, he wants to choose Beginner, Intermediate or Professional;
+and a continuous light path along a course whose turns one can fly)
+
+1. Beginner, Here: open /en/fly/?scene=eb5f51dc (or any scan) and fly a few metres to a place he likes. Escape (the
+   pause), then Shift+G: the window "Generate a course" opens. Click Beginner, then Here, then "Build the course". The
+   line under Difficulty reads "11 to 13 gates, ... turns up to 35 degrees". He sees: a lap round him, gate 1 within
+   about 10 m, the drone set down on the straight before gate 1 and facing it, and a ribbon of light running through
+   every gate along the lap; the turns are wide and level.
+2. Pro: Escape, Shift+G, click Pro, Here, "Replace with a new course": more gates, hairpins up to 180 degrees, dives and
+   tight gates; the ribbon follows the sharper line. A visibly harder course on the same spot.
+3. Where the level is kept: Escape, Shift+G again: the window opens with the level he built last already pressed, also
+   after a reload (it is stored in this browser, setting course.level). Escape, Share: the copied link starts with
+   'g3.' and names the level; opened in another browser it lays the same gates at the same level. Links made before this
+   release lay exactly what they laid.
+4. The light path itself: the gear (Settings), Display, "Light path": Whole lap (the default), To the next gate, Off;
+   "Arrows to the next gate" brings the arrows back beside or instead of it.
+Note: the window says "Medium" for the middle level while Settings says "Intermediate" (the same level); n-level2 (car
+11, the level switch in the pause menu) is the place to make the two words one.
+
+For the answer to the pilots (plain words a pilot can follow):
+- You can now choose how hard a generated course is. Press Escape, then Shift+G, pick Beginner, Medium or Pro, keep
+  "Here" and press "Build the course". Beginner gives a gentle lap of 11 to 13 gates with wide, level turns; Pro gives
+  hairpins, dives and tight gates. The course is laid round where your drone is, on the sharp part of the scan, and you
+  start on the straight in front of gate 1.
+- A line of light now runs along the whole lap through every gate, so you can see where the next turn goes. If it is too
+  much, open Settings, Display, "Light path" and choose "To the next gate" or "Off".
+- The simulator remembers the level you chose last. Share gives a link that lays the same course at the same level for
+  anyone; old links still work as before.
+
 ## Not verified
 
 Car 1
@@ -1724,6 +1770,19 @@ Car 9
   U:/Temp/gsfpv-train4/w1-forbid/cache): on another machine it fails with "missing" until gen-quality made them once.
 - w1-forbid on other browsers (Firefox, Safari) and on phones: not run; the map's hash equality was shown for Chromium
   and Node only.
+
+Car 10
+- No person, no real mouse in a visible window, no screen reader and no real ears took part: every step was a headless
+  probe (Chromium only, render off but the drawn run of n-route2-accept steps 1-2 and the large-text pictures of S2) or a
+  unit test. Whether Beginner feels easy and Pro feels hard to a real pilot is measured by turn angles and gate counts
+  (docs/course-levels.md), not flown by a person: the testers and the owner are the real check.
+- gen-quality --set full exits 1 with 41 breaks, each named with its scan, number and owner in Progress (car 10); the
+  train releases with them.
+- The review's DOUBT stays open: on a small lap the start pose before gate 1 can put another gate's frame right before
+  the camera (70b50d42 beginner); seen in pictures, not measured over many scans.
+- n-route2-accept reads the two forbid map files made in Node (FORBID_CACHE, as w1-forbid-accept): on another machine it
+  fails with "missing" until gen-quality made them once.
+- The light path on phones, Firefox and Safari, and its cost in frame time on a weak GPU: not measured in this car.
 
 ## Cost notes
 
