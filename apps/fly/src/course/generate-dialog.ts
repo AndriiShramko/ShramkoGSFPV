@@ -1,6 +1,6 @@
 // Lane gen4b, B1 (design C:/dev/.gsfpv-lanes/designs/gen4.md section 3, complaints G7-G9 and the end of G3): the 'Generate a
 // course' dialog. Shift+G, the pause menu's item and the editor's G open it (app/builtin/course.ts openGenerateDialog): the
-// pilot picks the level (Beginner, Medium, Pro) and the spread (Compact, Whole scene), reads what is replaced, and presses
+// pilot picks the level (Beginner, Intermediate, Pro) and the spread (Compact, Whole scene), reads what is replaced, and presses
 // the main button (or Enter). Nothing is built and nothing is deleted before that press; the cross, Cancel and Esc build
 // nothing. The model (dialogModel) is pure so the test reads every text and button without a page; GenerateDialog is its DOM.
 // Lane w1-dialog (train 5, R2 of designs/w1-diag.md; the owner's brief line 667): the spread row became WHERE. Here (the
@@ -11,6 +11,7 @@
 import { LEVELS, LEVEL_TABLE, VOXEL_VIEW_GATES, courseAsk } from '@gsfpv/tracks';
 import type { CourseAsk, CourseLevel, LevelRules, LevelTarget } from '@gsfpv/tracks';
 import { h } from '../ui/dom';
+import { levelName, levelSwitch } from './level-switch';
 
 export type GenerateFrom = 'flight' | 'menu' | 'editor';
 export const COURSE_LEVELS: readonly CourseLevel[] = ['beginner', 'medium', 'pro'];
@@ -85,7 +86,7 @@ export function dialogModel(s: DialogState, t: Words, rules: Readonly<Record<Cou
     const where: CourseWhere = s.where === 'add' && !add ? 'here' : s.where;
     return {
         title: t('course.gen.title'),
-        levels: COURSE_LEVELS.map((id) => ({ id, label: t(`course.gen.level.${id}`), pressed: id === s.level })),
+        levels: COURSE_LEVELS.map((id) => ({ id, label: levelName(id, t), pressed: id === s.level })),
         levelLine: levelLine(s.level, t, rules),
         wheres: s.voxelsOnly ? [] : COURSE_WHERES.filter((id) => id !== 'add' || s.shownGates > 0).map((id) => ({ id, label: t(`course.gen.where.${id}`), pressed: id === where })),
         whereLine: s.voxelsOnly ? t('course.gen.whereVoxels', { n: VOXEL_VIEW_GATES }) : t(`course.gen.whereLine.${where}`),
@@ -204,7 +205,9 @@ export class GenerateDialog {
         const x = h('button', { class: 'panel-x', type: 'button', 'aria-label': m.cancel, title: `${m.cancel} (Esc)`, 'aria-keyshortcuts': 'Escape', 'data-action': 'gen-x', onclick: () => this.cancel() }, '×');
         const root = h('div', { class: 'panel interactive gen-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': m.title, 'data-testid': 'gen-dialog' },
             h('div', { class: 'panel-head' }, h('h2', {}, m.title), x),
-            h('div', { class: 'gen-row', role: 'group', 'aria-label': this.t('course.gen.levelTitle') }, ...m.levels.map((b) => choice(b, 'gen-level', () => this.pick({ level: b.id })))),
+            // lane n-level2 S2: the level control IS the one switch (course/level-switch.ts, data-testid course-level), the same
+            // as the pause menu's Course row; its buttons keep the dialog's gen-level-* actions
+            levelSwitch({ level: this.state!.level, t: this.t, action: 'gen-level', pick: (level) => this.pick({ level }) }),
             h('p', { class: 'gen-line', 'data-testid': 'gen-level-line' }, m.levelLine),
             m.wheres.length ? h('div', { class: 'gen-row', role: 'group', 'aria-label': this.t('course.gen.whereTitle') }, ...m.wheres.map((b) => choice(b, 'gen-where', () => this.pick({ where: b.id })))) : null,
             h('p', { class: 'gen-line', 'data-testid': 'gen-where-line' }, m.whereLine),

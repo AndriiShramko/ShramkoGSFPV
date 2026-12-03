@@ -5,7 +5,8 @@
 // the code key of Intermediate stays `medium` (packages/tracks CourseLevel). Ids: `data-testid="course-level"`, buttons
 // `data-level="beginner|medium|pro"`, the same in every place. The model and the press rule are pure (tools/bench/test/
 // level-switch.test.ts); levelSwitch is the DOM.
-import type { CourseLevel } from '@gsfpv/tracks';
+import { isRouteCourse, parseCourseLink } from '@gsfpv/tracks';
+import type { CourseLevel, TrackFile } from '@gsfpv/tracks';
 import { h } from '../ui/dom';
 
 /** the three levels in the switch's order */
@@ -20,9 +21,28 @@ export function levelOf(v: unknown): CourseLevel {
     return SWITCH_LEVELS.includes(v as CourseLevel) ? (v as CourseLevel) : SWITCH_DEFAULT;
 }
 
-/** a level's short name for people (Beginner, Intermediate, Pro) */
+/** a level's short name for people (Beginner, Intermediate, Pro). S2: ONE locale key per level in every place (Settings, the
+ *  switch, the dialog, the chip): the setting's own option `set.course.level.opt.<level>` */
 export function levelName(level: CourseLevel, t: Words): string {
-    return t(`course.gen.level.${level}`);
+    return t(`set.course.level.opt.${level}`);
+}
+
+/**
+ * S2: the level the course chip shows beside the course's name: a generated course's own level (its link `g2.`/`g3.` names
+ * it, or a route course saved under its own id names it in its version, as tracks courseLevelOf reads them); null for a course
+ * built by hand or laid by an old generator (the legacy `g1.` link names no level: the chip then names none).
+ */
+export function chipLevel(track: Pick<TrackFile, 'id'> & Partial<Pick<TrackFile, 'generator'>>): CourseLevel | null {
+    const link = parseCourseLink(track.id);
+    if (link && link.kind === 'request') return link.request.level;
+    if (!isRouteCourse(track)) return null;
+    const code = String(track.generator!.version).split('.')[1]?.[0];
+    return SWITCH_LEVELS.find((l) => l[0] === code) ?? null;
+}
+
+/** the chip's words: the course's name, and its level beside it when it has one */
+export function chipText(title: string, level: CourseLevel | null, t: Words): string {
+    return level ? t('course.chip', { name: title, level: levelName(level, t) }) : title;
 }
 
 export interface SwitchButton {

@@ -41,7 +41,7 @@ describe('the level switch: one value, three buttons', () => {
             expect(loc['course.level.build']).toContain('{level}');
         }
         // the decision: Intermediate (ru Srednii) is the label of the code key medium
-        expect([en['course.gen.level.medium'], ru['course.gen.level.medium']]).toEqual(['Intermediate', 'Средний']);
+        expect([en['set.course.level.opt.medium'], ru['set.course.level.opt.medium']]).toEqual(['Intermediate', 'Средний']);
     });
 
     it('the setting course.level keeps the level across a reload (a new store on the same storage)', () => {

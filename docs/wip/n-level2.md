@@ -11,7 +11,9 @@ t7-base copy, does not hold it); nothing in it was changed.
 - [x] S1 THE BASE AND THE SWITCH: branch, the two readings, the table of the four editor defects, the component
       (course/level-switch.ts) and the pause menu's Course part (a press rebuilds at that level from the pilot's place, one
       confirm line when a time exists; kept across a reload); tests with a negative control (3fa47b22, this commit)
-- [ ] S2 THE OTHER PLACES: the dialog's level control is the component; the chip shows the level; links and rooms table test
+- [x] S2 THE OTHER PLACES: the dialog's level control is the component (one value with the setting, both ways); one locale
+      key per level (set.course.level.opt.*, the dialog's course.gen.level.* removed); the chip in the lap block; the links and
+      rooms table (tools/bench/test/level-places.test.ts); NEG OK twice (this commit)
 - [ ] S3 GENERATE IN THE EDITOR (only what reproduced) and the progress card clear of the 'Walls 40 cm' chip at 768x365 x2
 - [ ] S4 THE EDITOR BY ROUTE (only what reproduced): warn.ts sharp-turn by level; Add on the route; first Add in free air
 - [ ] S5 THE ACCEPTANCE BY MOUSE (n-level2-accept.mjs, local build PASS, live FAIL on the pause switch), gen-quality, gates
@@ -53,6 +55,19 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
    Proof: `npx vitest run tools/bench/test/level-switch.test.ts` 5 passed; neg_control.py --ref d1f3525d --files
    level-switch.ts + the four locale files: NEG OK. `pnpm --filter ./apps/fly typecheck` exit 0.
 2. The label of the code key `medium` is Intermediate (en), Intermedio (es); ru stays Sredni, pl Sredni (same test).
+3. S2: every place names a level from ONE key, the setting's option `set.course.level.opt.<level>` (Settings, the pause row,
+   the dialog, the chip); the dialog's own copies `course.gen.level.*` are gone in the four locales. The dialog's level
+   control is `levelSwitch` (data-testid course-level, data-level buttons, actions gen-level-* kept), preset to course.level;
+   a press there writes course.level, the value the pause row reads when the menu opens.
+4. S2: the course chip (`data-testid=course-chip`, data-level) is the first line of the lap block (course/hud.ts): the
+   course's title and, for a g2/g3 or route course, its OWN level (`chipLevel`), e.g. "Course 4242 · Pro"; a hand-built or
+   g1 course: the title alone. hook.clockText stays the clock's words alone (CourseHud.clockText).
+5. S2 table (level-places.test.ts, on cityFromAbove): a Pro link opened by a fresh profile (Beginner) lays the same gates as
+   the maker's, in Pro's range, chip Pro; the old link g2.38.pc.27.3.-27 lays its base gates (snapshot; packages/tracks,
+   course/link.ts and rooms/ equal the base's: `git diff d1f3525d -- ...` empty); a room's Beginner guest lays the host's Pro
+   gates. Proof: 15 passed with level-switch.test.ts; neg_control --ref d1f3525d (7 files) NEG OK; --ref 673e60fa (dialog +
+   locales only, the S1 switch kept) NEG OK; the 9 test files that touch the dialog, the HUD or clockText: 77 passed;
+   `pnpm --filter ./apps/fly typecheck` exit 0.
 
 ## Not verified
 
@@ -65,6 +80,8 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
 
 ## Cost notes
 
+- S2: the fake DOM has no descendant selectors and the dialog repaints on a press (re-query); Git Bash's node is 20: vitest
+  needs C:/Users/andri/node-v22 first on PATH, neg_control needs npx.cmd by full path. A stray `cat` on stdin cost 3 replies.
 - S1: the most replies went to the defect probe (the editor's leg had to be projected by a calibration click; the first run
   clicked a gizmo handle) and to the sound package pin (its remote copy lacked the commit; fetched from GitHub). Cheaper:
   a page hook that projects a flown point to the screen, and lane copies made with the pin present.

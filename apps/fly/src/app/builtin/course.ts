@@ -45,7 +45,7 @@ import type { AnchorFrom } from '../../course/anchor';
 import { askedForbid, densityNow, densityState, densitySteps, sceneDensity, withMap } from '../../course/density';
 import type { SceneDensity } from '../../course/density';
 import { COURSE_LEVELS, DEFAULT_WHERE, GenerateDialog, levelLine, pressAction, type GenerateFrom } from '../../course/generate-dialog';
-import { levelRow } from '../../course/level-switch';
+import { chipLevel, chipText, levelRow } from '../../course/level-switch';
 import { PauseMenu } from '../menu';
 import { dialogOpen } from '../../devices/keyboard';
 import { CheckQueue, checkOnPage } from '../../course/editor/check-core';
@@ -145,9 +145,10 @@ export const course: Feature = {
             }
             generate(c.seed >>> 0, 'legacy');
         };
-        hook.clockText = () => document.querySelector('[data-testid=course-hud]')?.textContent?.trim() ?? null;
         const stage = new CourseStage(ctx.renderer, ctx.prefs);
         const hud = new CourseHud(ctx.ui);
+        // lane n-level2 S2: the lap block holds the course chip too; the clock's text stays the clock's alone
+        hook.clockText = () => (document.querySelector('[data-testid=course-hud]') ? hud.clockText() : null);
         hud.setCloseLabel(t('course.hide'));
         // lane gen4b B1 (G7-G9): the level the pilot picked last (store course.level); the voxels-only view asks for the whole
         // scene at any scan quality (gen4 design section 3). Lane w1-dialog: the dialog opens on Here every time (its where is
@@ -367,6 +368,9 @@ export const course: Feature = {
             hook.seed = track ? seed : null;
             hook.on = !!track;
             hook.saved = null;
+            // lane n-level2 S2: the course chip names the course and, for a generated one, its own level
+            const lv = track ? chipLevel(track) : null;
+            hud.setChip(track ? chipText(track.title, lv, t) : '', lv);
             draw();
         };
 
