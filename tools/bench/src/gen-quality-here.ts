@@ -22,9 +22,14 @@ export interface HereRow {
     readonly note?: string;
     readonly seconds: number;
     readonly gates: V3[];
-    /** the frame's radius of every gate, m (0.6 when the shape has no size) */
+    /** the frame's radius of every gate, m (route.ts frameRadiusOf; 0 for a shape without an opening; 0.6 in rows written
+     *  before lane fix-gen3 S3 run 3 when missing) */
     readonly radii?: number[];
+    /** where the craft starts the course in the flight (route.ts courseStartPose, the page's own call); the plan's start in
+     *  rows written before lane fix-gen3 S3 run 3 */
     readonly start?: { pos: V3; yawDeg: number } | null;
+    /** the plan's own start (track.start, plan.ts startOnStraight) */
+    readonly planStart?: { pos: V3; yawDeg: number } | null;
     /** the anchor the generator grew the course from (anchorOf at the map's first step: a poor tile's anchor moves) */
     readonly ground?: V3 | null;
     readonly laps?: number;
@@ -45,8 +50,10 @@ export function yawDir(yawDeg: number): V3 {
  *  `before`: only those nearer the start than gate 1 (between the camera and START: the review's 'frame right before the
  *  camera, hiding half of the START gate'). On a shrunk lap gate 2 stands 2-3 m behind gate 1 in the cone by design */
 export function gatesInCone(gates: readonly V3[], radii: readonly number[], start: { pos: V3; yawDeg: number }, before = false): number[] {
-    // lane fix-gen3 S3: the generator's own measure (route.ts gatesInStartCone, the start pose avoids it), one mechanism
-    return gatesInStartCone(gates.map((pos, i) => ({ pos, radiusM: radii[i] ?? 0.6 })), start, before);
+    // lane fix-gen3 S3: the generator's own measure (route.ts gatesInStartCone, the start pose avoids it), one mechanism;
+    // the radii are route.ts frameRadiusOf, 0 for a shape without an opening: no gate, left out as routeGates leaves it out
+    const keep = gates.map((_, i) => i).filter((i) => (radii[i] ?? 0.6) > 0);
+    return gatesInStartCone(keep.map((i) => ({ pos: gates[i]!, radiusM: radii[i] ?? 0.6 })), start, before).map((k) => keep[k]!);
 }
 
 export interface HereCell {
@@ -147,17 +154,4 @@ export function hereSeeds(n: number, extra: readonly number[] = []): number[] {
         if (!out.includes(x)) out.push(x);
     }
     return out;
-}
-
-/** a frame's radius from a gate's shape (the sizes the shape carries; 0.6 m, the standard ring's, when none) */
-export function frameRadius(shape: unknown): number {
-    const s = (shape ?? {}) as Record<string, unknown>;
-    const nums: number[] = [];
-    for (const k of ['diameter', 'width', 'height', 'size', 'outer']) {
-        const v = s[k];
-        if (typeof v === 'number') nums.push(k === 'size' || k === 'outer' ? v : v);
-        else if (Array.isArray(v)) for (const x of v) if (typeof x === 'number') nums.push(x);
-    }
-    if (typeof s.radius === 'number') nums.push(2 * s.radius);
-    return nums.length ? Math.max(...nums) / 2 : 0.6;
 }

@@ -32,7 +32,14 @@ Work copy C:/dev/gsfpv-t7-n-route, branch fix-gen3. Temp U:/Temp/gsfpv-train4/fi
     (--files gen-quality-core.ts set.json). The ledger finding: written with the last join line.
   - [x] LEFT 3a: the sweep again on head 8e9dea3e (30 min, exit 0, far 0; evidence/2026-11-19/fix-gen3/here-sweep-s3-8e9dea3e.json):
     'another gate before START' fell from 0.150-0.991 to 0.005-0.089 a level (table in 'S3 findings').
-  - [ ] LEFT 3b (run 3): the rest, 59 of 1278 courses. `npx tsx src/fix-gen3-cone-rest.ts U:/Temp/gsfpv-train4/fix-gen3/sweep-s3`
+  - [x] run 3, the cause of most of the rest: two measures. The generator sized a frame by its OPENING (openingM / 2), the
+    sweep by a default 0.6 m for a square (frameRadius knew no `side`); and the sweep measured the plan's `track.start`,
+    while the page flies from `courseStartPose` (route.ts, its own startPose call). Now one: route.ts `frameRadiusOf` (the
+    outer edge of a ring, the outer corner of a square or cube frame, (side / 2 + bar) * sqrt 2) feeds startPose
+    (RouteGate.frameM) and the sweep; the sweep row's `start` is the page's courseStartPose (`planStart` keeps the plan's).
+    Test start-cone.test.ts (a square frame's corner in the cone, its opening not), NEG OK against 8e9dea3e (--files route.ts).
+  - [ ] LEFT 3c: the sweep again on this commit (30 min, background, --out .../sweep-s3r3); the table; what is left.
+  - [ ] (was LEFT 3b, run 2's notes) the rest, 59 of 1278 courses. `npx tsx src/fix-gen3-cone-rest.ts U:/Temp/gsfpv-train4/fix-gen3/sweep-s3`
     shows only 3 of them reached START_FLOOR_M; 56 kept a start 0.5-1.92 m from gate 1 (most at START_MIN_M 1.5 m: the
     old pose). So the move nearer was not taken there: either no nearer place had a free way (startPose's `clear`), or
     startOnStraight's checkTrack refused the moved pose (start sphere at the margin) and the start of the track stayed.

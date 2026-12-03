@@ -11,9 +11,11 @@ import type { SceneTransform, TrackFile, Vec3, VoxelCollision } from './types';
 import { parseCourseLink } from './request';
 import type { CourseLevel } from './request';
 import { flownCollision, sweeperOf } from './check';
+import { halfOuter } from './elements';
 
-/** A gate as the route sees it: its centre, the direction a pilot crosses it (unit), its opening (flown m). */
-export interface RouteGate { readonly pos: Vec3; readonly normal: Vec3; readonly openingM: number }
+/** A gate as the route sees it: its centre, the direction a pilot crosses it (unit), its opening (flown m); `frameM` the
+ *  radius of its frame as the camera sees it (frameRadiusOf, flown m; openingM / 2 when not given). */
+export interface RouteGate { readonly pos: Vec3; readonly normal: Vec3; readonly openingM: number; readonly frameM?: number }
 
 /** What a route may do between two gates (flown m, degrees). */
 export interface RouteLimits {
@@ -226,9 +228,17 @@ export function routeGates(track: TrackFile, transform: SceneTransform = track.t
         if (opening <= 0) continue;
         // the craft crosses a gate toward its local -z (check.ts frame)
         const n = unit(mul(quatRotate(g.quat, [0, 0, 1]), -1)) ?? [0, 0, -1];
-        out.push({ pos: [s * g.pos[0] + tx, s * g.pos[1] + ty, s * g.pos[2] + tz], normal: n, openingM: s * opening });
+        out.push({ pos: [s * g.pos[0] + tx, s * g.pos[1] + ty, s * g.pos[2] + tz], normal: n, openingM: s * opening, frameM: s * frameRadiusOf(g.shape) });
     }
     return out;
+}
+
+/** Lane fix-gen3 S3: the radius of a gate's frame as the camera sees it (course m): the outer edge of a ring (elements.ts
+ *  halfOuter), the outer corner of a square or cube frame (its outer half side times sqrt 2); 0 for a shape without an
+ *  opening. One measure for the start's cone (startPose) and gen-quality's Here sweep. */
+export function frameRadiusOf(shape: TrackFile['gates'][number]['shape']): number {
+    if (openingOf(shape) <= 0) return 0;
+    return shape.kind === 'ring' ? halfOuter(shape) : halfOuter(shape) * Math.SQRT2;
 }
 
 // ------------------------------------------------------------------ the route (S3)
@@ -517,7 +527,7 @@ export function startPose(gates: readonly RouteGate[], limits: RouteLimits, clea
     // lane fix-gen3 S3: on a closed lap the last gates stand on gate 1's own approach; when one of them (or any other gate)
     // stands in the camera's cone nearer than gate 1, the start moves nearer gate 1 on the same line (the ladder's shorter
     // parts, then START_STEP_M steps down to START_FLOOR_M) to the first place with no such gate and a clear way to gate 1
-    const frames = gates.map((x) => ({ pos: x.pos, radiusM: x.openingM / 2 }));
+    const frames = gates.map((x) => ({ pos: x.pos, radiusM: x.frameM ?? x.openingM / 2 }));
     const blocked = (p: StartPose): boolean => gatesInStartCone(frames, p, true).length > 0;
     const first = at(back);
     if (!blocked(first)) return first;

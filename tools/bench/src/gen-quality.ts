@@ -21,7 +21,7 @@ import { openVoxelCollision, placeStart, sphereOverlaps } from '@gsfpv/collision
 import type { VoxelCollision, VoxelMetadata } from '@gsfpv/collision';
 import { compileParams } from '@gsfpv/sim-core';
 // the head generator and the page's path: what the page lays and shows (the judge below never reads them)
-import { ROUTE_GENERATION, analyzeScan, coursePath, densityFromJson, massAt as genMassAt, planCourse, routeGround } from '@gsfpv/tracks';
+import { ROUTE_GENERATION, analyzeScan, coursePath, courseStartPose, densityFromJson, frameRadiusOf, massAt as genMassAt, planCourse, routeGround } from '@gsfpv/tracks';
 import type { CourseGeneration, CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
 import { loadScene, sceneSettings } from './scenes';
 import { REPO } from './evidence';
@@ -33,7 +33,7 @@ import type { ForbidMap } from './forbid-map';
 import { doneKeys, pool, runChild } from './job-runner';
 import type { Density } from './splat-rank';
 import { levelChecks, measureRoute } from './route-measure';
-import { frameRadius, hereCells, hereKey, hereSeeds } from './gen-quality-here';
+import { hereCells, hereKey, hereSeeds } from './gen-quality-here';
 import type { HereCell, HereRow } from './gen-quality-here';
 
 function arg(name: string): string | null {
@@ -257,7 +257,10 @@ async function child(jobsFile: string): Promise<void> {
         // kept course (its gates and lap are the sum) and the old generator has no level: neither is measured
         let levelRow: Record<string, unknown> = {};
         if (j.sweep) {
-            levelRow = { start, laps: track?.laps ?? null, version: track?.generator?.version ?? null, radii: track ? track.gates.map((g) => frameRadius(g.shape)) : [], ground: groundOf(j.at, j.level as CourseLevel) };
+            // lane fix-gen3 S3: the start the pilot meets is the page's (courseStartPose on the flown walls), measured with the
+            // generator's own frame radius (frameRadiusOf)
+            const flownStartPose = track ? courseStartPose(track, T, j.level, J.craftR, w.walls) : null;
+            levelRow = { start: flownStartPose ? { pos: [...flownStartPose.pos] as V3, yawDeg: flownStartPose.yawDeg } : null, planStart: start, laps: track?.laps ?? null, version: track?.generator?.version ?? null, radii: track ? track.gates.map((g) => frameRadiusOf(g.shape)) : [], ground: groundOf(j.at, j.level as CourseLevel) };
         } else if (track && start && gates.length >= 2 && j.level !== 'old' && j.anchor !== 'add') {
             try {
                 const m = measureRoute(track, start, w.walls, T, j.level, J.craftR, planClosed ?? closed);
