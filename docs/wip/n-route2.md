@@ -323,3 +323,21 @@ not walked.
 - S5: the most replies went to the probe's pictures (a nose-down hold showed the horizon; a second drawn command used the
   editor's overview) and to a paused page that ignored the hold (Share left the pause up). Cheaper: take the picture
   from above with the editor's Home from the start, and close every window before holding the craft.
+- Review: the most replies went to waiting on gen-quality (the first run crashed because the negative control swapped
+  plan.ts while it loaded) and to reading the base's ledger lines. Cheaper: never run neg_control beside another run in the
+  same work copy; read the base's ledger line for a scan before judging a break.
+
+## Review
+
+Verdict: SHIP (independent check, head ac598113, OLD w1-forbid; review file U:/Temp/gsfpv-train4/reviews/n-route2.md).
+- The diff holds: no route start, compact zone or box reaches a.core (anchorOf for old links only; zoneAt's object rule is
+  tier 0 only, an intersection); an anchored placement scores only by the anchor distance (no roughness, NEAR_SHARE or
+  START_READY_SCORE); one g2/g3 codec; course.level one value, light path and arrows read live; no user text outside the
+  locales; no flight file changed; thresholds.json only gains levelRules.
+- NEG OK: route-anchor, route-open, route-share against w1-forbid's plan.ts (39 of 46 failed there).
+- gen-quality --set quick --no-ledger: 6 breaks, all 887f27aa Add here no-join refusals (the base's full run had the same 6).
+  Unseen seed 7 on 70b50d42: spawn and good 12 of 12 by the route, gate 1 within 1.6 m, poor share 0, beginner 33.75 deg,
+  pro 180 deg, at most 11 s; 6 poor-anchor gate1ToUsableM breaks of 14.8-16.7 m (base median 14.13 m: not new).
+- Mouse on a local release, 70b50d42 at 1536x730 x1.25: lock, beginner, pro, link 4/4 PASS.
+- DOUBT, not proven: route.ts startPose sets the craft back along gate 1's normal and sweeps only the walls; on a small lap
+  (70b50d42 beginner) another gate's frame stood right before the camera in the eye picture and hid half the START gate.
