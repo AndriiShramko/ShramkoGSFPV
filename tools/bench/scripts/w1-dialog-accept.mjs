@@ -200,17 +200,23 @@ try {
     await sleep(2000);
     await clickScene(page);
     await sleep(400);
+    // int4 car 10: n-route2's start pose puts the drone on the straight before gate 1, facing it, and makes that the spawn
+    // (session.placeAtStart). So the flight turns away from the course (the Left arrow 1.5 s at the keys' 120 deg/s) while it
+    // climbs above the gates, then goes forward with the climb held 1 s more; 'away' is measured from where it took off (t0).
     const t0 = await page.evaluate(READ);
     await page.keyboard.down('Space');
+    await page.keyboard.down('ArrowLeft');
     await sleep(1500);
+    await page.keyboard.up('ArrowLeft');
+    await sleep(500);
     await page.keyboard.down('KeyW');
-    await sleep(300);
+    await sleep(1000);
     await page.keyboard.up('Space');
     let fl = t0;
     const tf = Date.now();
     while (Date.now() - tf < 30000) {
         fl = await page.evaluate(READ);
-        if (flat(fl.drone, t0.drone) >= 30 && flat(fl.drone, fl.spawn) >= 25) break;
+        if (flat(fl.drone, t0.drone) >= 30 && flat(fl.drone, t0.spawn) >= 25) break;
         await sleep(100);
     }
     await page.keyboard.up('KeyW');
@@ -230,8 +236,8 @@ try {
     check(2, 'addHere: 30 m away, paused, Add here: every old gate stands, new gates round the drone, the ring closed',
         how2.dialog && wheres(q2) === 'here,scan,add' && pressedWhere(q2) === 'here' && q2.dialog.replaces === fill(EN['course.gen.replaces'], old.length) &&
         pAdd && pressedWhere(q2b) === 'add' && q2b.dialog.replaces === fill(EN['course.gen.keeps'], old.length) && q2b.dialog.main === EN['course.gen.add'] && pMain &&
-        flat(there, s2.spawn) >= 25 && keptOf(old, s2.poses) === old.length && added.length >= 1 && nearest <= 10 && !!st2 && st2.closed === true && st2.outside === 0,
-        { flownM: flat(fl.drone, t0.drone), droneToSpawnM: flat(there, s2.spawn), how: how2, wheres: q2.dialog && q2.dialog.wheres, replaces: q2.dialog && q2.dialog.replaces,
+        flat(there, t0.spawn) >= 25 && keptOf(old, s2.poses) === old.length && added.length >= 1 && nearest <= 10 && !!st2 && st2.closed === true && st2.outside === 0,
+        { flownM: flat(fl.drone, t0.drone), droneToSpawnM: flat(there, t0.spawn), how: how2, wheres: q2.dialog && q2.dialog.wheres, replaces: q2.dialog && q2.dialog.replaces,
           afterAdd: q2b.dialog && { pressed: pressedWhere(q2b), keeps: q2b.dialog.replaces, main: q2b.dialog.main }, oldGates: old.length, gates: s2.gates,
           kept: keptOf(old, s2.poses), added: added.length, nearestNewToDroneM: nearest, stats: st2 && { closed: st2.closed, outside: st2.outside }, ms: s2.ms, request: s2.request });
     if (process.env.SHOT) { await sleep(1500); await page.screenshot({ path: process.env.SHOT }); }
@@ -263,7 +269,7 @@ try {
     const s3 = fresh ? await poll(fresh, COURSE_MS, (q) => courseUp(q) && q.gates >= both.length) : null;
     check(3, 'link: the address names both parts; a fresh context lays the same gates',
         // int4 car 9: each part may end with w1-forbid's map marker ('.m2' with the mass map, '.n' without one)
-        !!course && /^g2\.[^_]+_[0-9a-z]+\.[a-z]{2}\.-?\d+\.-?\d+\.-?\d+(\.m2|\.n)?$/.test(course) && !!s3 && digest(s3) === d2,
+        !!course && /^g[23]\.[^_]+_[0-9a-z]+\.[a-z]{2}\.-?\d+\.-?\d+\.-?\d+(\.m2|\.n)?$/.test(course) && !!s3 && digest(s3) === d2,
         { share: hasShare, course, gates: s3 ? s3.gates : 0, same: !!s3 && digest(s3) === d2, ms: s3 ? s3.ms : null });
     await ctx2.close();
     // back to the first tab: the share panel and the pause menu are closed by Escape

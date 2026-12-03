@@ -4,10 +4,10 @@
 // Steps (each {step, name, pass, detail}; distances are flat, on x and z, y is up):
 //   1 atCamera   scan eb5f51dc just loaded: a click into the scene (the pointer lock), key Shift+G, the dialog's Build by the
 //                mouse: the course comes, gate 1 lies within NEAR_M (15 m) of the spawn
-//   2 atDrone    a click into the scene, Space (up) then W (forward) until the drone is 30 m from where it took off, Escape (the
+//   2 atDrone    a click into the scene, Space (up) and Left (turn away from the course), then W (forward) until the drone is 30 m from where it took off, Escape (the
 //                pause menu: the drone stops in the air), the menu's course item, Build: gate 1 lies within NEAR_M of the drone
 //                and nearer it than the spawn, and the drone is at least 25 m from the spawn
-//   3 linkHas    Escape, the pause menu's Share: the copied address names the course with its anchor (g2.<seed>.<ls>.<x>.<y>.<z>)
+//   3 linkHas    Escape, the pause menu's Share: the copied address names the course with its anchor (g2., since n-route2 g3.<seed>.<ls>.<x>.<y>.<z>)
 //   4 sameCourse a fresh browser context opens that address: the same gates (positions to 1 cm)
 // Usage: node tools/bench/scripts/w1-anchor-accept.mjs <base with /en> <out.json> [scene eb5f51dc]
 // env: RENDER=on draws (hold the GPU lock C:/dev/.gpu-lock around the run), SHOT=<png> one picture after step 1, COURSE_MS.
@@ -140,17 +140,23 @@ try {
     await sleep(2000);
     await clickScene(page);
     await sleep(400);
+    // int4 car 10: n-route2's start pose puts the drone on the straight before gate 1, facing it, and makes that the spawn
+    // (session.placeAtStart). So the flight turns away from the course (the Left arrow 1.5 s at the keys' 120 deg/s) while it
+    // climbs above the gates, then goes forward with the climb held 1 s more; 'away' is measured from where it took off (t0).
     const t0 = await page.evaluate(READ);
     await page.keyboard.down('Space');
+    await page.keyboard.down('ArrowLeft');
     await sleep(1500);
+    await page.keyboard.up('ArrowLeft');
+    await sleep(500);
     await page.keyboard.down('KeyW');
-    await sleep(300);
+    await sleep(1000);
     await page.keyboard.up('Space');
     let fl = t0;
     const tf = Date.now();
     while (Date.now() - tf < 30000) {
         fl = await page.evaluate(READ);
-        if (flat(fl.drone, t0.drone) >= 30 && flat(fl.drone, fl.spawn) >= 25) break;
+        if (flat(fl.drone, t0.drone) >= 30 && flat(fl.drone, t0.spawn) >= 25) break;
         await sleep(100);
     }
     await page.keyboard.up('KeyW');
@@ -169,10 +175,10 @@ try {
     const g2 = s2.poses[0] ?? null;
     const here = b2.drone;
     check(2, `atDrone: 30 m away, paused, course item, gate 1 within ${NEAR_M} m of the drone and nearer it than the spawn`,
-        courseUp(s2) && digest(s2) !== d1 && flat(here, s2.spawn) >= 25 && flat(g2, here) <= NEAR_M && flat(g2, here) < flat(g2, s2.spawn),
+        courseUp(s2) && digest(s2) !== d1 && flat(here, t0.spawn) >= 25 && flat(g2, here) <= NEAR_M && flat(g2, here) < flat(g2, t0.spawn),
         { takeoffAt: t0.drone, flownAt: fl.drone, flownM: flat(fl.drone, t0.drone), rose: fl.drone && t0.drone ? Math.round((fl.drone[1] - t0.drone[1]) * 10) / 10 : null,
           menu, stillInPause: flat(p0.drone, p1.drone) === 0 && p0.drone[1] === p1.drone[1], courseItem: hasItem, dialog: dlg2, built: built2,
-          droneAtBuild: here, droneToSpawnM: flat(here, s2.spawn), gate1: g2, gate1ToDroneM: flat(g2, here), gate1ToSpawnM: flat(g2, s2.spawn),
+          droneAtBuild: here, takeoffSpawn: t0.spawn, droneToSpawnM: flat(here, t0.spawn), gate1: g2, gate1ToDroneM: flat(g2, here), gate1ToSpawnM: flat(g2, t0.spawn), newSpawn: s2.spawn,
           gates: s2.gates, ms: s2.ms, request: s2.request });
     const d2 = digest(s2);
 
@@ -197,7 +203,7 @@ try {
     const url = /^https?:\/\//.test(clip) ? clip : field;
     const course = url ? new URL(url).searchParams.get('course') : null;
     // int4 car 9: w1-forbid's link ends with the map marker ('.m2' laid with the mass map, '.n' without one); no marker: before it
-    check(3, 'linkHas: the shared address names the course with its anchor', !!course && /^g2\.[0-9a-z]+\.[a-z]{2}\.-?\d+\.-?\d+\.-?\d+(\.m2|\.n)?$/.test(course),
+    check(3, 'linkHas: the shared address names the course with its anchor', !!course && /^g[23]\.[0-9a-z]+\.[a-z]{2}\.-?\d+\.-?\d+\.-?\d+(\.m2|\.n)?$/.test(course),
         { share: hasShare, clipboard: clip, field, course });
     await ctx.close();
 
