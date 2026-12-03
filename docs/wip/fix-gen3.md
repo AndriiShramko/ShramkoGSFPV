@@ -30,9 +30,16 @@ Work copy C:/dev/gsfpv-t7-n-route, branch fix-gen3. Temp U:/Temp/gsfpv-train4/fi
     place, anchor or scan still breaks `refusal`; refusalsMax stays 0. The child row carries the plan's `reason`. Test
     tools/bench/test/gen-quality.test.ts 'lane fix-gen3: a refusal proved right', NEG OK against 62e07d7d
     (--files gen-quality-core.ts set.json). The ledger finding: written with the last join line.
-  - [ ] LEFT 3: the sweep again on head (`--sweep here`, about 26 min, in the background) for the cone share after the
-    start change. The offline what-if (below) leaves 0.075 at most (887f27aa pro): decide 'another first gate of the
-    lap' for generation 4 (unreleased, so free to change) or write the rest for the lead with the numbers.
+  - [x] LEFT 3a: the sweep again on head 8e9dea3e (30 min, exit 0, far 0; evidence/2026-11-19/fix-gen3/here-sweep-s3-8e9dea3e.json):
+    'another gate before START' fell from 0.150-0.991 to 0.005-0.089 a level (table in 'S3 findings').
+  - [ ] LEFT 3b (run 3): the rest, 59 of 1278 courses. `npx tsx src/fix-gen3-cone-rest.ts U:/Temp/gsfpv-train4/fix-gen3/sweep-s3`
+    shows only 3 of them reached START_FLOOR_M; 56 kept a start 0.5-1.92 m from gate 1 (most at START_MIN_M 1.5 m: the
+    old pose). So the move nearer was not taken there: either no nearer place had a free way (startPose's `clear`), or
+    startOnStraight's checkTrack refused the moved pose (start sphere at the margin) and the start of the track stayed.
+    Next: find which (one recorded course of those, e.g. 887f27aa medium), make startPose try only poses checkTrack takes,
+    and for what is left 'another first gate of the lap' (generation 4 only, gate 1 still within the Here bound); a unit
+    test on one recorded course that fails on 8e9dea3e; the sweep again (30 min, background); or write the rest for the
+    lead with these numbers.
 - [ ] S4 A GATE THAT TESTS THE SAME COURSES EVERY RUN.
 - [ ] S5 THE ACCEPTANCE.
 
@@ -170,6 +177,17 @@ way to gate 1. The gates never move, so no address changes its gates; the start 
 gate stood before START. The measure is one function (`gatesInStartCone`), used by the generator and by gen-quality's
 sweep.
 
+The sweep on head 8e9dea3e (the same command as S1, --jobs 16, --out .../sweep-s3, 30 min, exit 0, GEN-QUALITY here PASS):
+
+| scan level | far share | worst gate 1, m | refusals | open | another gate in the 6 m cone | another gate before START (base, now) |
+|---|---|---|---|---|---|---|
+| eb5f51dc beginner | 0 | 7.02 | 0 | 0 | 1.000 | 0.746, 0.005 |
+| eb5f51dc medium | 0 | 7.16 | 0 | 0.014 | 0.920 | 0.150, 0.033 |
+| eb5f51dc pro | 0 | 7.10 | 0 | 0 | 0.582 | 0.413, 0.056 |
+| 887f27aa beginner | 0 | 3.85 | 0 | 0 | 1.000 | 0.991, 0.014 |
+| 887f27aa medium | 0 | 2.55 | 0 | 0.014 | 1.000 | 0.869, 0.089 |
+| 887f27aa pro | 0 | 2.47 | 0 | 0 | 0.953 | 0.357, 0.080 |
+
 Add here on 887f27aa (the 6 quick breaks), `tools/bench/src/fix-gen3-join.ts 887f27aa 35.47,2,30.4` (the kept course laid
 Here at the spawn as gen-quality does, then the walls at its margin on a 1 m grid, heights 1-4 m; 'sight': free points on
 the pilot's half that a straight leg from a kept gate reaches, free and at most MAX_LEG_M 60 m; 'reach': a flood of free
@@ -219,4 +237,6 @@ CI). No course of the sweep reached 'not-here'; the page's box for it is checked
   smoke test, then the full sweep in the background.
 - S2 (about 45 replies): the page side (a new reason through the worker, the box, four locale files) and two waits on
   the 26 min sweep took the most. Cheaper: start the sweep right after the generator change, before the page side.
+- S3 run 2 (about 37 replies, LANE-STAGE-LEFT): waiting on the 30 min sweep and two join plans took the most wall time;
+  the bash PATH lacked node 22 at first (vitest failed to start). Cheaper: export the PATH line of the common rules first.
 - S3 run 1 (about 40 replies, LANE-STAGE-LEFT): the join proof (6 plans, 2-7 min each, a background job cut at 10 min) and finding that moving the start back never helps took the most. Cheaper: run long one-offs as parallel detached jobs from the start, and test a start rule offline on the sweep's rows before coding it.
