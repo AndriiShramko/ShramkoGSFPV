@@ -4,7 +4,7 @@ Base: origin/main 62e07d7d (branch p-save-msg made from it on 2026-12-03).
 
 ## Status
 
-- [x] S1 Q1, Q2, Q3: the answers with their proofs below; the scratch work tree removed; no repair (this commit)
+- [x] S1 Q1, Q2, Q3: the answers with their proofs below; the scratch work tree removed; no repair (9ddaebe3)
 - [ ] S2 the repairs 1 to 4 with their tests and negative controls (neg_control.py against the base)
 - [ ] S3 the acceptance by the mouse on a local release build of the head; live negative control (read only); gates; dist removed
 
