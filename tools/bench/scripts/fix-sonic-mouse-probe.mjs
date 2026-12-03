@@ -30,6 +30,7 @@ const ALL = ['game', 'free', 'ears-walls', 'move-speed', 'hover-turn', 'free-gar
 const places = placesArg ? placesArg.split(',') : ALL;
 /** S1 measuring switches (lane fix-mouse2): FSM_REPEAT=<n> runs the places n times; FSM_WALLS=off flies the game place with the walls switched off (open air) */
 const REPEAT = Math.max(1, Number(process.env.FSM_REPEAT ?? 1) || 1);
+const SPACE_MS = Number(process.env.FSM_SPACE_MS ?? 700) || 700;
 const WALLS_OFF = process.env.FSM_WALLS === 'off';
 /** the mouse turn asked: px right at sensitivity 1 (play/game.ts MOUSE_DEG_PER_PX 0.1 -> 30 degrees) and px up (-> 5 degrees) */
 const DX_PX = 300;
@@ -195,7 +196,7 @@ async function measure(place) {
         // Space: the motors start and the craft climbs a little (W held from rest for 1.5 s flies the game scheme into the
         // spawn's wall in this scan); then key W held while the mouse turns, as the owner flew
         await page.keyboard.down('Space');
-        await sleep(700);
+        await sleep(SPACE_MS);
         await page.keyboard.up('Space');
         await sleep(800);
         await page.keyboard.down('KeyW');
