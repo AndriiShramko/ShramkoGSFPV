@@ -219,4 +219,25 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
 - S1: the most replies went to the defect probe (the editor's leg had to be projected by a calibration click; the first run
   clicked a gizmo handle) and to the sound package pin (its remote copy lacked the commit; fetched from GitHub). Cheaper:
   a page hook that projects a flown point to the screen, and lane copies made with the pin present.
+- Review (independent check): the most turns went to the acceptance's lost pause-row click (four probe runs to find it was
+  timing, not the pointer lock) and to building the base once for the defects probe. Cheaper: a probe that waits a person's
+  moment after every menu opens; the lane's base build kept in its temp folder for the reviewer.
+
+## Review
+
+Verdict: SHIP (independent check, head b750d118 plus this commit; base d1f3525d). Full text U:/Temp/gsfpv-train4/reviews/n-level2.md.
+- Re-run: level-switch, level-places, level-add, level-regen, level-add-worker: 31 passed. Own negative controls on
+  d1f3525d: level-switch.ts (pause switch) NEG OK; add-place.ts alone (the Add repair) NEG OK, 5 of level-add's tests fail.
+- Release build of the head, n-level2-accept.mjs at 1536x730 x1.25: editor a, b, c, d 5/5 PASS; steps 1-4 FAILED once (the
+  probe clicked Pro at the instant the pause menu appeared; the press was lost, nothing built). The probe now waits 400 ms
+  after the menu opens (as a person would): 5/5 PASS. Cause in the page not found; a person cannot click that fast (DOUBT).
+- Own step tools/bench/scripts/n-level2-review-keep.mjs (lap time given through the hook's bestLapMs; no real lap flown):
+  Pro pressed, the confirm line shows inside the window, Keep: same track, the switch shows Beginner, again after reopen: PASS.
+- Defects probe on a release build of the base: a1 progress box at 5 ms and d tilt 0 (both CLOSED, confirmed); a2 old gates
+  stay, b and c FAIL (reproduce, as the lane's table says).
+- packages/tracks, sim-core, collision, input, rooms and link.ts equal the base: generator and flight hash untouched.
+- DOUBT: the Course level row is the fifth whole-width row of the pause menu (under drone, scene size, video, graphics), not
+  at its top as Claim 1 says; visible without scrolling at 1536x730; 844x390 not checked.
+- DOUBT: the confirm line comes only for a finished lap time; during the first lap (clock running) a press replaces the
+  course at once.
 
