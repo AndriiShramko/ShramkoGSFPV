@@ -8,7 +8,7 @@ vi.hoisted(() => {
     g.location = { pathname: '/en/', search: '', href: 'http://localhost/en/' };
     g.document ??= { cookie: '', documentElement: { lang: '' } };
 });
-import { LEVELS, REQUEST_DEFAULTS, VOXEL_VIEW_GATES, courseAsk } from '@gsfpv/tracks';
+import { LEVELS, LEVEL_TABLE, REQUEST_DEFAULTS, VOXEL_VIEW_GATES, courseAsk } from '@gsfpv/tracks';
 import { COURSE_DEFS } from '../../../packages/prefs/src/defs/course';
 import { DEFAULT_WHERE, dialogKey, dialogModel, levelLine, pressAction, turnDeg, type DialogState } from '../../../apps/fly/src/course/generate-dialog';
 import { fakeDocument } from './helpers/fake-dom';
@@ -56,14 +56,17 @@ describe('gen4b B1: the Generate dialog', () => {
         expect(dialogModel({ ...base, shownGates: 4, unsaved: true }, t).lost).toBe('Your unsaved changes are lost');
     });
 
-    it('three levels, one pressed, its numbers from LEVELS; every text is a real key', () => {
+    it('three levels, one pressed, its numbers those of the route it lays (LEVEL_TABLE; openings from LEVELS); every text is a real key', () => {
         for (const level of ['beginner', 'medium', 'pro'] as const) {
             const m = dialogModel({ ...base, level }, t);
             expect(m.levels.map((b) => b.id)).toEqual(['beginner', 'medium', 'pro']);
             expect(m.levels.filter((b) => b.pressed).map((b) => b.id)).toEqual([level]);
-            const r = LEVELS[level];
+            // int4 car 10: the request is the route (generation 3), so the line names the route's gates and largest turn
+            const r = LEVEL_TABLE[level];
             expect(m.levelLine).toBe(levelLine(level, t));
             expect(m.levelLine).toContain(`${r.gatesMin} to ${r.gatesMax} gates`);
+            expect(m.levelLine).toContain(`openings ${LEVELS[level].openingD} drone widths`);
+            expect(m.levelLine).toContain(`turns up to ${r.maxTurnDeg} degrees`);
             expect(m.request).toEqual({ level, spread: 'compact', anyQuality: false, generation: 3 });
             const all = [m.title, m.levelLine, m.whereLine, m.hint, m.main, m.cancel, ...m.levels.map((b) => b.label), ...m.wheres.map((b) => b.label)];
             for (const s of all) expect(s.startsWith('?')).toBe(false);

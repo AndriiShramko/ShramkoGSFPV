@@ -8,8 +8,8 @@
 // over the scan. One line says the course is laid where the drone is (fly there, pause, Shift+G: the owner's idea d).
 // S2 (idea c): Add here, offered only over a course: it keeps the course's gates and adds more round the drone
 // (packages/tracks extend.ts); the line beside it says that Here and Whole scan replace the course.
-import { LEVELS, VOXEL_VIEW_GATES, courseAsk } from '@gsfpv/tracks';
-import type { CourseAsk, CourseLevel, LevelRules } from '@gsfpv/tracks';
+import { LEVELS, LEVEL_TABLE, VOXEL_VIEW_GATES, courseAsk } from '@gsfpv/tracks';
+import type { CourseAsk, CourseLevel, LevelRules, LevelTarget } from '@gsfpv/tracks';
 import { h } from '../ui/dom';
 
 export type GenerateFrom = 'flight' | 'menu' | 'editor';
@@ -68,9 +68,13 @@ export function turnDeg(cosMin: number): number {
     return Math.round((Math.acos(Math.max(-1, Math.min(1, cosMin))) * 180) / Math.PI / 5) * 5;
 }
 
-export function levelLine(level: CourseLevel, t: Words, rules: Readonly<Record<CourseLevel, LevelRules>> = LEVELS): string {
-    const r = rules[level];
-    return t('course.gen.levelLine', { min: r.gatesMin, max: r.gatesMax, d: r.openingD, deg: turnDeg(r.turnCosMin) });
+/** int4 car 10: every course the dialog asks is the level's route (courseAsk, generation 3), so the line names the route's
+ *  gates and largest turn (`table`, route.ts LEVEL_TABLE: beginner 11 to 13 gates, turns up to 35 degrees), not the walk's
+ *  (LEVELS: 5 to 8, 60 degrees, only plan.ts's fallback); the openings are the level's in both (`rules`, the route's
+ *  opening ladder is rules.openings) */
+export function levelLine(level: CourseLevel, t: Words, rules: Readonly<Record<CourseLevel, LevelRules>> = LEVELS, table: Readonly<Record<CourseLevel, LevelTarget>> = LEVEL_TABLE): string {
+    const r = table[level];
+    return t('course.gen.levelLine', { min: r.gatesMin, max: r.gatesMax, d: rules[level].openingD, deg: r.maxTurnDeg });
 }
 
 /** The dialog's texts, buttons and the request of its main button. */

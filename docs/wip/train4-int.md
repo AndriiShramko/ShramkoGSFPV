@@ -446,7 +446,10 @@ int4-car9.json; car 9 held no lane, so car 10's only lane is n-route2: courses b
       release build, the lane's acceptance probe, accept-fly B6-B16.
       Done so far: the rooms seam repaired (rooms/race.ts parseCourse knew 'g2.' only: a host's 'g3.' course was no course
       for the racers), seam test tools/bench/test/int4-car10-seams.test.ts 9 tests (rooms, Fly by Sound, old links, the
-      three settings x4 locales), NEG OK vs 6b42d29c. gen-quality --set full started (int4/genq10/run.log).
+      three settings x4 locales), NEG OK vs 6b42d29c. gen-quality --set full started (int4/genq10/run.log). Release build
+      of 220320fb on :6180 (int4/probes-car10.sh, logs-car10). The dialog's level line said the walk's numbers (beginner
+      '5 to 8 gates, turns up to 60 degrees') while the route lays 11-13 gates, turns up to 35: levelLine now reads
+      route.ts LEVEL_TABLE (openings still LEVELS); generate-dialog.test.ts 12 PASS, NEG OK vs 220320fb.
 - [ ] S3 the hand-over (int4-car10.json).
 
 ## Progress
