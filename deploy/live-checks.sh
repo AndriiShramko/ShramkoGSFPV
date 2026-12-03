@@ -496,6 +496,34 @@ run w1-forbid-accept forbidaccept
 # heading follows a 30 degree mouse turn; ears-walls (cap 0) moves nothing and says why. Before train 5: the sound
 # places do not turn.
 run fix-sonic-mouse node scripts/fix-sonic-mouse-probe.mjs "$SITE" "$OUT/fix-sonic-mouse.json"
+# Train 5 integration, car 10 (n-route2: courses by level and the light path). Each: render off, no GPU lock, new throwaway
+# browser contexts at 1536x730 x1.25; read-only on any site (every request but GET, HEAD and OPTIONS, and analytics, is
+# aborted and listed in its JSON; no save button is pressed). Each exits non-zero on a failed step.
+# n-route2-accept.mjs (about 4 min a scan), by the mouse: the pointer lock; pause, Shift+G, Beginner, Here, Build: the
+# route of generation 3 at beginner, gate 1 within 10 m of the pilot, the craft on the straight before gate 1 facing it,
+# the light path drawn by the course's own route at beginner (no turn over 50 deg); the same at Pro (a turn sharper than
+# a beginner may fly); Share gives a g3 address that a fresh context opens to the same gates; on eb5f51dc also the drone
+# held in the dark field: no gate on a tile either map forbids. The maps come from FORBID_CACHE as for w1-forbid-accept.
+# Before train 5 car 10: steps beginner, pro and link FAIL (g2, no route, no level on the light path).
+nroute2() {
+  local c="${FORBID_CACHE:-U:/Temp/gsfpv-train4/w1-forbid/cache}" s
+  for s in eb5f51dc 887f27aa; do
+    for f in "$c/forbid-v2-$s.json" "$c/density-$s.json"; do
+      [ -s "$f" ] || { echo "missing $f (run tools/bench/src/gen-quality.ts once to make it)"; return 2; }
+    done
+  done
+  local rc=0
+  for s in eb5f51dc 887f27aa; do
+    node scripts/n-route2-accept.mjs "$SITE/en" $s "$OUT/n-route2-accept-$s.json" "$c/forbid-v2-$s.json" "$c/density-$s.json" || rc=1
+  done
+  return $rc
+}
+run n-route2-accept nroute2
+# n-path-accept.mjs (about 2 min), scan eb5f51dc, by the mouse: Shift+G and Build lay a course; the light path is drawn
+# by default along the whole lap in one draw call; Settings, the row course.lightPath: Off hides it (the chevrons come
+# back), Next gates lights the next two legs, Whole lap all; the editor's drag of a gate rebuilds the ribbon under it;
+# Home's overview shows every gate's number. Before n-path: no light path.
+run n-path-accept node scripts/n-path-accept.mjs "$SITE/en" eb5f51dc "$OUT/n-path-accept.json"
 
 if [ "$FAILED" = 0 ]; then echo "LIVE CHECKS: PASS"; exit 0; fi
 echo "LIVE CHECKS: FAIL"

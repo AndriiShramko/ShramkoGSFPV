@@ -44,6 +44,18 @@ const SNAP = `(() => {
 const pick = pickBrowser({ expected: chromium.executablePath() });
 const browser = await chromium.launch({ ...pick.launch, headless: true });
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, isMobile: false });
+// Read only on any site (int4 car 10, the live check): every request but GET, HEAD and OPTIONS, and analytics, is aborted
+// and listed in res.blocked.
+res.blocked = [];
+await ctx.route('**/*', (route) => {
+    const r = route.request();
+    const u = r.url();
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(r.method()) || /google-analytics|googletagmanager|doubleclick/.test(u)) {
+        res.blocked.push(`${r.method()} ${u.slice(0, 120)}`);
+        return route.abort();
+    }
+    return route.continue();
+});
 const page = await ctx.newPage();
 page.on('pageerror', (e) => res.log.push(`pageerror: ${e.message}`.slice(0, 300)));
 const snap = () => page.evaluate(SNAP);
