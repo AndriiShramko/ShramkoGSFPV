@@ -227,6 +227,11 @@ export function routePointAt(route: readonly RouteAt[], s: number): { pos: V3; t
  * from its gates), the one nearest to the click that `holds` accepts; none accepted (or no `holds`): the clicked one.
  */
 export function placeOnRoute(route: readonly RouteAt[], hitK: { k: number; t: number }, holds?: (p: Placement) => boolean): Placement {
+    return pickPlacement(routeCandidates(route, hitK), holds);
+}
+
+/** S5: placeOnRoute's places in the order they are tried (the clicked one first); the page tests them off its thread. */
+export function routeCandidates(route: readonly RouteAt[], hitK: { k: number; t: number }): Placement[] {
     const a = route[hitK.k]!;
     const b = route[hitK.k + 1] ?? a;
     const leg = a.leg;
@@ -245,8 +250,7 @@ export function placeOnRoute(route: readonly RouteAt[], hitK: { k: number; t: nu
         const p = routePointAt(route, s);
         return { pos: p.pos, quat: yawFacing(p.tangent[0], p.tangent[2]), after: leg };
     };
-    const first = at(Math.max(lo, Math.min(hi, sClick)));
-    if (!holds) return first;
+    const out: Placement[] = [];
     const tried = new Set<number>();
     for (let n = 0; n <= ROUTE_TRIES; n++) {
         for (const sign of n === 0 ? [0] : [-1, 1]) {
@@ -254,11 +258,16 @@ export function placeOnRoute(route: readonly RouteAt[], hitK: { k: number; t: nu
             const key = Math.round(s * 1000);
             if (tried.has(key)) continue;
             tried.add(key);
-            const p = at(s);
-            if (holds(p)) return p;
+            out.push(at(s));
         }
     }
-    return first;
+    return out;
+}
+
+/** S5: the first of `cands` that `holds` accepts; none (or no `holds`): the first, the clicked place. */
+export function pickPlacement(cands: readonly Placement[], holds?: (p: Placement) => boolean): Placement {
+    if (holds) for (const p of cands) if (holds(p)) return p;
+    return cands[0]!;
 }
 
 /**
@@ -268,6 +277,11 @@ export function placeOnRoute(route: readonly RouteAt[], hitK: { k: number; t: nu
  * most FIRST_FAR_M) toward the eye down to FIRST_NEAR_M; the first place `holds` accepts. None (or no `holds`): addPoint's.
  */
 export function placeFirst(click: AddClick, lift: number, holds?: (p: Placement) => boolean): Placement {
+    return pickPlacement(firstCandidates(click, lift), holds);
+}
+
+/** S5: placeFirst's places in the order they are tried (addPoint's first, then along the ray toward the eye). */
+export function firstCandidates(click: AddClick, lift: number): Placement[] {
     const { o, d, hit } = click;
     let hx = d[0];
     let hz = d[2];
@@ -282,16 +296,11 @@ export function placeFirst(click: AddClick, lift: number, holds?: (p: Placement)
     const quat = yawFacing(hx, hz);
     const yawDeg = yawDegOf(hx, hz);
     const with_ = (pos: V3): Placement => ({ pos, quat, after: -1, start: { pos: [pos[0] - hx * FIRST_RUN_M, pos[1], pos[2] - hz * FIRST_RUN_M], yawDeg } });
-    const fallback = with_(addPoint(o, d, hit, lift));
-    if (!holds) return fallback;
-    if (holds(fallback)) return fallback;
+    const out: Placement[] = [with_(addPoint(o, d, hit, lift))];
     const got = hit !== null && Number.isFinite(hit) && hit > 0;
     const far = Math.min(FIRST_FAR_M, got ? hit - ADD_BACK_M : ADD_AHEAD_M);
-    for (let m = far; m >= FIRST_NEAR_M - 1e-9; m -= FIRST_STEP_M) {
-        const p = with_([o[0] + d[0] * m, o[1] + d[1] * m, o[2] + d[2] * m]);
-        if (holds(p)) return p;
-    }
-    return fallback;
+    for (let m = far; m >= FIRST_NEAR_M - 1e-9; m -= FIRST_STEP_M) out.push(with_([o[0] + d[0] * m, o[1] + d[1] * m, o[2] + d[2] * m]));
+    return out;
 }
 
 /**
@@ -301,12 +310,20 @@ export function placeFirst(click: AddClick, lift: number, holds?: (p: Placement)
  * Lane n-level2 S4 (`sight`): an empty course's first gate by placeFirst; a click on a route course's route by placeOnRoute.
  */
 export function placeFor(state: EditorState, tr: Flown, click: AddClick, lift: number, sight: PlaceSight = {}): Placement {
+    return pickPlacement(placeCandidates(state, tr, click, lift, sight), sight.holds);
+}
+
+/**
+ * S5 (the editor's walls check stays off the page thread, editor3 E2.1): placeFor's places in the order they are tried; the
+ * first is the one taken when none holds. The page tests them in its check worker and takes the index the worker answers.
+ */
+export function placeCandidates(state: EditorState, tr: Flown, click: AddClick, lift: number, sight: Omit<PlaceSight, 'holds'> = {}): Placement[] {
     const s = tr[0];
-    if (state.course.gates.length === 0) return placeFirst(click, lift, sight.holds);
+    if (state.course.gates.length === 0) return firstCandidates(click, lift);
     const seenR = click.hit !== null && Number.isFinite(click.hit) && click.hit > 0 ? click.hit : ADD_RAY_M;
     if (sight.route && sight.route.length > 1) {
         const k = routeOnRay(sight.route, click.o, click.d, seenR, sight.lowerM ?? 0);
-        if (k) return placeOnRoute(sight.route, k, sight.holds);
+        if (k) return routeCandidates(sight.route, k);
     }
     const points: V3[] = state.course.gates.map((g) => [s * g.pos[0] + tr[1], s * g.pos[1] + tr[2], s * g.pos[2] + tr[3]]);
     // C3: a click on a leg seen in front of the scan puts the gate on that leg (course-line.ts legOnRay)
@@ -318,5 +335,5 @@ export function placeFor(state: EditorState, tr: Flown, click: AddClick, lift: n
     const next = points[after + 1] ?? null;
     const far = (p: V3 | null): boolean => !!p && Math.hypot(pos[0] - p[0], pos[2] - p[2]) >= ADD_COURSE_MIN_M;
     const quat = far(prev) || far(next) ? courseFacing(far(prev) ? prev : null, pos, far(next) ? next : null) : facingFrom(click.o, pos);
-    return { pos, quat, after };
+    return [{ pos, quat, after }];
 }

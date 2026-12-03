@@ -24,12 +24,13 @@ t7-base copy, does not hold it); nothing in it was changed.
 - [ ] S5 THE ACCEPTANCE BY MOUSE. Done: n-level2-accept.mjs on a release build of 152d2379 10/10 PASS, live 5/5 FAIL on
       the page steps (ef67ccda, 71e6334e); status parts written (4d732efb); B18 repaired (the two level tests' Cyrillic as
       \u escapes, this commit). LEFT, exactly:
-      1. gates FAIL vitest: tools/bench/test/editor3-check.test.ts:79 'the page edits with no walls check on its thread'
-         (lane editor3 E2.1) fails since S4 cea19746: course.ts addHolds calls wallsCheck on the page thread (3 or 4 gates
-         per candidate, up to 25 candidates a click). S4's test list missed that suite. Repair, not a softened test: the
-         Add test goes to the editor's check worker (one message with the candidate sub-courses; the worker answers the
-         first that holds; the click waits on it, the page says it is placing), placeFor stays pure (candidates out,
-         the chosen index in); level-add.test.ts and editor3-check.test.ts both pass; neg_control on d1f3525d.
+      1. DONE: the Add test off the page thread. editor3-check failed since S4 cea19746 (addHolds ran wallsCheck on the
+         page, up to 25 a click). Now add-place.ts gives placeCandidates (the places in the order tried) and pickPlacement
+         (placeFor = pickPlacement of placeCandidates); course.ts whenPlaced filters them by placeWarnings on the page and
+         sends the tries in ONE 'holds' message to the check worker (check-core.ts addClear, CheckQueue.holds), takes the
+         index it answers, says 'Placing the gate...' meanwhile (course.edit.placing, four locales), drops a click whose
+         course changed. level-add-worker.test.ts 5 passed, NEG OK on d1f3525d; `npx vitest run --changed d1f3525d`
+         68 files, 748 passed (editor3-check, level-add, editor3-g2, int4-add-eye, editor3-flying among them).
       2. then a release build of the head, n-level2-accept.mjs again (local PASS expected; the Add steps b and c are the ones
          the change touches), the dist folder removed.
       3. gates once more: typecheck,vitest,architecture,i18n,b18,leaks,catalog (B18 now clean of the level tests).

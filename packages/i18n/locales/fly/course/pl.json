@@ -139,6 +139,7 @@
   "course.edit.camSpeed": "Prędkość widoku {v} m/s",
   "course.edit.bar.add": "Dodaj bramkę",
   "course.edit.bar.addHint": "Kliknij miejsce nowej bramki (Esc: bez nowej bramki)",
+  "course.edit.placing": "Ustawianie bramki...",
   "course.edit.bar.duplicate": "powiel bramkę",
   "course.edit.flyHint": "Kliknij bramkę, by ją zmienić. Przeleć tor (albo klawisz Spacja, albo przełącznik uzbrojenia kontrolera) od razu leci torem",
   "course.edit.flying": "Lecisz swoim torem ze zmianami. Wróć do edycji (albo krótko klawisz Spacja, albo wyłącz przełącznik), by znowu edytować",

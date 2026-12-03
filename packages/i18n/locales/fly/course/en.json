@@ -139,6 +139,7 @@
   "course.edit.camSpeed": "View speed {v} m/s",
   "course.edit.bar.add": "Add gate",
   "course.edit.bar.addHint": "Click the place for the new gate (Esc: no new gate)",
+  "course.edit.placing": "Placing the gate...",
   "course.edit.bar.duplicate": "duplicate the gate",
   "course.edit.flyHint": "Click a gate to change it. Fly the course (or key Space, or your controller's arm switch) flies it at once",
   "course.edit.flying": "Flying your course with the changes. Back to editing (or a short key Space, or the arm switch off) edits again",

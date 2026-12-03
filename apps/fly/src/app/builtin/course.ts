@@ -48,8 +48,8 @@ import { COURSE_LEVELS, DEFAULT_WHERE, GenerateDialog, levelLine, pressAction, t
 import { chipLevel, chipText, levelRow } from '../../course/level-switch';
 import { PauseMenu } from '../menu';
 import { dialogOpen } from '../../devices/keyboard';
-import { CheckQueue, checkOnPage } from '../../course/editor/check-core';
-import type { FromCheckWorker } from '../../course/editor/check-core';
+import { CheckQueue, addClear, checkOnPage } from '../../course/editor/check-core';
+import type { AddTry, FromCheckWorker } from '../../course/editor/check-core';
 import { aimAt, gateCamera, type GateView } from '../../course/editor/camera';
 import { FRAME_GLIDE_MS, frameGate } from '../../course/editor/frame';
 import type { FixAnswer } from '../../course/editor/fixes';
@@ -65,7 +65,7 @@ import { LOWER_SHARE } from '../../course/light-path-geom';
 import { ADD_CHOICE_KEYS, KEPT_KEY, PIECE_ADDED_KEY, PIECE_HINT_KEY, type AddChoice } from '../../course/editor/pieces-texts';
 import { AddChooser } from '../../course/editor/piece-menu';
 import { TopBar } from '../../course/editor/top-bar';
-import { ADD_RAY_M, addAction, addLift, facingFrom, hitPastEye, pieceAction, pieceLift, placeFor, type FirstStart, type PlaceSight, type Placement } from '../../course/editor/add-place';
+import { ADD_RAY_M, addAction, addLift, facingFrom, hitPastEye, pieceAction, pieceLift, placeCandidates, type FirstStart, type PlaceSight, type Placement } from '../../course/editor/add-place';
 import { regenEnd, regenStart, waitingCourse, type RegenEnd, type RegenWait } from '../../course/editor/regen-wait';
 import { flyShows, modeStep, openStep, type EditMode } from '../../course/editor/fly-mode';
 import { setKeyboardArm, stopKeyboardArm } from '../../devices/keyboard';
@@ -722,48 +722,41 @@ export const course: Feature = {
             return { ...st, course: { ...st.course, start: { pos, yawDeg: Math.round(start.yawDeg * 1000) / 1000 } } };
         };
         /**
-         * lane n-level2 S4: would Add `what` at `p` stand clear: no warning on its first gate (placeWarnings, the live rule) and no
-         * problem of the editor's check on the new gates, the legs into and out of them and the next gate's way in. The check
-         * runs on the few gates around the place only (the gate before, the new ones, the gate after, laps 1), never the whole
-         * course (3.5 to 5.5 s on the big scans, editor3 E2.1). An empty course: the whole one gate course with its new start.
+         * lane n-level2 S4, S5: Add `what` at `p` as the walls check sees it, or null when it cannot stand: the edit refuses it or
+         * its first gate has a warning (placeWarnings, the live rule, a few sweeps on this thread). The check itself (S4 ran it
+         * here: up to 25 a click, editor3 E2.1 forbids it on the page) runs in the check worker on the few gates around the
+         * place only (the gate before, the new ones, the gate after, laps 1); an empty course: its one gate with its new start.
          */
-        const addHolds = (st: EditorState, p: Placement, what: AddChoice, rule: RouteRule | null): boolean => {
+        const addTry = (st: EditorState, p: Placement, what: AddChoice, rule: RouteRule | null): AddTry | null => {
             const col = ctx.session.collision;
-            if (!col) return true;
             const tr = flownTransform();
             const empty = st.course.gates.length === 0;
             const s0 = withStart(st, p.start);
             const act = what === 'gate' ? addAction(p.pos, p.quat, tr, p.after) : pieceAction(what, p.pos, p.quat, tr, p.after);
             const full = edit(s0, act, () => []);
-            if (!full.ok) return false;
+            if (!full.ok) return null;
             const course = full.state.course;
             const gates = course.gates;
             const old = new Set(st.course.gates.map((g) => g.id));
-            const fresh = new Set<string>();
+            const fresh: string[] = [];
             let k0 = -1;
             let k1 = -1;
             gates.forEach((g, i) => {
                 if (old.has(g.id)) return;
-                fresh.add(g.id);
+                fresh.push(g.id);
                 if (k0 < 0) k0 = i;
                 k1 = i;
             });
-            if (k0 < 0) return false;
-            if (placeWarnings(course, k0, gateFlownPose(gates[k0]!, tr), tr, col, edMargin, rule).length > 0) return false;
+            if (k0 < 0) return null;
+            if (col && placeWarnings(course, k0, gateFlownPose(gates[k0]!, tr), tr, col, edMargin, rule).length > 0) return null;
             const closed = course.laps > 1;
             const sub = gates.slice(Math.max(0, k0 - 1), Math.min(gates.length, k1 + 2));
             if (k1 + 1 >= gates.length && closed && gates.length > sub.length) sub.push(gates[0]!);
             const nextId = k1 + 1 < gates.length ? gates[k1 + 1]!.id : closed ? gates[0]!.id : null;
-            const problems = wallsCheck(col, tr, edMargin, craftOf())({ ...course, gates: sub, laps: empty ? course.laps : 1 });
-            return !problems.some((q) => {
-                if (q.code === 'leg-wall') return fresh.has(q.from) || fresh.has(q.to);
-                if (q.code === 'gate-direction') return fresh.has(q.gate) || q.gate === nextId;
-                if (q.code === 'gate-wall' || q.code === 'outside') return fresh.has(q.gate);
-                return empty;
-            });
+            return { course: { ...course, gates: sub, laps: empty ? course.laps : 1 }, fresh, nextId, empty };
         };
-        /** lane n-level2 S4: what placeFor knows of the course: its route (a route course), the ribbon's drop, the test above */
-        const addSight = (st: EditorState, what: AddChoice): PlaceSight => {
+        /** lane n-level2 S4: what placeFor knows of the course: its route (a route course) and the ribbon's drop */
+        const addSight = (st: EditorState): { sight: Omit<PlaceSight, 'holds'>; rule: RouteRule | null } => {
             const rule = routeRuleOf(st.course);
             let at: PlaceSight['route'] = null;
             let lowerM = 0;
@@ -774,7 +767,32 @@ export const course: Feature = {
                     lowerM = LOWER_SHARE * Math.min(...rg.map((g) => g.openingM));
                 }
             }
-            return { route: at, lowerM, holds: (p) => addHolds(st, p, what, rule) };
+            return { sight: { route: at, lowerM }, rule };
+        };
+        /**
+         * lane n-level2 S5: the place an Add click takes, handed to `then`: of placeCandidates' places (nearest to the click
+         * first), the first with no warning that the check worker finds clear; none: the first (the clicked place, the check
+         * then paints why). No walls or one place: the first, at once. The worker failed or is not there: the first with no
+         * warning (its check comes as after every edit). While the worker answers the page says it is placing; a click whose
+         * course changed meanwhile (an edit, Undo, the editor closed) is dropped.
+         */
+        const whenPlaced = (st0: EditorState, cands: Placement[], what: AddChoice, rule: RouteRule | null, then: (p: Placement) => void): void => {
+            if (!ctx.session.collision || cands.length < 2) return then(cands[0]!);
+            const tries: { i: number; at: AddTry }[] = [];
+            cands.forEach((p, i) => {
+                const at = addTry(st0, p, what, rule);
+                if (at) tries.push({ i, at });
+            });
+            const q = checks;
+            if (tries.length === 0) return then(cands[0]!);
+            if (!q) return then(cands[tries[0]!.i]!);
+            say(t('course.edit.placing'));
+            edHook.placing = true;
+            void q.holds(tries.map((x) => x.at), flownTransform(), edMargin).then((got) => {
+                edHook.placing = false;
+                if (!ed || ed.course !== st0.course) return;
+                then(got === null ? cands[tries[0]!.i]! : got >= 0 ? cands[tries[got]!.i]! : cands[0]!);
+            });
         };
         /** lane editor3 E2.1: the editor's check worker, given these walls once (again only when the walls change) */
         const checksOn = (col: object): CheckQueue | null => {
@@ -1513,8 +1531,8 @@ export const course: Feature = {
             // read only, for the page probes (tools/bench/src/editor3-smoke.ts); lane edit4c: the warning box and the kept gates
             // n-level2 S4, read only for the page probes: the route Add places on (flown points, every 4th), null for a straight course
             (window as unknown as { __gsfpvEditRoute?: () => unknown }).__gsfpvEditRoute = () => {
-                const r = ed ? addSight(ed, 'gate').route : null;
-                return r ? r.filter((_, i) => i % 4 === 0).map((q) => ({ pos: q.pos.map((v) => Math.round(v * 1000) / 1000), leg: q.leg })) : null;
+                const r = ed ? addSight(ed).sight.route : null;
+                return r ? r.filter((_: unknown, i: number) => i % 4 === 0).map((q) => ({ pos: q.pos.map((v) => Math.round(v * 1000) / 1000), leg: q.leg })) : null;
             };
             (window as unknown as { __gsfpvEditView?: () => unknown }).__gsfpvEditView = () => (view ? { ...view.debug(), mode, bar: bar?.debug() ?? null, warn: warnBar ? { ...warnBar.debug(), kept: warns?.keptIds() ?? [] } : null, add: chooser?.debug() ?? null, place: lastPlace, wrong: lastWrong, course: ed ? { gates: ed.course.gates, start: (ed.course as { start?: unknown }).start ?? null, problems: ed.problems } : null, camTaken, crashCleared, crashActive: ctx.crash.active, drone: [S.px, S.py, S.pz].map((i) => Math.round((ctx.session.runner.sim.s[i] ?? 0) * 100) / 100), override: ctx.session.cameraOverride, edit4: { ...edit4Hook, s: { ...(edit4Hook.s ?? {}), ...keepHook, save: saveHook, fix: fixHook } } } : null);
             // lane editor3 H1, read only: the shown handles' shape under a page point (the probe finds the ring it presses)
@@ -1659,10 +1677,19 @@ export const course: Feature = {
                 ? hitPastEye((from) => cast([ray.o[0] + ray.d[0] * from, ray.o[1] + ray.d[1] * from, ray.o[2] + ray.d[2] * from], ray.d, ADD_RAY_M - from))
                 : null;
             if (what !== 'gate') return placePiece(ray, hit, what);
+            const st0 = ed;
             // G1: lane course3's EditAction add (its kind and opening, one undo step). Lane edit4c C1 (E11): placeFor puts it
             // after the gate whose leg passes nearest to the click, facing the course's line there (add-place.ts)
             const tr = flownTransform();
-            const { pos: at, quat, after, start } = placeFor(ed, tr, { o: ray.o, d: ray.d, hit }, addLift(ed, flownTransform(), edMargin), addSight(ed, 'gate'));
+            const look = addSight(st0);
+            const cands = placeCandidates(st0, tr, { o: ray.o, d: ray.d, hit }, addLift(ed, flownTransform(), edMargin), look.sight);
+            // S5: the places are tested in the check worker (whenPlaced), never by a walls check on this thread
+            whenPlaced(st0, cands, 'gate', look.rule, (p) => addGateAt(ray, hit, tr, p));
+        };
+        /** the Add gate change at the place whenPlaced chose (lane editor3 E3, edit4c C1, n-level2 S4) */
+        const addGateAt = (ray: Ray, hit: number | null, tr: [number, number, number, number], p: Placement): void => {
+            if (!ed) return;
+            const { pos: at, quat, after, start } = p;
             // n-level2 S4: an empty course's first gate moves the start onto the straight before it
             ed = withStart(ed, start);
             const out = edit(ed, addAction(at, quat, tr, after), keepProblems);
@@ -1694,8 +1721,16 @@ export const course: Feature = {
          *  line, the rest stacked or in a row from it (packages/tracks pieces.ts), all one undo step */
         const placePiece = (ray: Ray, hit: number | null, what: PieceKind): void => {
             if (!ed) return;
+            const st0 = ed;
             const tr = flownTransform();
-            const { pos: at, quat, after, start } = placeFor(ed, tr, { o: ray.o, d: ray.d, hit }, pieceLift(edMargin), addSight(ed, what));
+            const look = addSight(st0);
+            const cands = placeCandidates(st0, tr, { o: ray.o, d: ray.d, hit }, pieceLift(edMargin), look.sight);
+            whenPlaced(st0, cands, what, look.rule, (p) => addPieceAt(ray, hit, what, tr, p));
+        };
+        /** the piece change at the place whenPlaced chose (lane edit4c C2) */
+        const addPieceAt = (ray: Ray, hit: number | null, what: PieceKind, tr: [number, number, number, number], p: Placement): void => {
+            if (!ed) return;
+            const { pos: at, quat, after, start } = p;
             ed = withStart(ed, start);
             const out = edit(ed, pieceAction(what, at, quat, tr, after), keepProblems);
             lastPlace = { o: ray.o, d: ray.d, hit, at, prev: null, after, quat, tr: [tr[0], tr[1], tr[2], tr[3]], camEye: camView ? [...camView.eye] : null, piece: what };
