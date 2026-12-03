@@ -21,8 +21,8 @@ import { openVoxelCollision, placeStart, sphereOverlaps } from '@gsfpv/collision
 import type { VoxelCollision, VoxelMetadata } from '@gsfpv/collision';
 import { compileParams } from '@gsfpv/sim-core';
 // the head generator and the page's path: what the page lays and shows (the judge below never reads them)
-import { analyzeScan, coursePath, densityFromJson, massAt as genMassAt, planCourse, routeGround } from '@gsfpv/tracks';
-import type { CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
+import { ROUTE_GENERATION, analyzeScan, coursePath, densityFromJson, massAt as genMassAt, planCourse, routeGround } from '@gsfpv/tracks';
+import type { CourseGeneration, CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
 import { loadScene, sceneSettings } from './scenes';
 import { REPO } from './evidence';
 import { decidingVersions, tempDirOf, judgeCourse, compareRun, findingOf, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from './gen-quality-core';
@@ -139,8 +139,9 @@ function resolveVersion(v: string, cache: string): Version {
 interface Job { key: string; anchor: AnchorKind; at: V3; level: CourseLevel | 'old'; spread: CourseSpread | 'old'; seed: number; sweep?: true }
 /** density: lane w1-forbid, the cache file of the generator's own splat mass map (forbid-map.ts); a plan version is handed
  *  it with forbid 'mass', as the page does; absent (--no-map, the old flow): the request names no filter */
-/** generation: what the page asks (3, the level's route, apps/fly courseAsk), or 2 with --generation 2 (the walk alone) */
-interface JobsFile { scan: string; version: Version; spawn: V3; craftR: number; rows: string; jobs: Job[]; density?: string; generation?: 2 | 3 }
+/** generation: what the page asks (ROUTE_GENERATION, apps/fly courseAsk: 4 since lane fix-gen3), or --generation 2 (the walk
+ *  alone) or 3 (the route of lanes n-route and n-route2, before the Here bound) */
+interface JobsFile { scan: string; version: Version; spawn: V3; craftR: number; rows: string; jobs: Job[]; density?: string; generation?: CourseGeneration }
 
 function gatesOf(track: { gates: readonly { pos: readonly number[] }[] } | null): V3[] {
     return track ? track.gates.map((g) => [g.pos[0]!, g.pos[1]!, g.pos[2]!] as V3) : [];
@@ -219,7 +220,7 @@ async function child(jobsFile: string): Promise<void> {
         let fresh: number[] | undefined;
         let start: { pos: [number, number, number]; yawDeg: number } | null = null, planClosed: boolean | undefined;
         // the page's request (apps/fly/src/course/course.ts generate): the session spawn, the anchor in whole metres
-        const ask = (at: readonly number[], keep: TrackFile | null, deadline: { at: number; now: () => number }) => plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor: at.map((v) => Math.round(v) + 0), ...(density ? { forbid: 'mass' } : {}), generation: J.generation ?? 3 }, elements: true, ...(density ? { density } : {}), ...(keep ? { keep } : {}) }, { deadline });
+        const ask = (at: readonly number[], keep: TrackFile | null, deadline: { at: number; now: () => number }) => plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor: at.map((v) => Math.round(v) + 0), ...(density ? { forbid: 'mass' } : {}), generation: J.generation ?? ROUTE_GENERATION }, elements: true, ...(density ? { density } : {}), ...(keep ? { keep } : {}) }, { deadline });
         // lane w1-forbid, Add here: the course laid Here at the spawn first (not timed: the pilot laid it before), then Add here
         let kept: TrackFile | null = null;
         if (j.anchor === 'add' && J.version.flow === 'plan') {
@@ -320,8 +321,9 @@ async function parent(): Promise<void> {
     mkdirSync(outDir, { recursive: true });
     mkdirSync(cache, { recursive: true });
     const hangMs = Number(arg('--hang-ms') ?? 150_000);
-    // lane n-route2: the page asks generation 3 (courseAsk); --generation 2 plans the walk alone, for comparison
-    const generation: 2 | 3 = arg('--generation') === '2' ? 2 : 3;
+    // the page asks ROUTE_GENERATION (courseAsk); --generation 2 plans the walk alone, 3 the route before the Here bound
+    const g = arg('--generation');
+    const generation: CourseGeneration = g === '2' ? 2 : g === '3' ? 3 : ROUTE_GENERATION;
     let ids = arg('--scans')?.split(',') ?? [...set.scans];
     let rotated: string | null = null;
     if (!arg('--scans') && set.rotate) {
@@ -497,7 +499,7 @@ async function hereSweep(scans: { id: string; rec: ScanRec; map: ForbidMap | nul
             for (const level of LEVELS) {
                 const jobs: Job[] = seeds.map((seed) => ({ key: hereKey(k, level, seed), anchor: k, at: rec.pos, level, spread: 'compact', seed, sweep: true }));
                 const rows = join(outDir, `here-${s.id}-${v.file}-${k}-${level}.jsonl`), jf = join(outDir, `here-jobs-${s.id}-${v.file}-${k}-${level}.json`);
-                writeFileSync(jf, JSON.stringify({ scan: s.id, version: v, spawn: s.rec.spawn.pos, craftR, rows, jobs, density, generation: 3 } satisfies JobsFile));
+                writeFileSync(jf, JSON.stringify({ scan: s.id, version: v, spawn: s.rec.spawn.pos, craftR, rows, jobs, density, generation: (arg('--generation') === '3' ? 3 : ROUTE_GENERATION) as CourseGeneration } satisfies JobsFile));
                 work.push({ label: `${s.id} ${v.name} ${k} ${level}`, jobs: jf, rows, scan: s.id, version: v.name, at });
             }
         }
