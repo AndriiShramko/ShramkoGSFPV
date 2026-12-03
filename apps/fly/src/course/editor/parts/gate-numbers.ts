@@ -3,8 +3,13 @@
 // every message counts) in a label over its top: lime like the flight's number plate, the selected gate's yellow like its
 // paint, a gate the check refuses red. A label that would lie over a nearer one, over the editor's bars or behind the eye is
 // dropped (numberSpots, pure). The pointing (Services.pointAt, ./point.ts) flashes a label and draws the edge arrow.
+// Lane n-path S3: a gate whose big label is dropped gets a small number riding the light path just before it
+// (pathNumberSpots, pure), so from the overview every gate in view has its number.
+import { quatRotate } from '@shramko/sonic-fpv';
+import type { RouteGate } from '@gsfpv/tracks';
+import { approachPoint } from '../../light-path-geom';
 import { badGates } from '../rules';
-import { gateFlownPose, type V3 } from '../drag';
+import { gateFlownPose, type FlownPose, type V3 } from '../drag';
 import type { EditorSeam } from '../seam';
 import { GatePointer, type ArrowSpot } from './point';
 import './life.css';
@@ -53,6 +58,64 @@ export function numberSpots(points: readonly (NumberPoint | null)[], w: number, 
     return kept.sort((a, b) => a.n - b.n);
 }
 
+/** Lane n-path S3 (brief Decision 6: from the overview only 11 of 31 gates carried a number): a small number's box (CSS px) */
+export const SMALL_BOX_PX = 20;
+/** metres before its gate where a small number may ride the light path, the first that is free wins */
+export const PATH_NUMBER_BEFORE_M: readonly number[] = [2, 1, 3, 4];
+/** how many rings of one small box a small number may move off its path point when every path point is taken */
+export const SMALL_NUDGE_RINGS = 3;
+
+/** the shifts (in boxes) of ring r round a point: r 0 is the point itself; nearer and level shifts first */
+function ring(r: number): [number, number][] {
+    if (r === 0) return [[0, 0]];
+    const out: [number, number][] = [];
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r) out.push([dx, dy]);
+    return out.sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]) || Math.abs(a[0]) - Math.abs(b[0]) || a[0] - b[0] || a[1] - b[1]);
+}
+
+/**
+ * Lane n-path S3: a small number for every gate that `big` (numberSpots) left without a label: on the light path just before
+ * that gate (`cands[i]`: gate i + 1's path points on the page, PATH_NUMBER_BEFORE_M order), at the first point that lies inside
+ * the w x h view, over none of `blocked`, no big label and no small number already placed; when every point is taken, the
+ * nearest free place up to SMALL_NUDGE_RINGS small boxes off them. A gate whose path points are all behind the eye or off the
+ * view gets none (the edge arrow points to it). Sorted by number; the centres.
+ */
+export function pathNumberSpots(cands: readonly (readonly (NumberPoint | null)[])[], big: readonly NumberSpot[], w: number, h: number, blocked: readonly Box[] = [], box = SMALL_BOX_PX, bigBox = LABEL_BOX_PX): NumberSpot[] {
+    const half = box / 2;
+    const taken = new Set(big.map((s) => s.n));
+    const small: NumberSpot[] = [];
+    const free = (x: number, y: number): boolean =>
+        x - half >= 0 && x + half <= w && y - half >= 0 && y + half <= h &&
+        !blocked.some((b) => x + half > b[0] && x - half < b[2] && y + half > b[1] && y - half < b[3]) &&
+        !big.some((k) => overlaps(k.x, k.y, x, y, (box + bigBox) / 2)) &&
+        !small.some((k) => overlaps(k.x, k.y, x, y, box));
+    cands.forEach((list, i) => {
+        if (taken.has(i + 1)) return;
+        const pts = list.filter((p): p is NumberPoint => p !== null && p.depth > 0 && Number.isFinite(p.x) && Number.isFinite(p.y));
+        for (let r = 0; r <= SMALL_NUDGE_RINGS; r++) {
+            for (const p of pts) {
+                const hit = ring(r).find(([dx, dy]) => free(p.x + dx * box, p.y + dy * box));
+                if (hit) {
+                    small.push({ n: i + 1, x: p.x + hit[0] * box, y: p.y + hit[1] * box });
+                    return;
+                }
+            }
+        }
+    });
+    return small.sort((a, b) => a.n - b.n);
+}
+
+/** the light path's points before a gate (flown frame), PATH_NUMBER_BEFORE_M order; `ground` the ground's height under a point
+ *  at the gate centre's height (null: none known) */
+export function pathNumberPoints(pose: FlownPose, ground: (p: V3) => number | null): V3[] {
+    const f = quatRotate(pose.quat, [0, 0, 1]);
+    const gate: RouteGate = { pos: [pose.pos[0], pose.pos[1], pose.pos[2]], normal: [-f[0], -f[1], -f[2]], openingM: pose.opening };
+    return PATH_NUMBER_BEFORE_M.map((d) => {
+        const p = approachPoint(gate, d, null);
+        return approachPoint(gate, d, ground([p[0], pose.pos[1] + f[1] * d, p[2]]));
+    });
+}
+
 /** the point a gate's label stands on: over the gate's centre by part of its opening (flown frame) */
 export function labelPoint(pos: V3, opening: number): V3 {
     return [pos[0], pos[1] + LABEL_TOP_SHARE * opening + LABEL_TOP_M, pos[2]];
@@ -91,9 +154,11 @@ class NumberLayer {
         document.body.appendChild(this.root);
     }
 
-    draw(spots: readonly NumberSpot[], selected: number, bad: ReadonlySet<number>, flash: number, arrow: ArrowSpot | null, arrowTitle: string): void {
+    /** `small`: the numbers riding the light path (pathNumberSpots), drawn SMALL_BOX_PX square */
+    draw(spots: readonly NumberSpot[], small: readonly NumberSpot[], selected: number, bad: ReadonlySet<number>, flash: number, arrow: ArrowSpot | null, arrowTitle: string): void {
         const seen = new Set<number>();
-        for (const s of spots) {
+        const smallSet = new Set(small.map((s) => s.n));
+        for (const s of [...spots, ...small]) {
             seen.add(s.n);
             let el = this.labels.get(s.n);
             if (!el) {
@@ -103,6 +168,16 @@ class NumberLayer {
                 el.dataset.gate = String(s.n);
                 this.root.appendChild(el);
                 this.labels.set(s.n, el);
+            }
+            const isSmall = smallSet.has(s.n);
+            if (el.classList.contains('path') !== isSmall) {
+                el.classList.toggle('path', isSmall);
+                el.style.minWidth = isSmall ? `${SMALL_BOX_PX}px` : '';
+                el.style.height = isSmall ? `${SMALL_BOX_PX}px` : '';
+                el.style.lineHeight = isSmall ? `${SMALL_BOX_PX - 4}px` : '';
+                el.style.fontSize = isSmall ? '12px' : '';
+                el.style.padding = isSmall ? '0 2px' : '';
+                el.style.borderRadius = isSmall ? `${SMALL_BOX_PX / 2}px` : '';
             }
             el.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y)}px) translate(-50%, -50%)`;
             el.classList.toggle('sel', s.n === selected + 1);
@@ -142,6 +217,12 @@ export function install(seam: EditorSeam): () => void {
     const pointer = new GatePointer(seam);
     const layer = new NumberLayer(() => pointer.arrowPressed());
     let mode: 'edit' | 'fly' = 'edit';
+    // the light path's points before each gate (flown frame), worked out again only when the course or the frame changes
+    let pathPts: { course: unknown; tr: string; pts: V3[][] } | null = null;
+    const groundAt = (p: V3): number | null => {
+        const d = seam.ray(p, [0, -1, 0], 80);
+        return d === null ? null : p[1] - d;
+    };
     const draw = (w: number, h: number): void => {
         const st = seam.state();
         if (!st || mode !== 'edit') return layer.hide();
@@ -156,10 +237,20 @@ export function install(seam: EditorSeam): () => void {
         const now = performance.now();
         const flash = pointer.flashing(now);
         const first = [flash, st.selected].filter((i) => i >= 0).map((i) => i + 1);
-        const spots = numberSpots(points, w, h, chromeBoxes(), first);
-        const arrow = pointer.arrow(points, spots, w, h, now);
-        layer.draw(spots, st.selected, badGates(st.problems, ids), flash, arrow, pointer.arrowTitle());
-        seam.hook('b', { numbers: { mode, labels: spots.map((s) => s.n), spots: spots.map((s) => [s.n, Math.round(s.x), Math.round(s.y)]), gates: ids.length, arrow: arrow ? { n: arrow.n, x: Math.round(arrow.x), y: Math.round(arrow.y) } : null } });
+        const blocked = chromeBoxes();
+        const spots = numberSpots(points, w, h, blocked, first);
+        const trKey = String(tr);
+        if (!pathPts || pathPts.course !== st.course || pathPts.tr !== trKey) {
+            pathPts = { course: st.course, tr: trKey, pts: st.course.gates.map((g) => pathNumberPoints(gateFlownPose(g, tr), groundAt)) };
+        }
+        const cands = pathPts.pts.map((list) => list.map((p, k): NumberPoint | null => {
+            const q = seam.project(p);
+            return q ? { n: k, x: q[0], y: q[1], depth: q[2] } : null;
+        }));
+        const small = pathNumberSpots(cands, spots, w, h, blocked);
+        const arrow = pointer.arrow(points, [...spots, ...small], w, h, now);
+        layer.draw(spots, small, st.selected, badGates(st.problems, ids), flash, arrow, pointer.arrowTitle());
+        seam.hook('b', { numbers: { mode, labels: spots.map((s) => s.n), spots: spots.map((s) => [s.n, Math.round(s.x), Math.round(s.y)]), small: small.map((s) => [s.n, Math.round(s.x), Math.round(s.y)]), found: spots.length + small.length, gates: ids.length, arrow: arrow ? { n: arrow.n, x: Math.round(arrow.x), y: Math.round(arrow.y) } : null } });
     };
     const offs = [
         seam.on('frame', (e) => draw(e.w, e.h)),

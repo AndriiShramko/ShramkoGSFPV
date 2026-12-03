@@ -1,9 +1,9 @@
 {
- "generated": "2026-11-28",
+ "generated": "2026-12-03",
  "schemaVersion": 2,
  "defaultDrone": "pavo20pro-3s",
  "counts": {
-  "settings": 82,
+  "settings": 84,
   "groups": 11,
   "drones": 11,
   "modes": 3,
@@ -709,6 +709,44 @@
         "Small",
         "Off"
        ],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "course.lightPath",
+       "label": "Light path",
+       "help": "A line of light along the course shows where to fly: the whole lap, only the way to the next gate, or none.",
+       "type": "enum",
+       "default": "Whole lap",
+       "range": "Off / To the next gate / Whole lap",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [
+        "Off",
+        "To the next gate",
+        "Whole lap"
+       ],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "course.arrows",
+       "label": "Arrows to the next gate",
+       "help": "Arrows point to the next gate. They also show when the light path is off.",
+       "type": "bool",
+       "default": "Off",
+       "range": "",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
        "shown": [
         "settings"
        ]
@@ -3074,6 +3112,44 @@
        "shown": [
         "settings"
        ]
+      },
+      {
+       "id": "course.lightPath",
+       "label": "L\u00ednea de luz",
+       "help": "Una l\u00ednea de luz a lo largo del circuito muestra por d\u00f3nde volar: toda la vuelta, solo el camino a la siguiente puerta o nada.",
+       "type": "enum",
+       "default": "Toda la vuelta",
+       "range": "Desactivada / Hasta la siguiente puerta / Toda la vuelta",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [
+        "Desactivada",
+        "Hasta la siguiente puerta",
+        "Toda la vuelta"
+       ],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "course.arrows",
+       "label": "Flechas a la siguiente puerta",
+       "help": "Las flechas apuntan a la siguiente puerta. Tambi\u00e9n aparecen cuando la l\u00ednea de luz est\u00e1 desactivada.",
+       "type": "bool",
+       "default": "Desactivado",
+       "range": "",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
       }
      ]
     },
@@ -5436,6 +5512,44 @@
        "shown": [
         "settings"
        ]
+      },
+      {
+       "id": "course.lightPath",
+       "label": "Linia \u015bwiat\u0142a",
+       "help": "Linia \u015bwiat\u0142a wzd\u0142u\u017c toru pokazuje, dok\u0105d lecie\u0107: ca\u0142e okr\u0105\u017cenie, tylko drog\u0119 do nast\u0119pnej bramki albo nic.",
+       "type": "enum",
+       "default": "Ca\u0142e okr\u0105\u017cenie",
+       "range": "Wy\u0142\u0105czona / Do nast\u0119pnej bramki / Ca\u0142e okr\u0105\u017cenie",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [
+        "Wy\u0142\u0105czona",
+        "Do nast\u0119pnej bramki",
+        "Ca\u0142e okr\u0105\u017cenie"
+       ],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "course.arrows",
+       "label": "Strza\u0142ki do nast\u0119pnej bramki",
+       "help": "Strza\u0142ki wskazuj\u0105 nast\u0119pn\u0105 bramk\u0119. Pojawiaj\u0105 si\u0119 te\u017c, gdy linia \u015bwiat\u0142a jest wy\u0142\u0105czona.",
+       "type": "bool",
+       "default": "Wy\u0142\u0105czone",
+       "range": "",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
       }
      ]
     },
@@ -7795,6 +7909,44 @@
         "\u041c\u0435\u043b\u043a\u043e",
         "\u0412\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u043e"
        ],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "course.lightPath",
+       "label": "\u0421\u0432\u0435\u0442\u043e\u0432\u0430\u044f \u0434\u043e\u0440\u043e\u0436\u043a\u0430",
+       "help": "\u041b\u0438\u043d\u0438\u044f \u0441\u0432\u0435\u0442\u0430 \u0432\u0434\u043e\u043b\u044c \u0442\u0440\u0430\u0441\u0441\u044b \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442, \u043a\u0443\u0434\u0430 \u043b\u0435\u0442\u0435\u0442\u044c: \u0432\u0435\u0441\u044c \u043a\u0440\u0443\u0433, \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u0443\u0442\u044c \u043a \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u043c \u0432\u043e\u0440\u043e\u0442\u0430\u043c \u0438\u043b\u0438 \u043d\u0438\u0447\u0435\u0433\u043e.",
+       "type": "enum",
+       "default": "\u0412\u0435\u0441\u044c \u043a\u0440\u0443\u0433",
+       "range": "\u0412\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u0430 / \u0414\u043e \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u0445 \u0432\u043e\u0440\u043e\u0442 / \u0412\u0435\u0441\u044c \u043a\u0440\u0443\u0433",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [
+        "\u0412\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u0430",
+        "\u0414\u043e \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u0445 \u0432\u043e\u0440\u043e\u0442",
+        "\u0412\u0435\u0441\u044c \u043a\u0440\u0443\u0433"
+       ],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "course.arrows",
+       "label": "\u0421\u0442\u0440\u0435\u043b\u043a\u0438 \u043a \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u043c \u0432\u043e\u0440\u043e\u0442\u0430\u043c",
+       "help": "\u0421\u0442\u0440\u0435\u043b\u043a\u0438 \u0443\u043a\u0430\u0437\u044b\u0432\u0430\u044e\u0442 \u043d\u0430 \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0438\u0435 \u0432\u043e\u0440\u043e\u0442\u0430. \u041e\u043d\u0438 \u0432\u0438\u0434\u043d\u044b \u0438 \u0442\u043e\u0433\u0434\u0430, \u043a\u043e\u0433\u0434\u0430 \u0441\u0432\u0435\u0442\u043e\u0432\u0430\u044f \u0434\u043e\u0440\u043e\u0436\u043a\u0430 \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u0430.",
+       "type": "bool",
+       "default": "\u0412\u044b\u043a\u043b.",
+       "range": "",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
        "shown": [
         "settings"
        ]

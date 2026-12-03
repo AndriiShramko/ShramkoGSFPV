@@ -1,0 +1,201 @@
+{
+ "probe": "n-route2-accept",
+ "base": "http://localhost:7701/en",
+ "scene": "eb5f51dc",
+ "live": false,
+ "render": true,
+ "maps": true,
+ "viewport": "1536x730@1.25",
+ "date": "2026-11-29T03:06:07.241Z",
+ "steps": [
+  {
+   "step": 1,
+   "name": "lock: a click into the scene takes the pointer lock",
+   "pass": true,
+   "detail": {}
+  },
+  {
+   "step": 2,
+   "name": "beginner: the route of the level from the pilot, the craft on the straight before gate 1, the light path by the course route within the beginner turns",
+   "pass": true,
+   "detail": {
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 11,
+    "ms": 10086,
+    "problem": null,
+    "request": {
+     "level": "beginner",
+     "generation": 3,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g3.g2asi4.bc.-9.6.-21.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "beginner",
+     "maxTurnDeg": 33.75,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.9285532242114424,
+     "lit": 11,
+     "sharpTurns": 1
+    },
+    "start": {
+     "distM": 2.56,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 0.63,
+    "anchor": [
+     -9,
+     6,
+     -21
+    ],
+    "offMap": 0
+   }
+  },
+  {
+   "step": 3,
+   "name": "pro: the route of the level from the pilot, the light path by the course route, a turn no beginner course has (visibly harder)",
+   "pass": true,
+   "detail": {
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 14,
+    "ms": 3967,
+    "problem": null,
+    "request": {
+     "level": "pro",
+     "generation": 3,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g3.u6ij6n.pc.-11.6.-21.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "pro",
+     "maxTurnDeg": 180,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.8534496546061051,
+     "lit": 14,
+     "sharpTurns": 2
+    },
+    "start": {
+     "distM": 1.5,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 0.85,
+    "anchor": [
+     -11,
+     6,
+     -21
+    ],
+    "offMap": 0,
+    "harder": true,
+    "beginnerMaxTurnDeg": 33.75
+   }
+  },
+  {
+   "step": 4,
+   "name": "link: a g3 address; a fresh context lays the same gates and draws the same route",
+   "pass": true,
+   "detail": {
+    "share": true,
+    "course": "g3.u6ij6n.pc.-11.6.-21.m2",
+    "gates": 14,
+    "same": true,
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "pro",
+     "maxTurnDeg": 180,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.8534496546061051,
+     "lit": 14,
+     "sharpTurns": 2
+    },
+    "ms": 13683
+   }
+  },
+  {
+   "step": 5,
+   "name": "poorEdge: the drone in the dark field, Here: no gate on a tile either map forbids",
+   "pass": true,
+   "detail": {
+    "drone": [
+     -429.9,
+     -20,
+     217.7
+    ],
+    "droneRank": 0,
+    "gates": 13,
+    "ms": 8913,
+    "offMap": 0,
+    "minRank": 0.808,
+    "gate1ToDroneM": 12.56,
+    "request": {
+     "level": "beginner",
+     "generation": 3,
+     "forbid": "mass"
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "beginner",
+     "maxTurnDeg": 33.75,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.29700047980292454,
+     "lit": 13,
+     "sharpTurns": 0
+    }
+   }
+  }
+ ],
+ "blocked": [
+  "POST http://localhost:7701/api/e",
+  "POST http://localhost:7701/api/e",
+  "POST http://localhost:7701/api/e",
+  "POST http://localhost:7701/api/e",
+  "POST http://localhost:7701/api/share",
+  "POST http://localhost:7701/api/e",
+  "POST http://localhost:7701/api/e",
+  "POST http://localhost:7701/api/e"
+ ],
+ "errors": [],
+ "shots": {
+  "eye": "U:/Temp/gsfpv-train4/shots/n-route2-beginner-eye.png",
+  "top": "U:/Temp/gsfpv-train4/shots/n-route2-beginner-top.png",
+  "over": [
+   -7.863636363636363,
+   -16.897272727272725
+  ],
+  "heightM": 32.230000000000004
+ },
+ "verdict": {
+  "pass": true,
+  "failed": []
+ }
+}

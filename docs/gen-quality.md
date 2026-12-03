@@ -12,6 +12,7 @@ npx tsx src/gen-quality.ts --set quick --versions head,ref:<sha>,old --no-ledger
 npx tsx src/gen-quality.ts --set quick --scans eb5f51dc --out <dir> [--report-only] [--eye [--eye-port 7621]]
 npx tsx src/gen-quality.ts --set full --scans 70b50d42 --anchors poor --no-ledger   # one anchor kind (spawn, good, poor, add) alone; never into the ledger
 npx tsx src/gen-quality.ts --note "<scan> <text>"             # append a finding to the ledger
+npx tsx src/gen-quality.ts --set quick --generation 2 --no-ledger   # the walk alone (the page asks generation 3, the level's route)
 ```
 
 `--temp <dir>`: your own temp folder for the cache (splat maps, ref copies) and the default out folder; without it the
@@ -33,7 +34,8 @@ a child that dies is a crash; a run resumes from its rows file, `--report-only` 
 
 - Last line: `GEN-QUALITY <set> PASS|FAIL: head breaks N {"<scan> <number>": count}; other versions {...}`. Exit 1 = FAIL.
 - `table.tsv`: one row a course: scan, version, anchor, level, spread, seed, status, gates, meanRank, goodShare,
-  poorShare, minRank, gate1ToAnchorM, gatesInWalls, legsInWallsPath, legsInWallsStraight, seconds, breaks, note.
+  poorShare, minRank, gate1ToAnchorM, gatesInWalls, legsInWallsPath, legsInWallsStraight, seconds, breaks, note,
+  laidBy (route or walk: the level's route or its fallback), maxTurnDeg, minRadiusM, lapM, startM (the level numbers).
 - `summary.json`: `breaks` names every break of the deciding version (scan, level, spread, seed, anchor, number,
   value, limit); `perScan` holds the scan numbers and `change` against the ledger. A run without `head` lets its own
   versions decide the exit code (so a control or an old commit run alone can fail).
@@ -53,6 +55,7 @@ a child that dies is a crash; a run resumes from its rows file, `--report-only` 
 | gatesInWalls, legsInWallsPath | 0 | a gate or a shown leg in a wall cannot be flown |
 | refusal, hang, crash | 0 | never a dead end; a plan always answers |
 | seconds | <= 120 | the page's deadline FIT_BUDGET_MS |
+| level.turn, level.radius, level.gates, level.start, level.lap, level.climb | the asked level's numbers in `LEVEL_TABLE` (packages/tracks/src/route.ts) at the craft's scale | owner, t7 brief items 3 and 4: the level's course, turns one can fly; measured on the route the page flies (`route-measure.ts` levelChecks); not for Add here and the old generator |
 
 Never soften a number to make today's generator pass: a break is a finding for the next lane.
 

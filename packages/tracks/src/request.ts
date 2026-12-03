@@ -25,7 +25,14 @@ export interface CourseRequest {
     readonly anchor: CourseAnchor | null;
     /** lane w1-forbid: what keeps the gates off the badly scanned part (CourseForbid); absent: 'rough', an old link */
     readonly forbid?: CourseForbid;
+    /** lane n-route: 3 lays the route first by the level's limits and stands the gates on it (plan.ts layByRoute, link
+     *  'g3.'); absent or 2: the walk of gen4a (link 'g2.', old links rebuild the very same course) */
+    readonly generation?: CourseGeneration;
 }
+/** 2: the walk (gen4a); 3: path first (lane n-route) */
+export type CourseGeneration = 2 | 3;
+/** the generation a new course is asked with */
+export const ROUTE_GENERATION: CourseGeneration = 3;
 /**
  * lane w1-forbid (design w1-diag R3): how a course keeps off the badly scanned part.
  *   rough  the voxel roughness filter (scan.ts quality, plan.ts GOOD_Q tiers): every link made before this lane, which lays
@@ -39,7 +46,16 @@ export type CourseForbid = 'rough' | 'mass' | 'none';
 export type CourseAnchor = readonly [number, number, number];
 /** the pilot's choice in the 'Generate a course' dialog: a request without its seed and its anchor (the page adds both) */
 export type CourseAsk = Omit<CourseRequest, 'seed' | 'anchor'>;
-export const REQUEST_DEFAULTS: Readonly<CourseAsk> = { level: 'medium', spread: 'compact', anyQuality: false };
+/** lane n-route2 S3: the level is the setting course.level's default (packages/prefs defs/course.ts: beginner), one value */
+export const REQUEST_DEFAULTS: Readonly<CourseAsk> = { level: 'beginner', spread: 'compact', anyQuality: false, generation: ROUTE_GENERATION };
+/**
+ * lane n-route2 S3: the one way the page builds what it asks (the dialog's main button, Fly by Sound's direct press, the
+ * remembered choice): a new course is the level's route (generation 3); the walk is only plan.ts's fallback when no route
+ * of the level can be laid.
+ */
+export function courseAsk(level: CourseLevel, spread: CourseSpread, anyQuality: boolean): CourseAsk {
+    return { level, spread, anyQuality, generation: ROUTE_GENERATION };
+}
 /** the gates of a course in the voxels-only view (estimate; under SERVER_MAX_GATES 60) */
 export const VOXEL_VIEW_GATES = 40;
 
@@ -79,7 +95,8 @@ export const ADD_SEP = '_';
 const LEVEL_CODE: Readonly<Record<CourseLevel, string>> = { beginner: 'b', medium: 'm', pro: 'p' };
 const CODE_LEVEL: Readonly<Record<string, CourseLevel>> = { b: 'beginner', m: 'medium', p: 'pro' };
 const LEGACY_RE = /^g1\.([0-9a-z]{1,7})$/;
-const REQUEST_RE = /^g2\.([0-9a-z]{1,7})\.([bmp])([cwv])(?:\.(-?\d{1,6})\.(-?\d{1,6})\.(-?\d{1,6})(?:\.(m\d{1,3}|n))?)?$/;
+/** 'g2.' the walk, 'g3.' path first (lane n-route): one codec for both, the generation is the link's first digit */
+const REQUEST_RE = /^g([23])\.([0-9a-z]{1,7})\.([bmp])([cwv])(?:\.(-?\d{1,6})\.(-?\d{1,6})\.(-?\d{1,6})(?:\.(m\d{1,3}|n))?)?$/;
 /** lane w1-forbid: a link's marker of its CourseForbid (none for 'rough': the links made before) */
 function forbidMark(f: CourseForbid | undefined): string {
     return f === 'mass' ? `.m${DENSITY_VERSION}` : f === 'none' ? '.n' : '';
@@ -96,13 +113,14 @@ function seedOf(s36: string): number | null {
     return Number.isFinite(seed) && seed >= 0 && seed <= 0xffffffff ? seed : null;
 }
 
-/** 'g2.<seed36>.<b|m|p><c|w|v>[.<x>.<y>.<z>[.m<version>|.n]]'; v: the voxels-only view (anyQuality, which always spreads
- *  over the whole scan); x y z: the anchor, flown whole metres (lane w1-anchor; a link without them is an old one: anchor
- *  null); m<version> / n: laid with the splat mass map of that version / without a map (lane w1-forbid; neither: 'rough') */
+/** 'g2.<seed36>.<b|m|p><c|w|v>[.<x>.<y>.<z>[.m<version>|.n]]'; 'g3.' the same for path first (generation 3, lane
+ *  n-route); v: the voxels-only view (anyQuality, which always spreads over the whole scan); x y z: the anchor, flown whole
+ *  metres (lane w1-anchor; a link without them is an old one: anchor null); m<version> / n: laid with the splat mass map of
+ *  that version / without a map (lane w1-forbid; neither: 'rough') */
 export function courseLinkId(r: CourseRequest): string {
     const spread = r.anyQuality ? 'v' : r.spread === 'wide' ? 'w' : 'c';
     const at = r.anchor ? `.${courseAnchor(r.anchor).join('.')}${forbidMark(r.forbid)}` : '';
-    return `g2.${(r.seed >>> 0).toString(36)}.${LEVEL_CODE[r.level]}${spread}${at}`;
+    return `g${r.generation === 3 ? 3 : 2}.${(r.seed >>> 0).toString(36)}.${LEVEL_CODE[r.level]}${spread}${at}`;
 }
 
 /** lane w1-dialog: the link of `base` (a course's own link id) with one Add here part more; null when `base` is no 'g2.'
@@ -137,16 +155,18 @@ export function parseCourseLink(id: string): CourseLink | null {
     const [first, ...rest] = id.split(ADD_SEP);
     const m = REQUEST_RE.exec(first!);
     if (!m || rest.length > MAX_ADDS) return null;
-    const request = requestOf(m, 1);
+    // lane n-route: a 'g3.' link's parts (its first and its Add here parts) are all laid path first
+    const gen = (r: CourseRequest): CourseRequest => (m[1] === '3' ? { ...r, generation: 3 } : r);
+    const request = requestOf(m, 2);
     if (!request) return null;
     const adds: CourseRequest[] = [];
     for (const part of rest) {
         const a = ADD_RE.exec(part);
         const r = a ? requestOf(a, 1) : null;
         if (!r) return null;
-        adds.push(r);
+        adds.push(gen(r));
     }
-    return { kind: 'request', request, adds };
+    return { kind: 'request', request: gen(request), adds };
 }
 
 /** 'analyse': the scan analysis; 'free': the free space; 'lay': one try of the gates */

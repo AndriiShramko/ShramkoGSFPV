@@ -10,6 +10,7 @@
 import { checkTrack, flownStart, marginOf, sweeperOf } from './check';
 import { COURSE_DEFAULTS, nearestYaw, yawQuatStep } from './generate';
 import { MAX_LEG_M, SERVER_MAX_GATES } from './server';
+import type { TrackReport } from './check';
 import type { SceneTransform, TrackFile, TrackGate, Vec3, VoxelCollision } from './types';
 
 /** splices proven at most (each is one whole-course check, about as long as one gate's proof times the gates; estimate) */
@@ -63,6 +64,7 @@ export function joinCourses(kept: TrackFile, added: TrackFile, walls: VoxelColli
         }
     pairs.sort((x, y) => x.cost - y.cost || x.i - y.i || x.j - y.j);
     const laps = kept.laps > 1 ? kept.laps : added.laps > 1 ? added.laps : COURSE_DEFAULTS.laps;
+    const own = keptAcceptance(checkTrack(kept, walls, transform, margin, false, true));
     let tried = 0;
     for (const { i, j } of pairs) {
         if (tried >= JOIN_TRIES) break;
@@ -75,8 +77,53 @@ export function joinCourses(kept: TrackFile, added: TrackFile, walls: VoxelColli
             const part = turn ? [facing(ring[0]!, G[i]!.pos), ...ring.slice(1)] : ring;
             const gates = [...G.slice(0, i + 1), ...part, ...G.slice(i + 1)].map((g, n) => ({ ...g, id: `g${n + 1}` }));
             const track: TrackFile = { ...kept, gates, laps };
-            if (checkTrack(track, walls, transform, margin, false, true).ok) return track;
+            if (joinHolds(checkTrack(track, walls, transform, margin, false, true), own, i, part.length)) return track;
         }
     }
     return null;
+}
+
+/**
+ * Lane n-route2 S3: what the kept course was accepted with. A route course (generation 3, plan.ts layByRoute) is flown along
+ * its route, which crosses every gate along its axis: its straight leg into a gate may lie more than AXIS_TOLERANCE_DEG off
+ * the axis, and its straight leg may cut a corner the route flies round; such a gate or leg was never the route's rule.
+ * A walk passes the whole proof, so both sets are empty for it (its joins are what they were).
+ */
+interface KeptAcceptance {
+    /** kept gate indices whose straight leg in is off their axis */
+    readonly offAxis: ReadonlySet<number>;
+    /** kept legs (index of the gate the leg starts from, -1: the start) that touch a wall along the straight line */
+    readonly legsIn: ReadonlySet<number>;
+}
+
+function keptAcceptance(r: TrackReport): KeptAcceptance {
+    const index = (id: string): number => (id === 'start' ? -1 : r.gates.findIndex((g) => g.id === id));
+    return { offAxis: new Set(r.gates.filter((g) => !g.directionOk).map((g) => g.index)), legsIn: new Set(r.legs.filter((l) => !l.clear).map((l) => index(l.from))) };
+}
+
+/**
+ * The joined course holds: the whole proof but, for a kept gate or leg the splice did not change (part `p` gates after kept
+ * gate `i`), what the kept course was accepted with. The gate after the splice has a new leg in, the leg from gate `i` is new:
+ * both are held to the whole proof.
+ */
+function joinHolds(r: TrackReport, own: KeptAcceptance, i: number, p: number): boolean {
+    if (r.ok) return true;
+    if (r.outside.length > 0 || !r.startClear || r.issues.some((x) => x.startsWith('the track has no start'))) return false;
+    /** the kept index of joined gate n, or null for a new gate */
+    const keptOf = (n: number): number | null => (n <= i ? n : n > i + p ? n - p : null);
+    for (const g of r.gates) {
+        if (!g.clear) return false;
+        const k = keptOf(g.index);
+        if (!g.directionOk && (k === null || k === i + 1 || !own.offAxis.has(k))) return false;
+    }
+    const byId = new Map(r.gates.map((g) => [g.id, g.index]));
+    for (const l of r.legs) {
+        if (l.clear) continue;
+        const from = l.from === 'start' ? -1 : keptOf(byId.get(l.from) ?? -2);
+        const to = l.to === 'start' ? null : keptOf(byId.get(l.to) ?? -2);
+        // a kept leg: both ends kept and one after the other in the kept course (never the new leg from gate i)
+        const kept = from !== null && from !== i && (to === null ? false : to === from + 1);
+        if (!kept || !own.legsIn.has(from)) return false;
+    }
+    return true;
 }

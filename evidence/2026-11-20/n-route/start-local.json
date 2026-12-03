@@ -1,0 +1,131 @@
+{
+ "base": "http://localhost:6880/en",
+ "link": "g2.1.bc",
+ "straightM": 6,
+ "checks": [
+  {
+   "what": "Lublin: the craft starts within 8 m of gate 1",
+   "pass": true,
+   "detail": {
+    "distM": 2.56,
+    "gates": 7
+   }
+  },
+  {
+   "what": "Lublin: the craft faces gate 1 within 15 deg",
+   "pass": true,
+   "detail": {
+    "offDeg": 0,
+    "yaw": -90.00003546022141
+   }
+  },
+  {
+   "what": "Wroclaw: the craft starts within 8 m of gate 1",
+   "pass": true,
+   "detail": {
+    "distM": 2.56,
+    "gates": 6
+   }
+  },
+  {
+   "what": "Wroclaw: the craft faces gate 1 within 15 deg",
+   "pass": true,
+   "detail": {
+    "offDeg": 0,
+    "yaw": 157.50001510775013
+   }
+  },
+  {
+   "what": "Winter Garden: the craft starts within 8 m of gate 1",
+   "pass": true,
+   "detail": {
+    "distM": 2.56,
+    "gates": 6
+   }
+  },
+  {
+   "what": "Winter Garden: the craft faces gate 1 within 15 deg",
+   "pass": true,
+   "detail": {
+    "offDeg": 0,
+    "yaw": 157.50001510775013
+   }
+  }
+ ],
+ "scenes": {
+  "2f1ddf5f": {
+   "name": "Lublin",
+   "source": "generated",
+   "gates": 7,
+   "spawn": [
+    -261.0396510361822,
+    8.4,
+    166.79999841540615,
+    -90.00003546022141
+   ],
+   "gate1": [
+    -263.6,
+    8.4,
+    166.8
+   ],
+   "startFlown": [
+    -261.04,
+    8.4,
+    166.8
+   ],
+   "distM": 2.56,
+   "offDeg": 0,
+   "seconds": 7
+  },
+  "70b50d42": {
+   "name": "Wroclaw",
+   "source": "generated",
+   "gates": 6,
+   "spawn": [
+    -16.77980250580349,
+    10.6,
+    27.834545737887385,
+    157.50001510775013
+   ],
+   "gate1": [
+    -15.8,
+    10.6,
+    30.2
+   ],
+   "startFlown": [
+    -16.78,
+    10.6,
+    27.835
+   ],
+   "distM": 2.56,
+   "offDeg": 0,
+   "seconds": 18
+  },
+  "7a475d38": {
+   "name": "Winter Garden",
+   "source": "generated",
+   "gates": 6,
+   "spawn": [
+    2.02819749419651,
+    1.6,
+    -11.005454262112613,
+    157.50001510775013
+   ],
+   "gate1": [
+    3.008,
+    1.6,
+    -8.64
+   ],
+   "startFlown": [
+    2.028,
+    1.6,
+    -11.005
+   ],
+   "distM": 2.56,
+   "offDeg": 0,
+   "seconds": 92
+  }
+ },
+ "seconds": 117,
+ "pass": true
+}

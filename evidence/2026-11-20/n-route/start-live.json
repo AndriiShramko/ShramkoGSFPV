@@ -1,0 +1,25 @@
+{
+ "base": "https://gsfpv.flyreelstudio.eu/en",
+ "link": "g2.1.bc",
+ "straightM": 6,
+ "checks": [
+  {
+   "what": "Lublin: the run finished",
+   "pass": false,
+   "detail": "Error: no course after 400 s: {\"done\":false,\"source\":\"none\",\"problem\":null,\"walls\":\"none published\"}"
+  },
+  {
+   "what": "Wroclaw: the run finished",
+   "pass": false,
+   "detail": "Error: no course after 400 s: {\"done\":false,\"source\":\"none\",\"problem\":null,\"walls\":\"none published\"}"
+  },
+  {
+   "what": "Winter Garden: the run finished",
+   "pass": false,
+   "detail": "Error: no course after 400 s: {\"done\":false,\"source\":\"none\",\"problem\":null,\"walls\":\"offer shipped\"}"
+  }
+ ],
+ "scenes": {},
+ "seconds": 1203,
+ "pass": false
+}

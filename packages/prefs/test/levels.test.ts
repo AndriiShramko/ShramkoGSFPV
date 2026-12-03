@@ -8,19 +8,19 @@ import type { MenuLevel, SettingDef } from '../src';
 const shippedAt = (level: MenuLevel): string[] =>
     SCHEMA.defs.filter((d) => d.status === 'shipped' && d.level !== undefined && levelShows(level, d.level)).map((d) => d.id).sort();
 
-/** the plan's table 1.5, level first: what a pilot who never flew sees */
-const FIRST = ['ui.menuLevel', 'camera.uptiltDeg', 'crash.enabled', 'display.reducedMotion', 'drone.current', 'input.altitudeHelp', 'input.gameSpeed', 'input.howToFly', 'input.mouseSensitivity', 'input.play', 'sound.volume', 'ui.language'];
+/** the plan's table 1.5, level first: what a pilot who never flew sees (plus lane n-route's light path and arrows) */
+const FIRST = ['ui.menuLevel', 'camera.uptiltDeg', 'course.arrows', 'course.lightPath', 'crash.enabled', 'display.reducedMotion', 'drone.current', 'input.altitudeHelp', 'input.gameSpeed', 'input.howToFly', 'input.mouseSensitivity', 'input.play', 'sound.volume', 'ui.language'];
 /** the plan's table 1.5, level sim on top of first */
 const SIM = ['course.lapSplash', 'battery.refill', 'camera.fovDeg', 'camera.fpvLink', 'camera.linkVideoMs', 'camera.linkControlMs', 'crosshair.shape', 'display.hud', 'flight.mode', 'input.haptics', 'input.mouseInvertY', 'input.stickMode', 'input.throttleStyle', 'recording.auto', 'recording.resolution', 'respawn.auto', 'respawn.keepArmed', 'respawn.target', 'scene.ceiling', 'scene.walls', 'scenes.autoSwitch', 'sound.motors', 'tune.rates', 'tune.throttle', 'wind.mode', 'wind.speed'];
 
 describe('menu levels of the settings', () => {
-    it('every def has a level; the shipped settings split 12 / 38 / 82 by level', () => {
+    it('every def has a level; the shipped settings split 14 / 40 / 84 by level', () => {
         expect(SCHEMA.defs.filter((d) => d.level === undefined).map((d) => d.id)).toEqual([]);
         expect(shippedAt('first')).toEqual([...FIRST].sort());
         expect(shippedAt('sim')).toEqual([...FIRST, ...SIM].sort());
-        expect(shippedAt('first')).toHaveLength(12);
-        expect(shippedAt('sim')).toHaveLength(38);
-        expect(shippedAt('expert')).toHaveLength(82);
+        expect(shippedAt('first')).toHaveLength(14);
+        expect(shippedAt('sim')).toHaveLength(40);
+        expect(shippedAt('expert')).toHaveLength(84);
         expect(shippedAt('expert')).toEqual(SCHEMA.defs.filter((d) => d.status === 'shipped').map((d) => d.id).sort());
     });
 
@@ -57,6 +57,6 @@ describe('menu levels of the settings', () => {
     it('control: a level table row naming no setting is refused, a moved level changes the counts', () => {
         expect(() => withLevels([plain({})], { 'menu.typo': 'first' })).toThrow(/menu.typo/);
         const moved = withLevels(SCHEMA.defs, { ...LEVEL_TABLE, 'camera.fovDeg': 'first' });
-        expect(moved.filter((d) => d.status === 'shipped' && d.level === 'first')).toHaveLength(13);
+        expect(moved.filter((d) => d.status === 'shipped' && d.level === 'first')).toHaveLength(15);
     });
 });

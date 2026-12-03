@@ -5,11 +5,11 @@
 // roughness pulls them: in the fringe).
 import { describe, expect, it } from 'vitest';
 import { FORBID_SHARE, shareStepAt, addedLinkId, courseAnchor, allowedTiles, analyzeScan, anchorOf, courseLinkId, densityFromJson, densityHash, densityToJson, expDet, massAt, opacitySteps, parseCourseLink, planCourse, scanTile, splatDensity } from '../src';
-import type { CourseLevel, CourseRequest, CourseSpread, PlanInput, SplatColumns, SplatDensity, Vec3, VoxelCollision } from '../src';
+import type { CourseLevel, CourseRequest, CourseSpread, PlanInput, SplatDensity, Vec3, VoxelCollision } from '../src';
 import { IDENTITY } from './worlds';
 import { analyticCollision } from '@gsfpv/collision';
 import { densityFootprint, densityLevel, lodCounts } from '../src';
-import { FRINGE_SPAWN, fringeField, gatesHash } from './scan-worlds';
+import { FRINGE_SPAWN, fringeField, fringeSplats, gatesHash } from './scan-worlds';
 
 const WHOOP_R = 0.0425;
 /** the map covers the fringe world's walls (densityFootprint, the frame of analyzeScan) */
@@ -17,23 +17,6 @@ const FP = densityFootprint(fringeField());
 const input = (walls: VoxelCollision, request: CourseRequest, density: SplatDensity | null): PlanInput => ({
     walls, transform: IDENTITY, spawn: [0, 1, 0], scene: { id: 'abcdef12', version: 1 }, created: '2026-11-19T00:00:00.000Z', craftRadiusM: WHOOP_R, request, elements: true, density
 });
-
-/** splats over the fringe world, in the data table's frame (x stored as -x, the SuperSplat way) with logit opacities: one
- *  every 0.5 m over x, z 0-60 (the village and its streets, opaque), one every 4 m over the rest of the 100 m square (thin
- *  and faint: the badly captured fringe, where the rough corner x, z 70-100 lies) */
-function fringeSplats(): SplatColumns {
-    const x: number[] = [], z: number[] = [], opacity: number[] = [];
-    for (let i = 0; i < 200; i++)
-        for (let j = 0; j < 200; j++) {
-            const px = 0.25 + i * 0.5, pz = 0.25 + j * 0.5;
-            const dense = px < 60 && pz < 60;
-            if (!dense && (i % 8 !== 0 || j % 8 !== 0)) continue;
-            x.push(-px);
-            z.push(pz);
-            opacity.push(dense ? 2 : -1);
-        }
-    return { x, z, opacity };
-}
 
 describe('splat-density: the mass map', () => {
     const cols = fringeSplats();

@@ -8,7 +8,8 @@ vi.hoisted(() => {
     g.location = { pathname: '/en/', search: '', href: 'http://localhost/en/' };
     g.document ??= { cookie: '', documentElement: { lang: '' } };
 });
-import { LEVELS, VOXEL_VIEW_GATES } from '@gsfpv/tracks';
+import { LEVELS, REQUEST_DEFAULTS, VOXEL_VIEW_GATES, courseAsk } from '@gsfpv/tracks';
+import { COURSE_DEFS } from '../../../packages/prefs/src/defs/course';
 import { DEFAULT_WHERE, dialogKey, dialogModel, levelLine, pressAction, turnDeg, type DialogState } from '../../../apps/fly/src/course/generate-dialog';
 import { fakeDocument } from './helpers/fake-dom';
 import en from '../../../packages/i18n/locales/fly/course/en.json';
@@ -23,6 +24,15 @@ const t = (key: string, vars?: Record<string, string | number>): string => {
     return s;
 };
 const base: DialogState = { level: 'medium', where: 'here', voxelsOnly: false, shownGates: 0, unsaved: false };
+
+describe('n-route2 S3: the page asks for the level route', () => {
+    it('every request the page builds is generation 3, and the default level is the setting course.level default (one value)', () => {
+        for (const level of ['beginner', 'medium', 'pro'] as const) expect(courseAsk(level, 'compact', false)).toEqual({ level, spread: 'compact', anyQuality: false, generation: 3 });
+        const def = COURSE_DEFS.find((d) => d.id === 'course.level')!;
+        expect(REQUEST_DEFAULTS.level).toBe(def.default);
+        expect(def.default).toBe('beginner');
+    });
+});
 
 describe('gen4b B1: the Generate dialog', () => {
     it('a press with a saved course shown asks first: the dialog, not a course', () => {
@@ -54,7 +64,7 @@ describe('gen4b B1: the Generate dialog', () => {
             const r = LEVELS[level];
             expect(m.levelLine).toBe(levelLine(level, t));
             expect(m.levelLine).toContain(`${r.gatesMin} to ${r.gatesMax} gates`);
-            expect(m.request).toEqual({ level, spread: 'compact', anyQuality: false });
+            expect(m.request).toEqual({ level, spread: 'compact', anyQuality: false, generation: 3 });
             const all = [m.title, m.levelLine, m.whereLine, m.hint, m.main, m.cancel, ...m.levels.map((b) => b.label), ...m.wheres.map((b) => b.label)];
             for (const s of all) expect(s.startsWith('?')).toBe(false);
         }
@@ -62,10 +72,10 @@ describe('gen4b B1: the Generate dialog', () => {
     });
 
     it('the where: Here or Whole scan; the voxels-only view sets the whole scene at any quality and says so', () => {
-        expect(dialogModel({ ...base, where: 'scan' }, t).request).toEqual({ level: 'medium', spread: 'wide', anyQuality: false });
+        expect(dialogModel({ ...base, where: 'scan' }, t).request).toEqual({ level: 'medium', spread: 'wide', anyQuality: false, generation: 3 });
         const v = dialogModel({ ...base, voxelsOnly: true }, t);
         expect(v.wheres).toEqual([]);
-        expect(v.request).toEqual({ level: 'medium', spread: 'wide', anyQuality: true });
+        expect(v.request).toEqual({ level: 'medium', spread: 'wide', anyQuality: true, generation: 3 });
         expect(v.whereLine).toContain(String(VOXEL_VIEW_GATES));
     });
 
@@ -75,7 +85,7 @@ describe('gen4b B1: the Generate dialog', () => {
         expect(DEFAULT_WHERE).toBe('here');
         const m = dialogModel({ ...base, where: DEFAULT_WHERE }, t);
         expect(m.wheres.map((b) => [b.id, b.label, b.pressed])).toEqual([['here', 'Here', true], ['scan', 'Whole scan', false]]);
-        expect(m.request).toEqual({ level: 'medium', spread: 'compact', anyQuality: false });
+        expect(m.request).toEqual({ level: 'medium', spread: 'compact', anyQuality: false, generation: 3 });
         expect(m.whereLine).toBe('Gates close together round the drone, start and finish side by side');
         const w = dialogModel({ ...base, where: 'scan' }, t);
         expect(w.whereLine).toBe('Starts at the drone and spreads over the whole well scanned part of the scan');
@@ -108,7 +118,7 @@ describe('gen4b B1: the Generate dialog', () => {
         expect([over.add, over.main]).toEqual([false, 'Replace with a new course']);
         const add = dialogModel({ ...base, shownGates: 9, where: 'add' }, t);
         expect([add.add, add.main, add.replaces, add.whereLine]).toEqual([true, 'Add the gates', 'Keeps all 9 gates of the current course', 'Keeps the course and adds gates round the drone, joined into one ring']);
-        expect(add.request).toEqual({ level: 'medium', spread: 'compact', anyQuality: false });
+        expect(add.request).toEqual({ level: 'medium', spread: 'compact', anyQuality: false, generation: 3 });
         // the voxels-only view has no where row: it replaces, and says so without naming the buttons it does not show
         const vox = dialogModel({ ...base, shownGates: 9, where: 'add', voxelsOnly: true }, t);
         expect([vox.add, vox.wheres.length, vox.replaces]).toEqual([false, 0, 'Replaces the current course (9 gates)']);
@@ -163,7 +173,7 @@ describe('gen4b B1: the Generate dialog', () => {
             expect(d.model()!.levels.find((b) => b.pressed)!.id).toBe('beginner');
             const ev = { code: 'Enter', repeat: false, preventDefault: () => undefined, stopImmediatePropagation: () => undefined };
             for (const f of [...keys]) f(ev);
-            expect(built).toEqual([{ level: 'beginner', spread: 'wide', anyQuality: false }]);
+            expect(built).toEqual([{ level: 'beginner', spread: 'wide', anyQuality: false, generation: 3 }]);
             expect([d.isOpen, keys.length]).toEqual([false, 0]);
             // review gen4b (probe step 11): Tab to Cancel, then Enter, presses Cancel (the browser's own press), never the build
             d.open({ ...base, shownGates: 7 });

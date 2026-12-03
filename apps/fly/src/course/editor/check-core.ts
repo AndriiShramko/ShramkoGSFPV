@@ -27,6 +27,8 @@ export interface CheckMsg {
     course: Course;
     transform: FlownTransform;
     margin: number;
+    /** the flight's craft (bound radius m): a route course is judged by its route for this craft (wallsCheck) */
+    craftRadiusM: number | null;
 }
 export type ToCheckWorker = WallsMsg | CheckMsg;
 export type FromCheckWorker =
@@ -53,7 +55,7 @@ export function checkAnswerer(build: (m: WallsMsg) => Walls, now: () => number =
         const t0 = now();
         if (!held || held.id !== m.walls) return { t: 'error', seq: m.seq, message: broken ?? 'no walls' };
         try {
-            const problems = wallsCheck(held.walls, m.transform, m.margin)(m.course);
+            const problems = wallsCheck(held.walls, m.transform, m.margin, m.craftRadiusM)(m.course);
             return { t: 'checked', seq: m.seq, problems, ms: Math.round(now() - t0) };
         } catch (err) {
             return { t: 'error', seq: m.seq, message: message(err) };
@@ -63,8 +65,8 @@ export function checkAnswerer(build: (m: WallsMsg) => Walls, now: () => number =
 
 /** review ED-5: the same check on the page's own thread, for a save whose course got no ok answer from the worker (it failed
  *  or never answered). It freezes the page for the check's time (3.5-5.5 s on the big scans, E1 facts), so only then. */
-export function checkOnPage(walls: Walls, transform: FlownTransform, margin: number, course: Course): CourseProblem[] {
-    return wallsCheck(walls, transform, margin)(course);
+export function checkOnPage(walls: Walls, transform: FlownTransform, margin: number, course: Course, craftRadiusM: number | null = null): CourseProblem[] {
+    return wallsCheck(walls, transform, margin, craftRadiusM)(course);
 }
 
 export type CheckAnswer = { ok: true; problems: CourseProblem[] } | { ok: false; message: string };
@@ -80,7 +82,8 @@ export class CheckQueue {
     private want: CheckMsg | null = null;
     private waiters: (() => void)[] = [];
 
-    constructor(private readonly post: (m: ToCheckWorker, transfer: Transferable[]) => void) {}
+    /** `craft`: the flight's craft bound radius (m) at the time of each ask, null when unknown */
+    constructor(private readonly post: (m: ToCheckWorker, transfer: Transferable[]) => void, private readonly craft: () => number | null = () => null) {}
 
     /** new walls for the checks asked from now on */
     walls(grid: CourseGrid, nodes: Uint32Array, leaf: Uint32Array): void {
@@ -90,7 +93,7 @@ export class CheckQueue {
 
     /** the course as it stands now; returns its number */
     ask(course: Course, transform: FlownTransform, margin: number): number {
-        const m: CheckMsg = { t: 'check', seq: ++this.seq, walls: this.wallsId, course, transform, margin };
+        const m: CheckMsg = { t: 'check', seq: ++this.seq, walls: this.wallsId, course, transform, margin, craftRadiusM: this.craft() };
         if (this.flying === null) {
             this.flying = m.seq;
             this.post(m, []);

@@ -38,7 +38,7 @@ import { sayVia } from '../say-via';
 import type { CueEvent } from '@shramko/sonic-fpv';
 import { soundCourseSeed } from './sonic-flight';
 import { S } from '@gsfpv/sim-core';
-import { MAX_GATES_EDIT, REQUEST_DEFAULTS, courseLinkId, courseWarnings, fixAll, saveVerdict, checkTrack, densityFootprint, edit, flownCollision, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
+import { MAX_GATES_EDIT, REQUEST_DEFAULTS, courseAsk, courseLinkId, courseStartPose, courseWarnings, fixAll, saveVerdict, checkTrack, densityFootprint, edit, flownCollision, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
 import type { CourseAsk, CourseRequest, FixWalls, SaveVerdict, StoreBlocker } from '@gsfpv/tracks';
 import { FROM_PILOT, pilotAnchor } from '../../course/anchor';
 import type { AnchorFrom } from '../../course/anchor';
@@ -144,7 +144,7 @@ export const course: Feature = {
             generate(c.seed >>> 0, 'legacy');
         };
         hook.clockText = () => document.querySelector('[data-testid=course-hud]')?.textContent?.trim() ?? null;
-        const stage = new CourseStage(ctx.renderer);
+        const stage = new CourseStage(ctx.renderer, ctx.prefs);
         const hud = new CourseHud(ctx.ui);
         hud.setCloseLabel(t('course.hide'));
         // lane gen4b B1 (G7-G9): the level the pilot picked last (store course.level); the voxels-only view asks for the whole
@@ -154,11 +154,8 @@ export const course: Feature = {
             const level = ctx.prefs.get<CourseRequest['level']>('course.level');
             const spread = ctx.prefs.get<CourseRequest['spread']>('course.spread');
             const only = ctx.prefs.get<string>('voxels.show') === 'only';
-            return {
-                level: COURSE_LEVELS.includes(level) ? level : REQUEST_DEFAULTS.level,
-                spread: only || spread === 'wide' ? 'wide' : REQUEST_DEFAULTS.spread,
-                anyQuality: only
-            };
+            // lane n-route2 S3: courseAsk, so a generated course is the level's route (generation 3)
+            return courseAsk(COURSE_LEVELS.includes(level) ? level : REQUEST_DEFAULTS.level, only || spread === 'wide' ? 'wide' : REQUEST_DEFAULTS.spread, only);
         };
         /** what the next generate() asks the worker for (the dialog's choice; a link's or a room's seed keeps it) */
         let request: CourseAsk = remembered();
@@ -339,7 +336,14 @@ export const course: Feature = {
             }
             // lane course4 (S1): the START / FINISH gate checkered with its banner, a checkered line on the ground under it
             const col = ctx.session.collision;
-            stage.show(run.gates, gateRoles(run.gates.length, run.track.laps > 1), (role) => t(`course.gate.${role}`), (x, y, z) => col?.queryRay(x, y, z, 0, -1, 0, 80)?.y ?? null);
+            const tr = ctx.session.transform;
+            const flown: [number, number, number, number] = [tr.s, tr.t[0] ?? 0, tr.t[1] ?? 0, tr.t[2] ?? 0];
+            // lane n-route2 S5: the light path draws the course's own route (its level, its limits, off the scan's walls)
+            const pathCourse = { track: run.track, craftRadiusM: ctx.session.params?.boundRadius, walls: col ? { col, transform: flown } : null };
+            stage.show(run.gates, gateRoles(run.gates.length, run.track.laps > 1), (role) => t(`course.gate.${role}`), (x, y, z) => col?.queryRay(x, y, z, 0, -1, 0, 80)?.y ?? null, pathCourse);
+            // lane n-route (t7 Decision 6): the craft starts the level's straight before gate 1, facing it
+            const start = courseStartPose(run.track, flown, ctx.prefs.get('course.level'), ctx.session.params?.boundRadius, col);
+            if (start) ctx.session.placeAtStart(start);
             shownNext = -2;
             frame();
         };
@@ -664,11 +668,13 @@ export const course: Feature = {
             const tr = ctx.session.transform;
             return [tr.s, tr.t[0] ?? 0, tr.t[1] ?? 0, tr.t[2] ?? 0];
         };
+        /** lane n-route2 S3: the craft a route course is judged for in the editor's checks (the generator's craftRadiusM) */
+        const craftOf = (): number | null => ctx.session.params?.boundRadius ?? null;
         /** lane editor3 E2.1: the editor's check worker, given these walls once (again only when the walls change) */
         const checksOn = (col: object): CheckQueue | null => {
             if (!checkWorker || !checks) {
                 const wk = new Worker(new URL('../../course/editor/check-worker.ts', import.meta.url), { type: 'module' });
-                const q = new CheckQueue((m, transfer) => wk.postMessage(m, transfer));
+                const q = new CheckQueue((m, transfer) => wk.postMessage(m, transfer), craftOf);
                 wk.onmessage = (e: MessageEvent<FromCheckWorker>) => {
                     const got = q.answer(e.data);
                     if (!got || !ed) return;
@@ -721,7 +727,7 @@ export const course: Feature = {
                 ? { ...tr0, gates: tr0.gates.map((g, i) => (i === move.gate ? { ...g, pos: [0, 1, 2].map((k) => ((move.pos[k] as number) - T[k + 1]!) / T[0]) as [number, number, number] } : g)) }
                 : tr0;
             const margin = marginOf(tr);
-            const problems = wallsCheck(col, T, margin)(upgradeTrack(tr));
+            const problems = wallsCheck(col, T, margin, craftOf())(upgradeTrack(tr));
             // never measured here: the free radii every 0.25 m of one Tunis course on 5 cm walls took about 20 min in Node
             // (fix3b Y1 pass 1, save-check-audit), the page's thread would hang; the failing legs give their ends (course frame)
             const rep = checkTrack(tr, col, T, margin, false);
@@ -1223,7 +1229,8 @@ export const course: Feature = {
             hook.on = true;
             // review CU-10: the editor shows START / FINISH as the flight does, and no number plate on the selected gate
             const col = ctx.session.collision;
-            stage.show(run.gates, gateRoles(run.gates.length, track.laps > 1), (role) => t(`course.gate.${role}`), (x, y, z) => col?.queryRay(x, y, z, 0, -1, 0, 80)?.y ?? null);
+            const pathCourse = { track, craftRadiusM: craftOf(), walls: col ? { col, transform: flownTransform() } : null };
+            stage.show(run.gates, gateRoles(run.gates.length, track.laps > 1), (role) => t(`course.gate.${role}`), (x, y, z) => col?.queryRay(x, y, z, 0, -1, 0, 80)?.y ?? null, pathCourse);
             stage.setNext(ed.selected, run.path, track.laps > 1, false);
             // stage F1-finish: the selected gate magenta, a failing gate red (tracks-plan 2.11)
             // lane edit4c C1w: another edit (the undo key too) or another gate selected while 'Keep it here?' is open closes the
@@ -1921,7 +1928,7 @@ export const course: Feature = {
             // review ED-5: the worker failed or never answered this course: it is checked here, once, before the save
             const col = ctx.session.collision;
             if (ed && ed.course !== okCourse && col) {
-                ed = { ...ed, problems: checkOnPage(col, flownTransform(), edMargin, ed.course) };
+                ed = { ...ed, problems: checkOnPage(col, flownTransform(), edMargin, ed.course, craftOf()) };
                 okCourse = ed.course;
                 showEd();
             }

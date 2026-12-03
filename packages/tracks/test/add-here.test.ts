@@ -111,3 +111,56 @@ describe('w1-dialog: the link of a course with Add here parts', () => {
         expect(parseCourseLink('g1.abc_zz.pc.40.2.-500')).toBeNull();
     });
 });
+
+// Lane n-route2 S3: the page asks every course as the level's route (generation 3), so Add here keeps a route course. A route
+// crosses each gate along its axis but its STRAIGHT leg into a gate may lie over 35 deg off it; the join held the whole
+// joined ring to the walk's straight-leg rule, so every splice failed on a kept gate (eb5f51dc medium and pro: no-join,
+// gen-quality --set quick). NEG: on 1808b439 the join refuses.
+describe('n-route2 S3: Add here over a route course', () => {
+    const field = fringeField();
+    for (const level of ['beginner', 'medium', 'pro'] as const) {
+        it(`${level}: the kept route course is joined (its gates stay, more round the drone), not refused`, () => {
+            const here = planCourse(input(field, { ...at(2, FRINGE_SPAWN), level, generation: 3 }));
+            expect(here.ok).toBe(true);
+            if (!here.ok) return;
+            const base = here.track;
+            // the kept course really breaks the walk's straight-leg rule somewhere (else this test proves nothing)
+            // (medium and pro; the beginner lap's wide turns keep every straight leg near its axis)
+            if (level !== 'beginner') expect(checkTrack(base, field, IDENTITY, marginOf(base), false, true).gates.some((g) => !g.directionOk)).toBe(true);
+            const added = planCourse(input(field, { ...at(5, FRINGE_MOVED), level, generation: 3 }, base));
+            expect(added.ok).toBe(true);
+            if (!added.ok) return;
+            const key = (g: TrackFile['gates'][number]): string => JSON.stringify([g.pos, g.quat, g.shape]);
+            const keys = new Set(added.track.gates.map(key));
+            for (const g of base.gates) expect(keys.has(key(g))).toBe(true);
+            expect(added.track.gates.length).toBeGreaterThan(base.gates.length);
+            // the added gates stand where the pilot is: one within 10 m of the drone (gen-quality's gate1ToAnchorM for Add here)
+            const old = new Set(base.gates.map((g) => JSON.stringify(g.pos)));
+            const fresh = added.track.gates.filter((g) => !old.has(JSON.stringify(g.pos)));
+            expect(Math.min(...fresh.map((g) => flat(g.pos, FRINGE_MOVED)))).toBeLessThanOrEqual(10);
+        }, 240_000);
+    }
+});
+
+// Lane n-route2 S3 run 3: the Add here ladder stopped at the first joined course with enough gates, whatever its distance from
+// the pilot (eb5f51dc beginner: the nearest new gate 11.9 m out, gen-quality quick). A joined course with a new gate within
+// ANCHOR_GATE_M of the drone now outranks one without. NEG: on 4155a56a some seed's new gates all stand farther.
+describe('n-route2 S3: Add here lays its new gates where the pilot is', () => {
+    const field = fringeField();
+    for (const level of ['beginner', 'medium', 'pro'] as const) {
+        it(`${level}: every seed's joined course has a new gate within 10 m of the drone`, () => {
+            const here = planCourse(input(field, { ...at(2, FRINGE_SPAWN), level, generation: 3 }));
+            if (!here.ok) throw new Error('no base course');
+            const old = new Set(here.track.gates.map((g) => JSON.stringify(g.pos)));
+            const far: string[] = [];
+            for (const seed of [1, 3, 4, 6, 7, 9]) {
+                const added = planCourse(input(field, { ...at(seed, FRINGE_MOVED), level, generation: 3 }, here.track));
+                if (!added.ok) continue;
+                const fresh = added.track.gates.filter((g) => !old.has(JSON.stringify(g.pos)));
+                const d = Math.min(...fresh.map((g) => flat(g.pos, FRINGE_MOVED)));
+                if (!(d <= 10)) far.push(`seed ${seed}: ${d.toFixed(1)} m`);
+            }
+            expect(far).toEqual([]);
+        }, 240_000);
+    }
+});

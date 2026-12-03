@@ -3,6 +3,7 @@
 import { analyticCollision } from '@gsfpv/collision';
 import type { VoxelCollision } from '@gsfpv/collision';
 import type { TrackGate, Vec3 } from '../src/types';
+import type { SplatColumns } from '../src';
 
 const inBox = (x: number, y: number, z: number, lo: readonly number[], hi: readonly number[]): boolean =>
     x >= lo[0]! && x < hi[0]! && y >= lo[1]! && y < hi[1]! && z >= lo[2]! && z < hi[2]!;
@@ -83,6 +84,36 @@ export function fringeField(): VoxelCollision {
         const i = Math.floor((x - 5) / 10), j = Math.floor((z - 5) / 10);
         const bx = x - 5 - i * 10, bz = z - 5 - j * 10;
         return bx < 4 && bz < 4 && y < 1 + 3 + ((i + 2 * j) % 4);
+    });
+}
+
+/** splats over the fringe world, in the data table's frame (x stored as -x, the SuperSplat way) with logit opacities: one
+ *  every 0.5 m over x, z 0-60 (the village and its streets, opaque), one every 4 m over the rest of the 100 m square (thin
+ *  and faint: the badly captured fringe, where the rough corner x, z 70-100 lies) */
+export function fringeSplats(): SplatColumns {
+    const x: number[] = [], z: number[] = [], opacity: number[] = [];
+    for (let i = 0; i < 200; i++)
+        for (let j = 0; j < 200; j++) {
+            const px = 0.25 + i * 0.5, pz = 0.25 + j * 0.5;
+            const dense = px < 60 && pz < 60;
+            if (!dense && (i % 8 !== 0 || j % 8 !== 0)) continue;
+            x.push(-px);
+            z.push(pz);
+            opacity.push(dense ? 2 : -1);
+        }
+    return { x, z, opacity };
+}
+
+/** Lane n-route S4b: a village (houses 2 x 2 m, 5 m high, on a 7 m pitch, x 0-35) beside an open field of the same size
+ *  (x 35-70), z 0-40; voxel 0.2 m. The houses are the voxels' rough, walled part; FIELD_AT, the pilot in the field, 20 m and
+ *  more from the nearest house (lane n-route2: the old score pulled the route among the houses) */
+export const FIELD_AT: Vec3 = [55, 1.5, 20];
+export function villageBesideField(): VoxelCollision {
+    return analyticCollision([-6, -1, -6], [76, 10, 46], 0.2, (x, y, z) => {
+        if (x < 0 || z < 0 || x >= 70 || z >= 40) return false;
+        if (y < 0) return true;
+        const px = x - Math.floor(x / 7) * 7, pz = z - Math.floor(z / 7) * 7;
+        return x < 35 && y < 5 && px >= 3 && px < 5 && pz >= 3 && pz < 5;
     });
 }
 

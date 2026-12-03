@@ -20,4 +20,5 @@ export * from './request';
 export * from './scan';
 export * from './splat-density';
 export * from './plan';
+export * from './route';
 export * from './extend';

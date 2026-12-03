@@ -14,6 +14,8 @@ import type { Course } from './format';
 import { toTrackV1 } from './format';
 import { RING_TUBE_M, SQUARE_BAR_M } from './generate';
 import { MAX_COORD, MAX_LEG_M, NAME_EXTRA, NAME_LEN, SERVER_MAX_GATES, MAX_GATE_SIZE_M, TITLE_EXTRA, TITLE_LEN, textIssues } from './server';
+import { isRouteCourse, routeFlyable } from './route';
+import type { TrackFile } from './types';
 import { PIECE_BAR_M, PIECE_OPENING_M, pieceLayout, type PieceKind } from './pieces';
 
 /** tracks-plan 2.11 key table: arrows 0.1 m (Shift 1 m), Q / E 15 degrees, Insert 4 m ahead (estimates of the plan) */
@@ -67,10 +69,38 @@ export function reportProblems(r: TrackReport): CourseProblem[] {
 /** Re-checks a course; the editor's only view of the walls. */
 export type CourseCheck = (course: Course) => CourseProblem[];
 
-/** The proof on the scan's walls (flown, flownCollision) at `marginM`, without the free radii (milliseconds per change).
- *  Lane n-save (Decision 6): a gate in the free air within NEAR_GRID_M of the walls' grid is no problem here. */
-export function wallsCheck(walls: VoxelCollision, transform: SceneTransform, marginM = MARGIN_M): CourseCheck {
-    return (course) => reportProblems(checkTrack(toTrackV1(course), walls, transform, marginM, false, false, NEAR_GRID_M));
+/**
+ * The proof on the scan's walls (flown, flownCollision) at `marginM`, without the free radii (milliseconds per change). A
+ * route course (lane n-route2 S3) is held to what it was laid by, routeAccepted. Lane n-save (Decision 6): a gate in the free
+ * air within NEAR_GRID_M of the walls' grid is no problem here.
+ */
+export function wallsCheck(walls: VoxelCollision, transform: SceneTransform, marginM = MARGIN_M, craftRadiusM: number | null = null): CourseCheck {
+    return (course) => {
+        const track = toTrackV1(course);
+        return routeAccepted(reportProblems(checkTrack(track, walls, transform, marginM, false, false, NEAR_GRID_M)), track, walls, transform, craftRadiusM);
+    };
+}
+
+/**
+ * Lane n-route2 S3: a route course (isRouteCourse) is flown along its route, which crosses every gate along its axis; the
+ * generator accepts it by its gates and its route (plan.ts layByRoute, routeHolds), never by the straight lines between the
+ * gates. Its straight leg into a gate may lie off the gate's axis and may cut a corner the route flies round (eb5f51dc medium
+ * g4: 39.4 deg, Save blocked on a course the pilot never touched). So a 'gate-direction' of such a course stands only where the
+ * route's own leg into the gate is not flyable at the course's level, a 'leg-wall' between two gates only where the route's
+ * leg between them is not (routeFlyable). Every other problem, and every problem of any other course, stands as it is.
+ */
+export function routeAccepted(problems: CourseProblem[], track: TrackFile, walls: VoxelCollision, transform: SceneTransform, craftRadiusM: number | null): CourseProblem[] {
+    if (!isRouteCourse(track) || !problems.some((p) => p.code === 'gate-direction' || p.code === 'leg-wall')) return problems;
+    const fly = routeFlyable(track, walls, transform, craftRadiusM);
+    const index = new Map(track.gates.map((g, i) => [g.id, i]));
+    const n = track.gates.length;
+    return problems.filter((p) => {
+        if (p.code === 'gate-direction') return !fly.gatesIn.has(index.get(p.gate) ?? -1);
+        if (p.code !== 'leg-wall') return true;
+        const from = index.get(p.from), to = index.get(p.to);
+        // the leg the route flies from gate `from` is the one to the next gate (back to gate 1 when the course is closed)
+        return from === undefined || to === undefined || to !== (from + 1) % n || !fly.legsFrom.has(from);
+    });
 }
 
 export interface EditorState {

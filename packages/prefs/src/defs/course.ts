@@ -9,6 +9,8 @@ export const LAP_SPLASH_OPTIONS = ['large', 'small', 'off'] as const;
 /** lane gen4b: the generator's level and spread (packages/tracks request.ts; prefs does not depend on tracks) */
 export const COURSE_LEVEL_OPTIONS = ['beginner', 'medium', 'pro'] as const;
 export const COURSE_SPREAD_OPTIONS = ['compact', 'wide'] as const;
+/** lane n-route: the light path of the route; off, the next leg only, the whole lap */
+export const COURSE_LIGHT_PATH_OPTIONS = ['off', 'next', 'lap'] as const;
 
 export const COURSE_DEFS: readonly SettingDef[] = [
     // there is no course group in schema.ts GROUPS: the setting sits with the other things drawn over the view (Display)
@@ -16,6 +18,11 @@ export const COURSE_DEFS: readonly SettingDef[] = [
     // lane gen4b (gen4 design G7, G8): the level and the spread picked last in the 'Generate a course' dialog
     // (apps/fly/src/course/generate-dialog.ts), the same lists as packages/tracks request.ts CourseLevel, CourseSpread.
     // 'planned': stored and validated, chosen in that dialog only (no settings row, so no catalogue change in this lane)
-    { id: 'course.level', group: 'display', scope: 'global', type: 'enum', options: COURSE_LEVEL_OPTIONS, default: 'medium', apply: 'live', shown: ['settings'], status: 'planned', since: 2 },
-    { id: 'course.spread', group: 'display', scope: 'global', type: 'enum', options: COURSE_SPREAD_OPTIONS, default: 'compact', apply: 'live', shown: ['settings'], status: 'planned', since: 2 }
+    // lane n-route (t7 plan Part C 2): a pilot who never chose flies Beginner courses (the owner's wish 3, brief Decision 3)
+    { id: 'course.level', group: 'display', scope: 'global', type: 'enum', options: COURSE_LEVEL_OPTIONS, default: 'beginner', apply: 'live', shown: ['settings'], status: 'planned', since: 2 },
+    { id: 'course.spread', group: 'display', scope: 'global', type: 'enum', options: COURSE_SPREAD_OPTIONS, default: 'compact', apply: 'live', shown: ['settings'], status: 'planned', since: 2 },
+    // lane n-route (t7 plan Part C 2, brief Decision 4): the light path along the route (lane n-path draws it) and the
+    // chevrons, which draw when `course.arrows` is on or the light path is off
+    { id: 'course.lightPath', group: 'display', scope: 'global', type: 'enum', options: COURSE_LIGHT_PATH_OPTIONS, default: 'lap', apply: 'live', shown: ['settings'], status: 'shipped', since: 2 },
+    { id: 'course.arrows', group: 'display', scope: 'global', type: 'bool', default: false, apply: 'live', shown: ['settings'], status: 'shipped', since: 2 }
 ];

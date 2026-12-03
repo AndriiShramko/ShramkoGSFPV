@@ -32,6 +32,7 @@ import { forbidMap, forbidMapFile } from './forbid-map';
 import type { ForbidMap } from './forbid-map';
 import { doneKeys, pool, runChild } from './job-runner';
 import type { Density } from './splat-rank';
+import { levelChecks, measureRoute } from './route-measure';
 
 function arg(name: string): string | null {
     const i = process.argv.indexOf(name);
@@ -134,7 +135,8 @@ function resolveVersion(v: string, cache: string): Version {
 interface Job { key: string; anchor: AnchorKind; at: V3; level: CourseLevel | 'old'; spread: CourseSpread | 'old'; seed: number }
 /** density: lane w1-forbid, the cache file of the generator's own splat mass map (forbid-map.ts); a plan version is handed
  *  it with forbid 'mass', as the page does; absent (--no-map, the old flow): the request names no filter */
-interface JobsFile { scan: string; version: Version; spawn: V3; craftR: number; rows: string; jobs: Job[]; density?: string }
+/** generation: what the page asks (3, the level's route, apps/fly courseAsk), or 2 with --generation 2 (the walk alone) */
+interface JobsFile { scan: string; version: Version; spawn: V3; craftR: number; rows: string; jobs: Job[]; density?: string; generation?: 2 | 3 }
 
 function gatesOf(track: { gates: readonly { pos: readonly number[] }[] } | null): V3[] {
     return track ? track.gates.map((g) => [g.pos[0]!, g.pos[1]!, g.pos[2]!] as V3) : [];
@@ -182,7 +184,7 @@ function pathHits(walls: VoxelCollision, track: TrackFile): number {
     return legs;
 }
 
-type PlanFn = (input: Record<string, unknown>, hooks?: Record<string, unknown>) => { ok: boolean; track?: unknown; stats?: { closed?: boolean }; shrunk?: boolean; fitSize?: unknown };
+type PlanFn = (input: Record<string, unknown>, hooks?: Record<string, unknown>) => { ok: boolean; track?: unknown; stats?: { closed?: boolean }; shrunk?: boolean; fitSize?: unknown; start?: { pos: [number, number, number]; yawDeg: number } };
 
 async function child(jobsFile: string): Promise<void> {
     const J = JSON.parse(readFileSync(jobsFile, 'utf8')) as JobsFile;
@@ -198,8 +200,9 @@ async function child(jobsFile: string): Promise<void> {
         console.log(`${j.anchor === 'add' && J.version.flow === 'plan' ? 'PREP' : 'BEGIN'} ${j.key}`);
         let track: TrackFile | null = null, note = '';
         let fresh: number[] | undefined;
+        let start: { pos: [number, number, number]; yawDeg: number } | null = null, planClosed: boolean | undefined;
         // the page's request (apps/fly/src/course/course.ts generate): the session spawn, the anchor in whole metres
-        const ask = (at: readonly number[], keep: TrackFile | null, deadline: { at: number; now: () => number }) => plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor: at.map((v) => Math.round(v) + 0), ...(density ? { forbid: 'mass' } : {}) }, elements: true, ...(density ? { density } : {}), ...(keep ? { keep } : {}) }, { deadline });
+        const ask = (at: readonly number[], keep: TrackFile | null, deadline: { at: number; now: () => number }) => plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor: at.map((v) => Math.round(v) + 0), ...(density ? { forbid: 'mass' } : {}), generation: J.generation ?? 3 }, elements: true, ...(density ? { density } : {}), ...(keep ? { keep } : {}) }, { deadline });
         // lane w1-forbid, Add here: the course laid Here at the spawn first (not timed: the pilot laid it before), then Add here
         let kept: TrackFile | null = null;
         if (j.anchor === 'add' && J.version.flow === 'plan') {
@@ -212,7 +215,7 @@ async function child(jobsFile: string): Promise<void> {
         if (J.version.flow === 'plan' && j.anchor === 'add' && !kept) note = 'no base course at the spawn';
         else if (J.version.flow === 'plan') {
             const r = ask(j.at, kept, deadline);
-            if (r.ok) { track = r.track as TrackFile; note = r.shrunk ? 'shrunk' : ''; } else note = `${(r as { reason?: string }).reason ?? 'no-room'} fit ${String(r.fitSize)}`;
+            if (r.ok) { track = r.track as TrackFile; note = r.shrunk ? 'shrunk' : ''; start = r.start ?? null; planClosed = r.stats?.closed; } else note = `${(r as { reason?: string }).reason ?? 'no-room'} fit ${String(r.fitSize)}`;
             if (track && kept) { const old = new Set(kept.gates.map((g) => JSON.stringify(g.pos))); fresh = track.gates.flatMap((g, i) => (old.has(JSON.stringify(g.pos)) ? [] : [i])); }
         } else {
             // the old worker's else branch (git show efd17add:apps/fly/src/course/worker.ts, lines 74-90); it grows from the
@@ -232,7 +235,18 @@ async function child(jobsFile: string): Promise<void> {
         const closed = !!track && (track.laps ?? 1) > 1;
         const st = straightHits(w.walls, gates, closed);
         const legsPath = track ? pathHits(w.walls, track) : 0;
-        appendFileSync(J.rows, JSON.stringify({ key: j.key, ok: !!track, note, seconds, gates, gatesIn: st.gatesIn, legsStraight: st.legsIn, legsPath, ...(fresh ? { fresh } : {}) }) + '\n');
+        // lane n-route2: the level's numbers of the route the course is flown by (route-measure.ts); Add here joins a part to a
+        // kept course (its gates and lap are the sum) and the old generator has no level: neither is measured
+        let levelRow: Record<string, unknown> = {};
+        if (track && start && gates.length >= 2 && j.level !== 'old' && j.anchor !== 'add') {
+            try {
+                const m = measureRoute(track, start, w.walls, T, j.level, J.craftR, planClosed ?? closed);
+                levelRow = { laidBy: m.generation, measure: m, checks: levelChecks(m, j.level, J.craftR) };
+            } catch (e) {
+                levelRow = { measureError: String((e as Error)?.message ?? e) };
+            }
+        }
+        appendFileSync(J.rows, JSON.stringify({ key: j.key, ok: !!track, note, seconds, gates, gatesIn: st.gatesIn, legsStraight: st.legsIn, legsPath, ...(fresh ? { fresh } : {}), ...levelRow }) + '\n');
         console.log(`DONE ${j.key} ${gates.length} gates ${seconds} s ${note}`);
     }
 }
@@ -287,6 +301,8 @@ async function parent(): Promise<void> {
     mkdirSync(outDir, { recursive: true });
     mkdirSync(cache, { recursive: true });
     const hangMs = Number(arg('--hang-ms') ?? 150_000);
+    // lane n-route2: the page asks generation 3 (courseAsk); --generation 2 plans the walk alone, for comparison
+    const generation: 2 | 3 = arg('--generation') === '2' ? 2 : 3;
     let ids = arg('--scans')?.split(',') ?? [...set.scans];
     let rotated: string | null = null;
     if (!arg('--scans') && set.rotate) {
@@ -345,7 +361,7 @@ async function parent(): Promise<void> {
         }
         const rows = join(outDir, `rows-${s.id}-${v.file}.jsonl`), jf = join(outDir, `jobs-${s.id}-${v.file}.json`);
         const density = s.map && v.flow === 'plan' ? forbidMapFile(s.id, cache) : undefined;
-        writeFileSync(jf, JSON.stringify({ scan: s.id, version: v, spawn: s.rec.spawn.pos, craftR, rows, jobs, density } satisfies JobsFile));
+        writeFileSync(jf, JSON.stringify({ scan: s.id, version: v, spawn: s.rec.spawn.pos, craftR, rows, jobs, density, generation } satisfies JobsFile));
         work.push({ label: `${s.id} ${v.name}`, jobs: jf, rows });
     }
     const t0 = performance.now();
@@ -358,7 +374,7 @@ async function parent(): Promise<void> {
     const wallMin = r2((performance.now() - t0) / 60_000);
 
     // the report
-    const table: string[] = ['scan\tversion\tanchor\tlevel\tspread\tseed\tstatus\tgates\tmeanRank\tgoodShare\tpoorShare\tminRank\tgate1ToAnchorM\tgatesInWalls\tlegsInWallsPath\tlegsInWallsStraight\tseconds\tbreaks\tnote'];
+    const table: string[] = ['scan\tversion\tanchor\tlevel\tspread\tseed\tstatus\tgates\tmeanRank\tgoodShare\tpoorShare\tminRank\tgate1ToAnchorM\tgatesInWalls\tlegsInWallsPath\tlegsInWallsStraight\tseconds\tbreaks\tnote\tlaidBy\tmaxTurnDeg\tminRadiusM\tlapM\tstartM'];
     const perScan: Record<string, unknown>[] = [];
     const breaks: Break[] = [];
     /** the versions whose breaks decide the exit code: head when it runs, else every version asked for (a control alone) */
@@ -394,13 +410,14 @@ async function parent(): Promise<void> {
                     gate1ToAnchorM: first ? r2(flat(first, j.at)) : null,
                     gate1ToUsableM: first && usable ? r2(flat(first, usable)) : null,
                     gatesInWalls: Number(r.gatesIn ?? 0), legsInWallsPath: Number(r.legsPath ?? 0), legsInWallsStraight: Number(r.legsStraight ?? 0),
-                    seconds: Number(r.seconds ?? 0), anchorRank, gate1: first ?? null
+                    seconds: Number(r.seconds ?? 0), anchorRank, gate1: first ?? null,
+                    laidBy: (r.laidBy as CourseNumbers['laidBy']) ?? null, levelChecks: (r.checks as CourseNumbers['levelChecks']) ?? null
                 };
                 const b = judgeCourse(c, th);
                 vBreaks.push(...b);
                 cs.push(c);
                 (drawn[v.name] ??= []).push({ anchor: j.anchor, level: j.level, gates: gs });
-                table.push([s.id, v.name, j.anchor, j.level, j.spread, j.seed, c.status, n, c.meanRank ?? '', c.goodShare ?? '', c.poorShare ?? '', c.minRank ?? '', c.gate1ToAnchorM ?? '', c.gatesInWalls, c.legsInWallsPath, c.legsInWallsStraight, c.seconds, b.map((x) => x.number).join(','), String(r.note ?? '')].join('\t'));
+                table.push([s.id, v.name, j.anchor, j.level, j.spread, j.seed, c.status, n, c.meanRank ?? '', c.goodShare ?? '', c.poorShare ?? '', c.minRank ?? '', c.gate1ToAnchorM ?? '', c.gatesInWalls, c.legsInWallsPath, c.legsInWallsStraight, c.seconds, b.map((x) => x.number).join(','), String(r.note ?? ''), c.laidBy ?? '', ...(['maxTurnDeg', 'minRadiusM', 'lapM', 'startM'] as const).map((k) => (r.measure as Record<string, number> | undefined)?.[k] ?? '')].join('\t'));
             }
             if (deciding.includes(v.name)) breaks.push(...vBreaks);
             else for (const b of vBreaks) { const o = (otherBreaks[v.name] ??= {}); o[`${b.scan} ${b.number}`] = (o[`${b.scan} ${b.number}`] ?? 0) + 1; }

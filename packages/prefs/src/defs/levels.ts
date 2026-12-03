@@ -57,6 +57,9 @@ export const LEVEL_TABLE: Readonly<Record<string, MenuLevel>> = {
     // the Generate dialog sets them, the Settings list does not show them yet)
     'course.level': 'sim',
     'course.spread': 'sim',
+    // lane n-route: the light path and the arrows show the way on; a pilot who never flew meets them first
+    'course.lightPath': 'first',
+    'course.arrows': 'first',
     // expert
     'level.angleLimitDeg': 'expert',
     'level.strength': 'expert',
