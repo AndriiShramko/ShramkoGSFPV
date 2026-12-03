@@ -440,7 +440,7 @@ int4-car9.json; car 9 held no lane, so car 10's only lane is n-route2: courses b
       Progress. Every lane head of the order is an ancestor of HEAD. gen-catalog (84 shown settings) and pnpm -r
       typecheck rc 0; vitest on the merged tree (one run, the filter came out empty so it was the whole suite): 524
       files, 6284 tests PASS.
-- [ ] S2 the seams (generation x dialog Here / Whole scan / Add here, anchor, forbid map; links old and new; rooms;
+- [x] S2 the seams (generation x dialog Here / Whole scan / Add here, anchor, forbid map; links old and new; rooms;
       n-save's stored courses; the tutorial's and the sound courses; the light path against the HUD, course chip, Fly by
       Sound and the delayed view; the three settings in four locales), gen-quality --set full once, the gates once, the
       release build, the lane's acceptance probe, accept-fly B6-B16.
@@ -465,7 +465,9 @@ int4-car9.json; car 9 held no lane, so car 10's only lane is n-route2: courses b
       13 gates, ... turns up to 35 degrees', nothing covers the dialog (int4-car10-large-text-dialog.png). One drawn run
       (GPU lock): n-route2-accept eb5f51dc steps 1-2 PASS, pictures int4-car10-beginner-eye.png and -top.png (Seams).
       packages/sonic-fpv tests once (pin 9ac7876, untouched): 82 files, 1471 tests PASS, 1 file and 7 tests skipped.
-      Server killed; dist kept (3b45c30c) for S3. Left: the gates once on the final tree (a6-reference in vitest).
+      Server killed; dist kept (3b45c30c) for S3. Gates once on the final tree (8213ba8e): typecheck, vitest (525 files,
+      6293 tests), api-unittest, architecture, i18n, catalog, b18, leaks all PASS, rc 0 (U:/Temp/gsfpv-gates-20261203-143916);
+      a6-reference alone 1/1 PASS, the test and packages/sim-core unchanged since car 9's head 93e3576a. S2 done.
 - [ ] S3 the hand-over (int4-car10.json).
 
 ## Progress
@@ -1806,3 +1808,4 @@ Car 9
 - car 10 S2 run 1: the most turns went to waiting on the probe run (three 10 min waits) and to reading why two live
   checks failed; cheaper: a probe script that writes one verdict line a check into summary.txt (no log digging), and
   one wait of the full length in the background with a notification instead of foreground polls.
+- car 10 S2 run 2 (about 35 tool calls): the most turns went to the w1-dialog probe's flight (two rounds: the first turn led to the scan's edge, where Add here lays far) and to a faded dialog picture taken mid fade-in; cheaper: probes that steer to a named point instead of a timed turn, and a picture script that waits for the dialog's opacity 1.
