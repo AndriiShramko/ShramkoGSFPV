@@ -1,0 +1,191 @@
+{
+ "probe": "n-route2-accept",
+ "base": "http://localhost:6180/en",
+ "scene": "eb5f51dc",
+ "live": false,
+ "render": false,
+ "maps": true,
+ "viewport": "1536x730@1.25",
+ "date": "2026-12-03T13:49:25.516Z",
+ "steps": [
+  {
+   "step": 1,
+   "name": "lock: a click into the scene takes the pointer lock",
+   "pass": true,
+   "detail": {}
+  },
+  {
+   "step": 2,
+   "name": "beginner: the route of the level from the pilot, the craft on the straight before gate 1, the light path by the course route within the beginner turns",
+   "pass": true,
+   "detail": {
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 11,
+    "ms": 4656,
+    "problem": null,
+    "request": {
+     "level": "beginner",
+     "generation": 3,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g3.ljc287.bc.-9.6.-21.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "beginner",
+     "maxTurnDeg": 33.75,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.9285532242114424,
+     "lit": 11,
+     "sharpTurns": 1
+    },
+    "start": {
+     "distM": 2.56,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 0.63,
+    "anchor": [
+     -9,
+     6,
+     -21
+    ],
+    "offMap": 0
+   }
+  },
+  {
+   "step": 3,
+   "name": "pro: the route of the level from the pilot, the light path by the course route, a turn no beginner course has (visibly harder)",
+   "pass": true,
+   "detail": {
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 15,
+    "ms": 1080,
+    "problem": null,
+    "request": {
+     "level": "pro",
+     "generation": 3,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g3.rwztg2.pc.-11.7.-21.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "pro",
+     "maxTurnDeg": 180,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.5240180879281485,
+     "lit": 15,
+     "sharpTurns": 2
+    },
+    "start": {
+     "distM": 1.5,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 0.85,
+    "anchor": [
+     -11,
+     7,
+     -21
+    ],
+    "offMap": 0,
+    "harder": true,
+    "beginnerMaxTurnDeg": 33.75
+   }
+  },
+  {
+   "step": 4,
+   "name": "link: a g3 address; a fresh context lays the same gates and draws the same route",
+   "pass": true,
+   "detail": {
+    "share": true,
+    "course": "g3.rwztg2.pc.-11.7.-21.m2",
+    "gates": 15,
+    "same": true,
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "pro",
+     "maxTurnDeg": 180,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.5240180879281485,
+     "lit": 15,
+     "sharpTurns": 2
+    },
+    "ms": 4876
+   }
+  },
+  {
+   "step": 5,
+   "name": "poorEdge: the drone in the dark field, Here: no gate on a tile either map forbids",
+   "pass": true,
+   "detail": {
+    "drone": [
+     -429.9,
+     -20,
+     217.7
+    ],
+    "droneRank": 0,
+    "gates": 12,
+    "ms": 7455,
+    "offMap": 0,
+    "minRank": 0.808,
+    "gate1ToDroneM": 12.8,
+    "request": {
+     "level": "beginner",
+     "generation": 3,
+     "forbid": "mass"
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "beginner",
+     "maxTurnDeg": 33.75,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.2526210977634071,
+     "lit": 12,
+     "sharpTurns": 0
+    }
+   }
+  }
+ ],
+ "blocked": [
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/share",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e"
+ ],
+ "errors": [],
+ "verdict": {
+  "pass": true,
+  "failed": []
+ }
+}

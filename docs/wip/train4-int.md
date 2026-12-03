@@ -468,7 +468,15 @@ int4-car9.json; car 9 held no lane, so car 10's only lane is n-route2: courses b
       Server killed; dist kept (3b45c30c) for S3. Gates once on the final tree (8213ba8e): typecheck, vitest (525 files,
       6293 tests), api-unittest, architecture, i18n, catalog, b18, leaks all PASS, rc 0 (U:/Temp/gsfpv-gates-20261203-143916);
       a6-reference alone 1/1 PASS, the test and packages/sim-core unchanged since car 9's head 93e3576a. S2 done.
-- [ ] S3 the hand-over (int4-car10.json).
+- [x] S3 the hand-over (int4-car10.json). `git fetch origin`: origin/main (79349d0a) has no commit that is not in HEAD:
+      nothing to merge, the S2 gates stand for the code (since 8213ba8e only deploy/live-checks.sh, n-path-accept.mjs's
+      request guard, evidence and this file changed). Two live checks added (dad22bca: n-route2-accept, n-path-accept):
+      PASS on the build of 3b45c30c, FAIL on the live site 93e3576a (the negative control; see Live checks, car 10).
+      Deploy order (the page only), Live checks, What the owner should try, Not verified written. `git diff 93e3576a HEAD
+      -- apps/api apps/rooms deploy/nginx.conf packages/sonic-fpv packages/sim-core tools/bench/test/a6-reference.test.ts`
+      gives nothing (deploy/live-checks.sh is the only file under deploy). dist deleted. U:/Temp/gsfpv-train4/int4-car10.json
+      written with the head of the commit that ticks this box: api [], rooms false, nginx false, package_sha '', held [],
+      live_only as in Live checks, car 10.
 
 ## Progress
 
@@ -1358,6 +1366,37 @@ live_only (int4-car9.json, one line): accept-fly,w1-anchor-accept,one-course,son
 tutor-air-first-flight,w6-latency-quick,w6-mode3,sonic-course-wroclaw-n,sonic-in-place-tunis,scans-open,n-save-dialog,
 w1-dialog-where,gap-sound-start,w1-forbid-map,w1-forbid-accept,fix-sonic-mouse
 
+Car 10. After the page: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names below (the hand-over's
+live_only), then the whole file as usual.
+
+New in deploy/live-checks.sh (dad22bca; the lane's 'For the lead'; each read-only: render off, no GPU lock, new throwaway
+browser contexts at 1536x730 x1.25, every request but GET, HEAD and OPTIONS aborted and listed; each honours LIVE_ONLY
+through run(); a failed step exits non-zero):
+- n-route2-accept (n-route2): scans eb5f51dc and 887f27aa by the mouse: lock; Beginner, Here, Build (the route of
+  generation 3, gate 1 within 10 m, the craft on the straight before gate 1, the light path at beginner); Pro (a turn no
+  beginner course has); Share's 'g3.' link in a fresh context lays the same gates; on eb5f51dc the dark field: no gate on
+  a forbidden tile. Reads the forbid map files from FORBID_CACHE as w1-forbid-accept does; a missing file fails by name.
+- n-path-accept (n-path, held by n-route2): eb5f51dc, the light path drawn by default, Settings row course.lightPath Off /
+  To the next gate / Whole lap, the editor's drag rebuilds the ribbon, Home's overview shows every gate number.
+  n-path-accept.mjs got the read-only request guard for it (dad22bca).
+Changed versions that ship: w1-dialog-where and w1-anchor-accept (their probes follow the start pose, 3b45c30c,
+bea5b786). The sound start screen and the tutorial's first step keep their read-only checks (gap-sound-start,
+tutor-say-start, tutor-air-first-flight); car 10 added none for them.
+
+Positive side, the release build of 3b45c30c (the product code of the head; later commits change probes and docs only)
+on :6180 (U:/Temp/gsfpv-train4/int4/logs-car10-s3/local; evidence/2026-12-03/int4-car10-s3/s3-*-local.json):
+LIVE_ONLY=n-route2-accept,n-path-accept: both PASS (n-route2-accept eb5f51dc 5/5, 887f27aa 4/4; n-path-accept 9/9; the
+guards aborted only POSTs to /api/e, the page's usage counter). The other names of live_only ran against the S2 builds of
+220320fb and 3b45c30c (Status, car 10 S2): all PASS.
+Negative side against the live site before the release (release 93e3576a, sonic 9ac7876; logs-car10-s3/live,
+s3-*-live.json): both FAIL: n-route2-accept on both scans fails beginner, pro and link (the live link is 'g2.', no route,
+no level on a light path; lock and the dark field pass: w1-forbid is live), n-path-accept fails 7 of 9 steps (no light
+path, no course.lightPath row).
+
+live_only (int4-car10.json, one line): accept-fly,w1-anchor-accept,one-course,sonic-course-wroclaw,
+tutor-air-first-flight,w6-latency-quick,w6-mode3,sonic-course-wroclaw-n,sonic-in-place-tunis,scans-open,n-save-dialog,
+w1-dialog-where,gap-sound-start,w1-forbid-map,w1-forbid-accept,fix-sonic-mouse,n-route2-accept,n-path-accept
+
 ## What the owner should try
 
 Car 1, in the order of his messages (tails4: train 2's leftovers; menu4: brief line 373; head4: the head tracking plan;
@@ -1868,3 +1907,4 @@ Car 10
   checks failed; cheaper: a probe script that writes one verdict line a check into summary.txt (no log digging), and
   one wait of the full length in the background with a notification instead of foreground polls.
 - car 10 S2 run 2 (about 35 tool calls): the most turns went to the w1-dialog probe's flight (two rounds: the first turn led to the scan's edge, where Add here lays far) and to a faded dialog picture taken mid fade-in; cheaper: probes that steer to a named point instead of a timed turn, and a picture script that waits for the dialog's opacity 1.
+- car 10 S3 (about 30 tool calls): the most turns went to reading car 9's four status parts as patterns and to finding the dialog's words; cheaper: a template of the four hand-over parts in the common prompt, and the lane's 'For the lead' naming the live checks with their exact command lines.

@@ -1,0 +1,110 @@
+{
+  "address": "https://gsfpv.flyreelstudio.eu/en",
+  "scan": "eb5f51dc",
+  "size": [
+    1536,
+    730
+  ],
+  "dsf": 1.25,
+  "live": true,
+  "date": "2026-12-03T13:53:08.362Z",
+  "steps": {
+    "lock": {
+      "ok": true
+    },
+    "course": {
+      "ok": true,
+      "gates": 14,
+      "ms": 8076,
+      "dialog": true
+    },
+    "pathDrawn": {
+      "ok": false,
+      "path": null,
+      "gates": 14
+    },
+    "settingsRow": {
+      "ok": false,
+      "menu": true,
+      "row": false,
+      "options": []
+    },
+    "settingOff": {
+      "ok": false,
+      "clicked": false,
+      "path": null,
+      "courseDrawn": [
+        82,
+        82
+      ]
+    },
+    "settingNext": {
+      "ok": false,
+      "clicked": false,
+      "path": null
+    },
+    "settingLap": {
+      "ok": false,
+      "clicked": false,
+      "closed": true,
+      "path": null
+    },
+    "editorFollows": {
+      "ok": false,
+      "gate": 12,
+      "builds": [
+        null,
+        null
+      ],
+      "gateMoved": 0.8,
+      "pathMoved": null,
+      "cos": null,
+      "drawn": null,
+      "tries": [
+        {
+          "gate": 12,
+          "arrow": [
+            824,
+            350
+          ],
+          "hit": [
+            "move",
+            "x"
+          ],
+          "lock": false,
+          "top": "CANVAS."
+        }
+      ]
+    },
+    "overviewNumbers": {
+      "ok": false,
+      "gates": 14,
+      "found": null,
+      "big": 8,
+      "small": null
+    }
+  },
+  "log": [],
+  "blocked": [
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e",
+    "POST https://gsfpv.flyreelstudio.eu/api/e"
+  ],
+  "ready": {
+    "status": "ready",
+    "ms": 3036
+  },
+  "lockBeforeGear": true,
+  "settingsGroup": null,
+  "continued": false,
+  "pass": false,
+  "fails": [
+    "pathDrawn",
+    "settingsRow",
+    "settingOff",
+    "settingNext",
+    "settingLap",
+    "editorFollows",
+    "overviewNumbers"
+  ]
+}
