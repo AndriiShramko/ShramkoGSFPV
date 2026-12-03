@@ -40,15 +40,19 @@ export function yawDir(yawDeg: number): V3 {
     return [Math.sin(r), 0, -Math.cos(r)];
 }
 
-/** the indices of the gates other than gate 1 whose frame stands in the camera's cone within CONE_NEAR_M of the start */
-export function gatesInCone(gates: readonly V3[], radii: readonly number[], start: { pos: V3; yawDeg: number }): number[] {
+/** the indices of the gates other than gate 1 whose frame stands in the camera's cone within CONE_NEAR_M of the start;
+ *  `before`: only those nearer the start than gate 1 (between the camera and START: the review's 'frame right before the
+ *  camera, hiding half of the START gate'). On a shrunk lap gate 2 stands 2-3 m behind gate 1 in the cone by design */
+export function gatesInCone(gates: readonly V3[], radii: readonly number[], start: { pos: V3; yawDeg: number }, before = false): number[] {
     const f = yawDir(start.yawDeg);
     const out: number[] = [];
+    const g1 = gates[0];
+    const L1 = g1 ? Math.hypot(g1[0] - start.pos[0], g1[1] - start.pos[1], g1[2] - start.pos[2]) : Infinity;
     for (let i = 1; i < gates.length; i++) {
         const g = gates[i]!;
         const d: V3 = [g[0] - start.pos[0], g[1] - start.pos[1], g[2] - start.pos[2]];
         const L = Math.hypot(d[0], d[1], d[2]);
-        if (L > CONE_NEAR_M) continue;
+        if (L > CONE_NEAR_M || (before && L >= L1)) continue;
         if (L < 1e-6) { out.push(i); continue; }
         const cos = (d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) / L;
         const ang = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
@@ -72,6 +76,11 @@ export interface HereCell {
     readonly openShare: number;
     readonly coneHit: number;
     readonly coneShare: number;
+    /** another gate in the cone nearer the start than gate 1 */
+    readonly coneBlock: number;
+    readonly coneBlockShare: number;
+    /** up to 10 such courses */
+    readonly blockCases: { anchor: string; seed: number; gates: number[] }[];
     readonly lost: number;
     /** up to 10 far courses: anchor, seed, gate 1 distance */
     readonly farCases: { anchor: string; seed: number; gate1M: number }[];
@@ -101,7 +110,8 @@ export function hereCells(scan: string, rows: readonly HereRow[], at: Readonly<R
     }
     const out: HereCell[] = [];
     for (const [level, rs] of by) {
-        let far = 0, refused = 0, open = 0, cone = 0, lost = 0;
+        let far = 0, refused = 0, open = 0, cone = 0, block = 0, lost = 0;
+        const blockCases: HereCell['blockCases'] = [];
         let worst: number | null = null;
         const farCases: HereCell['farCases'] = [];
         const reasons: Record<string, number> = {};
@@ -125,10 +135,15 @@ export function hereCells(scan: string, rows: readonly HereRow[], at: Readonly<R
             }
             if ((r.laps ?? 2) <= 1) open++;
             if (r.start && gatesInCone(r.gates, r.radii ?? [], r.start).length > 0) cone++;
+            const bl = r.start ? gatesInCone(r.gates, r.radii ?? [], r.start, true) : [];
+            if (bl.length) {
+                block++;
+                if (blockCases.length < 10) blockCases.push({ anchor: k.anchor, seed: k.seed, gates: bl.map((i) => i + 1) });
+            }
         }
         const n = rs.length;
         const share = (x: number): number => (n ? Math.round((x / n) * 1000) / 1000 : 0);
-        out.push({ scan, level, anchors: [...anchors], courses: n, far, farShare: share(far), worstM: worst === null ? null : r2(worst), refused, refusedShare: share(refused), open, openShare: share(open), coneHit: cone, coneShare: share(cone), lost, farCases, reasons });
+        out.push({ scan, level, anchors: [...anchors], courses: n, far, farShare: share(far), worstM: worst === null ? null : r2(worst), refused, refusedShare: share(refused), open, openShare: share(open), coneHit: cone, coneShare: share(cone), coneBlock: block, coneBlockShare: share(block), blockCases, lost, farCases, reasons });
     }
     return out;
 }

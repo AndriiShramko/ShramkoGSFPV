@@ -493,11 +493,13 @@ async function hereSweep(scans: { id: string; rec: ScanRec; map: ForbidMap | nul
             const rec = s.rec[k];
             if (!rec) continue;
             at[k] = rec.pos;
-            const jobs: Job[] = [];
-            for (const level of LEVELS) for (const seed of seeds) jobs.push({ key: hereKey(k, level, seed), anchor: k, at: rec.pos, level, spread: 'compact', seed, sweep: true });
-            const rows = join(outDir, `here-${s.id}-${v.file}-${k}.jsonl`), jf = join(outDir, `here-jobs-${s.id}-${v.file}-${k}.json`);
-            writeFileSync(jf, JSON.stringify({ scan: s.id, version: v, spawn: s.rec.spawn.pos, craftR, rows, jobs, density, generation: 3 } satisfies JobsFile));
-            work.push({ label: `${s.id} ${v.name} ${k}`, jobs: jf, rows, scan: s.id, version: v.name, at });
+            // one child a scan, anchor and level (18 on the quick set: --jobs of them at a time)
+            for (const level of LEVELS) {
+                const jobs: Job[] = seeds.map((seed) => ({ key: hereKey(k, level, seed), anchor: k, at: rec.pos, level, spread: 'compact', seed, sweep: true }));
+                const rows = join(outDir, `here-${s.id}-${v.file}-${k}-${level}.jsonl`), jf = join(outDir, `here-jobs-${s.id}-${v.file}-${k}-${level}.json`);
+                writeFileSync(jf, JSON.stringify({ scan: s.id, version: v, spawn: s.rec.spawn.pos, craftR, rows, jobs, density, generation: 3 } satisfies JobsFile));
+                work.push({ label: `${s.id} ${v.name} ${k} ${level}`, jobs: jf, rows, scan: s.id, version: v.name, at });
+            }
         }
     }
     const t0 = performance.now();
@@ -518,7 +520,7 @@ async function hereSweep(scans: { id: string; rec: ScanRec; map: ForbidMap | nul
     const ev = arg('--evidence');
     if (ev) { mkdirSync(dirname(ev), { recursive: true }); writeFileSync(ev, JSON.stringify(out, null, 1) + '\n'); }
     console.log('scan\tversion\tlevel\tcourses\tfar\tworstM\trefused\topen\tcone\tlost');
-    for (const c of cells) console.log([c.scan, c.version, c.level, c.courses, c.farShare, c.worstM, c.refusedShare, c.openShare, c.coneShare, c.lost].join('\t'));
+    for (const c of cells) console.log([c.scan, c.version, c.level, c.courses, c.farShare, c.worstM, c.refusedShare, c.openShare, c.coneShare, c.coneBlockShare, c.lost].join('\t'));
     console.log(`GEN-QUALITY here ${far ? 'FAIL' : 'PASS'}: far courses ${far}; ${out.wallMinutes} min; ${outDir}`);
     process.exitCode = far ? 1 : 0;
 }
