@@ -40,23 +40,16 @@ Work copy C:/dev/gsfpv-t7-n-route, branch fix-gen3. Temp U:/Temp/gsfpv-train4/fi
     Test start-cone.test.ts (a square frame's corner in the cone, its opening not), NEG OK against 8e9dea3e (--files route.ts).
   - [x] LEFT 3c: the sweep again on 5e59bef7 (25.8 min, exit 0, far 0; evidence/2026-11-19/fix-gen3/here-sweep-s3-5e59bef7.json):
     'another gate before START' at the page's start is 0 on 4 of 6 cells; left 23 of 1278 (table 'S3 findings', run 3).
-  - [ ] LEFT 3d (run 4): the 23 left are ONE pattern (3 recorded, `npx tsx src/fix-gen3-start-why.ts 887f27aa 0,2,0 pro
-    1023621970` and `... medium 134846037 3419033239`): the lap's LAST gate is a square frame (outer 0.615 m) standing
-    0.22-0.34 m before the START ring (0.328 m) on its own approach line (sideways 0-0.22 m), so every start on that line,
-    down to 0.25 m, sees it. It frames START, coaxial and larger; it does not cover it. Choose one, then the unit test on
-    g4.gxfrrm.pc.0.2.0.m2 (fails on 5e59bef7) and the sweep again (26 min): (A, recommended) generation 4 only: when the
-    gate before gate 1 on the lap stands within START_FLOOR_M of gate 1's approach line and before it, that gate becomes
-    gate 1 (the lap turned by one; hereHolds checked again; the elements' pairs kept in order); or (B) close the DOUBT for
-    this pattern with these numbers (a frame round START, not before it) and change nothing. The eb5f51dc case
-    (poor anchor, pro, seed 4189929589) was not replanned: the one-off's loadScene failed for eb5f51dc (use gen-quality's
-    openWalls there). `npx tsx src/fix-gen3-cone-rest.ts U:/Temp/gsfpv-train4/fix-gen3/sweep-s3`
-    shows only 3 of them reached START_FLOOR_M; 56 kept a start 0.5-1.92 m from gate 1 (most at START_MIN_M 1.5 m: the
-    old pose). So the move nearer was not taken there: either no nearer place had a free way (startPose's `clear`), or
-    startOnStraight's checkTrack refused the moved pose (start sphere at the margin) and the start of the track stayed.
-    Next: find which (one recorded course of those, e.g. 887f27aa medium), make startPose try only poses checkTrack takes,
-    and for what is left 'another first gate of the lap' (generation 4 only, gate 1 still within the Here bound); a unit
-    test on one recorded course that fails on 8e9dea3e; the sweep again (30 min, background); or write the rest for the
-    lead with these numbers.
+  - [x] LEFT 3d (run 4): option A, generation 4 only. plan.ts `startOnStraight(..., turn)`: when another gate still stands
+    before START at the page's own start (courseStartPose), the closed lap is turned (the gate before gate 1 becomes
+    gate 1, then the one before it, round the lap; cyclic order kept, ids g1.. renumbered); the first turned lap with a
+    clean start that passes the same checks and the Here bound (`hereHolds`, no refusal counted) is kept. `g3.` links get
+    no hook (unchanged). route.ts `gatesInStartCone` now uses + - x / sqrt only (this file's rule; it used Math.sin, acos,
+    atan): cos(angle) >= (L - r) / (sqrt 2 * sqrt(L^2 + r^2)), the camera facing gate 1 over the ground. Test
+    route-start.test.ts 'fix-gen3 S3: a lap whose last gate stands before START is turned', NEG OK against f05ea513
+    (--files plan.ts route.ts). The 3 recorded cases: pro 1023621970 now clean (the square is gate 1); medium 3419033239
+    clean (start 0.25 m); medium 134846037 (9 gates curling in about 2 m) has no clean turn at all, left as laid.
+  - [ ] LEFT 3e: the sweep again on the run 4 commit (26 min, background): the 'before START' column; then S3 done.
 - [ ] S4 A GATE THAT TESTS THE SAME COURSES EVERY RUN.
 - [ ] S5 THE ACCEPTANCE.
 

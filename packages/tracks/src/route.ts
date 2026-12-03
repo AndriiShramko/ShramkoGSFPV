@@ -551,23 +551,32 @@ export const START_FLOOR_M = 0.25;
 export const START_STEP_M = 0.25;
 
 /** The indices (1 and up) of the gates other than gate 1 (`frames[0]`) in the start's cone (see START_CONE_NEAR_M);
- *  `before`: only those nearer the start than gate 1 (between the camera and the START gate). */
+ *  `before`: only those nearer the start than gate 1 (between the camera and the START gate). The camera faces gate 1 over
+ *  the ground (startPose's heading; the start's yaw only when it stands right over or under gate 1). Only + - x / sqrt
+ *  (this file's rule): angle <= 45 deg + atan(r / L) is cos(angle) >= cos(45 deg + atan(r / L)) = (L - r) / (sqrt 2 *
+ *  sqrt(L^2 + r^2)). */
 export function gatesInStartCone(frames: readonly { readonly pos: Vec3; readonly radiusM: number }[], start: StartPose, before = false): number[] {
-    const r = (start.yawDeg * Math.PI) / 180;
-    const f: Vec3 = [Math.sin(r), 0, -Math.cos(r)];
     const out: number[] = [];
     const g1 = frames[0];
     const L1 = g1 ? len(sub(g1.pos, start.pos)) : Infinity;
+    const toG1: Vec3 = g1 ? [g1.pos[0] - start.pos[0], 0, g1.pos[2] - start.pos[2]] : [0, 0, 0];
+    const f: Vec3 = unit(toG1) ?? headingOfYaw(start.yawDeg);
     for (let i = 1; i < frames.length; i++) {
         const d = sub(frames[i]!.pos, start.pos);
         const L = len(d);
         if (L > START_CONE_NEAR_M || (before && L >= L1)) continue;
         if (L < 1e-6) { out.push(i); continue; }
         const cos = (d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) / L;
-        const ang = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
-        if (ang <= START_CONE_HALF_DEG + (Math.atan(frames[i]!.radiusM / L) * 180) / Math.PI) out.push(i);
+        const r = frames[i]!.radiusM;
+        if (cos >= (L - r) / (Math.SQRT2 * Math.sqrt(L * L + r * r))) out.push(i);
     }
     return out;
+}
+
+/** the flight direction of a yaw on the quarter turns (the cone's fallback only; the generator's starts face gate 1) */
+function headingOfYaw(yawDeg: number): Vec3 {
+    const q = ((Math.round(yawDeg / 90) % 4) + 4) % 4;
+    return q === 0 ? [0, 0, -1] : q === 1 ? [1, 0, 0] : q === 2 ? [0, 0, 1] : [-1, 0, 0];
 }
 
 /** The bound radius of the 5 inch craft the level table is written for (machr5sport 0.165 m, nazgulf5v3 0.186 m; estimate). */

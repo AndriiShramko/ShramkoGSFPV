@@ -19,7 +19,7 @@ import { RING_MIN_DRONE_DIAMETERS, SMALLEST_DRONE_RADIUS_M, freeAtMargin, scaled
 import { FREE_DEFAULTS, clearanceM, cellCentre, cellOf } from './freespace';
 import type { FreeSpace } from './freespace';
 import { checkTrack, flownStart, marginOf, sweeperOf } from './check';
-import { GENERATOR_VERSION_ROUTE, LEVEL_TABLE, START_MIN_M, courseRouteLimits, craftScaleOf, levelLimits, route, routeGates, shrunkLimits, startPose, TINY_SCALE } from './route';
+import { GENERATOR_VERSION_ROUTE, LEVEL_TABLE, START_MIN_M, courseRouteLimits, courseStartPose, craftScaleOf, gatesInStartCone, levelLimits, route, routeGates, shrunkLimits, startPose, TINY_SCALE } from './route';
 import type { Route, RouteGate, RouteLimits } from './route';
 import { createRng } from './rng';
 import { MAX_LEG_M } from './server';
@@ -551,6 +551,9 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     let anchor = anchorOf(input, a, allowedOf(filter));
     // lane fix-gen3: a Here ask of generation 4 keeps gate 1 by this first anchor at every step below, or answers 'not-here'
     const here = hereBoundOf(request, anchor, !!(input.keep && input.keep.gates.length > 0));
+    // lane fix-gen3 S3: generation 4 may turn a closed lap whose last gate stands before START (startOnStraight), gate 1
+    // still by the pilot (the bound asked without counting a refusal)
+    const lapTurn = (request.generation ?? 0) >= 4 ? (t: TrackFile): boolean => hereHolds(t, transform, here ? { at: here.at, far: 0 } : undefined) : undefined;
     const craftR = input.craftRadiusM || SMALLEST_DRONE_RADIUS_M;
     const rules = planRules(request, craftR, a);
     // lane w1-dialog, Add here: the kept course's places are taken, the walk lays at most the gates the server has room for,
@@ -716,7 +719,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
         }
         if (laid) {
             const named: CourseRequest = forbid === 'rough' ? request : { ...request, forbid };
-            const track = startOnStraight({ ...laid.track, id: courseLinkId(named), title: courseTitle(request.seed) }, walls, transform, request.level, craftR);
+            const track = startOnStraight({ ...laid.track, id: courseLinkId(named), title: courseTitle(request.seed) }, walls, transform, request.level, craftR, lapTurn);
             const start = flownStart(track, transform) ?? { pos: anchor, yawDeg: 0 };
             return { ok: true, track, stats: placementStats(track, a, transform), start, shrunk: laid.opening < rules.openings[0]! - 1e-9, eased: false };
         }
@@ -763,7 +766,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     // lane n-route: a new course starts on the level's straight before gate 1; a joined one keeps the kept course's start
     const track: TrackFile = keep
         ? { ...best.track, id: addedLinkId(keep.id, laid) ?? keep.id, title: keep.title }
-        : startOnStraight({ ...best.track, id: courseLinkId(laid), title: courseTitle(request.seed) }, walls, transform, request.level, craftR);
+        : startOnStraight({ ...best.track, id: courseLinkId(laid), title: courseTitle(request.seed) }, walls, transform, request.level, craftR, lapTurn);
     const start = flownStart(track, transform) ?? { pos: anchor, yawDeg: 0 };
     // eased: laid nearer the core than asked or by a sharper walk than the level's (fallbackAsks, the short course's walk)
     const b = best.ask;
@@ -828,19 +831,42 @@ export function placementStats(track: TrackFile, scan: ScanAnalysis, transform: 
  * startPose, the straight swept on the flown `walls` at the course's margin), written in the course frame. It is kept only
  * when the proof's own checks hold for it (inside the walls' grid, the start sphere free, the leg to gate 1 clear); else the
  * walk's start stays.
+ *
+ * Lane fix-gen3 S3, `turn` (generation 4 only): on a closed lap where another gate still stands before START in the camera's
+ * cone at the start the page flies from (courseStartPose; most often the lap's last gate 0.2-0.4 m before gate 1 on its
+ * own approach, or a shrunk lap curling round gate 1), the lap is turned: the gate before gate 1 becomes gate 1, then the
+ * one before it, and so on round the lap (the cyclic order kept, the ids g1.. renumbered). The first turned lap whose
+ * start is clean, passes the same checks and for which `turn` holds (the Here bound) is kept; else the lap as laid.
  */
-export function startOnStraight(track: TrackFile, walls: VoxelCollision, transform: SceneTransform, level: CourseLevel, craftRadiusM: number): TrackFile {
+export function startOnStraight(track: TrackFile, walls: VoxelCollision, transform: SceneTransform, level: CourseLevel, craftRadiusM: number, turn?: (t: TrackFile) => boolean): TrackFile {
     const marginM = marginOf(track);
     const sw = sweeperOf(walls);
-    const pose = startPose(routeGates(track, transform), levelLimits(level, craftScaleOf(craftRadiusM), track.laps > 1), (p, q) => sw.free(p, q, marginM));
-    if (!pose) return track;
-    const [s, tx, ty, tz] = transform;
-    const r3 = (x: number): number => Math.round(x * 1000) / 1000;
-    const pos: Vec3 = [r3((pose.pos[0] - tx) / s), r3((pose.pos[1] - ty) / s), r3((pose.pos[2] - tz) / s)];
-    const cand: TrackFile = { ...track, start: { pos, yawDeg: Math.round(pose.yawDeg * 10) / 10 } };
-    const rep = checkTrack(cand, walls, transform, marginM, false);
-    const leg = rep.legs.find((l) => l.from === 'start');
-    return rep.outside.length === 0 && rep.startClear && !!leg && leg.clear ? cand : track;
+    const limits = levelLimits(level, craftScaleOf(craftRadiusM), track.laps > 1);
+    const startOf = (t: TrackFile): { track: TrackFile; clean: boolean } | null => {
+        const gs = routeGates(t, transform);
+        const pose = startPose(gs, limits, (p, q) => sw.free(p, q, marginM));
+        if (!pose) return null;
+        const [s, tx, ty, tz] = transform;
+        const r3 = (x: number): number => Math.round(x * 1000) / 1000;
+        const pos: Vec3 = [r3((pose.pos[0] - tx) / s), r3((pose.pos[1] - ty) / s), r3((pose.pos[2] - tz) / s)];
+        const cand: TrackFile = { ...t, start: { pos, yawDeg: Math.round(pose.yawDeg * 10) / 10 } };
+        const rep = checkTrack(cand, walls, transform, marginM, false);
+        const leg = rep.legs.find((l) => l.from === 'start');
+        if (!(rep.outside.length === 0 && rep.startClear && !!leg && leg.clear)) return null;
+        const page = courseStartPose(cand, transform, level, craftRadiusM, walls);
+        const frames = gs.map((x) => ({ pos: x.pos, radiusM: x.frameM ?? x.openingM / 2 }));
+        return { track: cand, clean: !page || gatesInStartCone(frames, page, true).length === 0 };
+    };
+    const own = startOf(track);
+    if (!own) return track;
+    if (!turn || track.laps <= 1 || track.gates.length < 3 || own.clean) return own.track;
+    const n = track.gates.length;
+    for (let k = 1; k < n; k++) {
+        const gates = [...track.gates.slice(n - k), ...track.gates.slice(0, n - k)].map((g, i) => ({ ...g, id: `g${i + 1}` }));
+        const got = startOf({ ...track, gates });
+        if (got && got.clean && turn(got.track)) return got.track;
+    }
+    return own.track;
 }
 
 // ------------------------------------------------------------------------------------------------------------------------

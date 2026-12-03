@@ -98,3 +98,32 @@ describe('n-route S2: a generated course stores the same start', () => {
         }
     });
 });
+
+// lane fix-gen3 S3 run 4: the sweep's last 23 courses with another gate before START had the lap's last gate, a square,
+// 0.22-0.34 m before the START ring on its own approach line (887f27aa pro g4.gxfrrm.pc.0.2.0.m2: gates 14, 15, 1 in one
+// line); every start on that line sees it. Generation 4 turns the lap so that the square is gate 1.
+describe('fix-gen3 S3: a lap whose last gate stands before START is turned (generation 4 only)', () => {
+    const square = (id: string, pos: Vec3) => ({ ...ringPlusX(id, pos), shape: { kind: 'square', side: 0.8, bar: 0.05 } });
+    const lap = (): TrackFile => ({ ...handTrack('g4.7.pc', [ringPlusX('g1', [5, 2, 2]), ringPlusX('g2', [8, 2, 4]), ringPlusX('g3', [5, 2, 6]), ringPlusX('g4', [2, 2, 4]), square('g5', [4.78, 2, 2])], [1, 1, 1]), laps: 3 });
+    const beforeAtPage = (t: TrackFile): number[] => {
+        const gs = routeGates(t, IDENTITY);
+        const page = courseStartPose(t, IDENTITY, 'pro', FIVE_INCH_RADIUS_M, scannedRoom())!;
+        return gatesInStartCone(gs.map((g) => ({ pos: g.pos, radiusM: g.frameM ?? g.openingM / 2 })), page, true);
+    };
+    it('the square becomes gate 1, the cyclic order kept, the ids renumbered, the page start clean', () => {
+        const room = scannedRoom();
+        expect(beforeAtPage(lap())).toEqual([4]);
+        const got = startOnStraight(lap(), room, IDENTITY, 'pro', FIVE_INCH_RADIUS_M, () => true);
+        expect(got.gates.map((g) => g.pos)).toEqual([[4.78, 2, 2], [5, 2, 2], [8, 2, 4], [5, 2, 6], [2, 2, 4]]);
+        expect(got.gates.map((g) => g.id)).toEqual(['g1', 'g2', 'g3', 'g4', 'g5']);
+        expect(beforeAtPage(got)).toEqual([]);
+    });
+    it('no turn without the generation 4 hook or when the Here bound refuses it; the start alone as before', () => {
+        const room = scannedRoom();
+        for (const turn of [undefined, () => false]) {
+            const got = startOnStraight(lap(), room, IDENTITY, 'pro', FIVE_INCH_RADIUS_M, turn);
+            expect(got.gates).toEqual(lap().gates);
+            expect(got.start).toEqual(startOnStraight(lap(), room, IDENTITY, 'pro', FIVE_INCH_RADIUS_M).start);
+        }
+    });
+});
