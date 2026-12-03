@@ -12,6 +12,10 @@ on scene 39e63ce9). Is the PAGE or the CHECK wrong? Base: origin/main 62e07d7dbc
   - [x] Q2: 30 runs in open air (median 0.6, worst 0.6 degrees)
   - [x] the decision: CHECK is wrong
 - [ ] S2 repair of the probe by the decision rule, negative control 3 of 3, 20 of 20 local, 5 live runs
+  - [x] the probe: the game row flies in open air (walls off) and holds Space until the flying state (armed, not crashed, 1.5 m over ground and over the start); crash or never-lifted row flown again at most twice, said in JSON and line; judge helpers in fix-sonic-mouse-judge.mjs with a unit test (6 pass)
+  - [x] negative control: scratch dist (yaw loop gain set to 0 in a copy of the built main js): 3 of 3 FAIL flying-no-follow
+  - [x] 20 of 20 PASS local, 0 retries, largest overshoot 0.6 degrees, take-off at most 0.8 s
+  - [ ] 5 live runs
 - [ ] S3 gates, dist removed, tree clean, For the lead
 
 ## Facts from the five live runs (ship-car9/live .. ship-car11/live-r3, row game)
