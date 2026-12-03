@@ -5,7 +5,7 @@ Base: origin/main 62e07d7d (branch p-save-msg made from it on 2026-12-03).
 ## Status
 
 - [x] S1 Q1, Q2, Q3: the answers with their proofs below; the scratch work tree removed; no repair (9ddaebe3)
-- [x] S2 the repairs 1 to 4 with their tests and negative controls (neg_control.py against the base) (this commit, see Claims 1-4)
+- [x] S2 the repairs 1 to 4 with their tests and negative controls (neg_control.py against the base) (f437cc58, see Claims 1-5)
 - [ ] S3 the acceptance by the mouse on a local release build of the head; live negative control (read only); gates; dist removed
 
 S2 repaired a slip of S1: commit 2985bcea had moved the packages/sonic-fpv pin from the base's 9ac7876d to a stale
