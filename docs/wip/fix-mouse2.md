@@ -16,7 +16,7 @@ on scene 39e63ce9). Is the PAGE or the CHECK wrong? Base: origin/main 62e07d7dbc
   - [x] negative control: scratch dist (yaw loop gain set to 0 in a copy of the built main js): 3 of 3 FAIL flying-no-follow
   - [x] 20 of 20 PASS local, 0 retries, largest overshoot 0.6 degrees, take-off at most 0.8 s
   - [x] 5 live runs against https://gsfpv.flyreelstudio.eu (release 62e07d7d), LIVE_ONLY=fix-sonic-mouse: 5 of 5 PASS, all six rows each, 0 retries, game overshoot 0.5 to 0.6 degrees; evidence/2026-12-03/fix-mouse2/s2-summary.json (dist and the scratch dist removed, servers stopped)
-- [ ] S3 gates, dist removed, tree clean, For the lead
+- [x] S3 gates (typecheck, vitest, architecture, b18, leaks: all pass), dist removed, For the lead written
 
 ## Facts from the five live runs (ship-car9/live .. ship-car11/live-r3, row game)
 
@@ -82,9 +82,17 @@ Side note for the lead (not a mouse matter): at this scan's spawn the craft need
 
 ## For the lead
 
-(S3 writes it)
+- State: the heading stood while the craft sat on the ground at the spawn, pinned or wedged in the scan's collision (armed, not crashed, not paused, no card, the page stepping): 0 of 30 local, 2 of 20 live, plus the one failure of ship-car11.
+- Decision CHECK: the page follows the mouse (aim 30 degrees and gimbal 5 every time); open-air overshoot of the game scheme: median 0.6, worst 0.6 degrees (limit 10). No PAGE DEFECT.
+- The probe now: the game row flies with the walls off, holds Space until the flying state, measures only there; after a crash or a craft that never lifted it flies the row again, at most twice, said in the JSON and the terminal line; flying and not following = FAIL flying-no-follow; never flying = FAIL with that reason. No tolerance widened, no assert dropped.
+- Proof: negative control (yaw gain 0 in a scratch dist) 3 of 3 FAIL; repaired probe 20 of 20 PASS local; 5 of 5 PASS live (62e07d7d); gates typecheck, vitest, architecture, b18, leaks pass.
+- Files: tools/bench/scripts/fix-sonic-mouse-probe.mjs, fix-sonic-mouse-judge.mjs, tools/bench/test/fix-sonic-mouse-judge.test.ts, deploy/live-checks.sh (the fix-sonic-mouse line comment only), docs/wip/fix-mouse2.md, evidence/2026-12-03/fix-mouse2/. Nothing in apps/fly or packages.
+- Deploy: no page deploy; the check is a script (live check: fix-sonic-mouse).
+- Side note, not a mouse matter: at this scan's spawn the craft needs seconds to get off the ground with the walls on, and can pin there.
+- Not verified: no person and no real mouse in a visible window took part; local 0 of 30 against live 2 of 20 stands is unexplained.
 
 ## Cost notes
 
+- S3: one gates run, no repeats.
 - S1 (so far): the page exposes no wall distance; the probe records position, speed, ground height, counters, pause and cards instead.
 - S2: the take-off took most replies: with the walls on the craft never lifts at this spawn (measured 9 s of Space), the ground reading at the spawn is bogus (1.75 m while the craft sits on the surface) and with the walls off it reads null. Reading a short take-off trail into the row first would have saved three runs.
