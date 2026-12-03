@@ -42,6 +42,12 @@ export function partOf(cls: number, sub: number, proto: number): UsbPart {
     return 'other';
 }
 
+/** The verdict of a look (locale keys usb.verdict.<id>); 'goggles': DJI Goggles, which carry no stick channel (lane p-goggles). */
+export type UsbVerdict = 'connect' | 'rc2' | 'drone' | 'goggles' | 'none' | 'empty';
+
+/** DJI Goggles 3 share product id 0x0020 with the Avata 360 drone; their product name is "Goggles3-<serial>" (reports R-20261202-0001 and -0002). */
+export const GOGGLES_NAME = /^goggles/i;
+
 export interface UsbLook {
     /** "2CA3:1021" */
     id: string;
@@ -50,8 +56,8 @@ export interface UsbLook {
     parts: UsbPart[];
     /** every interface as class.subclass.protocol in hex, for the report */
     raw: string[];
-    /** what to do: 'connect' (a joystick part: Connect controller can read it), 'rc2' (DJI's stick channel: the helper can try to fly with it), 'drone' (the drone, not its controller), 'none' (nothing readable as sticks), 'empty' (the browser saw no interfaces) */
-    verdict: 'connect' | 'rc2' | 'drone' | 'none' | 'empty';
+    /** what to do: 'connect' (a joystick part: Connect controller can read it), 'rc2' (DJI's stick channel: the helper can try to fly with it), 'drone' (the drone, not its controller), 'goggles' (DJI Goggles: no sticks; the page points to the controller and to Shramko Goggles Link), 'none' (nothing readable as sticks), 'empty' (the browser saw no interfaces) */
+    verdict: UsbVerdict;
     /** verdict 'rc2' under a product id other than the DJI RC 2's (2CA3:1021): tried the same way, named as untested */
     untested: boolean;
 }
@@ -71,7 +77,8 @@ export function lookAt(d: UsbLike): UsbLook {
             if (!parts.includes(p)) parts.push(p);
         }
     }
-    const verdict = d.vendorId === DJI_VENDOR && d.productId === DJI_AVATA360_DRONE ? 'drone'
+    const verdict: UsbVerdict = d.vendorId === DJI_VENDOR && GOGGLES_NAME.test((d.productName ?? '').trim()) ? 'goggles'
+        : d.vendorId === DJI_VENDOR && d.productId === DJI_AVATA360_DRONE ? 'drone'
         : parts.includes('joystick') ? 'connect' : d.vendorId === DJI_VENDOR && parts.includes('sticks') ? 'rc2' : parts.length === 0 ? 'empty' : 'none';
     // a DJI controller with the stick channel under another product id is tried as the RC 2 and named as untested
     const untested = verdict === 'rc2' && d.productId !== DJI_RC2;

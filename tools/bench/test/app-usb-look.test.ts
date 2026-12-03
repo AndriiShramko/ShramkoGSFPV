@@ -244,7 +244,8 @@ describe('strings', () => {
             'usb.rc2.bridgeWhy', 'usb.rc2.bridge', 'usb.rc2.bridgeOpening', 'usb.rc2.bridgeAsk', 'usb.rc2.noBridge', 'usb.rc2.bridgeNoController', 'usb.title', 'usb.why', 'usb.look', 'usb.found', 'usb.send', 'usb.noApi', 'usb.nothingChosen', 'usb.failed', 'usb.report.head', 'usb.part.none',
             'usb.connect.go', 'usb.connect.dji', 'usb.connect.hint', 'usb.connect.again', 'usb.connect.none', 'usb.connect.noApi', 'usb.connect.below', 'usb.untested', 'usb.rc2.helperFile', 'usb.rc2.helperNeeds',
             ...(['joystick', 'sticks', 'storage', 'serial', 'files', 'network', 'data', 'audio', 'video', 'other'] as const).map((p) => `usb.part.${p}`),
-            ...['connect', 'rc2', 'drone', 'none', 'empty'].map((v) => `usb.verdict.${v}`)];
+            'usb.goggles.see', 'usb.goggles.link', 'usb.goggles.send',
+            ...['connect', 'rc2', 'drone', 'goggles', 'none', 'empty'].map((v) => `usb.verdict.${v}`)];
         expect(Object.keys(en).sort()).toEqual([...used].sort());
         const ph = (s: string): string[] => (s.match(/\{\w+\}/g) ?? []).sort();
         for (const l of ['es', 'pl', 'ru']) {
