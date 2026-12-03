@@ -38,8 +38,18 @@ Work copy C:/dev/gsfpv-t7-n-route, branch fix-gen3. Temp U:/Temp/gsfpv-train4/fi
     outer edge of a ring, the outer corner of a square or cube frame, (side / 2 + bar) * sqrt 2) feeds startPose
     (RouteGate.frameM) and the sweep; the sweep row's `start` is the page's courseStartPose (`planStart` keeps the plan's).
     Test start-cone.test.ts (a square frame's corner in the cone, its opening not), NEG OK against 8e9dea3e (--files route.ts).
-  - [ ] LEFT 3c: the sweep again on this commit (30 min, background, --out .../sweep-s3r3); the table; what is left.
-  - [ ] (was LEFT 3b, run 2's notes) the rest, 59 of 1278 courses. `npx tsx src/fix-gen3-cone-rest.ts U:/Temp/gsfpv-train4/fix-gen3/sweep-s3`
+  - [x] LEFT 3c: the sweep again on 5e59bef7 (25.8 min, exit 0, far 0; evidence/2026-11-19/fix-gen3/here-sweep-s3-5e59bef7.json):
+    'another gate before START' at the page's start is 0 on 4 of 6 cells; left 23 of 1278 (table 'S3 findings', run 3).
+  - [ ] LEFT 3d (run 4): the 23 left are ONE pattern (3 recorded, `npx tsx src/fix-gen3-start-why.ts 887f27aa 0,2,0 pro
+    1023621970` and `... medium 134846037 3419033239`): the lap's LAST gate is a square frame (outer 0.615 m) standing
+    0.22-0.34 m before the START ring (0.328 m) on its own approach line (sideways 0-0.22 m), so every start on that line,
+    down to 0.25 m, sees it. It frames START, coaxial and larger; it does not cover it. Choose one, then the unit test on
+    g4.gxfrrm.pc.0.2.0.m2 (fails on 5e59bef7) and the sweep again (26 min): (A, recommended) generation 4 only: when the
+    gate before gate 1 on the lap stands within START_FLOOR_M of gate 1's approach line and before it, that gate becomes
+    gate 1 (the lap turned by one; hereHolds checked again; the elements' pairs kept in order); or (B) close the DOUBT for
+    this pattern with these numbers (a frame round START, not before it) and change nothing. The eb5f51dc case
+    (poor anchor, pro, seed 4189929589) was not replanned: the one-off's loadScene failed for eb5f51dc (use gen-quality's
+    openWalls there). `npx tsx src/fix-gen3-cone-rest.ts U:/Temp/gsfpv-train4/fix-gen3/sweep-s3`
     shows only 3 of them reached START_FLOOR_M; 56 kept a start 0.5-1.92 m from gate 1 (most at START_MIN_M 1.5 m: the
     old pose). So the move nearer was not taken there: either no nearer place had a free way (startPose's `clear`), or
     startOnStraight's checkTrack refused the moved pose (start sphere at the margin) and the start of the track stayed.
@@ -195,6 +205,24 @@ The sweep on head 8e9dea3e (the same command as S1, --jobs 16, --out .../sweep-s
 | 887f27aa medium | 0 | 2.55 | 0 | 0.014 | 1.000 | 0.869, 0.089 |
 | 887f27aa pro | 0 | 2.47 | 0 | 0 | 0.953 | 0.357, 0.080 |
 
+Run 3: the rest of the start pose came from two measures, not from the walls. The generator sized a frame by its opening
+(openingM / 2); the sweep gave a square a default 0.6 m; and the sweep measured the plan's track.start while the page
+flies from courseStartPose. One measure now (route.ts frameRadiusOf, the frame's outer edge; the sweep row's `start` is
+courseStartPose). The sweep on 5e59bef7 (25.8 min, exit 0, GEN-QUALITY here PASS), 'another gate before START' at the
+page's start:
+
+| scan level | far share | worst gate 1, m | another gate before START (base, 8e9dea3e, 5e59bef7) | left (anchor) |
+|---|---|---|---|---|
+| eb5f51dc beginner | 0 | 7.02 | 0.746, 0.005, 0 | - |
+| eb5f51dc medium | 0 | 7.16 | 0.150, 0.033, 0 | - |
+| eb5f51dc pro | 0 | 7.10 | 0.413, 0.056, 0.023 | 5 (all at the poor anchor) |
+| 887f27aa beginner | 0 | 3.85 | 0.991, 0.014, 0 | - |
+| 887f27aa medium | 0 | 2.55 | 0.869, 0.089, 0.009 | 2 (spawn) |
+| 887f27aa pro | 0 | 2.47 | 0.357, 0.080, 0.075 | 16 (spawn) |
+
+(The 8e9dea3e column was measured with the old sweep measure; 5e59bef7's with the one measure.) Every one of the 23 keeps
+the 1.5 m start: no nearer place helps (see LEFT 3d: a square frame 0.22-0.34 m before START on its approach line).
+
 Add here on 887f27aa (the 6 quick breaks), `tools/bench/src/fix-gen3-join.ts 887f27aa 35.47,2,30.4` (the kept course laid
 Here at the spawn as gen-quality does, then the walls at its margin on a 1 m grid, heights 1-4 m; 'sight': free points on
 the pilot's half that a straight leg from a kept gate reaches, free and at most MAX_LEG_M 60 m; 'reach': a flood of free
@@ -246,4 +274,6 @@ CI). No course of the sweep reached 'not-here'; the page's box for it is checked
   the 26 min sweep took the most. Cheaper: start the sweep right after the generator change, before the page side.
 - S3 run 2 (about 37 replies, LANE-STAGE-LEFT): waiting on the 30 min sweep and two join plans took the most wall time;
   the bash PATH lacked node 22 at first (vitest failed to start). Cheaper: export the PATH line of the common rules first.
+- S3 run 3 (about 40 replies, LANE-STAGE-LEFT): finding that the generator, the sweep and the page each had their own
+  start or frame size; the 26 min sweep. Cheaper: measure what the page does (its own call), never a copy of it.
 - S3 run 1 (about 40 replies, LANE-STAGE-LEFT): the join proof (6 plans, 2-7 min each, a background job cut at 10 min) and finding that moving the start back never helps took the most. Cheaper: run long one-offs as parallel detached jobs from the start, and test a start rule offline on the sweep's rows before coding it.
