@@ -112,7 +112,12 @@ async function pause(page) {
     if ((await read(page)).pause) return true;
     await intoScene(page);
     await page.keyboard.press('Escape');
-    return page.waitForSelector('.pause-menu', { timeout: 6000 }).then(() => true, () => false);
+    const open = await page.waitForSelector('.pause-menu', { timeout: 6000 }).then(() => true, () => false);
+    // review n-level2: a click while the pointer is still captured goes to the scene, not to the menu (a person clicks
+    // after the lock is gone); the probe waits for that too, then a moment as a person would
+    res.lockAfterPause = (await until(() => page.evaluate(() => !!document.pointerLockElement), (v) => !v, 3000, 100)).v;
+    await sleep(400);
+    return open;
 }
 async function unpause(page) {
     for (let i = 0; i < 3 && (await read(page)).pause; i++) { await page.keyboard.press('Escape'); await sleep(500); }
