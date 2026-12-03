@@ -51,4 +51,16 @@ Gates: `python -X utf8 gates.py --only typecheck,vitest,architecture,i18n,b18,le
 ## Cost notes
 
 - S1: the most replies went to reading the block and its test seam; a note of the fake DOM helper's API would make it cheaper.
+- Review: the most turns went to neg_control.py (the test command must be one quoted string on Windows, else WinError 2); a note of that in its usage line would make it cheaper.
 - S2: the most replies went to finding how to show the block without USB; the init-script seam in mouse-free-probe.mjs is the one to reuse (a Vite dev server with ?render=off needs no build and no GPU lock). A one-line pointer to it in docs/agent-map.md would make it cheaper.
+
+## Review
+
+Verdict: SHIP (independent check, 2026-12-03; full notes in U:/Temp/gsfpv-train4/reviews/p-goggles.md).
+
+- Diff read hunk by hunk against base 62e07d7d: the RC 2 files (dji-rc2-*.ts, dji-duml.ts) unchanged; rc_bridge.py changed in one comment; routeOf and helperOffered untouched ('goggles' routes to 'report', no helper).
+- The goggles link /<lang>/dji-goggles/ is a site route (apps/site/src/app/[locale]/dji-goggles), new tab, rel noopener, the same pattern as the privacy and sound links.
+- Own records (tools/bench/test/app-usb-look-goggles-review.test.ts): "GOGGLES3-ABC" goggles; "Goggles 2" under 0x0031 goggles; "My Goggles Case" of vendor 0x1209 'none' with the main report button; a missing or blank name does not throw and is not goggles. NEG OK on the base. The three usb-look test files: 23 passed.
+- Words (en, ru) read once as a new pilot: clear in one reading; not rewritten.
+- DOUBT (does not hold): the real product names of other DJI goggles (Goggles 2, Integra, N3) are not known; a name such as "DJI Goggles 2" would not match /^goggles/i and would get 'none' (with the report), not 'goggles'.
+- Gates typecheck, vitest, i18n, b18: all PASS after the review test.
