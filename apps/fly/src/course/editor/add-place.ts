@@ -7,7 +7,7 @@
 // gate, a copy of its kind and opening, selected afterwards, one undo step, refused on a full course (max-gates).
 import { PIECE_BAR_M, PIECE_OPENING_M } from '@gsfpv/tracks';
 import type { EditAction, EditorState, PieceKind } from '@gsfpv/tracks';
-import { courseFacing, legOnRay, placeInCourse } from './course-line';
+import { ON_LEG_END_M, ON_LEG_MIN_M, ON_LEG_NEAR_M, ON_LEG_SHARE, courseFacing, legOnRay, placeInCourse, rayToSegment, yawFacing } from './course-line';
 import { openingOf, type Flown, type Q4, type V3 } from './drag';
 
 /** the new gate stands this far in front of the wall the click hit, flown m (an estimate: room for the drone before the wall) */
@@ -138,20 +138,176 @@ export interface AddClick {
     readonly hit: number | null;
 }
 
-/** Where the click puts the new gate (flown pose) and the gate it follows in the order (-1: first). */
+/** Lane n-level2 S4: the start a first gate brings with it (flown; the scene's yaw convention, degrees). */
+export interface FirstStart {
+    readonly pos: V3;
+    readonly yawDeg: number;
+}
+
+/** Where the click puts the new gate (flown pose) and the gate it follows in the order (-1: first). `start`: an empty
+ *  course's first gate moves the course's start onto the straight before it (n-level2 S4). */
 export interface Placement {
     readonly pos: V3;
     readonly quat: Q4;
     readonly after: number;
+    readonly start?: FirstStart;
+}
+
+/** One point of a route course's route in the flown frame (@gsfpv/tracks route(): RoutePoint; `leg` i flies gate i to i + 1). */
+export interface RouteAt {
+    readonly pos: V3;
+    readonly tangent: V3;
+    readonly leg: number;
+    readonly s: number;
+}
+
+/** Lane n-level2 S4: what placeFor may know besides the click (all optional: without it, the edit4c placement). */
+export interface PlaceSight {
+    /** the route of a route course (the curve the light path draws and the check accepts it by), flown; null: straight legs */
+    readonly route?: readonly RouteAt[] | null;
+    /** how far under the route the ribbon is drawn, flown m (light-path-geom.ts lowered: LOWER_SHARE of the opening) */
+    readonly lowerM?: number;
+    /** a gate so placed stands with no problem of the editor's check and no warning (the page: wallsCheck and placeWarnings) */
+    readonly holds?: (p: Placement) => boolean;
+}
+
+/** a gate put on a route keeps this far along the route from both gates of the leg, flown m (as ON_LEG_END_M) */
+export const ROUTE_END_M = ON_LEG_END_M;
+/** the places along the route tried, nearest to the click first, this far apart, flown m (an estimate: four route steps) */
+export const ROUTE_TRY_STEP_M = 1;
+/** at most this many places are tried on each side of the click (each try is a check of two legs) */
+export const ROUTE_TRIES = 12;
+/** an empty course's first gate: tried along the click's ray from this far (or the wall hit less ADD_BACK_M) ... */
+export const FIRST_FAR_M = 12;
+/** ... down to this near to the eye, flown m (estimates: the gate seen whole in front of the eye) */
+export const FIRST_NEAR_M = 2;
+/** ... in steps of this, flown m */
+export const FIRST_STEP_M = 0.5;
+/** the start of an empty course's first gate stands this far before it, flown m (check.ts APPROACH_M: the run in is swept) */
+export const FIRST_RUN_M = 3;
+
+/** The scene's heading of a floor direction (check.ts / route.ts yawOfDir: atan2(x, -z)), degrees. */
+function yawDegOf(dx: number, dz: number): number {
+    return (Math.atan2(dx, -dz) * 180) / Math.PI;
+}
+
+/** The route's segment a click's ray passes (the route itself or the ribbon drawn `lowerM` under it), as legOnRay judges a leg. */
+export function routeOnRay(route: readonly RouteAt[], o: V3, d: V3, maxS: number, lowerM = 0): { k: number; t: number } | null {
+    let best: { k: number; s: number; t: number; score: number } | null = null;
+    const low = (p: V3): V3 => [p[0], p[1] - lowerM, p[2]];
+    for (let k = 0; k + 1 < route.length; k++) {
+        const a = route[k]!.pos;
+        const b = route[k + 1]!.pos;
+        for (const c of lowerM > 0 ? [rayToSegment(o, d, maxS, a, b), rayToSegment(o, d, maxS, low(a), low(b))] : [rayToSegment(o, d, maxS, a, b)]) {
+            const allow = Math.max(ON_LEG_MIN_M, c.s * ON_LEG_SHARE);
+            if (c.s < ON_LEG_NEAR_M || c.dist > allow) continue;
+            const score = c.dist / allow;
+            if (!best || score < best.score - 0.1 || (score <= best.score + 0.1 && c.s < best.s)) best = { k, s: c.s, t: c.t, score };
+        }
+    }
+    return best ? { k: best.k, t: best.t } : null;
+}
+
+/** The point of the route at length `s` (clamped to the route): place and tangent, linear between two route points. */
+export function routePointAt(route: readonly RouteAt[], s: number): { pos: V3; tangent: V3 } {
+    let k = 0;
+    while (k + 2 < route.length && route[k + 1]!.s < s) k++;
+    const a = route[k]!;
+    const b = route[Math.min(k + 1, route.length - 1)]!;
+    const span = b.s - a.s;
+    const f = span > 1e-9 ? Math.max(0, Math.min(1, (s - a.s) / span)) : 0;
+    const mix = (u: V3, v: V3): V3 => [u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f, u[2] + (v[2] - u[2]) * f];
+    return { pos: mix(a.pos, b.pos), tangent: mix(a.tangent, b.tangent) };
+}
+
+/**
+ * Lane n-level2 S4 (the owner's defect b of 2026-11-20: a gate added on a leg was red): a click on a route course's leg puts
+ * the gate ON the route between its two gates (not on the straight chord, which cuts the corners the route flies round),
+ * upright and turned along the route's tangent there, after the leg's first gate. Of the places along the leg (ROUTE_END_M
+ * from its gates), the one nearest to the click that `holds` accepts; none accepted (or no `holds`): the clicked one.
+ */
+export function placeOnRoute(route: readonly RouteAt[], hitK: { k: number; t: number }, holds?: (p: Placement) => boolean): Placement {
+    const a = route[hitK.k]!;
+    const b = route[hitK.k + 1] ?? a;
+    const leg = a.leg;
+    const sClick = a.s + (b.s - a.s) * hitK.t;
+    let s0 = Infinity;
+    let s1 = -Infinity;
+    for (let i = 0; i < route.length; i++) {
+        if (route[i]!.leg !== leg) continue;
+        s0 = Math.min(s0, route[i]!.s);
+        // the leg ends where the next one starts (the last point of the route closes it)
+        s1 = Math.max(s1, (route[i + 1] ?? route[i]!).s);
+    }
+    const lo = s1 - s0 > 2 * ROUTE_END_M ? s0 + ROUTE_END_M : (s0 + s1) / 2;
+    const hi = s1 - s0 > 2 * ROUTE_END_M ? s1 - ROUTE_END_M : (s0 + s1) / 2;
+    const at = (s: number): Placement => {
+        const p = routePointAt(route, s);
+        return { pos: p.pos, quat: yawFacing(p.tangent[0], p.tangent[2]), after: leg };
+    };
+    const first = at(Math.max(lo, Math.min(hi, sClick)));
+    if (!holds) return first;
+    const tried = new Set<number>();
+    for (let n = 0; n <= ROUTE_TRIES; n++) {
+        for (const sign of n === 0 ? [0] : [-1, 1]) {
+            const s = Math.max(lo, Math.min(hi, sClick + sign * n * ROUTE_TRY_STEP_M));
+            const key = Math.round(s * 1000);
+            if (tried.has(key)) continue;
+            tried.add(key);
+            const p = at(s);
+            if (holds(p)) return p;
+        }
+    }
+    return first;
+}
+
+/**
+ * Lane n-level2 S4 (the owner's defect c of 2026-11-20: the first click in an empty course gave nothing or a red gate): gate 1
+ * stands in free air in front of the eye on the click's ray, upright, facing away from the eye (along the ray's floor
+ * direction), and the course's start moves FIRST_RUN_M before it on that line. Tried from the wall hit (less ADD_BACK_M, at
+ * most FIRST_FAR_M) toward the eye down to FIRST_NEAR_M; the first place `holds` accepts. None (or no `holds`): addPoint's.
+ */
+export function placeFirst(click: AddClick, lift: number, holds?: (p: Placement) => boolean): Placement {
+    const { o, d, hit } = click;
+    let hx = d[0];
+    let hz = d[2];
+    const hl = Math.hypot(hx, hz);
+    if (hl < 1e-6) {
+        hx = 0;
+        hz = -1;
+    } else {
+        hx /= hl;
+        hz /= hl;
+    }
+    const quat = yawFacing(hx, hz);
+    const yawDeg = yawDegOf(hx, hz);
+    const with_ = (pos: V3): Placement => ({ pos, quat, after: -1, start: { pos: [pos[0] - hx * FIRST_RUN_M, pos[1], pos[2] - hz * FIRST_RUN_M], yawDeg } });
+    const fallback = with_(addPoint(o, d, hit, lift));
+    if (!holds) return fallback;
+    if (holds(fallback)) return fallback;
+    const got = hit !== null && Number.isFinite(hit) && hit > 0;
+    const far = Math.min(FIRST_FAR_M, got ? hit - ADD_BACK_M : ADD_AHEAD_M);
+    for (let m = far; m >= FIRST_NEAR_M - 1e-9; m -= FIRST_STEP_M) {
+        const p = with_([o[0] + d[0] * m, o[1] + d[1] * m, o[2] + d[2] * m]);
+        if (holds(p)) return p;
+    }
+    return fallback;
 }
 
 /**
  * Lane edit4c C1 (E11, brief 545-546): the gate a click adds takes the place and the angle of the course's line. The point
  * is addPoint's (the wall hit, lifted over a floor); it goes after the gate whose leg passes nearest to it (course-line.ts
  * placeInCourse) and faces the bisector of its two legs there (courseFacing); with no leg at all, the way from the eye.
+ * Lane n-level2 S4 (`sight`): an empty course's first gate by placeFirst; a click on a route course's route by placeOnRoute.
  */
-export function placeFor(state: EditorState, tr: Flown, click: AddClick, lift: number): Placement {
+export function placeFor(state: EditorState, tr: Flown, click: AddClick, lift: number, sight: PlaceSight = {}): Placement {
     const s = tr[0];
+    if (state.course.gates.length === 0) return placeFirst(click, lift, sight.holds);
+    const seenR = click.hit !== null && Number.isFinite(click.hit) && click.hit > 0 ? click.hit : ADD_RAY_M;
+    if (sight.route && sight.route.length > 1) {
+        const k = routeOnRay(sight.route, click.o, click.d, seenR, sight.lowerM ?? 0);
+        if (k) return placeOnRoute(sight.route, k, sight.holds);
+    }
     const points: V3[] = state.course.gates.map((g) => [s * g.pos[0] + tr[1], s * g.pos[1] + tr[2], s * g.pos[2] + tr[3]]);
     // C3: a click on a leg seen in front of the scan puts the gate on that leg (course-line.ts legOnRay)
     const seen = click.hit !== null && Number.isFinite(click.hit) && click.hit > 0 ? click.hit : ADD_RAY_M;

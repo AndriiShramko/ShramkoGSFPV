@@ -18,6 +18,9 @@ t7-base copy, does not hold it); nothing in it was changed.
       course back), the progress box counts over the emptied editor; the progress card under the credit's walls chip at
       768x365 x2 (bb650a4d, this commit)
 - [ ] S4 THE EDITOR BY ROUTE (only what reproduced): warn.ts sharp-turn by level; Add on the route; first Add in free air
+      - [x] code and pure tests: add-place.ts placeOnRoute / placeFirst / PlaceSight, warn.ts RouteRule, course.ts addSight
+            and addHolds, warn-live.ts host rule; level-add.test.ts 7 passed, NEG OK on d1f3525d
+      - [ ] the defects probe on a release build of the head (b and c), Claims, Status
 - [ ] S5 THE ACCEPTANCE BY MOUSE (n-level2-accept.mjs, local build PASS, live FAIL on the pause switch), gen-quality, gates
 
 ### The readings (S1)

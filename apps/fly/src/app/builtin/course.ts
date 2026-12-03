@@ -38,7 +38,7 @@ import { sayVia } from '../say-via';
 import type { CueEvent } from '@shramko/sonic-fpv';
 import { soundCourseSeed } from './sonic-flight';
 import { S } from '@gsfpv/sim-core';
-import { MAX_GATES_EDIT, REQUEST_DEFAULTS, courseAsk, courseLinkId, courseStartPose, courseWarnings, fixAll, saveVerdict, checkTrack, densityFootprint, edit, flownCollision, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
+import { MAX_GATES_EDIT, REQUEST_DEFAULTS, courseAsk, courseLinkId, courseStartPose, courseWarnings, fixAll, saveVerdict, checkTrack, densityFootprint, edit, flownCollision, isRouteCourse, route, routeGates, flownStart, marginOf, nearestWall, openEditor, pieceSpec, toTrackV1, upgradeTrack, wallsCheck } from '@gsfpv/tracks';
 import type { CourseAsk, CourseRequest, FixWalls, SaveVerdict, StoreBlocker } from '@gsfpv/tracks';
 import { FROM_PILOT, pilotAnchor } from '../../course/anchor';
 import type { AnchorFrom } from '../../course/anchor';
@@ -59,11 +59,13 @@ import { EditView } from '../../course/editor/view-mouse';
 import { GateBar } from '../../course/editor/gate-bar';
 import { WarnBar } from '../../course/editor/warn-bar';
 import { LiveWarnings } from '../../course/editor/warn-live';
-import { addClosesQuestion, escTarget } from '../../course/editor/warn';
+import { addClosesQuestion, escTarget, placeWarnings, type RouteRule } from '../../course/editor/warn';
+import { pathRouteOf } from '../../course/light-path';
+import { LOWER_SHARE } from '../../course/light-path-geom';
 import { ADD_CHOICE_KEYS, KEPT_KEY, PIECE_ADDED_KEY, PIECE_HINT_KEY, type AddChoice } from '../../course/editor/pieces-texts';
 import { AddChooser } from '../../course/editor/piece-menu';
 import { TopBar } from '../../course/editor/top-bar';
-import { ADD_RAY_M, addAction, addLift, facingFrom, hitPastEye, pieceAction, pieceLift, placeFor } from '../../course/editor/add-place';
+import { ADD_RAY_M, addAction, addLift, facingFrom, hitPastEye, pieceAction, pieceLift, placeFor, type FirstStart, type PlaceSight, type Placement } from '../../course/editor/add-place';
 import { regenEnd, regenStart, waitingCourse, type RegenEnd, type RegenWait } from '../../course/editor/regen-wait';
 import { flyShows, modeStep, openStep, type EditMode } from '../../course/editor/fly-mode';
 import { setKeyboardArm, stopKeyboardArm } from '../../devices/keyboard';
@@ -703,6 +705,77 @@ export const course: Feature = {
         };
         /** lane n-route2 S3: the craft a route course is judged for in the editor's checks (the generator's craftRadiusM) */
         const craftOf = (): number | null => ctx.session.params?.boundRadius ?? null;
+        /** lane n-level2 S4: a route course's rule for the editor's warnings and Add: the route of its own level (the one the
+         *  light path draws and the check accepts it by: pathRouteOf), off the scan; any other course: null (the straight rule) */
+        const routeRuleOf = (course: EditorState['course']): RouteRule | null => {
+            const track = toTrackV1(course);
+            if (!isRouteCourse(track)) return null;
+            const col = ctx.session.collision;
+            const p = pathRouteOf({ track, craftRadiusM: craftOf(), walls: col ? { col, transform: flownTransform() } : null }, ctx.prefs.get('course.level'), track.laps > 1);
+            return { limits: p.limits, walls: p.walls };
+        };
+        /** lane n-level2 S4: an empty course's first gate brings its start (flown -> the course's frame) */
+        const withStart = (st: EditorState, start: FirstStart | undefined): EditorState => {
+            if (!start || st.course.gates.length > 0) return st;
+            const tr = flownTransform();
+            const pos: [number, number, number] = [(start.pos[0] - tr[1]) / tr[0], (start.pos[1] - tr[2]) / tr[0], (start.pos[2] - tr[3]) / tr[0]];
+            return { ...st, course: { ...st.course, start: { pos, yawDeg: Math.round(start.yawDeg * 1000) / 1000 } } };
+        };
+        /**
+         * lane n-level2 S4: would Add `what` at `p` stand clear: no warning on its first gate (placeWarnings, the live rule) and no
+         * problem of the editor's check on the new gates, the legs into and out of them and the next gate's way in. The check
+         * runs on the few gates around the place only (the gate before, the new ones, the gate after, laps 1), never the whole
+         * course (3.5 to 5.5 s on the big scans, editor3 E2.1). An empty course: the whole one gate course with its new start.
+         */
+        const addHolds = (st: EditorState, p: Placement, what: AddChoice, rule: RouteRule | null): boolean => {
+            const col = ctx.session.collision;
+            if (!col) return true;
+            const tr = flownTransform();
+            const empty = st.course.gates.length === 0;
+            const s0 = withStart(st, p.start);
+            const act = what === 'gate' ? addAction(p.pos, p.quat, tr, p.after) : pieceAction(what, p.pos, p.quat, tr, p.after);
+            const full = edit(s0, act, () => []);
+            if (!full.ok) return false;
+            const course = full.state.course;
+            const gates = course.gates;
+            const old = new Set(st.course.gates.map((g) => g.id));
+            const fresh = new Set<string>();
+            let k0 = -1;
+            let k1 = -1;
+            gates.forEach((g, i) => {
+                if (old.has(g.id)) return;
+                fresh.add(g.id);
+                if (k0 < 0) k0 = i;
+                k1 = i;
+            });
+            if (k0 < 0) return false;
+            if (placeWarnings(course, k0, gateFlownPose(gates[k0]!, tr), tr, col, edMargin, rule).length > 0) return false;
+            const closed = course.laps > 1;
+            const sub = gates.slice(Math.max(0, k0 - 1), Math.min(gates.length, k1 + 2));
+            if (k1 + 1 >= gates.length && closed && gates.length > sub.length) sub.push(gates[0]!);
+            const nextId = k1 + 1 < gates.length ? gates[k1 + 1]!.id : closed ? gates[0]!.id : null;
+            const problems = wallsCheck(col, tr, edMargin, craftOf())({ ...course, gates: sub, laps: empty ? course.laps : 1 });
+            return !problems.some((q) => {
+                if (q.code === 'leg-wall') return fresh.has(q.from) || fresh.has(q.to);
+                if (q.code === 'gate-direction') return fresh.has(q.gate) || q.gate === nextId;
+                if (q.code === 'gate-wall' || q.code === 'outside') return fresh.has(q.gate);
+                return empty;
+            });
+        };
+        /** lane n-level2 S4: what placeFor knows of the course: its route (a route course), the ribbon's drop, the test above */
+        const addSight = (st: EditorState, what: AddChoice): PlaceSight => {
+            const rule = routeRuleOf(st.course);
+            let at: PlaceSight['route'] = null;
+            let lowerM = 0;
+            if (rule) {
+                const rg = routeGates(toTrackV1(st.course), flownTransform());
+                if (rg.length === st.course.gates.length && rg.length > 1) {
+                    at = route(rg, rule.limits, rule.walls).points.map((q) => ({ pos: q.pos, tangent: q.tangent, leg: q.leg, s: q.s }));
+                    lowerM = LOWER_SHARE * Math.min(...rg.map((g) => g.openingM));
+                }
+            }
+            return { route: at, lowerM, holds: (p) => addHolds(st, p, what, rule) };
+        };
         /** lane editor3 E2.1: the editor's check worker, given these walls once (again only when the walls change) */
         const checksOn = (col: object): CheckQueue | null => {
             if (!checkWorker || !checks) {
@@ -1424,7 +1497,7 @@ export const course: Feature = {
                     return { top: top?.root.getBoundingClientRect().bottom ?? 0, left: b?.left ?? 8 };
                 }
             });
-            warns = new LiveWarnings({ flown: () => flownTransform(), walls: () => ctx.session.collision ?? null, margin: () => edMargin });
+            warns = new LiveWarnings({ flown: () => flownTransform(), walls: () => ctx.session.collision ?? null, margin: () => edMargin, rule: (c) => routeRuleOf(c) });
             warnBar = new WarnBar(ctx.ui, {
                 where: () => view?.standScreen() ?? null,
                 topClear: () => top?.root.getBoundingClientRect().bottom ?? 0,
@@ -1584,7 +1657,9 @@ export const course: Feature = {
             // G1: lane course3's EditAction add (its kind and opening, one undo step). Lane edit4c C1 (E11): placeFor puts it
             // after the gate whose leg passes nearest to the click, facing the course's line there (add-place.ts)
             const tr = flownTransform();
-            const { pos: at, quat, after } = placeFor(ed, tr, { o: ray.o, d: ray.d, hit }, addLift(ed, flownTransform(), edMargin));
+            const { pos: at, quat, after, start } = placeFor(ed, tr, { o: ray.o, d: ray.d, hit }, addLift(ed, flownTransform(), edMargin), addSight(ed, 'gate'));
+            // n-level2 S4: an empty course's first gate moves the start onto the straight before it
+            ed = withStart(ed, start);
             const out = edit(ed, addAction(at, quat, tr, after), keepProblems);
             const pg = ed.course.gates[after];
             const prev: [number, number, number] | null = pg ? [pg.pos[0] * tr[0] + tr[1], pg.pos[1] * tr[0] + tr[2], pg.pos[2] * tr[0] + tr[3]] : null;
@@ -1615,7 +1690,8 @@ export const course: Feature = {
         const placePiece = (ray: Ray, hit: number | null, what: PieceKind): void => {
             if (!ed) return;
             const tr = flownTransform();
-            const { pos: at, quat, after } = placeFor(ed, tr, { o: ray.o, d: ray.d, hit }, pieceLift(edMargin));
+            const { pos: at, quat, after, start } = placeFor(ed, tr, { o: ray.o, d: ray.d, hit }, pieceLift(edMargin), addSight(ed, what));
+            ed = withStart(ed, start);
             const out = edit(ed, pieceAction(what, at, quat, tr, after), keepProblems);
             lastPlace = { o: ray.o, d: ray.d, hit, at, prev: null, after, quat, tr: [tr[0], tr[1], tr[2], tr[3]], camEye: camView ? [...camView.eye] : null, piece: what };
             if (!out.ok) {
