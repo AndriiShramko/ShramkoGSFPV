@@ -14,13 +14,17 @@ export class LineHold {
     /** show(text, refused): the line's text; null: the standing hint */
     constructor(private readonly show: (text: string | null, refused: boolean) => void) {}
 
-    /** `now`: the page time of the telling (performance.now(), the clock of Event.timeStamp) */
-    tell(text: string, refused: boolean, now: number): void {
+    /**
+     * `now`: the page time of the telling (performance.now(), the clock of Event.timeStamp). `stay`: the line stays until the
+     * pilot's next action (a refusal always; review of p-save-msg: also a calm answer to a press, such as 'This course is saved
+     * already', too long to read in DONE_MS), else it goes back after DONE_MS.
+     */
+    tell(text: string, refused: boolean, now: number, stay: boolean = refused): void {
         this.stop();
         this.show(text, refused);
-        this.holding = refused;
+        this.holding = stay;
         this.toldAt = now;
-        if (!refused) this.timer = setTimeout(() => { this.timer = null; this.show(null, false); }, DONE_MS);
+        if (!stay) this.timer = setTimeout(() => { this.timer = null; this.show(null, false); }, DONE_MS);
     }
 
     /** the pilot acted (a key down, a press) at `eventTime`; a refusal told after that event started stays */

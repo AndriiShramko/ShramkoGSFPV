@@ -1214,15 +1214,20 @@ export const course: Feature = {
         });
         // ---------------- the editor (T3-editor-ui)
         const scale = (): number => ctx.session.transform.s;
-        /** refused: true for a refusal or a failure (a problem line), 'key' for a key that does not work in the edit mode */
-        const say = (text: string, refused: boolean | 'key' = false): void => {
+        /**
+         * refused: true for a refusal or a failure (a problem line), 'key' for a key that does not work in the edit mode, 'note'
+         * for a calm answer to a press that is no fault (review of p-save-msg: in the normal colour, but it stays on the top bar
+         * until the pilot's next action, like a refusal, so a sentence with the next step can be read)
+         */
+        const say = (text: string, refused: boolean | 'key' | 'note' = false): void => {
+            const fault = refused === true || refused === 'key';
             edHook.said = text;
-            panel?.say(text, refused !== false);
+            panel?.say(text, fault);
             // lane editor3 H1: the window opens closed: the top bar's line says it, a refusal also on the HUD
-            top?.tell(text, refused !== false);
+            top?.tell(text, fault, refused !== false);
             // review of ux4a: a refused key says what to press, it is no fault to send to the author (messages-logic.ts refusal)
             if (refused === 'key') tell(refusal(text, 'course-editor'));
-            else if (refused) tell({ text, kind: 'problem', from: 'course-editor' });
+            else if (refused === true) tell({ text, kind: 'problem', from: 'course-editor' });
         };
         /** train 3 H1: the gate a floor add put in, until the check's answer on it came */
         let addedId: string | null = null;
@@ -2131,7 +2136,7 @@ export const course: Feature = {
             const serverId = hook.saved ?? (hook.source === 'server' ? edSource.id : null);
             // review TK-10: an unchanged course already on the server is not posted again (a new title is a change).
             // lane p-save-msg: that is true and no fault, so a calm note with the next step, not a problem to send to the author
-            if (!edChanged && serverId !== null && title === edSource.title) return say(t('course.edit.nothing'));
+            if (!edChanged && serverId !== null && title === edSource.title) return say(t('course.edit.nothing'), 'note');
             // lane n-save: only what the server refuses stops the save; warnings ask once (askSave)
             const v = verdictNow({ name, title });
             if (!v) return;
@@ -2185,7 +2190,7 @@ export const course: Feature = {
             const serverId = hook.saved ?? (hook.source === 'server' ? edSource.id : null);
             if (serverId === null) return say(t('course.edit.adminFirst'), true);
             const title = titleIn.trim().normalize('NFC') || edSource.title;
-            if (!edChanged && title === edSource.title) return say(t('course.edit.nothing'));
+            if (!edChanged && title === edSource.title) return say(t('course.edit.nothing'), 'note');
             // lane n-save: the same verdict and dialog as the pilot's own save
             const v = verdictNow({ title });
             if (!v) return;

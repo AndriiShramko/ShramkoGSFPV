@@ -75,7 +75,8 @@ describe('p-save-msg repairs 3 and 4: the true "nothing changed" is a calm note,
     for (const save of ['saveMine', 'saveAdmin'] as const) {
         it(`${save}: an unchanged course says the note at the plain level (no problem, no report tail)`, () => {
             const b = body(save);
-            expect(b).toMatch(/return say\(t\('course\.edit\.nothing'\)\);/);
+            // review of p-save-msg: the calm level 'note' (normal colour, no problem, held until the next action)
+            expect(b).toMatch(/return say\(t\('course\.edit\.nothing'\), 'note'\);/);
             expect(b).not.toMatch(/say\(t\('course\.edit\.nothing'\), true\)/);
         });
         it(`${save}: the guard of c35b0035 stays and stands before the post`, () => {
@@ -89,7 +90,7 @@ describe('p-save-msg repairs 3 and 4: the true "nothing changed" is a calm note,
     }
     it('a plain say tells no problem (say: only refused lines become problems with the author tail)', () => {
         const s = body('say');
-        expect(s).toMatch(/else if \(refused\) tell\(\{ text, kind: 'problem'/);
+        expect(s).toMatch(/else if \(refused === true\) tell\(\{ text, kind: 'problem'/);
     });
     it.each(LANGS)('%s: the note says the course is saved and the next step (a gate or the course name)', (l) => {
         const w = words(l);
