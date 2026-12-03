@@ -15,7 +15,9 @@ Work copy C:/dev/gsfpv-t7-n-route, branch fix-gen3. Temp U:/Temp/gsfpv-train4/fi
   - [x] (c) sweep, (d) cone, (e) quick breaks: the table and the measures in 'S1 findings'; evidence
     evidence/2026-11-19/fix-gen3/here-sweep-base-62e07d7d.json (run at 8a0ae711, whose packages/ are the base's).
   - S1 done: commits 8c75aabb, 8a0ae711 and the S1 status commit.
-- [ ] S2 HERE IS HERE: the repair, a unit test with seed iviw32 that fails on the base, the sweep again (far share 0).
+- [x] S2 HERE IS HERE: the repair, a unit test with seed iviw32 that fails on the base, the sweep again (far share 0).
+  Commits 0b19504b (the repair), 5664aad4 (tests that named generation 3), 105a69ec (gen-quality asks the page's
+  generation) and the S2 status commit. The design and the numbers: 'S2 findings'.
 - [ ] S3 ADD HERE ON 887f27aa AND THE START POSE.
 - [ ] S4 A GATE THAT TESTS THE SAME COURSES EVERY RUN.
 - [ ] S5 THE ACCEPTANCE.
@@ -82,21 +84,75 @@ today (g3.iviw32.bc.0.2.0.m2) changes under any repair, so the established way i
 generation 4 address must also be accepted by apps/fly/src/rooms/race.ts (`/^g[23]\./`, not this lane's file) and by the
 probes' link regexes.
 
+## S2 findings
+
+The repair (packages/tracks): a new generation, 4, link `g4.`; `ROUTE_GENERATION` is 4, so every course the page asks
+now is generation 4. A Here ask of generation 4 (compact, not voxels only, no kept course) carries a `HereBound` (plan.ts:
+the first anchor, anchorOf at the map's first step). Every step that lays it asks `hereHolds` (gate 1 within
+`ANCHOR_GATE_M` 10 m of that anchor over the ground) before it keeps a course: layByRoute's near and far laps (and so
+routeOverScan and the open course, which call it, the map's looser steps included) and the walk's `lay`. When a course was
+refused for that alone and nothing else was laid, planCourse answers `{ ok: false, reason: 'not-here' }`. A `g3.` or
+`g2.` link carries no bound: it lays what it laid, gate for gate.
+
+What a pilot sees on 'not-here' (no new screen: the course box of 'no room', progress-box.ts, with the dialog's
+`notHereModel`): "No course of this level fits round the drone here. Fly to a more open place, press key Esc, then key
+Shift+G. Or build it over the whole scan" and one button "Build over the whole scan" (the same level and seed, spread
+wide; course.ts). New keys `course.gen.notHere`, `course.gen.notHereWide` in en, es, pl, ru. The worker's `PlanNote`
+carries the new reason (apps/fly/src/course/worker.ts, one type line).
+
+The far seed: `g4.iviw32.bc.0.2.0.m2` lays 13 gates, gate 1 2.73 m from the pilot (the far step's lap from a centre
+by the anchor); `g3.iviw32.bc.0.2.0.m2` still lays its 11 gates, gate 1 41.51 m (`fix-gen3-repro.ts`, and the test).
+
+Tests (each fails on the base, NEG OK: `neg_control.py --repo . --ref 62e07d7d --files packages/tracks/src/plan.ts
+packages/tracks/src/request.ts apps/fly/src/course/generate-dialog.ts packages/i18n/locales/fly/course/{en,es,pl,ru}.json
+-- npx.cmd vitest run packages/tracks/test/here-bound.test.ts tools/bench/test/fix-gen3-dialog.test.ts
+tools/bench/test/fix-gen3-here.test.ts`): here-bound (the codec g2/g3/g4, the bound's conditions, its measure),
+fix-gen3-dialog (the box in four languages, its press asks wide), fix-gen3-here (887f27aa: g4.iviw32 by the pilot or
+not-here; g3.iviw32 still 11 gates at 41.51 m; skipped where the scan cache or the mass map is missing, so not in CI).
+Tests that wrote 'a new course is generation 3' now say 4 (request.test.ts, generate-dialog.test.ts).
+
+The sweep again on head 105a69ec (the same command as S1 with --out .../sweep-s2, 25.7 min, exit 0, GEN-QUALITY here
+PASS; evidence/2026-11-19/fix-gen3/here-sweep-s2-105a69ec.json):
+
+| scan | level | courses | far share (base) | far share | worst gate 1, m (base) | worst gate 1, m | refusals | open courses |
+|---|---|---|---|---|---|---|---|---|
+| eb5f51dc | beginner | 213 | 0 | 0 | 7.02 | 7.02 | 0 | 0 |
+| eb5f51dc | medium | 213 | 0 | 0 | 7.16 | 7.16 | 0 | 0.014 |
+| eb5f51dc | pro | 213 | 0 | 0 | 7.10 | 7.10 | 0 | 0 |
+| 887f27aa | beginner | 213 | 0.005 | 0 | 41.51 | 3.85 | 0 | 0 |
+| 887f27aa | medium | 213 | 0 | 0 | 2.55 | 2.55 | 0 | 0.014 |
+| 887f27aa | pro | 213 | 0 | 0 | 2.47 | 2.47 | 0 | 0 |
+
+No course of the sweep met 'not-here' (0 refusals in 1278): every far lap the bound refused was followed by a lap by the
+pilot. The refusal path is covered by the unit tests only. The cone columns did not change (S3 answers them).
+
+Addresses: generation 4 is the established way (a new generation for new asks, as n-route2 did with g3 against g2), so no
+released address changes its gates: `g3.` and `g2.` links carry no bound and the code they run is unchanged.
+**A release blocker outside this lane's files**: apps/fly/src/rooms/race.ts `parseCourse` takes `/^g[23]\./` only; a
+host's `g4.` course is then no course for the guests (null), as `g3.` was before int4 car 10. One character:
+`/^g[234]\./`, and the seam test of int4-car10-seams.test.ts for a `g4.` id. The room server's COURSE_RE
+(apps/rooms/protocol.py) is opaque and takes it; share/flight-link.ts takes `g[0-9]`.
+
 ## What the owner does
 
 (written at S5)
 
 ## Claims
 
-(written as the stages land)
+1. A Here course of generation 4 never lays gate 1 farther than 10 m from the pilot: either by him, or the box 'not-here'.
+   `npx vitest run packages/tracks/test/here-bound.test.ts tools/bench/test/fix-gen3-here.test.ts`: 6 passed (S2).
+2. The far share is 0 on every scan and level of the quick set (1278 courses): `cd tools/bench && npx tsx
+   src/gen-quality.ts --set quick --sweep here --seeds 67 --jobs 10 ...`: GEN-QUALITY here PASS, exit 0 (S2).
+3. A released `g3.` address lays its course gate for gate: fix-gen3-here.test.ts 'the shared address g3.iviw32': passed.
 
 ## Not verified
 
-No person, phone or real controller took part.
+No person, phone or real controller took part. The 887f27aa test needs the local scan cache and the mass map (skipped in
+CI). No course of the sweep reached 'not-here'; the page's box for it is checked by unit tests, not yet in a browser (S4).
 
 ## For the lead
 
-(written at S5)
+(written at S5) Already known: apps/fly/src/rooms/race.ts needs `/^g[234]\./` before this lane is released (S2 findings).
 
 ## Cost notes
 
@@ -104,3 +160,5 @@ No person, phone or real controller took part.
   layByRoute) took the most. A CPU profile showed 70 % of a plan is the free space flood; it depends on the seed through
   the lap reach, so it cannot be cached exactly. Cheaper next time: run the sweep with --seeds 0 (the live seeds) as a
   smoke test, then the full sweep in the background.
+- S2 (about 45 replies): the page side (a new reason through the worker, the box, four locale files) and two waits on
+  the 26 min sweep took the most. Cheaper: start the sweep right after the generator change, before the page side.
