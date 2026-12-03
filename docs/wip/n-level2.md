@@ -62,7 +62,7 @@ n-level2/defects-base.json, defects-base2.json). A step PASS means the defect do
    control is `levelSwitch` (data-testid course-level, data-level buttons, actions gen-level-* kept), preset to course.level;
    a press there writes course.level, the value the pause row reads when the menu opens.
 4. S2: the course chip (`data-testid=course-chip`, data-level) is the first line of the lap block (course/hud.ts): the
-   course's title and, for a g2/g3 or route course, its OWN level (`chipLevel`), e.g. "Course 4242 · Pro"; a hand-built or
+   course's title and, for a g2/g3 or route course, its OWN level (`chipLevel`), e.g. "Course 4242 - Pro (a middle dot on the page)"; a hand-built or
    g1 course: the title alone. hook.clockText stays the clock's words alone (CourseHud.clockText).
 5. S2 table (level-places.test.ts, on cityFromAbove): a Pro link opened by a fresh profile (Beginner) lays the same gates as
    the maker's, in Pro's range, chip Pro; the old link g2.38.pc.27.3.-27 lays its base gates (snapshot; packages/tracks,
