@@ -28,6 +28,9 @@ const { chromium } = require('playwright');
 const [base = 'http://localhost:7820', outFile = 'U:/Temp/gsfpv-train4/fix-sonic-mouse/probe.json', scene = '39e63ce9', placesArg = ''] = process.argv.slice(2);
 const ALL = ['game', 'free', 'ears-walls', 'move-speed', 'hover-turn', 'free-garden'];
 const places = placesArg ? placesArg.split(',') : ALL;
+/** S1 measuring switches (lane fix-mouse2): FSM_REPEAT=<n> runs the places n times; FSM_WALLS=off flies the game place with the walls switched off (open air) */
+const REPEAT = Math.max(1, Number(process.env.FSM_REPEAT ?? 1) || 1);
+const WALLS_OFF = process.env.FSM_WALLS === 'off';
 /** the mouse turn asked: px right at sensitivity 1 (play/game.ts MOUSE_DEG_PER_PX 0.1 -> 30 degrees) and px up (-> 5 degrees) */
 const DX_PX = 300;
 const DY_PX = -50;
@@ -98,6 +101,43 @@ function read() {
     };
 }
 
+/**
+ * In the page: what the craft is doing, for every trail sample (lane fix-mouse2): crashed, armed, tick and frame counters (the page
+ * is stepping when they move), pause, a card or dialog open, position, speed, height over ground, whether it rests on the ground,
+ * and the counts of contacts, crashes and respawns so far.
+ */
+function readState() {
+    const h = window.__gsfpv;
+    const sim = h?.session?.sim ?? null;
+    let g = null;
+    try { g = h?.play?.()?.game ?? null; } catch { g = null; }
+    const ev = h?.events ?? [];
+    const n = (t) => ev.reduce((c, e) => c + (e.type === t ? 1 : 0), 0);
+    const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+    const cards = [...document.querySelectorAll('dialog[open], [role=dialog], [aria-modal=true]')].filter(vis).map((el) => (el.id || el.getAttribute('data-testid') || el.className || el.tagName).toString().slice(0, 40));
+    const q = (x) => (typeof x === 'number' ? Math.round(x * 100) / 100 : x);
+    const speed = sim ? Math.hypot(sim.s[3], sim.s[4], sim.s[5]) : null;
+    return {
+        tick: sim ? sim.tick : null,
+        frames: h?.session?.frames ?? null,
+        paused: h?.session ? !!h.session.paused : null,
+        crashed: sim ? !!sim.crashed : null,
+        armed: sim ? !!sim.armed : null,
+        rest: sim ? q(sim.s[38]) : null,
+        pos: sim ? [q(sim.s[0]), q(sim.s[1]), q(sim.s[2])] : null,
+        speed: q(speed),
+        groundM: g ? q(g.groundM) : null,
+        landed: g ? g.landed : null,
+        throttle: g ? q(g.throttle) : null,
+        goal: g ? [q(g.goalForward), q(g.goalRight)] : null,
+        contacts: n('contact'),
+        crashes: n('crash'),
+        respawns: n('respawn'),
+        cards,
+        hint: g ? [g.hintShown, g.reminderShown] : null
+    };
+}
+
 const clickCentre = async (page, sel) => {
     const loc = page.locator(sel).first();
     await loc.scrollIntoViewIfNeeded().catch(() => undefined);
@@ -149,6 +189,7 @@ async function measure(place) {
         }
         row.cap = place === 'game' ? null : place === 'free' ? capOf('scan-free') : capOf(place);
         // click into the scene: the pointer lock
+        if (WALLS_OFF) row.wallsOff = await page.evaluate(() => { const w = window.__gsfpv?.wallsSwitch; if (!w) return false; w.set(false); return !w.on(); });
         await page.mouse.click(768, 420);
         await sleep(600);
         // Space: the motors start and the craft climbs a little (W held from rest for 1.5 s flies the game scheme into the
@@ -159,6 +200,7 @@ async function measure(place) {
         await sleep(800);
         await page.keyboard.down('KeyW');
         const a = await page.evaluate(read);
+        row.stateBefore = await page.evaluate(readState);
         for (let i = 0; i < 10; i++) {
             await page.evaluate(([dx, dy]) => { document.dispatchEvent(new MouseEvent('mousemove', { movementX: dx, movementY: dy, bubbles: true })); }, [DX_PX / 10, DY_PX / 10]);
             await sleep(30);
@@ -167,16 +209,19 @@ async function measure(place) {
         await sleep(300);
         row.noted = await page.evaluate(() => document.body.innerText.includes('nothing to steer'));
         const trail = [];
+        const states = [];
         for (let i = 0; i < SETTLE_S * 10 - 3; i++) {
             await sleep(100);
             // W is let go 0.3 s after the movement: the craft brakes and hovers (a longer run meets the spawn's wall)
             if (i === 0) await page.keyboard.up('KeyW');
             const x = await page.evaluate(read);
             trail.push([r1(x.headingDeg), r1(x.aimYawDeg), r1(x.gimbalDeg), x.crashed ? 'X' : x.armed ? 'A' : '-']);
+            states.push(await page.evaluate(readState));
         }
         const b = await page.evaluate(read);
         row.before = { heading: r1(a.headingDeg), aim: r1(a.aimYawDeg), gimbal: r1(a.gimbalDeg), armed: a.armed, crashed: a.crashed };
         row.trail = trail;
+        row.states = states;
         row.stray = await page.evaluate(() => window.__stray);
         row.locked = a.locked;
         row.arm = a.arm;
@@ -209,7 +254,7 @@ async function measure(place) {
 }
 
 try {
-    for (const p of places) await measure(p);
+    for (let k = 0; k < REPEAT; k++) for (const p of places) await measure(p);
 } finally {
     await browser.close();
 }
