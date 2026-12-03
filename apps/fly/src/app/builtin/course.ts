@@ -64,6 +64,7 @@ import { ADD_CHOICE_KEYS, KEPT_KEY, PIECE_ADDED_KEY, PIECE_HINT_KEY, type AddCho
 import { AddChooser } from '../../course/editor/piece-menu';
 import { TopBar } from '../../course/editor/top-bar';
 import { ADD_RAY_M, addAction, addLift, facingFrom, hitPastEye, pieceAction, pieceLift, placeFor } from '../../course/editor/add-place';
+import { regenEnd, regenStart, waitingCourse, type RegenEnd, type RegenWait } from '../../course/editor/regen-wait';
 import { flyShows, modeStep, openStep, type EditMode } from '../../course/editor/fly-mode';
 import { setKeyboardArm, stopKeyboardArm } from '../../devices/keyboard';
 import { SeamBus, type ChangeBy, type EditorSeam, type MenuItem } from '../../course/editor/seam';
@@ -180,6 +181,9 @@ export const course: Feature = {
                 }
                 // lane w1-dialog, Add here: the course shown is kept and the new gates join it (packages/tracks extend.ts)
                 generate(f?.seed ?? (f?.from === 'flight' ? pressSeed() : randomSeed()), 'request', FROM_PILOT, add ? run?.track ?? null : null);
+                // lane n-level2 S3 (the owner's eye, 2026-11-20): from the editor the old gates go at once while the progress
+                // box counts; Add here keeps them (course/editor/regen-wait.ts)
+                if (f?.from === 'editor') waitInEditor(regenStart(ed ? trackNow() : null, add, busy, hook.source, hook.seed));
             },
             cancel: () => {
                 dialogFor = null;
@@ -351,7 +355,28 @@ export const course: Feature = {
             frame();
         };
 
+        /** lane n-level2 S3: the editor's course before its Generate, while the new one is built (null: nothing waits) */
+        let regenWait: RegenWait<TrackFile> | null = null;
+        /** the editor shows `w`'s course with no gate until the build ends (a null `w`: nothing changes) */
+        const waitInEditor = (w: RegenWait<TrackFile> | null): void => {
+            if (!w || !ed) return;
+            regenWait = w;
+            ed = openEditor(upgradeTrack(waitingCourse(w)), keepProblems, -1);
+            showEd();
+        };
+        /** the build the editor waited on ended: after Cancel or a failure its old course comes back as it was */
+        const endWait = (how: RegenEnd): void => {
+            const back = regenEnd(regenWait, how);
+            regenWait = null;
+            if (!back) return;
+            if (ed) {
+                ed = openEditor(upgradeTrack(back.before), keepProblems, 0);
+                checks?.ask(ed.course, flownTransform(), edMargin);
+                showEd();
+            } else setRun(back.before, back.source as CourseHook['source'], back.seed);
+        };
         const setTrack = (track: TrackFile | null, source: CourseHook['source'], seed: number | null): void => {
+            regenWait = null;
             const wasEditing = ed !== null;
             if (wasEditing) closeEdit(true);
             setRun(track, source, seed);
@@ -490,6 +515,7 @@ export const course: Feature = {
         const fail = (problem: string, text: string | null, spoken: string | null = text): void => {
             stopProgress();
             hook.problem = problem;
+            endWait('fail'); // lane n-level2 S3: the editor's old course back after a failed Generate
             reopenAfter = false; // review TK-4: a failed load or generation does not open the editor later
             // lane ux4a: a problem stays until the pilot closes it (or the next course line takes its place); gen4b: a null
             // text means the caller shows its own box
@@ -531,6 +557,7 @@ export const course: Feature = {
             busy = false;
             stopProgress();
             hook.problem = 'cancelled';
+            endWait('cancel');
             ctx.hud.flash(t('course.gen.cancelled'), 4000);
         };
 

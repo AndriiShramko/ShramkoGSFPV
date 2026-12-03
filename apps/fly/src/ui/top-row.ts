@@ -60,6 +60,31 @@ export function gutterTop(x: number, start: number, w: number, ch: number, hard:
     return y;
 }
 
+/**
+ * Lane n-level2 S3 (car 9's integration: at 768x365 x2 the 'Building the course' card lay 10 px over the 'Walls 40 cm'
+ * chip): the top of a box `boxW` x `boxH` centred on a view `viewW` wide, at `start` or lower, below every box of `under`
+ * it would meet (the credit with its walls chip, which a short window puts up under the OSD line), `gap` apart. A box of
+ * no width moves nowhere. Pure, so Node tests run it.
+ */
+export function clearTop(viewW: number, boxW: number, boxH: number, start: number, under: readonly Box[], gap = TOP_GAP): number {
+    if (boxW <= 0) return start;
+    const l = viewW / 2 - boxW / 2;
+    const r = viewW / 2 + boxW / 2;
+    let y = start;
+    for (let moved = true; moved;) {
+        moved = false;
+        for (const b of under) {
+            const across = Math.min(r, b.right) - Math.max(l, b.left) > 0.5;
+            const down = Math.min(y + boxH, b.bottom + gap) - Math.max(y, b.top - gap) > 0.5;
+            if (b.bottom > b.top && across && down) {
+                y = b.bottom + gap;
+                moved = true;
+            }
+        }
+    }
+    return y;
+}
+
 function px(ui: HTMLElement, name: string, v: number): void {
     const s = `${Math.round(v)}px`;
     if (ui.style.getPropertyValue(name) !== s) ui.style.setProperty(name, s);
@@ -80,6 +105,17 @@ export function layoutTopRow(ui: HTMLElement): void {
     // after the class: the box may just have moved under the row
     const b = boxW > 0 && box ? box.getBoundingClientRect() : null;
     px(ui, '--bake-bottom', b && b.height > 0 ? b.bottom - u.top : 0);
+    // lane n-level2 S3: the course's progress card (course/progress-box.ts, fly.css .gen-box reads --gen-top) under the row,
+    // the walls box and the credit with its walls chip
+    const gen = ui.querySelector<HTMLElement>(':scope > .gen-box');
+    const genW = gen && gen.offsetParent !== null ? gen.offsetWidth : 0;
+    if (genW > 0) {
+        const credit = ui.querySelector<HTMLElement>(':scope > .attribution');
+        const c = credit && credit.offsetParent !== null ? credit.getBoundingClientRect() : null;
+        const under = c ? [{ left: c.left - u.left, right: c.right - u.left, top: c.top - u.top, bottom: c.bottom - u.top }] : [];
+        const start = Math.max(r && r.height > 0 ? r.bottom - u.top : 78, b && b.height > 0 ? b.bottom - u.top : 0) + TOP_GAP;
+        px(ui, '--gen-top', clearTop(u.width, genW, gen ? gen.offsetHeight : 0, start, under));
+    }
     // the short note a key leaves (H, C, V; ui/hud.ts flash) is centred at the top like the box: when
     // it would meet the row (a wide row: the speaker of v0.8, a long language), fly.css puts it under
     // the row and the box
@@ -111,7 +147,7 @@ export function watchTopRow(ui: HTMLElement): void {
     // the observer does not loop.
     const sizes = new ResizeObserver(() => layoutTopRow(ui));
     const observe = (): void => {
-        for (const el of ui.querySelectorAll(':scope > .top-actions, :scope > .bake-box, :scope > .hud-note')) sizes.observe(el);
+        for (const el of ui.querySelectorAll(':scope > .top-actions, :scope > .bake-box, :scope > .hud-note, :scope > .gen-box, :scope > .attribution')) sizes.observe(el);
     };
     new MutationObserver(() => { observe(); again(); }).observe(ui, { childList: true });
     addEventListener('resize', again);
