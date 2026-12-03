@@ -7,8 +7,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FIT_BUDGET_MS } from '@gsfpv/tracks';
 import { runChild } from '../src/job-runner';
-import { compareRun, decidingVersions, DEFAULT_TEMP, tempDirOf, findingOf, isoWeek, judgeCourse, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from '../src/gen-quality-core';
-import type { CourseNumbers, RankedTile, RunLine, Thresholds } from '../src/gen-quality-core';
+import { compareRun, decidingVersions, DEFAULT_TEMP, expectedRefusal, tempDirOf, findingOf, isoWeek, judgeCourse, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from '../src/gen-quality-core';
+import type { CourseNumbers, Expectation, RankedTile, RunLine, Thresholds } from '../src/gen-quality-core';
 import { LEVEL_RULES, levelChecks } from '../src/route-measure';
 import type { RouteMeasure } from '../src/route-measure';
 import { craftScaleOf } from '@gsfpv/tracks';
@@ -62,6 +62,33 @@ describe('n-route2 S3: the level rules as numbers', () => {
     it('routeShare: the share of measured courses the level route laid', () => {
         const cs = [course({ laidBy: 'route' }), course({ laidBy: 'walk' }), course({ laidBy: null })];
         expect(scanNumbers(cs, 0).routeShare).toBe(0.5);
+    });
+});
+
+describe('lane fix-gen3: a refusal proved right for its place (set.json expect)', () => {
+    const SET = JSON.parse(readFileSync(join(ROOT, 'tools/bench/gen-quality/set.json'), 'utf8')) as { expect?: Expectation[]; scans: Record<string, { good: { pos: number[] } | null }> };
+    const add = (o: Partial<CourseNumbers> = {}): CourseNumbers => course({ scan: '887f27aa', anchor: 'add', status: 'refused', gates: 0, reason: 'no-join', at: [35.47, 2, 30.4], ...o });
+    it('set.json names the Add here refusal on 887f27aa at its good anchor, with its why and its proof', () => {
+        const e = (SET.expect ?? []).find((x) => x.scan === '887f27aa' && x.anchor === 'add');
+        expect(e?.refusal).toBe('no-join');
+        expect(e!.at).toEqual(SET.scans['887f27aa']!.good!.pos);
+        expect(e!.why.length).toBeGreaterThan(80);
+        expect(e!.proof).toMatch(/fix-gen3/);
+    });
+    it('that refusal is no break; another reason, another place, another anchor or scan still breaks refusal', () => {
+        const ex = SET.expect ?? [];
+        expect(judgeCourse(add(), TH, ex)).toEqual([]);
+        expect(judgeCourse(add({ reason: 'no-room' }), TH, ex).map((b) => b.number)).toEqual(['refusal']);
+        expect(judgeCourse(add({ reason: null }), TH, ex).map((b) => b.number)).toEqual(['refusal']);
+        expect(judgeCourse(add({ at: [0, 2, 0] }), TH, ex).map((b) => b.number)).toEqual(['refusal']);
+        expect(judgeCourse(add({ anchor: 'good' }), TH, ex).map((b) => b.number)).toEqual(['refusal']);
+        expect(judgeCourse(add({ scan: 'eb5f51dc' }), TH, ex).map((b) => b.number)).toEqual(['refusal']);
+        // without the expectation the same refusal breaks (the threshold itself is unchanged: refusalsMax 0)
+        expect(judgeCourse(add(), TH).map((b) => b.number)).toEqual(['refusal']);
+        expect(TH.refusalsMax.value).toBe(0);
+        // a course laid there is judged as always (the expectation is no pass for its numbers)
+        expect(judgeCourse(add({ status: 'ok', gates: 10, reason: null, gatesInWalls: 1 }), TH, ex).map((b) => b.number)).toEqual(['gatesInWalls']);
+        expect(expectedRefusal(add(), ex)?.refusal).toBe('no-join');
     });
 });
 

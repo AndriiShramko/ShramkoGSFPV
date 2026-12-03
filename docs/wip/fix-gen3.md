@@ -25,8 +25,11 @@ Work copy C:/dev/gsfpv-t7-n-route, branch fix-gen3. Temp U:/Temp/gsfpv-train4/fi
   - [x] the Add here proof measured (tools/bench/src/fix-gen3-join.ts): 4 of 6 cases logged, beginner wide and medium wide were running.
   - [ ] LEFT 1: the beginner wide and medium wide lines of fix-gen3-join (join-bw.log, join-m.log in the temp folder; rerun:
     `cd tools/bench && npx tsx src/fix-gen3-join.ts 887f27aa 35.47,2,30.4 --levels beginner,medium --spreads wide`, about 10 min).
-  - [ ] LEFT 2: gen-quality's EXPECTATION for the case '887f27aa add' (a refusal 'no-join' is right there, with the
-    proof); set.json or the judge, a test beside it that fails on the base; the finding into the ledger (`--note`).
+  - [x] LEFT 2: gen-quality's EXPECTATION for the case '887f27aa add': set.json `expect` (scan, anchor kind, place,
+    reason 'no-join', why, proof); gen-quality-core `expectedRefusal`: that refusal alone is no break, any other reason,
+    place, anchor or scan still breaks `refusal`; refusalsMax stays 0. The child row carries the plan's `reason`. Test
+    tools/bench/test/gen-quality.test.ts 'lane fix-gen3: a refusal proved right', NEG OK against 62e07d7d
+    (--files gen-quality-core.ts set.json). The ledger finding: written with the last join line.
   - [ ] LEFT 3: the sweep again on head (`--sweep here`, about 26 min, in the background) for the cone share after the
     start change. The offline what-if (below) leaves 0.075 at most (887f27aa pro): decide 'another first gate of the
     lap' for generation 4 (unreleased, so free to change) or write the rest for the lead with the numbers.
@@ -175,7 +178,7 @@ space from the kept gates):
 | level spread | kept gates | kept course to the pilot, m | add | straight leg reaches nearest the pilot, m | free path to the pilot, m |
 |---|---|---|---|---|---|
 | beginner compact | 12 | 41.23 | no-join | 27.76 | 53.5 (to 0.62 m) |
-| beginner wide | (LEFT 1) | | | | |
+| beginner wide | 12 | 42.79 | no-join | 25.52 | 52.5 (to 0.62 m) |
 | medium compact | 8 | 42.04 | no-join | 24.28 | 50.3 (to 0.62 m) |
 | medium wide | (LEFT 1: U:/Temp/gsfpv-train4/fix-gen3/join-m.log) | | | | |
 | pro compact | 13 | 41.34 | no-join | 25.79 | 55.2 (to 0.62 m) |
