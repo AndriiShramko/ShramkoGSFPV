@@ -457,18 +457,15 @@ int4-car9.json; car 9 held no lane, so car 10's only lane is n-route2: courses b
       sonic-course-wroclaw, -n, scans-open, tutor-air-first-flight, n-save-dialog, w6-latency-quick, w6-mode3,
       w1-forbid-map, w1-forbid-accept, fix-sonic-mouse PASS; w1-dialog-where and w1-anchor-accept FAIL (steps 2, 3: probes
       out of date, see Seams); accept-fly B6 B7 B9-B16 all PASS. Large-text pictures 3 of 8 (dialog, flight, settings).
-      The run stopped here (past its size). LEFT for S2, exactly:
-      1. repair tools/bench/scripts/w1-anchor-accept.mjs and w1-dialog-accept.mjs for the start pose: the link pattern
-         takes g[23]; 'away' is measured from the flight's takeoff point (t0) and course 1's gates, not s2.spawn (the spawn
-         moves to the new course's start); the flight from the start pose faces gate 1 and stops about 10 m on (crash):
-         make it reach 30 m (turn away from the course first, or climb above the gates); the product is not changed.
-      2. one release build of the head (dist is 220320fb: it lacks cb8d5bd5's dialog line), serve on :6180; the two
-         repaired probes and LIVE_ONLY=w1-dialog-where,w1-anchor-accept against it; zz-car10-large-text.mjs once more for
-         the dialog line (picture int4-car10-large-text-dialog.png again).
-      3. one drawn run (GPU lock): RENDER=on SHOTS=U:/Temp/gsfpv-train4/shots/int4-car10-beginner n-route2-accept.mjs
-         eb5f51dc (the pilot's eye with the ribbon, and from above); look at each once, one sentence each in Seams.
-      4. the package's tests once (packages/sonic-fpv, untouched), the gates once on the final tree (a6-reference in
-         vitest), kill the server, keep dist for S3; S2 checked off.
+      Run 2 (2026-12-03): the two probes repaired for the start pose (3b45c30c, bea5b786: the link g2 or g3; 'away' from
+      the takeoff's spawn; w1-anchor's flight climbs and turns away from the course, w1-dialog's turns towards where it
+      went before the start pose, see Seams). Release build of 3b45c30c (2025 files, nine walls; logs-car10b/summary.txt;
+      the commits after it change probes and docs only): w1-anchor-accept 4/4, w1-dialog-accept 6/6,
+      LIVE_ONLY=w1-dialog-where,w1-anchor-accept PASS (logs-car10b/live-local2); large text: the dialog's level line '11 to
+      13 gates, ... turns up to 35 degrees', nothing covers the dialog (int4-car10-large-text-dialog.png). One drawn run
+      (GPU lock): n-route2-accept eb5f51dc steps 1-2 PASS, pictures int4-car10-beginner-eye.png and -top.png (Seams).
+      packages/sonic-fpv tests once (pin 9ac7876, untouched): 82 files, 1471 tests PASS, 1 file and 7 tests skipped.
+      Server killed; dist kept (3b45c30c) for S3. Left: the gates once on the final tree (a6-reference in vitest).
 - [ ] S3 the hand-over (int4-car10.json).
 
 ## Progress
@@ -897,7 +894,21 @@ Car 10 (the seams of n-route2, which holds n-path's light path, with cars 1-9)
   tutor-air-accept PASS). Add here from far away therefore takes the pilot back to the kept course's START: for the lead
   (the message 'You are at the start gate' says so; not changed here). Two probes assumed the spawn stays where the flight
   began: w1-anchor-accept steps 2 and 3, w1-dialog-where steps 2 and 3 FAIL on the build (see Progress: probes out of date,
-  the products' courses right: gate 1 0.4 m from the drone, the fresh context the same gates).
+  the products' courses right: gate 1 0.4 m from the drone, the fresh context the same gates). Repaired in the probes
+  (3b45c30c, bea5b786), not in the product: the link pattern takes g2 or g3; 'away' and 'nearer than the spawn' are
+  measured from the spawn where the flight took off (course 1's start), not the new course's start; w1-anchor's flight
+  climbs and turns 180 degrees away from the course (it had flown into gate 1 and fallen 10 m on); w1-dialog's flight
+  reads its heading from a short push and turns towards where it flew before the start pose (eb5f51dc x 17, z -4). Turned
+  180 degrees it reached the scan's west edge at y 23 (x -34 to -38), and there Add here's part, laid by the walk as
+  before n-route2, put its nearest new gate 22.2 and 25.6 m from the drone (two runs): a finding for the lead, owned by the
+  walk (w1-anchor / w1-forbid), not by n-route2, not repaired here. On the build of 3b45c30c: 4/4 and 6/6, both live checks
+  PASS.
+- Pictures of the drawn run (n-route2-accept eb5f51dc Beginner, 1536x730 at 1.25): int4-car10-beginner-eye.png: the craft
+  on the straight before START / FINISH, the gold ribbon runs from under the drone through the start gate on to gates 2-4,
+  and every page element (message, top row, 'Click to fly' pill, HUD) lies over it; int4-car10-beginner-top.png: 11 gates
+  in a compact lap round the drone, the ribbon's line links 1 to 11 with gentle turns, no gate on the buildings. Seen
+  there, older than car 10 (n-route2 changed neither the editor's bar nor the top row): in the course editor at 1536x730 the
+  editor's bar and its hint lie over the top row's sound, full screen, mail and Share buttons; for the lead.
 - The light path against the HUD, the course chip, Fly by Sound and the delayed view: the ribbon is a mesh under the
   course's root in the 3D scene, so every DOM element (HUD, chip, messages, top row) lies over it, never under; it moves
   with the scene under car 8's video delay like the gates. Picture int4-car10-large-text-flight.png (768x365 at device
