@@ -18,7 +18,18 @@ Work copy C:/dev/gsfpv-t7-n-route, branch fix-gen3. Temp U:/Temp/gsfpv-train4/fi
 - [x] S2 HERE IS HERE: the repair, a unit test with seed iviw32 that fails on the base, the sweep again (far share 0).
   Commits 0b19504b (the repair), 5664aad4 (tests that named generation 3), 105a69ec (gen-quality asks the page's
   generation) and the S2 status commit. The design and the numbers: 'S2 findings'.
-- [ ] S3 ADD HERE ON 887f27aa AND THE START POSE.
+- [ ] S3 ADD HERE ON 887f27aa AND THE START POSE. (run 1: LANE-STAGE-LEFT; see 'S3 findings')
+  - [x] the start pose: route.ts `startPose` moves the start nearer gate 1 on its approach when another gate stands before
+    START in the camera's cone (`gatesInStartCone`, the sweep's measure moved into packages/tracks); test
+    packages/tracks/test/start-cone.test.ts (recorded course here-spawn-medium-1141340654), NEG OK against 62e07d7d.
+  - [x] the Add here proof measured (tools/bench/src/fix-gen3-join.ts): 4 of 6 cases logged, beginner wide and medium wide were running.
+  - [ ] LEFT 1: the beginner wide and medium wide lines of fix-gen3-join (join-bw.log, join-m.log in the temp folder; rerun:
+    `cd tools/bench && npx tsx src/fix-gen3-join.ts 887f27aa 35.47,2,30.4 --levels beginner,medium --spreads wide`, about 10 min).
+  - [ ] LEFT 2: gen-quality's EXPECTATION for the case '887f27aa add' (a refusal 'no-join' is right there, with the
+    proof); set.json or the judge, a test beside it that fails on the base; the finding into the ledger (`--note`).
+  - [ ] LEFT 3: the sweep again on head (`--sweep here`, about 26 min, in the background) for the cone share after the
+    start change. The offline what-if (below) leaves 0.075 at most (887f27aa pro): decide 'another first gate of the
+    lap' for generation 4 (unreleased, so free to change) or write the rest for the lead with the numbers.
 - [ ] S4 A GATE THAT TESTS THE SAME COURSES EVERY RUN.
 - [ ] S5 THE ACCEPTANCE.
 
@@ -133,6 +144,49 @@ host's `g4.` course is then no course for the guests (null), as `g3.` was before
 `/^g[234]\./`, and the seam test of int4-car10-seams.test.ts for a `g4.` id. The room server's COURSE_RE
 (apps/rooms/protocol.py) is opaque and takes it; share/flight-link.ts takes `g[0-9]`.
 
+## S3 findings
+
+The start pose. On a closed lap the last gate stands on gate 1's own approach line, so any start farther back than the
+last leg looks at it (and on 887f27aa's shrunk laps, legs about 0.5 m, START_MIN_M 1.5 m is always farther). Farther
+back never helps. An offline what-if over the S2 sweep's 1278 courses (U:/Temp/gsfpv-train4/fix-gen3/cone-what-if.ts, no
+walls) of 'another gate before START', moving the start along the approach line:
+
+| scan level | now | 3 m | 1.5 m | 1 m | 0.5 m | search down to 0.25 m (clean share) |
+|---|---|---|---|---|---|---|
+| 887f27aa beginner | 1.000 | 1.000 | 1.000 | 0.995 | 0.343 | 1.000 |
+| 887f27aa medium | 0.869 | 0.986 | 0.869 | 0.568 | 0.146 | 0.986 |
+| 887f27aa pro | 0.357 | 0.615 | 0.357 | 0.221 | 0.136 | 0.925 |
+| eb5f51dc beginner | 0.746 | 1.000 | 0.235 | 0 | 0 | 1.000 |
+| eb5f51dc medium | 0.150 | 0.554 | 0.150 | 0.033 | 0 | 1.000 |
+| eb5f51dc pro | 0.413 | 0.695 | 0.413 | 0.291 | 0.113 | 0.977 |
+
+The repair (route.ts `startPose`): the old pose stays whenever no other gate stands before START in the cone (so most
+courses keep their start to the millimetre); else the start moves nearer gate 1 on the same line (the ladder's shorter
+parts, then 0.25 m steps from START_MIN_M down to START_FLOOR_M 0.25 m) to the first place with no such gate and a clear
+way to gate 1. The gates never move, so no address changes its gates; the start of a `g3.` course changes only where a
+gate stood before START. The measure is one function (`gatesInStartCone`), used by the generator and by gen-quality's
+sweep.
+
+Add here on 887f27aa (the 6 quick breaks), `tools/bench/src/fix-gen3-join.ts 887f27aa 35.47,2,30.4` (the kept course laid
+Here at the spawn as gen-quality does, then the walls at its margin on a 1 m grid, heights 1-4 m; 'sight': free points on
+the pilot's half that a straight leg from a kept gate reaches, free and at most MAX_LEG_M 60 m; 'reach': a flood of free
+space from the kept gates):
+
+| level spread | kept gates | kept course to the pilot, m | add | straight leg reaches nearest the pilot, m | free path to the pilot, m |
+|---|---|---|---|---|---|
+| beginner compact | 12 | 41.23 | no-join | 27.76 | 53.5 (to 0.62 m) |
+| beginner wide | (LEFT 1) | | | | |
+| medium compact | 8 | 42.04 | no-join | 24.28 | 50.3 (to 0.62 m) |
+| medium wide | (LEFT 1: U:/Temp/gsfpv-train4/fix-gen3/join-m.log) | | | | |
+| pro compact | 13 | 41.34 | no-join | 25.79 | 55.2 (to 0.62 m) |
+| pro wide | 16 | 40.73 | no-join | 25.79 | 55.2 (to 0.62 m) |
+
+So a join by the generator's rule (one straight free leg each way, extend.ts joinCourses) would need the added part to
+reach 24-28 m from the pilot toward the course: that is not 'here'. Free space does connect the two (a 50-55 m path
+round the houses), so a join over a path of new gates is possible in principle; that would be a new feature of Add here,
+not a repair (for the lead). The page's answer to this refusal has its way on (course.addNone: "No new gates join the
+course here. Fly nearer to the course, press key Esc, then key Shift+G. Or choose Here for a new course").
+
 ## What the owner does
 
 (written at S5)
@@ -162,3 +216,4 @@ CI). No course of the sweep reached 'not-here'; the page's box for it is checked
   smoke test, then the full sweep in the background.
 - S2 (about 45 replies): the page side (a new reason through the worker, the box, four locale files) and two waits on
   the 26 min sweep took the most. Cheaper: start the sweep right after the generator change, before the page side.
+- S3 run 1 (about 40 replies, LANE-STAGE-LEFT): the join proof (6 plans, 2-7 min each, a background job cut at 10 min) and finding that moving the start back never helps took the most. Cheaper: run long one-offs as parallel detached jobs from the start, and test a start rule offline on the sweep's rows before coding it.

@@ -2,6 +2,7 @@
 // 'compact') at fixed pilot places, judged by numbers only (no picture): how far gate 1 stands from the pilot, how often
 // the plan refuses or lays an open course, and whether the start pose looks at another gate's frame.
 // Pure functions over the child's rows; gen-quality.ts runs the plans.
+import { START_CONE_HALF_DEG, START_CONE_NEAR_M, gatesInStartCone } from '@gsfpv/tracks';
 
 /** a course is far when gate 1 stands farther than this (flat m) from the place the generator grew it from (the
  *  product's rule, docs/course-levels.md 'Where a course grows from': gate 1 within ANCHOR_GATE_M 10 m of the pilot) */
@@ -9,8 +10,8 @@ export const HERE_FAR_M = 10;
 /** the DOUBT of lane n-route2's review: another gate's frame right before the camera at the start. A gate counts when
  *  its centre is within CONE_NEAR_M of the start position and the angle from the start heading to its centre is at most
  *  CONE_HALF_DEG plus the frame's own angular half size, atan(frame radius / distance) */
-export const CONE_NEAR_M = 6;
-export const CONE_HALF_DEG = 45;
+export const CONE_NEAR_M = START_CONE_NEAR_M;
+export const CONE_HALF_DEG = START_CONE_HALF_DEG;
 
 export type V3 = [number, number, number];
 
@@ -44,22 +45,8 @@ export function yawDir(yawDeg: number): V3 {
  *  `before`: only those nearer the start than gate 1 (between the camera and START: the review's 'frame right before the
  *  camera, hiding half of the START gate'). On a shrunk lap gate 2 stands 2-3 m behind gate 1 in the cone by design */
 export function gatesInCone(gates: readonly V3[], radii: readonly number[], start: { pos: V3; yawDeg: number }, before = false): number[] {
-    const f = yawDir(start.yawDeg);
-    const out: number[] = [];
-    const g1 = gates[0];
-    const L1 = g1 ? Math.hypot(g1[0] - start.pos[0], g1[1] - start.pos[1], g1[2] - start.pos[2]) : Infinity;
-    for (let i = 1; i < gates.length; i++) {
-        const g = gates[i]!;
-        const d: V3 = [g[0] - start.pos[0], g[1] - start.pos[1], g[2] - start.pos[2]];
-        const L = Math.hypot(d[0], d[1], d[2]);
-        if (L > CONE_NEAR_M || (before && L >= L1)) continue;
-        if (L < 1e-6) { out.push(i); continue; }
-        const cos = (d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) / L;
-        const ang = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
-        const half = (Math.atan((radii[i] ?? 0.6) / L) * 180) / Math.PI;
-        if (ang <= CONE_HALF_DEG + half) out.push(i);
-    }
-    return out;
+    // lane fix-gen3 S3: the generator's own measure (route.ts gatesInStartCone, the start pose avoids it), one mechanism
+    return gatesInStartCone(gates.map((pos, i) => ({ pos, radiusM: radii[i] ?? 0.6 })), start, before);
 }
 
 export interface HereCell {

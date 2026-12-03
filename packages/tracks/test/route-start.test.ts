@@ -1,7 +1,7 @@
 // Lane n-route S2 (t7 plan Decision 6): the craft starts a course the level's straight before gate 1, facing it. The plain
 // flight used to keep the scene's spawn (eye-gen4a: 13 m to 503 m from gate 1); the generator's stored start was the walk's.
 import { describe, expect, it } from 'vitest';
-import { FIVE_INCH_RADIUS_M, LEVEL_TABLE, START_MIN_M, courseLevelOf, courseStartPose, flownStart, levelLimits, planCourse, routeGates, startOnStraight, startPose } from '../src';
+import { FIVE_INCH_RADIUS_M, LEVEL_TABLE, START_FLOOR_M, START_MIN_M, courseLevelOf, gatesInStartCone, courseStartPose, flownStart, levelLimits, planCourse, routeGates, startOnStraight, startPose } from '../src';
 import type { CourseLevel, RouteGate, TrackFile, Vec3 } from '../src';
 import { IDENTITY } from './worlds';
 import { ROOM_IN, scannedRoom } from './scan-worlds';
@@ -84,7 +84,14 @@ describe('n-route S2: a generated course stores the same start', () => {
             const g1 = routeGates(r.track)[0]!;
             const d = dist(r.start.pos, g1.pos);
             expect(d).toBeLessThanOrEqual(Math.max(LEVEL_TABLE[level].straightM, START_MIN_M) + 1e-2);
-            expect(d).toBeGreaterThanOrEqual(START_MIN_M - 1e-2);
+            // lane fix-gen3 S3: under START_MIN_M only where another gate stood before gate 1 in the camera's cone at it
+            expect(d).toBeGreaterThanOrEqual(START_FLOOR_M - 1e-2);
+            if (d < START_MIN_M - 1e-2) {
+                const gs = routeGates(r.track).map((x) => ({ pos: x.pos, radiusM: x.openingM / 2 }));
+                const n = Math.hypot(g1.normal[0], g1.normal[1], g1.normal[2]);
+                const at: Vec3 = [g1.pos[0] - (g1.normal[0] / n) * START_MIN_M, g1.pos[1] - (g1.normal[1] / n) * START_MIN_M, g1.pos[2] - (g1.normal[2] / n) * START_MIN_M];
+                expect(gatesInStartCone(gs, { pos: at, yawDeg: r.start.yawDeg }, true).length).toBeGreaterThan(0);
+            }
             const to = [g1.pos[0] - r.start.pos[0], g1.pos[2] - r.start.pos[2]];
             const cos = (to[0]! * g1.normal[0] + to[1]! * g1.normal[2]) / Math.hypot(to[0]!, to[1]!) / Math.hypot(g1.normal[0], g1.normal[2]);
             expect(cos).toBeGreaterThan(Math.cos((15 * Math.PI) / 180));
