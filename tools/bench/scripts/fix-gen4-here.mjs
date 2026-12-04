@@ -25,7 +25,10 @@ const SHOT = process.env.SHOT || '';
 const COURSE_MS = Number(process.env.COURSE_MS ?? 240000);
 // VIA=switch (int4 car 12b): step 2 asks through the pause menu's Course row (key Escape, the mouse on Beginner) instead of
 // key Shift+G and the dialog; steps 2 and 3 judge the same answer
-const VIA = process.env.VIA === 'switch' ? 'switch' : 'dialog';
+// VIA=editor (int4 car 12b): a course over the whole scan first (key Shift+G, Whole scan, Build), then the drone at PLACE, key
+// Shift+B (the editor), its Course menu's Generate, Yes, and the same dialog's Beginner, Here, Build: the editor's ask meets the
+// same answer; the box must show over the editor
+const VIA = ['switch', 'editor'].includes(process.env.VIA) ? process.env.VIA : 'dialog';
 const SCENE = '2f1ddf5f';
 const PLACE = [84, 14, -72];
 const ANCHOR_M = 10;
@@ -127,14 +130,47 @@ try {
     check(1, 'lock: a click into the scene takes the pointer lock', await page.evaluate(() => !!document.pointerLockElement), {});
 
     // 2 the drone at the place, the pause, key Shift+G, Beginner, Here, Build by the mouse
+    if (VIA === 'editor') {
+        // the editor opens only on a course: one over the whole scan from the spawn first
+        await page.keyboard.press('Shift+KeyG');
+        await page.waitForSelector('[data-testid=gen-dialog]', { timeout: 5000 }).catch(() => 0);
+        await press(page, 'gen-where-scan');
+        await press(page, 'gen-build');
+        const first = await poll(page, COURSE_MS, (q) => courseUp(q) || (!!q.problem && q.problem !== 'cancelled'));
+        out.firstCourse = { gates: first.gates, problem: first.problem, ms: first.ms, gate1: first.poses[0] ?? null };
+        await sleep(1500);
+        await page.mouse.click(768, 438);
+        await sleep(600);
+    }
     await page.evaluate(HOLD, [PLACE, [1, 0, 0, 0], true]);
     await sleep(1500);
     const drone = (await page.evaluate(READ)).drone;
-    await page.keyboard.press('Escape');
-    const paused = await page.waitForSelector('.pause-menu', { timeout: 6000 }).then(() => true, () => false);
+    let paused = true;
+    if (VIA === 'editor') {
+        await page.keyboard.press('Shift+KeyB');
+        await page.waitForSelector('[data-top="course"]', { timeout: 30000 }).catch(() => 0);
+        await sleep(800);
+    } else {
+        await page.keyboard.press('Escape');
+        paused = await page.waitForSelector('.pause-menu', { timeout: 6000 }).then(() => true, () => false);
+    }
     let opened = false;
     let pressed = [];
-    if (VIA === 'switch') {
+    if (VIA === 'editor') {
+        // the editor's Course menu, Generate, Yes (the unsaved changes are lost), then the dialog as from the flight
+        const m = page.locator('[data-top="course"]');
+        const hasMenu = (await m.count()) > 0;
+        if (hasMenu) { await m.first().click(); await sleep(400); }
+        const it = page.locator('.ce-menu [data-item="generate"]');
+        const hasItem = (await it.count()) > 0;
+        if (hasItem) { await it.first().click(); await sleep(500); }
+        const yes = page.locator('.life-ask [data-ask="yes"]');
+        if (await yes.count()) { await yes.first().click(); await sleep(600); }
+        opened = await page.waitForSelector('[data-testid=gen-dialog]', { timeout: 5000 }).then(() => true, () => false);
+        await sleep(300);
+        pressed = [hasMenu, hasItem, await press(page, 'gen-level-beginner'), await press(page, 'gen-where-here'), await press(page, 'gen-build')];
+        out.editorOpen = await page.evaluate(() => !!(window.__gsfpv && window.__gsfpv.course && window.__gsfpv.course.editor && window.__gsfpv.course.editor.open));
+    } else if (VIA === 'switch') {
         // int4 car 12b: the pause menu's Course row (car 11's level switch) lays a Here course at its level from the pilot's
         // place; the 'not-here' answer must come as the same box and button as the dialog's, never a silent far course
         const b = page.locator('.pause-menu [data-testid="course-level-row"] [data-action="course-level-beginner"]');
@@ -156,12 +192,28 @@ try {
     await sleep(1500);
     const a2 = { ...(await page.evaluate(READ)), ms: s2.ms };
     if (SHOT) await page.screenshot({ path: SHOT });
+    if (VIA === 'editor') {
+        // what lies under the middle of the box's button: the button itself, not the editor over it
+        out.editorAtAnswer = await page.evaluate(() => {
+            const e = window.__gsfpv && window.__gsfpv.course && window.__gsfpv.course.editor;
+            const g = document.querySelector('[data-testid="gen-noroom"] [data-action="gen-noroom-grow"]');
+            const r = g && g.getBoundingClientRect();
+            const top = r && r.width > 0 ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+            return { open: !!(e && e.open), buttonOnTop: !!top && (top === g || g.contains(top)) };
+        });
+    }
     const asked = a2.request && a2.request.anchor ? a2.request.anchor : null;
-    const laid = courseUp(a2);
+    // in the editor a failed build brings the course before back as it was (regen-wait.ts endWait): that kept course is not
+    // an answer; it must be the whole-scan course of the start, gate 1 where it was
+    const same = (p, q) => !!p && !!q && p.every((v, i) => Math.abs(v - q[i]) < 0.01);
+    const keptBefore = VIA === 'editor' && a2.problem === 'not here' && !!out.firstCourse && a2.gates === out.firstCourse.gates && same(a2.poses[0], out.firstCourse.gate1);
+    if (VIA === 'editor') out.keptBefore = keptBefore;
+    const laid = courseUp(a2) && !keptBefore;
     const gate1M = laid ? flat(a2.poses[0], asked) : null;
     const near = laid && gate1M !== null && gate1M <= ANCHOR_M;
     // the box asks a choice by the mouse: the pointer lock is let go while it shows (lane fix-gen4 S3, play/mouse-look.ts CURSOR_WINDOWS)
-    const notHere = !laid && a2.problem === 'not here' && !!a2.box && a2.box.visible && !!a2.box.button && !a2.lock;
+    const notHere = !laid && a2.problem === 'not here' && !!a2.box && a2.box.visible && !!a2.box.button && !a2.lock
+        && (VIA !== 'editor' || (!!out.editorAtAnswer && out.editorAtAnswer.buttonOnTop));
     check(2, 'here: asked at the drone\'s place; gate 1 within 10 m of the place asked, or the not-here box with its button',
         paused && opened && pressed.every(Boolean) && flat(drone, PLACE) <= 1 && flat(asked, PLACE) <= 1 && (near || notHere),
         { drone, asked, answer: laid ? 'course' : a2.problem, gate1ToAskedM: gate1M, gates: a2.gates, box: a2.box, lockAtAnswer: a2.lock, ms: a2.ms, paused, opened, pressed, level: a2.request ? a2.request.level : null, spread: a2.request ? a2.request.spread : null });
@@ -182,7 +234,9 @@ try {
         let last = 0;
         const w = await poll(page, COURSE_MS, (q) => {
             if (Date.now() - last > 10000) { last = Date.now(); look().then((v) => timeline.push(v), () => 0); }
-            return courseUp(q) || (!!q.problem && q.problem !== 'cancelled' && q.problem !== 'not here');
+            // the editor shows the kept course while it waits: only a new one (gate 1 moved) or another problem ends the wait
+            const kept = VIA === 'editor' && !!out.firstCourse && same(q.poses[0], out.firstCourse.gate1);
+            return (courseUp(q) && !kept && !!q.request && q.request.spread === 'wide') || (!!q.problem && q.problem !== 'cancelled' && q.problem !== 'not here');
         });
         out.grow = { hit, button: g, timeline };
         await sleep(1500);

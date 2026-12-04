@@ -1,0 +1,94 @@
+{
+ "probe": "fix-gen4-here",
+ "base": "https://gsfpv.flyreelstudio.eu/en",
+ "scene": "2f1ddf5f",
+ "place": [
+  84,
+  14,
+  -72
+ ],
+ "live": true,
+ "via": "editor",
+ "render": false,
+ "viewport": "1536x730@1.25",
+ "date": "2026-12-04T07:33:40.848Z",
+ "steps": [
+  {
+   "step": 1,
+   "name": "lock: a click into the scene takes the pointer lock",
+   "pass": true,
+   "detail": {}
+  },
+  {
+   "step": 2,
+   "name": "here: asked at the drone's place; gate 1 within 10 m of the place asked, or the not-here box with its button",
+   "pass": false,
+   "detail": {
+    "drone": [
+     84,
+     14,
+     -72
+    ],
+    "asked": [
+     84,
+     14,
+     -72
+    ],
+    "answer": "course",
+    "gate1ToAskedM": 36.58,
+    "gates": 13,
+    "box": null,
+    "lockAtAnswer": false,
+    "ms": 6398,
+    "paused": true,
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "level": "beginner",
+    "spread": "compact"
+   }
+  },
+  {
+   "step": 3,
+   "name": "grow: a course came up at the place, nothing to press",
+   "pass": false,
+   "detail": {
+    "answer": "course"
+   }
+  }
+ ],
+ "blocked": [
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e"
+ ],
+ "errors": [],
+ "firstCourse": {
+  "gates": 11,
+  "problem": null,
+  "ms": 48195,
+  "gate1": [
+   92.4,
+   14.8,
+   -103.6
+  ]
+ },
+ "editorOpen": true,
+ "editorAtAnswer": {
+  "open": true,
+  "buttonOnTop": false
+ },
+ "keptBefore": false,
+ "verdict": {
+  "pass": false,
+  "failed": [
+   2,
+   3
+  ]
+ }
+}

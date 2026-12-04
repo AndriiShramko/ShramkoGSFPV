@@ -1,0 +1,165 @@
+{
+ "address": "http://localhost:6182/en",
+ "live": false,
+ "scan": "eb5f51dc",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "date": "2026-12-04T07:35:40.421Z",
+ "steps": {
+  "open": {
+   "ok": true,
+   "status": "ready",
+   "lock": "CANVAS",
+   "open": true,
+   "gates": 13
+  },
+  "codeless": {
+   "ok": true,
+   "field": true,
+   "errors": []
+  },
+  "seed": {
+   "ok": true,
+   "added": [
+    0,
+    1
+   ],
+   "dialog": false,
+   "posts": [
+    201
+   ],
+   "line": "Saved as your course: p-save-msg seed, version 1. It is in Courses on the top bar"
+  },
+  "noteStays": {
+   "ok": true,
+   "line": "This course is saved already: nothing has changed since. To save a new version, change a gate or the course name",
+   "refused": false,
+   "afterMs": 6500
+  },
+  "calmNote": {
+   "ok": true,
+   "row": {
+    "row": true,
+    "id": "eb5f51dc-26163396",
+    "pressed": true,
+    "gates": 2,
+    "saved": null
+   },
+   "pressed": true,
+   "line": "This course is saved already: nothing has changed since. To save a new version, change a gate or the course name",
+   "said": "This course is saved already: nothing has changed since. To save a new version, change a gate or the course name",
+   "refused": false,
+   "colour": "rgb(201, 209, 219)",
+   "hudProblems": [],
+   "reportButton": false,
+   "posts": [],
+   "errors": []
+  },
+  "noteFits": {
+   "ok": true,
+   "bar": [
+    305,
+    8,
+    1231,
+    58
+   ],
+   "lineCut": false,
+   "row": [
+    {
+     "name": "Motor sound: on — tu",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Full screen (F)",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Messages (Shift+J)",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Share this scene (L)",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Settings (O)",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Feedback",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Controls",
+     "top": 38,
+     "reaches": true
+    },
+    {
+     "name": "Pause",
+     "top": 38,
+     "reaches": true
+    }
+   ]
+  },
+  "moved": {
+   "ok": true,
+   "clicked": [
+    961,
+    399,
+    18.69
+   ],
+   "gate": 0,
+   "stand": true,
+   "moved": 3.4,
+   "bury": {
+    "ok": true,
+    "tries": [
+     {
+      "n": 0,
+      "moved": 3.4
+     }
+    ]
+   },
+   "dialog": "Warnings: 4. You can still save the course as it is.In a wall of the scan or outside it (gates: 1)A wall on the way to the gate (gates: 1, 2)Faces the wrong way (gates: 1)Fix all automaticallySave as ",
+   "posts": [],
+   "line": "Warnings: 4. You can still save the course as it is."
+  },
+  "savedAgain": {
+   "ok": true,
+   "saved": [
+    201
+   ],
+   "line": "This course is saved already: nothing has changed since. To save a new version, change a gate or the course name",
+   "refused": false,
+   "postsAfter": []
+  }
+ },
+ "posts": [
+  {
+   "path": "/api/tracks",
+   "status": 201,
+   "at": 1796369779334
+  },
+  {
+   "path": "/api/tracks/eb5f51dc-26163396/versions",
+   "status": 201,
+   "at": 1796369816302
+  }
+ ],
+ "notRun": [],
+ "shots": [
+  "U:\\Temp\\gsfpv-train4\\shots\\p-save-msg-nothing.png",
+  "U:\\Temp\\gsfpv-train4\\shots\\p-save-msg-dialog.png"
+ ],
+ "fails": [],
+ "log": []
+}

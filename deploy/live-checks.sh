@@ -556,11 +556,14 @@ run p-save-msg-accept node scripts/p-save-msg-accept.mjs "$SITE/en" eb5f51dc "$O
 # it the generator's answer), scan 2f1ddf5f, the drone held at [84, 14, -72] (the place where the mass map moved the
 # anchor), 1536x730 x1.25, render off, the mouse and the pointer lock; read-only (every request but GET, HEAD and OPTIONS,
 # and analytics, is aborted and listed in its JSON; no save button is pressed). fix-gen4-here: Esc, Shift+G, Beginner,
-# Here, Build; fix-gen4-here-switch: Esc, the pause menu's Course level row, Beginner. Each: gate 1 within 10 m of the
+# Here, Build; fix-gen4-here-switch: Esc, the pause menu's Course level row, Beginner; fix-gen4-here-editor: a course over
+# the whole scan first, Shift+B, the editor's Course menu, Generate, Yes, Beginner, Here, Build (the box must lie over the
+# editor, the course before kept as it was; the editor's own Save is never pressed). Each: gate 1 within 10 m of the
 # place asked, or the 'not-here' box with its button, the pointer lock let go, and the button builds the beginner course
 # over the whole scan. Before car 12b: step 2 FAILs (gate 1 laid 36-38 m from the place asked).
 run fix-gen4-here node scripts/fix-gen4-here.mjs "$SITE/en" "$OUT/fix-gen4-here.json"
 run fix-gen4-here-switch env VIA=switch node scripts/fix-gen4-here.mjs "$SITE/en" "$OUT/fix-gen4-here-switch.json"
+run fix-gen4-here-editor env VIA=editor node scripts/fix-gen4-here.mjs "$SITE/en" "$OUT/fix-gen4-here-editor.json"
 
 if [ "$FAILED" = 0 ]; then echo "LIVE CHECKS: PASS"; exit 0; fi
 echo "LIVE CHECKS: FAIL"

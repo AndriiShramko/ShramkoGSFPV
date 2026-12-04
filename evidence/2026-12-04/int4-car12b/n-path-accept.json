@@ -1,0 +1,124 @@
+{
+  "address": "http://localhost:6181/en",
+  "scan": "eb5f51dc",
+  "size": [
+    1536,
+    730
+  ],
+  "dsf": 1.25,
+  "live": false,
+  "date": "2026-12-04T07:33:21.695Z",
+  "steps": {
+    "lock": {
+      "ok": true
+    },
+    "course": {
+      "ok": true,
+      "gates": 13,
+      "ms": 5040,
+      "dialog": true
+    },
+    "pathDrawn": {
+      "ok": true,
+      "path": {
+        "mode": "lap",
+        "drawn": true,
+        "drawCalls": 1,
+        "lit": 13,
+        "points": 85,
+        "builds": 1
+      },
+      "gates": 13
+    },
+    "settingsRow": {
+      "ok": true,
+      "menu": true,
+      "row": true,
+      "options": [
+        "off",
+        "next",
+        "lap"
+      ]
+    },
+    "settingOff": {
+      "ok": true,
+      "clicked": true,
+      "path": {
+        "mode": "off",
+        "drawn": false
+      },
+      "courseDrawn": [
+        66,
+        70
+      ]
+    },
+    "settingNext": {
+      "ok": true,
+      "clicked": true,
+      "path": {
+        "mode": "next",
+        "drawn": true,
+        "lit": 2
+      }
+    },
+    "settingLap": {
+      "ok": true,
+      "clicked": true,
+      "closed": true,
+      "path": {
+        "mode": "lap",
+        "drawn": true,
+        "lit": 13
+      }
+    },
+    "editorFollows": {
+      "ok": true,
+      "gate": 0,
+      "builds": [
+        5,
+        20
+      ],
+      "gateMoved": 1.3,
+      "pathMoved": 1.3,
+      "cos": 1,
+      "drawn": true,
+      "tries": [
+        {
+          "gate": 0,
+          "arrow": [
+            824,
+            350
+          ],
+          "hit": [
+            "move",
+            "x"
+          ],
+          "lock": false,
+          "top": "CANVAS."
+        }
+      ]
+    },
+    "overviewNumbers": {
+      "ok": true,
+      "gates": 13,
+      "found": 13,
+      "big": 13,
+      "small": 0
+    }
+  },
+  "log": [],
+  "blocked": [
+    "POST http://localhost:6181/api/e",
+    "POST http://localhost:6181/api/e",
+    "POST http://localhost:6181/api/e"
+  ],
+  "ready": {
+    "status": "ready",
+    "ms": 3037
+  },
+  "lockBeforeGear": true,
+  "settingsGroup": "display",
+  "continued": false,
+  "pass": true,
+  "fails": []
+}
