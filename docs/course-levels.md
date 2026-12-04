@@ -68,6 +68,13 @@ for it (`routeSizes`). The level's turns and climbs never change; the smallest r
   (`course.gen.notHere`). The course is never laid elsewhere by itself: generation 3 laid `g3.iviw32.bc.0.2.0.m2` on
   887f27aa with gate 1 41.5 m from the pilot (its far step, any centre of the wide zone). A `g3.` link lays what it laid
   before, gate for gate.
+- **Here is measured from the place asked** (lane fix-gen4, the lead's decision of 2026-12-04, the owner's rule of
+  2026-11-25: the map only forbids, it never pulls the course away): the exception to lane w1-forbid's anchor rule above.
+  When the map forbids the pilot's own tile, `anchorOf` still moves the anchor to the nearest allowed tile and the course
+  may still grow from there, but the Here bound (`hereBoundOf`, 10 m to gate 1) is measured from the place asked
+  (`request.anchor`), never from the moved anchor. A course whose gate 1 stands farther than that answers `not-here`
+  (the box above, its one press builds over the whole scan). Before it, Beginner Here on 2f1ddf5f at [84, 14, -72] laid
+  gate 1 36.6-38.5 m from the pilot on 12 of 12 seeds with no box. Every choice but Here keeps w1-forbid's rule.
 - **Whole scan** (`spread: 'wide'`): gate spans from `WIDE_EXTENT_SHARE` 0.8 x the scan's extent down to `WIDE_SPAN` 1.6 x
   the compact course's span, still grown from the anchor. It is never smaller than the compact course of the same link
   (`notSmallerThan`: the compact course is laid when no wider lap places).

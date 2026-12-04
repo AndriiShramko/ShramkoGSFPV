@@ -6,7 +6,7 @@
 // 'not-here' (the dialog's box with its 'Build over the whole scan' button). Each plan runs under the page's deadline.
 // Needs the scan's baked voxels (gen-quality's BAKED folder) and the generator's mass map of gen-quality's
 // cache (U:/Temp/gsfpv-train4/w1-forbid/cache): skipped where they are missing (CI).
-import { existsSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
@@ -46,7 +46,8 @@ describe.skipIf(!ready)('fix-gen4: Here is measured from the place asked (2f1ddf
     it.each(SEEDS)('g4.%s: gate 1 within 10 m of the pilot, or not-here', async (seed) => {
         const t0 = performance.now();
         const r = await lay(`g4.${seed}.bc.${AT.join('.')}.m2`);
-        console.log(JSON.stringify({ seed, ok: r.ok, reason: r.ok ? null : r.reason, gates: r.ok ? r.track.gates.length : 0, gate1M: +gate1M(r).toFixed(2), s: Math.round((performance.now() - t0) / 1000) }));
+        // one line a seed to the file FIXGEN4_LOG names (vitest's config keeps console lines out of its report)
+        if (process.env.FIXGEN4_LOG) appendFileSync(process.env.FIXGEN4_LOG, JSON.stringify({ seed, ok: r.ok, reason: r.ok ? null : r.reason, gates: r.ok ? r.track.gates.length : 0, gate1M: +gate1M(r).toFixed(2), s: Math.round((performance.now() - t0) / 1000) }) + '\n');
         if (!r.ok) expect(r.reason).toBe('not-here');
         else expect(gate1M(r)).toBeLessThanOrEqual(ANCHOR_GATE_M);
     }, FIT_BUDGET_MS + 60_000);
