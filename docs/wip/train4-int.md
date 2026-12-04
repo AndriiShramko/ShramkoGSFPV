@@ -549,21 +549,18 @@ sha 7655a74ce0c930182fff8d4bc4dfa927a9d55c27; lanes fix-lvl12, fix-gen3, fix-gen
 
 - [x] S1 the merges: origin/main 8a7c2a3d (lead note), fix-lvl12, fix-gen3 1d8b18db, fix-gen4 0960262e (see Progress);
       every lane head an ancestor of HEAD; pnpm -r typecheck rc 0.
-- [ ] S2 the seams (Here 'not-here' x the pause menu's level switch of car 11; car 12's fix-gen3 seams), gen-quality
+- [x] S2 the seams (Here 'not-here' x the pause menu's level switch of car 11; car 12's fix-gen3 seams), gen-quality
       quick once, gates once, a6, release build, n-level2-accept 5 of 5, n-route2-accept 5 of 5, lane probes, accept-fly.
-      Run 1 (09f173d0, 1387b274, this commit): release build of 09f173d0 (dist kept; only tools changed after it);
+      Run 1 (09f173d0, 1387b274, 48a1d672): release build of 09f173d0 (dist kept; only tools and docs changed after it);
       seam switch x not-here PASS (fix-gen4-here VIA=switch and dialog); g3 address table test 21 of 21 + control;
       n-route2-accept 5 of 5 PASS and n-level2-accept 5 of 5 PASS on 09f173d0 (see Seams, Live checks evidence
-      evidence/2026-12-04/int4-car12b/rounds). LEFT for the next run, in this order:
-      1. editor seam: the not-here box over the editor (editor's G, Beginner, Here, Build at 2f1ddf5f [84,14,-72]) on
-         the kept dist (serve it again on 6181; no rebuild unless page code changed);
-      2. light path seam: n-path-accept once on the build;
-      3. `cd tools/bench && npx tsx src/gen-quality.ts --set quick --out <fresh U: folder>` once: exit 0;
-      4. gates.py full once (after staging), a6-reference hash, packages/sonic-fpv tests once;
-      5. accept-fly B6-B16 on http://localhost:6181 (first line must name it);
-      6. fix-lvl12's other checks: n-save-dialog and p-save-msg-accept (dist mode) once on the build;
-      7. pictures (at most eight, int4-car12-*.png per the design; the not-here box among them), each looked at once;
-      8. Progress line and Cost notes, commit, LANE-STAGE-DONE S2.
+      evidence/2026-12-04/int4-car12b/rounds).
+      Run 2 (c0b49f6d and this commit): editor seam PASS (fix-gen4-here VIA=editor; live control FAILs as it must; new
+      live check fix-gen4-here-editor); n-path-accept, n-save-dialog, p-save-msg-accept (dist mode) PASS on the build;
+      gen-quality quick: exit 1 with ONE break, named with its owner in Seams (887f27aa add beginner wide 120.14 s, the
+      plan's deadline, 119.6-119.8 s in every earlier run); gates.py full: typecheck, vitest (a6-reference hash held),
+      api-unittest, architecture, i18n, catalog, leaks PASS, b18 FAILed on run 1's word in Seams, reworded, b18 PASS;
+      packages/sonic-fpv (9ac7876) 1474 tests PASS; accept-fly B6-B16 PASS on http://localhost:6181; one picture.
 - [ ] S3 the hand-over (int4-car12b.json).
 
 ## Progress
@@ -697,6 +694,15 @@ Car 12b (head of car 12: 7655a74c, from U:/Temp/gsfpv-train4/int4-car12.json).
   12b): the switch shows the not-here box (PASS), 21 g3 addresses gate for gate (new table test), Add here outside the
   bound. n-route2-accept 5 of 5 PASS, n-level2-accept 5 of 5 PASS (rounds 07:55-08:24, LIVE_ONLY through
   deploy/live-checks.sh). New live checks fix-gen4-here, fix-gen4-here-switch (deploy/live-checks.sh). Left: see Status.
+- S2 run 2: editor seam PASS (VIA=editor, live control FAIL), n-path-accept, n-save-dialog, p-save-msg-accept,
+  accept-fly B6-B16 PASS on the build of 09f173d0; gates PASS (b18 after one rewording); gen-quality one old break (Seams).
+  New live check fix-gen4-here-editor. Picture U:/Temp/gsfpv-train4/shots/int4-car12b-nothere-editor.png (1536x730
+  x1.25, drawn): the box 'No course of this level fits round the drone here...' with Close and the green 'Build over the
+  whole scan' lies over the editor, readable, the kept 13-gate course behind it; the editor's top bar (Add gate ... Exit
+  and its hint) lies over the page's own top-right buttons (Share and the icons left of it half hidden). That overlap
+  is not from this car (no editor bar, top bar or style file changed since 7655a74c): for the lead, a repair for a later
+  car. The box's words 'press key Esc, then key Shift+G' are the flight's words; over the editor its own path is Course,
+  Generate (whether Esc and Shift+G lead on from the editor was not tried by a probe): for the lead.
 
 ## Seams
 
@@ -1126,10 +1132,26 @@ Car 12b (S2, release build of 09f173d0 on port 6181, render off).
   19; the two Add here addresses differ only by their joined part, which the page joins). The merged tree lays 21 of 21
   the same, millimetre for millimetre: tools/bench/test/int4-c12b-addresses.test.ts PASS 4 of 4; with one gate of the
   fixture moved 1 cm it FAILs (the control fires).
-- Add here x the bound: hereBoundOf(..., keep) is undefined for Add here (here-bound.test.ts line 37); no join answers
+- Add here x the bound: hereBoundOf(..., keep) gives no bound for Add here (here-bound.test.ts line 37); no join answers
   'no-join', never 'not-here', so the box's whole-scan press can never replace a kept course.
-- Editor's Generate: the editor's G opens the same dialog (openGenerateDialog('editor')) and the same handler; the box
-  over the editor is not yet looked at on a page (left for the next run).
+- Editor's Generate: the editor's Course menu Generate opens the same dialog (openGenerateDialog('editor')) and the same
+  handler. Made real (S2 run 2, c0b49f6d): fix-gen4-here.mjs got VIA=editor (a course over the whole scan first, the drone
+  held at [84,14,-72], Shift+B, Course, Generate, Yes, Beginner, Here, Build). On the build of 09f173d0: PASS (the box
+  after 86 s with the editor open, its button on top under the mouse (elementFromPoint), the course before kept as it
+  was: 12 gates, gate 1 unmoved; the button built 12 gates, beginner, wide, in 15 s). The first try judged the kept course
+  as the answer: the probe now tells the kept course from a new one (regen-wait endWait brings it back by design). Against
+  the live site the same probe FAILs step 2 (gate 1 laid 36.6 m from the place asked): the control fires.
+  evidence/2026-12-04/int4-car12b/fix-gen4-here-editor.json, live-fix-gen4-here-editor.json. New live check
+  fix-gen4-here-editor. No page change.
+- The light path: n-path-accept PASS every step on the build (eb5f51dc); n-save-dialog PASS; p-save-msg-accept (dist
+  mode, local API) PASS 8 of 8 steps.
+- gen-quality --set quick on the merged tree (U:/Temp/gsfpv-train4/int4/gq-c12b-r2, 12.4 min): the six breaks of
+  887f27aa are closed; Here sweep far 0 on both scans and every level (worst gate 1 9.22 m), lost 0. ONE break left:
+  887f27aa add beginner wide, 'seconds' 120.14 s over secondsMax 120 s, an expected no-join refusal (its siblings took
+  112-120 s) that runs to the plan's own deadline FIT_BUDGET_MS (packages/tracks/src/fit.ts); the run shared the CPU
+  with four Chrome probes. The same row ran to the deadline in every earlier run: 119.58-119.76 s on n-level2's base
+  d1f3525d, n-route2's review, fix-gen4's review (U:/Temp/gsfpv-train4/*/gq*/table.tsv): not new in this car, 0.5 s of
+  CPU sharing put it over. Owner: Add here's no-join search on 887f27aa (packages/tracks extend.ts, lane w1-dialog).
 
 ## Deploy order
 
@@ -2295,4 +2317,5 @@ Car 11 (n-level2)
 - car 12 S2 (about 35 tool calls): the most turns went to waiting (gates, the probes' 30 min) and one gates rerun because the shell had no python on PATH. Cheaper: export Python311 on PATH before gates.py, as the probe scripts do.
 - car 12 S3 (about 15 tool calls): the most turns went to finding the section ends in the 2150-line status file and checking how the new live probe guards its requests. Cheaper: lanes write their live check's live-checks.sh line themselves in 'For the lead', with its negative-control evidence.
 - Car 12b S1: three merges, two trivial b18 conflicts; the most replies went to reading the car 12 design; cheaper: a car-12b note listing only the deltas.
+- Car 12b S2 run 2: the most replies went to waiting on long runs and to two own slips (p-save-msg-accept run with a URL instead of 'dist'; accept-fly wrapped in the GPU lock it takes itself: a deadlock); cheaper: a one-line usage table of every probe's mode and whether it takes the lock.
 - Car 12b S2 run 1: the most replies went to the g3 address table (the CDN 403 on eb5f51dc's voxels until the baked walls were used, the -0 in JSON); cheaper: a shared Node helper that opens the baked walls (gen-quality's openWalls exported).

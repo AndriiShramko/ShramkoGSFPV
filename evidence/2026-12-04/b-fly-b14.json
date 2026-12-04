@@ -7,14 +7,14 @@
       "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
       "why": "installed"
     },
-    "date": "2026-12-04T03:00:33.617Z",
-    "gitHead": "570bf6fb",
+    "date": "2026-12-04T08:02:17.620Z",
+    "gitHead": "c0b49f6d",
     "gitDirty": true,
     "node": "v22.13.0",
     "platform": "win32 10.0.19045",
     "cpu": "Intel(R) Core(TM) i9-7980XE CPU @ 2.60GHz"
   },
-  "site": "http://localhost:6180",
+  "site": "http://localhost:6181",
   "render": "on",
   "pass": true,
   "note": "touch through CDP Input.dispatchTouchEvent in Chrome (which one: context.browser) with hasTouch; input=touch because desktop Chrome has WebHID; the pilot profile (set.input.play=pilot), easy play is accept-v08-play.ts",
@@ -54,8 +54,8 @@
         "seconds": 10,
         "crashed": false,
         "armedAll": true,
-        "minY": 3.5030710479346068,
-        "maxY": 3.877943134015111,
+        "minY": 3.5079541893807855,
+        "maxY": 3.882119161073635,
         "target": 2.7980274165787975
       },
       "view": {
@@ -116,8 +116,8 @@
         "seconds": 10,
         "crashed": false,
         "armedAll": true,
-        "minY": 3.471669920368875,
-        "maxY": 3.853784664843539,
+        "minY": 3.4882919307793308,
+        "maxY": 3.8425630885105333,
         "target": 2.798027481758075
       },
       "view": {

@@ -7,14 +7,14 @@
       "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
       "why": "installed"
     },
-    "date": "2026-12-04T03:01:18.684Z",
-    "gitHead": "570bf6fb",
+    "date": "2026-12-04T08:03:02.942Z",
+    "gitHead": "c0b49f6d",
     "gitDirty": true,
     "node": "v22.13.0",
     "platform": "win32 10.0.19045",
     "cpu": "Intel(R) Core(TM) i9-7980XE CPU @ 2.60GHz"
   },
-  "site": "http://localhost:6180",
+  "site": "http://localhost:6181",
   "render": "on",
   "pass": true,
   "flight": {
@@ -31,28 +31,28 @@
       "py": 2.1660896045074054,
       "pz": 0.8999678014733062
     },
-    "tick": 30169
+    "tick": 30163
   },
   "saved": {
-    "hash": "05862087c4f2e2ace2f06bdf254586bc64a016ad997d49fe9eecc2b951eaa912",
-    "endTick": 30169,
+    "hash": "6c2f23fb2aa2839cfd247e4ff8331ee94308e71eb66ada686f101244f4737491",
+    "endTick": 30163,
     "records": 5631,
     "lives": 2
   },
   "newTab": {
-    "saved": "05862087c4f2e2ace2f06bdf254586bc64a016ad997d49fe9eecc2b951eaa912",
-    "hash": "05862087c4f2e2ace2f06bdf254586bc64a016ad997d49fe9eecc2b951eaa912",
-    "endTick": 30169,
+    "saved": "6c2f23fb2aa2839cfd247e4ff8331ee94308e71eb66ada686f101244f4737491",
+    "hash": "6c2f23fb2aa2839cfd247e4ff8331ee94308e71eb66ada686f101244f4737491",
+    "endTick": 30163,
     "lives": 2,
     "refused": null
   },
   "cpuThrottle": {
     "x1": {
-      "stepsPerWallSecond": 999.5502024208262,
+      "stepsPerWallSecond": 997.8795060496445,
       "hitches": 0
     },
     "x4": {
-      "stepsPerWallSecond": 1001.4149889353756,
+      "stepsPerWallSecond": 1006.3379579039755,
       "hitches": 0
     }
   },
@@ -60,7 +60,7 @@
     "atTick": 9305,
     "channel": "throttle",
     "lsb": {
-      "hash": "518aa98572648844e33178f2b12d1bcf7b2a50fdb599c8dc05b4fe1ddbc51df9",
+      "hash": "c49105d38c804138cce1820b89cf594ee56fb2e2af4cebe5c494323fab2248e4",
       "differs": true,
       "maxDivergenceM": 0.016339622024639514,
       "tamperedValue": -0.37452176213264465,
@@ -68,7 +68,7 @@
     },
     "twitch": {
       "delta": 0.05,
-      "hash": "82efc828d595148226800e21360998f04667570d9748db26d6aff4e00a095bff",
+      "hash": "98592ece4234da5c56e9c6b72f8c96aadd2d6549245e580f70ba81b31f6f12a7",
       "differs": true,
       "maxDivergenceM": 0.3440556679024438,
       "tamperedValue": -0.37452176213264465,
