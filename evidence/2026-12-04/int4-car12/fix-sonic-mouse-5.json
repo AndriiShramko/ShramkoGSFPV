@@ -1,0 +1,3029 @@
+{
+  "probe": "fix-sonic-mouse",
+  "base": "http://localhost:6180",
+  "scene": "39e63ce9",
+  "viewport": "1536x730@1.25",
+  "asked": {
+    "yawDeg": 30,
+    "pitchDeg": 5,
+    "settleS": 1.5,
+    "tolDeg": 6,
+    "airM": 1.5,
+    "takeoffS": 10,
+    "maxRetries": 2
+  },
+  "retries": [],
+  "pass": true,
+  "rows": [
+    {
+      "place": "game",
+      "cap": null,
+      "askYaw": 30,
+      "askPitch": 5,
+      "wallsOff": true,
+      "y0": 1.58,
+      "takeoff": [
+        [
+          null,
+          1.58,
+          "A"
+        ],
+        [
+          null,
+          1.6,
+          "A"
+        ],
+        [
+          0.07,
+          1.7,
+          "A"
+        ],
+        [
+          0.36,
+          2.05,
+          "A"
+        ],
+        [
+          0.71,
+          2.42,
+          "A"
+        ],
+        [
+          null,
+          2.86,
+          "A"
+        ],
+        [
+          null,
+          3.33,
+          "A"
+        ]
+      ],
+      "takeoffS": 0.7,
+      "stateBefore": {
+        "tick": 2184,
+        "frames": 110,
+        "paused": false,
+        "crashed": false,
+        "armed": true,
+        "rest": 0,
+        "pos": [
+          0.69,
+          5.49,
+          0.69
+        ],
+        "speed": 0.41,
+        "groundM": null,
+        "landed": false,
+        "throttle": 0.22,
+        "goal": [
+          8,
+          0
+        ],
+        "contacts": 2,
+        "crashes": 0,
+        "respawns": 0,
+        "cards": [
+          "walls-panel"
+        ],
+        "hint": [
+          false,
+          true
+        ]
+      },
+      "noted": false,
+      "before": {
+        "heading": -107.2,
+        "aim": -107.2,
+        "gimbal": 0,
+        "armed": true,
+        "crashed": false
+      },
+      "trail": [
+        [
+          -77.3,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.2,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -76.8,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -76.6,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -76.7,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -76.8,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.3,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.4,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.3,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.3,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.2,
+          -77.2,
+          5,
+          "A"
+        ]
+      ],
+      "states": [
+        {
+          "tick": 3051,
+          "frames": 136,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.2,
+            5.43,
+            0.73
+          ],
+          "speed": 3.13,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0.34,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [
+            "walls-panel"
+          ],
+          "hint": [
+            false,
+            true
+          ]
+        },
+        {
+          "tick": 3151,
+          "frames": 139,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.54,
+            5.43,
+            0.71
+          ],
+          "speed": 3.74,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0.33,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [
+            "walls-panel"
+          ],
+          "hint": [
+            false,
+            true
+          ]
+        },
+        {
+          "tick": 3284,
+          "frames": 143,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -1.08,
+            5.44,
+            0.65
+          ],
+          "speed": 4.26,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0.29,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [
+            "walls-panel"
+          ],
+          "hint": [
+            false,
+            true
+          ]
+        },
+        {
+          "tick": 3384,
+          "frames": 146,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -1.5,
+            5.45,
+            0.59
+          ],
+          "speed": 4.19,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0.26,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [
+            "walls-panel"
+          ],
+          "hint": [
+            false,
+            true
+          ]
+        },
+        {
+          "tick": 3484,
+          "frames": 149,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -1.9,
+            5.45,
+            0.53
+          ],
+          "speed": 3.83,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0.27,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [
+            "walls-panel"
+          ],
+          "hint": [
+            false,
+            true
+          ]
+        },
+        {
+          "tick": 3584,
+          "frames": 152,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -2.25,
+            5.44,
+            0.48
+          ],
+          "speed": 3.26,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0.3,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [
+            "walls-panel"
+          ],
+          "hint": [
+            false,
+            true
+          ]
+        },
+        {
+          "tick": 3717,
+          "frames": 156,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -2.62,
+            5.41,
+            0.42
+          ],
+          "speed": 2.29,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0.34,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [
+            "walls-panel"
+          ],
+          "hint": [
+            false,
+            true
+          ]
+        },
+        {
+          "tick": 3818,
+          "frames": 159,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -2.8,
+            5.39,
+            0.39
+          ],
+          "speed": 1.46,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0.34,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [
+            "walls-panel"
+          ],
+          "hint": [
+            false,
+            true
+          ]
+        },
+        {
+          "tick": 3917,
+          "frames": 162,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -2.91,
+            5.37,
+            0.37
+          ],
+          "speed": 0.78,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0.32,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [
+            "walls-panel"
+          ],
+          "hint": [
+            false,
+            true
+          ]
+        },
+        {
+          "tick": 4017,
+          "frames": 165,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -2.95,
+            5.36,
+            0.35
+          ],
+          "speed": 0.29,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0.3,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [
+            "walls-panel"
+          ],
+          "hint": [
+            false,
+            true
+          ]
+        },
+        {
+          "tick": 4151,
+          "frames": 169,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -2.97,
+            5.36,
+            0.35
+          ],
+          "speed": 0.07,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0.29,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [
+            "walls-panel"
+          ],
+          "hint": [
+            false,
+            true
+          ]
+        },
+        {
+          "tick": 4252,
+          "frames": 172,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -2.95,
+            5.36,
+            0.35
+          ],
+          "speed": 0.18,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0.28,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [
+            "walls-panel"
+          ],
+          "hint": [
+            false,
+            true
+          ]
+        }
+      ],
+      "stray": {
+        "n": 0,
+        "px": 0
+      },
+      "locked": true,
+      "arm": "on",
+      "phase": null,
+      "headingChange": 30,
+      "aimChange": 30,
+      "gimbalChange": 5,
+      "turn": 29.9,
+      "reachedAt": 0,
+      "kind": "measure",
+      "crashAt": -1,
+      "verdict": "PASS",
+      "reason": null,
+      "attempts": 1,
+      "retries": []
+    },
+    {
+      "place": "free",
+      "cap": 120,
+      "askYaw": 30,
+      "askPitch": 5,
+      "phaseAtStart": "flying",
+      "lesson": "scan-free",
+      "y0": null,
+      "stateBefore": {
+        "tick": 3319,
+        "frames": 114,
+        "paused": false,
+        "crashed": false,
+        "armed": true,
+        "rest": 0,
+        "pos": [
+          0.69,
+          1.87,
+          0.69
+        ],
+        "speed": 0.28,
+        "groundM": null,
+        "landed": false,
+        "throttle": 0,
+        "goal": [
+          5,
+          0
+        ],
+        "contacts": 10,
+        "crashes": 0,
+        "respawns": 1,
+        "cards": [],
+        "hint": [
+          false,
+          false
+        ]
+      },
+      "noted": false,
+      "before": {
+        "heading": -107.2,
+        "aim": -107.2,
+        "gimbal": 0,
+        "armed": true,
+        "crashed": false
+      },
+      "trail": [
+        [
+          -77.4,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -76.9,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -76.2,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.7,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.5,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -76.5,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -76.9,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.3,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.3,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.2,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.2,
+          -77.2,
+          5,
+          "A"
+        ],
+        [
+          -77.2,
+          -77.2,
+          5,
+          "A"
+        ]
+      ],
+      "states": [
+        {
+          "tick": 4219,
+          "frames": 141,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.3,
+            2.07,
+            0.7
+          ],
+          "speed": 3.12,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 11,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4319,
+          "frames": 144,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.47,
+            1.99,
+            0.66
+          ],
+          "speed": 2.02,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 13,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4419,
+          "frames": 147,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.5,
+            1.83,
+            0.59
+          ],
+          "speed": 1.53,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 13,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4518,
+          "frames": 150,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.56,
+            1.74,
+            0.51
+          ],
+          "speed": 1.09,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 13,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4652,
+          "frames": 154,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.57,
+            1.69,
+            0.45
+          ],
+          "speed": 0.56,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 14,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4752,
+          "frames": 157,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.53,
+            1.69,
+            0.42
+          ],
+          "speed": 0.48,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 14,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4852,
+          "frames": 160,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.49,
+            1.71,
+            0.41
+          ],
+          "speed": 0.42,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 14,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4986,
+          "frames": 164,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.46,
+            1.75,
+            0.4
+          ],
+          "speed": 0.39,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 14,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 5086,
+          "frames": 167,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.45,
+            1.79,
+            0.4
+          ],
+          "speed": 0.38,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 14,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 5185,
+          "frames": 170,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.44,
+            1.82,
+            0.41
+          ],
+          "speed": 0.36,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 14,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 5286,
+          "frames": 173,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.44,
+            1.86,
+            0.41
+          ],
+          "speed": 0.32,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 14,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 5419,
+          "frames": 177,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            -0.44,
+            1.9,
+            0.41
+          ],
+          "speed": 0.25,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 14,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        }
+      ],
+      "stray": {
+        "n": 0,
+        "px": 0
+      },
+      "locked": true,
+      "arm": "off",
+      "phase": "flying",
+      "headingChange": 30,
+      "aimChange": 30,
+      "gimbalChange": 5,
+      "turn": 30,
+      "reachedAt": 0,
+      "kind": "measure",
+      "crashAt": -1,
+      "verdict": "PASS",
+      "reason": null,
+      "attempts": 1,
+      "retries": []
+    },
+    {
+      "place": "ears-walls",
+      "cap": 0,
+      "askYaw": 30,
+      "askPitch": 5,
+      "phaseAtStart": "flying",
+      "lesson": "ears-walls",
+      "y0": null,
+      "stateBefore": {
+        "tick": 3389,
+        "frames": 99,
+        "paused": false,
+        "crashed": false,
+        "armed": false,
+        "rest": 0,
+        "pos": [
+          0,
+          1.5,
+          0
+        ],
+        "speed": 0,
+        "groundM": null,
+        "landed": false,
+        "throttle": 0,
+        "goal": [
+          0,
+          0
+        ],
+        "contacts": 0,
+        "crashes": 0,
+        "respawns": 0,
+        "cards": [],
+        "hint": [
+          false,
+          false
+        ]
+      },
+      "noted": true,
+      "before": {
+        "heading": 0,
+        "aim": 0,
+        "gimbal": 0,
+        "armed": false,
+        "crashed": false
+      },
+      "trail": [
+        [
+          0,
+          0,
+          0,
+          "-"
+        ],
+        [
+          0,
+          0,
+          0,
+          "-"
+        ],
+        [
+          0,
+          0,
+          0,
+          "-"
+        ],
+        [
+          0,
+          0,
+          0,
+          "-"
+        ],
+        [
+          0,
+          0,
+          0,
+          "-"
+        ],
+        [
+          0,
+          0,
+          0,
+          "-"
+        ],
+        [
+          0,
+          0,
+          0,
+          "-"
+        ],
+        [
+          0,
+          0,
+          0,
+          "-"
+        ],
+        [
+          0,
+          0,
+          0,
+          "-"
+        ],
+        [
+          0,
+          0,
+          0,
+          "-"
+        ],
+        [
+          0,
+          0,
+          0,
+          "-"
+        ],
+        [
+          0,
+          0,
+          0,
+          "-"
+        ]
+      ],
+      "states": [
+        {
+          "tick": 4256,
+          "frames": 125,
+          "paused": false,
+          "crashed": false,
+          "armed": false,
+          "rest": 0,
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "speed": 0,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 0,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4389,
+          "frames": 129,
+          "paused": false,
+          "crashed": false,
+          "armed": false,
+          "rest": 0,
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "speed": 0,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 0,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4489,
+          "frames": 132,
+          "paused": false,
+          "crashed": false,
+          "armed": false,
+          "rest": 0,
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "speed": 0,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 0,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4589,
+          "frames": 135,
+          "paused": false,
+          "crashed": false,
+          "armed": false,
+          "rest": 0,
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "speed": 0,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 0,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4689,
+          "frames": 138,
+          "paused": false,
+          "crashed": false,
+          "armed": false,
+          "rest": 0,
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "speed": 0,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 0,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4789,
+          "frames": 141,
+          "paused": false,
+          "crashed": false,
+          "armed": false,
+          "rest": 0,
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "speed": 0,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 0,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4923,
+          "frames": 145,
+          "paused": false,
+          "crashed": false,
+          "armed": false,
+          "rest": 0,
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "speed": 0,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 0,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 5023,
+          "frames": 148,
+          "paused": false,
+          "crashed": false,
+          "armed": false,
+          "rest": 0,
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "speed": 0,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 0,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 5122,
+          "frames": 151,
+          "paused": false,
+          "crashed": false,
+          "armed": false,
+          "rest": 0,
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "speed": 0,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 0,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 5222,
+          "frames": 154,
+          "paused": false,
+          "crashed": false,
+          "armed": false,
+          "rest": 0,
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "speed": 0,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 0,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 5355,
+          "frames": 158,
+          "paused": false,
+          "crashed": false,
+          "armed": false,
+          "rest": 0,
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "speed": 0,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 0,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 5455,
+          "frames": 161,
+          "paused": false,
+          "crashed": false,
+          "armed": false,
+          "rest": 0,
+          "pos": [
+            0,
+            1.5,
+            0
+          ],
+          "speed": 0,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 0,
+          "crashes": 0,
+          "respawns": 0,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        }
+      ],
+      "stray": {
+        "n": 0,
+        "px": 0
+      },
+      "locked": true,
+      "arm": "off",
+      "phase": "flying",
+      "headingChange": 0,
+      "aimChange": 0,
+      "gimbalChange": 0,
+      "turn": 0,
+      "reachedAt": -1,
+      "kind": "measure",
+      "crashAt": -1,
+      "verdict": "PASS",
+      "reason": null,
+      "attempts": 1,
+      "retries": []
+    },
+    {
+      "place": "move-speed",
+      "cap": 60,
+      "askYaw": 30,
+      "askPitch": 5,
+      "phaseAtStart": "flying",
+      "lesson": "move-speed",
+      "y0": null,
+      "stateBefore": {
+        "tick": 13827,
+        "frames": 411,
+        "paused": false,
+        "crashed": false,
+        "armed": true,
+        "rest": 0,
+        "pos": [
+          0,
+          2.25,
+          0
+        ],
+        "speed": 0.07,
+        "groundM": null,
+        "landed": false,
+        "throttle": 0,
+        "goal": [
+          3,
+          0
+        ],
+        "contacts": 2,
+        "crashes": 0,
+        "respawns": 1,
+        "cards": [],
+        "hint": [
+          false,
+          false
+        ]
+      },
+      "noted": false,
+      "before": {
+        "heading": 0,
+        "aim": 0,
+        "gimbal": 0,
+        "armed": true,
+        "crashed": false
+      },
+      "trail": [
+        [
+          30.1,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30.2,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30.4,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30.3,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30.1,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ]
+      ],
+      "states": [
+        {
+          "tick": 14660,
+          "frames": 436,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.26,
+            2.25,
+            -0.73
+          ],
+          "speed": 2.53,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 14794,
+          "frames": 440,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.42,
+            2.26,
+            -1.05
+          ],
+          "speed": 2.82,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 14894,
+          "frames": 443,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.55,
+            2.26,
+            -1.3
+          ],
+          "speed": 2.79,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 14994,
+          "frames": 446,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.68,
+            2.27,
+            -1.53
+          ],
+          "speed": 2.5,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15094,
+          "frames": 449,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.79,
+            2.26,
+            -1.73
+          ],
+          "speed": 2,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15227,
+          "frames": 453,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.89,
+            2.24,
+            -1.92
+          ],
+          "speed": 1.2,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15327,
+          "frames": 456,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.93,
+            2.23,
+            -2
+          ],
+          "speed": 0.7,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15428,
+          "frames": 459,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.96,
+            2.22,
+            -2.04
+          ],
+          "speed": 0.33,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15527,
+          "frames": 462,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.97,
+            2.21,
+            -2.06
+          ],
+          "speed": 0.11,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15660,
+          "frames": 466,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.97,
+            2.21,
+            -2.06
+          ],
+          "speed": 0.06,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15760,
+          "frames": 469,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.97,
+            2.21,
+            -2.05
+          ],
+          "speed": 0.11,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15860,
+          "frames": 472,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.96,
+            2.21,
+            -2.04
+          ],
+          "speed": 0.13,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        }
+      ],
+      "stray": {
+        "n": 0,
+        "px": 0
+      },
+      "locked": true,
+      "arm": "off",
+      "phase": "flying",
+      "headingChange": 30,
+      "aimChange": 30,
+      "gimbalChange": 5,
+      "turn": 30,
+      "reachedAt": 0,
+      "kind": "measure",
+      "crashAt": -1,
+      "verdict": "PASS",
+      "reason": null,
+      "attempts": 1,
+      "retries": []
+    },
+    {
+      "place": "hover-turn",
+      "cap": 90,
+      "askYaw": 30,
+      "askPitch": 5,
+      "phaseAtStart": "flying",
+      "lesson": "hover-turn",
+      "y0": null,
+      "stateBefore": {
+        "tick": 13782,
+        "frames": 410,
+        "paused": false,
+        "crashed": false,
+        "armed": true,
+        "rest": 0,
+        "pos": [
+          0,
+          3.39,
+          1
+        ],
+        "speed": 0.04,
+        "groundM": null,
+        "landed": false,
+        "throttle": 0,
+        "goal": [
+          0.5,
+          0
+        ],
+        "contacts": 2,
+        "crashes": 0,
+        "respawns": 1,
+        "cards": [],
+        "hint": [
+          false,
+          false
+        ]
+      },
+      "noted": false,
+      "before": {
+        "heading": 0,
+        "aim": 0,
+        "gimbal": 0,
+        "armed": true,
+        "crashed": false
+      },
+      "trail": [
+        [
+          29.9,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ],
+        [
+          30,
+          30,
+          5,
+          "A"
+        ]
+      ],
+      "states": [
+        {
+          "tick": 14649,
+          "frames": 436,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.08,
+            3.38,
+            0.78
+          ],
+          "speed": 0.51,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 14748,
+          "frames": 439,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.1,
+            3.38,
+            0.73
+          ],
+          "speed": 0.52,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 14849,
+          "frames": 442,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.12,
+            3.38,
+            0.69
+          ],
+          "speed": 0.46,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 14982,
+          "frames": 446,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.14,
+            3.38,
+            0.64
+          ],
+          "speed": 0.3,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15082,
+          "frames": 449,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.16,
+            3.38,
+            0.62
+          ],
+          "speed": 0.2,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15182,
+          "frames": 452,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.16,
+            3.37,
+            0.61
+          ],
+          "speed": 0.12,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15282,
+          "frames": 455,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.17,
+            3.37,
+            0.6
+          ],
+          "speed": 0.06,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15416,
+          "frames": 459,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.17,
+            3.37,
+            0.6
+          ],
+          "speed": 0.01,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15516,
+          "frames": 462,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.17,
+            3.37,
+            0.6
+          ],
+          "speed": 0.01,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15615,
+          "frames": 465,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.17,
+            3.37,
+            0.6
+          ],
+          "speed": 0.02,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15715,
+          "frames": 468,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.17,
+            3.38,
+            0.6
+          ],
+          "speed": 0.02,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 15849,
+          "frames": 472,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            0.17,
+            3.38,
+            0.6
+          ],
+          "speed": 0.02,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        }
+      ],
+      "stray": {
+        "n": 0,
+        "px": 0
+      },
+      "locked": true,
+      "arm": "off",
+      "phase": "flying",
+      "headingChange": 30,
+      "aimChange": 30,
+      "gimbalChange": 5,
+      "turn": 30,
+      "reachedAt": 0,
+      "kind": "measure",
+      "crashAt": -1,
+      "verdict": "PASS",
+      "reason": null,
+      "attempts": 1,
+      "retries": []
+    },
+    {
+      "place": "free-garden",
+      "cap": 120,
+      "askYaw": 30,
+      "askPitch": 5,
+      "phaseAtStart": "flying",
+      "lesson": "free-garden",
+      "y0": null,
+      "stateBefore": {
+        "tick": 3218,
+        "frames": 112,
+        "paused": false,
+        "crashed": false,
+        "armed": true,
+        "rest": 0,
+        "pos": [
+          2.5,
+          7.79,
+          -17
+        ],
+        "speed": 0.16,
+        "groundM": null,
+        "landed": false,
+        "throttle": 0,
+        "goal": [
+          5,
+          0
+        ],
+        "contacts": 2,
+        "crashes": 0,
+        "respawns": 1,
+        "cards": [],
+        "hint": [
+          false,
+          false
+        ]
+      },
+      "noted": false,
+      "before": {
+        "heading": -180,
+        "aim": 180,
+        "gimbal": 0,
+        "armed": true,
+        "crashed": false
+      },
+      "trail": [
+        [
+          -150.1,
+          -150,
+          5,
+          "A"
+        ],
+        [
+          -149.9,
+          -150,
+          5,
+          "A"
+        ],
+        [
+          -149.3,
+          -150,
+          5,
+          "A"
+        ],
+        [
+          -149.4,
+          -150,
+          5,
+          "A"
+        ],
+        [
+          -149.6,
+          -150,
+          5,
+          "A"
+        ],
+        [
+          -149.9,
+          -150,
+          5,
+          "A"
+        ],
+        [
+          -149.9,
+          -150,
+          5,
+          "A"
+        ],
+        [
+          -150,
+          -150,
+          5,
+          "A"
+        ],
+        [
+          -150,
+          -150,
+          5,
+          "A"
+        ],
+        [
+          -150,
+          -150,
+          5,
+          "A"
+        ],
+        [
+          -150,
+          -150,
+          5,
+          "A"
+        ],
+        [
+          -150,
+          -150,
+          5,
+          "A"
+        ]
+      ],
+      "states": [
+        {
+          "tick": 4084,
+          "frames": 138,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            2.25,
+            7.77,
+            -16.14
+          ],
+          "speed": 3.09,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4184,
+          "frames": 141,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            2.11,
+            7.77,
+            -15.83
+          ],
+          "speed": 3.67,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4318,
+          "frames": 145,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            1.87,
+            7.79,
+            -15.36
+          ],
+          "speed": 4.13,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4418,
+          "frames": 148,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            1.67,
+            7.8,
+            -15
+          ],
+          "speed": 4.03,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4551,
+          "frames": 152,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            1.43,
+            7.8,
+            -14.56
+          ],
+          "speed": 3.47,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4651,
+          "frames": 155,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            1.28,
+            7.79,
+            -14.28
+          ],
+          "speed": 2.84,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4751,
+          "frames": 158,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            1.16,
+            7.77,
+            -14.07
+          ],
+          "speed": 2.08,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4884,
+          "frames": 162,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            1.06,
+            7.74,
+            -13.89
+          ],
+          "speed": 1.06,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 4984,
+          "frames": 165,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            1.02,
+            7.73,
+            -13.83
+          ],
+          "speed": 0.5,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 5084,
+          "frames": 168,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            1,
+            7.72,
+            -13.8
+          ],
+          "speed": 0.13,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 5184,
+          "frames": 171,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            1,
+            7.72,
+            -13.8
+          ],
+          "speed": 0.08,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        },
+        {
+          "tick": 5317,
+          "frames": 175,
+          "paused": false,
+          "crashed": false,
+          "armed": true,
+          "rest": 0,
+          "pos": [
+            1.01,
+            7.72,
+            -13.82
+          ],
+          "speed": 0.2,
+          "groundM": null,
+          "landed": false,
+          "throttle": 0,
+          "goal": [
+            0,
+            0
+          ],
+          "contacts": 2,
+          "crashes": 0,
+          "respawns": 1,
+          "cards": [],
+          "hint": [
+            false,
+            false
+          ]
+        }
+      ],
+      "stray": {
+        "n": 0,
+        "px": 0
+      },
+      "locked": true,
+      "arm": "off",
+      "phase": "flying",
+      "headingChange": 30,
+      "aimChange": 30,
+      "gimbalChange": 5,
+      "turn": 30,
+      "reachedAt": 0,
+      "kind": "measure",
+      "crashAt": -1,
+      "verdict": "PASS",
+      "reason": null,
+      "attempts": 1,
+      "retries": []
+    }
+  ],
+  "blocked": [
+    "game: POST http://localhost:6180/api/e",
+    "game: POST http://localhost:6180/api/e",
+    "game: POST http://localhost:6180/api/e",
+    "game: POST http://localhost:6180/api/e",
+    "game: POST http://localhost:6180/api/e",
+    "free: POST http://localhost:6180/api/e",
+    "free: POST http://localhost:6180/api/e",
+    "free: POST http://localhost:6180/api/e",
+    "ears-walls: POST http://localhost:6180/api/e",
+    "move-speed: POST http://localhost:6180/api/e",
+    "move-speed: POST http://localhost:6180/api/e",
+    "hover-turn: POST http://localhost:6180/api/e",
+    "hover-turn: POST http://localhost:6180/api/e",
+    "free-garden: POST http://localhost:6180/api/e",
+    "free-garden: POST http://localhost:6180/api/e",
+    "free-garden: POST http://localhost:6180/api/e"
+  ],
+  "errors": []
+}

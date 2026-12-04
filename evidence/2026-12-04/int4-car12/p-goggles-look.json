@@ -1,0 +1,809 @@
+{
+  "what": "the 'goggles' verdict of the USB look (p-goggles-look.mjs)",
+  "base": "http://localhost:6180",
+  "browser": {
+    "kind": "system-chrome",
+    "version": "158.0.8127.37",
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "why": "installed",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "webgl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "softwareGl": false,
+    "counts": true
+  },
+  "pass": true,
+  "checks": [
+    {
+      "name": "en 1366x768: verdict is goggles",
+      "pass": true,
+      "detail": {
+        "verdict": "goggles"
+      }
+    },
+    {
+      "name": "en 1366x768: text whole and not empty",
+      "pass": true,
+      "detail": {
+        "text": "These are DJI goggles. Goggles do not send the sticks to a computer. To fly, plug the controller itself in with a data cable and switch it on, then press \"Connect my controller\" again."
+      }
+    },
+    {
+      "name": "en 1366x768: link goes to the goggles page of the language, new tab",
+      "pass": true,
+      "detail": {
+        "href": "/en/dji-goggles/",
+        "target": "_blank"
+      }
+    },
+    {
+      "name": "en 1366x768: no main Send this list",
+      "pass": true,
+      "detail": {
+        "mainSend": false
+      }
+    },
+    {
+      "name": "en 1366x768: small report link exists",
+      "pass": true,
+      "detail": {
+        "text": "I think my goggles should work as a controller: send this list"
+      }
+    },
+    {
+      "name": "en 1366x768: link and small link are at least 44 px high",
+      "pass": true,
+      "detail": {
+        "link": {
+          "x": 523,
+          "y": 937,
+          "w": 182,
+          "h": 44,
+          "r": 705,
+          "b": 981
+        },
+        "small": {
+          "x": 133,
+          "y": 996,
+          "w": 377,
+          "h": 44,
+          "r": 510,
+          "b": 1040
+        }
+      }
+    },
+    {
+      "name": "en 1366x768: nothing past the right edge",
+      "pass": true,
+      "detail": {
+        "vw": 1366,
+        "vbox": {
+          "x": 133,
+          "y": 878,
+          "w": 1100,
+          "h": 44,
+          "r": 1233,
+          "b": 922
+        },
+        "link": {
+          "x": 523,
+          "y": 937,
+          "w": 182,
+          "h": 44,
+          "r": 705,
+          "b": 981
+        },
+        "small": {
+          "x": 133,
+          "y": 996,
+          "w": 377,
+          "h": 44,
+          "r": 510,
+          "b": 1040
+        }
+      }
+    },
+    {
+      "name": "en 1366x768: parts do not overlap",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "en 1366x768: no page error",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "en 844x390: verdict is goggles",
+      "pass": true,
+      "detail": {
+        "verdict": "goggles"
+      }
+    },
+    {
+      "name": "en 844x390: text whole and not empty",
+      "pass": true,
+      "detail": {
+        "text": "These are DJI goggles. Goggles do not send the sticks to a computer. To fly, plug the controller itself in with a data cable and switch it on, then press \"Connect my controller\" again."
+      }
+    },
+    {
+      "name": "en 844x390: link goes to the goggles page of the language, new tab",
+      "pass": true,
+      "detail": {
+        "href": "/en/dji-goggles/",
+        "target": "_blank"
+      }
+    },
+    {
+      "name": "en 844x390: no main Send this list",
+      "pass": true,
+      "detail": {
+        "mainSend": false
+      }
+    },
+    {
+      "name": "en 844x390: small report link exists",
+      "pass": true,
+      "detail": {
+        "text": "I think my goggles should work as a controller: send this list"
+      }
+    },
+    {
+      "name": "en 844x390: link and small link are at least 44 px high",
+      "pass": true,
+      "detail": {
+        "link": {
+          "x": 406,
+          "y": 559,
+          "w": 182,
+          "h": 44,
+          "r": 588,
+          "b": 603
+        },
+        "small": {
+          "x": 16,
+          "y": 618,
+          "w": 377,
+          "h": 44,
+          "r": 393,
+          "b": 662
+        }
+      }
+    },
+    {
+      "name": "en 844x390: nothing past the right edge",
+      "pass": true,
+      "detail": {
+        "vw": 844,
+        "vbox": {
+          "x": 16,
+          "y": 500,
+          "w": 812,
+          "h": 44,
+          "r": 828,
+          "b": 544
+        },
+        "link": {
+          "x": 406,
+          "y": 559,
+          "w": 182,
+          "h": 44,
+          "r": 588,
+          "b": 603
+        },
+        "small": {
+          "x": 16,
+          "y": 618,
+          "w": 377,
+          "h": 44,
+          "r": 393,
+          "b": 662
+        }
+      }
+    },
+    {
+      "name": "en 844x390: parts do not overlap",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "en 844x390: no page error",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "es 1366x768: verdict is goggles",
+      "pass": true,
+      "detail": {
+        "verdict": "goggles"
+      }
+    },
+    {
+      "name": "es 1366x768: text whole and not empty",
+      "pass": true,
+      "detail": {
+        "text": "Estas son unas gafas DJI. Las gafas no envían las palancas a un ordenador. Para volar, conecta el propio mando con un cable de datos y enciéndelo; luego pulsa de nuevo \"Conectar mi mando\"."
+      }
+    },
+    {
+      "name": "es 1366x768: link goes to the goggles page of the language, new tab",
+      "pass": true,
+      "detail": {
+        "href": "/es/dji-goggles/",
+        "target": "_blank"
+      }
+    },
+    {
+      "name": "es 1366x768: no main Send this list",
+      "pass": true,
+      "detail": {
+        "mainSend": false
+      }
+    },
+    {
+      "name": "es 1366x768: small report link exists",
+      "pass": true,
+      "detail": {
+        "text": "Creo que mis gafas deberían funcionar como mando: enviar esta lista"
+      }
+    },
+    {
+      "name": "es 1366x768: link and small link are at least 44 px high",
+      "pass": true,
+      "detail": {
+        "link": {
+          "x": 604,
+          "y": 936,
+          "w": 182,
+          "h": 44,
+          "r": 786,
+          "b": 980
+        },
+        "small": {
+          "x": 133,
+          "y": 995,
+          "w": 434,
+          "h": 44,
+          "r": 567,
+          "b": 1039
+        }
+      }
+    },
+    {
+      "name": "es 1366x768: nothing past the right edge",
+      "pass": true,
+      "detail": {
+        "vw": 1366,
+        "vbox": {
+          "x": 133,
+          "y": 878,
+          "w": 1100,
+          "h": 44,
+          "r": 1233,
+          "b": 921
+        },
+        "link": {
+          "x": 604,
+          "y": 936,
+          "w": 182,
+          "h": 44,
+          "r": 786,
+          "b": 980
+        },
+        "small": {
+          "x": 133,
+          "y": 995,
+          "w": 434,
+          "h": 44,
+          "r": 567,
+          "b": 1039
+        }
+      }
+    },
+    {
+      "name": "es 1366x768: parts do not overlap",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "es 1366x768: no page error",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "es 844x390: verdict is goggles",
+      "pass": true,
+      "detail": {
+        "verdict": "goggles"
+      }
+    },
+    {
+      "name": "es 844x390: text whole and not empty",
+      "pass": true,
+      "detail": {
+        "text": "Estas son unas gafas DJI. Las gafas no envían las palancas a un ordenador. Para volar, conecta el propio mando con un cable de datos y enciéndelo; luego pulsa de nuevo \"Conectar mi mando\"."
+      }
+    },
+    {
+      "name": "es 844x390: link goes to the goggles page of the language, new tab",
+      "pass": true,
+      "detail": {
+        "href": "/es/dji-goggles/",
+        "target": "_blank"
+      }
+    },
+    {
+      "name": "es 844x390: no main Send this list",
+      "pass": true,
+      "detail": {
+        "mainSend": false
+      }
+    },
+    {
+      "name": "es 844x390: small report link exists",
+      "pass": true,
+      "detail": {
+        "text": "Creo que mis gafas deberían funcionar como mando: enviar esta lista"
+      }
+    },
+    {
+      "name": "es 844x390: link and small link are at least 44 px high",
+      "pass": true,
+      "detail": {
+        "link": {
+          "x": 487,
+          "y": 558,
+          "w": 182,
+          "h": 44,
+          "r": 669,
+          "b": 602
+        },
+        "small": {
+          "x": 16,
+          "y": 617,
+          "w": 434,
+          "h": 44,
+          "r": 450,
+          "b": 661
+        }
+      }
+    },
+    {
+      "name": "es 844x390: nothing past the right edge",
+      "pass": true,
+      "detail": {
+        "vw": 844,
+        "vbox": {
+          "x": 16,
+          "y": 500,
+          "w": 812,
+          "h": 44,
+          "r": 828,
+          "b": 543
+        },
+        "link": {
+          "x": 487,
+          "y": 558,
+          "w": 182,
+          "h": 44,
+          "r": 669,
+          "b": 602
+        },
+        "small": {
+          "x": 16,
+          "y": 617,
+          "w": 434,
+          "h": 44,
+          "r": 450,
+          "b": 661
+        }
+      }
+    },
+    {
+      "name": "es 844x390: parts do not overlap",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "es 844x390: no page error",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "pl 1366x768: verdict is goggles",
+      "pass": true,
+      "detail": {
+        "verdict": "goggles"
+      }
+    },
+    {
+      "name": "pl 1366x768: text whole and not empty",
+      "pass": true,
+      "detail": {
+        "text": "To są gogle DJI. Gogle nie wysyłają drążków do komputera. Aby latać, podłącz sam kontroler kablem do transmisji danych i włącz go, potem naciśnij jeszcze raz \"Podłącz mój kontroler\"."
+      }
+    },
+    {
+      "name": "pl 1366x768: link goes to the goggles page of the language, new tab",
+      "pass": true,
+      "detail": {
+        "href": "/pl/dji-goggles/",
+        "target": "_blank"
+      }
+    },
+    {
+      "name": "pl 1366x768: no main Send this list",
+      "pass": true,
+      "detail": {
+        "mainSend": false
+      }
+    },
+    {
+      "name": "pl 1366x768: small report link exists",
+      "pass": true,
+      "detail": {
+        "text": "Uważam, że moje gogle powinny działać jak kontroler: wyślij tę listę"
+      }
+    },
+    {
+      "name": "pl 1366x768: link and small link are at least 44 px high",
+      "pass": true,
+      "detail": {
+        "link": {
+          "x": 535,
+          "y": 936,
+          "w": 182,
+          "h": 44,
+          "r": 717,
+          "b": 980
+        },
+        "small": {
+          "x": 133,
+          "y": 995,
+          "w": 424,
+          "h": 44,
+          "r": 557,
+          "b": 1039
+        }
+      }
+    },
+    {
+      "name": "pl 1366x768: nothing past the right edge",
+      "pass": true,
+      "detail": {
+        "vw": 1366,
+        "vbox": {
+          "x": 133,
+          "y": 878,
+          "w": 1100,
+          "h": 44,
+          "r": 1233,
+          "b": 921
+        },
+        "link": {
+          "x": 535,
+          "y": 936,
+          "w": 182,
+          "h": 44,
+          "r": 717,
+          "b": 980
+        },
+        "small": {
+          "x": 133,
+          "y": 995,
+          "w": 424,
+          "h": 44,
+          "r": 557,
+          "b": 1039
+        }
+      }
+    },
+    {
+      "name": "pl 1366x768: parts do not overlap",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "pl 1366x768: no page error",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "pl 844x390: verdict is goggles",
+      "pass": true,
+      "detail": {
+        "verdict": "goggles"
+      }
+    },
+    {
+      "name": "pl 844x390: text whole and not empty",
+      "pass": true,
+      "detail": {
+        "text": "To są gogle DJI. Gogle nie wysyłają drążków do komputera. Aby latać, podłącz sam kontroler kablem do transmisji danych i włącz go, potem naciśnij jeszcze raz \"Podłącz mój kontroler\"."
+      }
+    },
+    {
+      "name": "pl 844x390: link goes to the goggles page of the language, new tab",
+      "pass": true,
+      "detail": {
+        "href": "/pl/dji-goggles/",
+        "target": "_blank"
+      }
+    },
+    {
+      "name": "pl 844x390: no main Send this list",
+      "pass": true,
+      "detail": {
+        "mainSend": false
+      }
+    },
+    {
+      "name": "pl 844x390: small report link exists",
+      "pass": true,
+      "detail": {
+        "text": "Uważam, że moje gogle powinny działać jak kontroler: wyślij tę listę"
+      }
+    },
+    {
+      "name": "pl 844x390: link and small link are at least 44 px high",
+      "pass": true,
+      "detail": {
+        "link": {
+          "x": 418,
+          "y": 558,
+          "w": 182,
+          "h": 44,
+          "r": 600,
+          "b": 602
+        },
+        "small": {
+          "x": 16,
+          "y": 617,
+          "w": 424,
+          "h": 44,
+          "r": 440,
+          "b": 661
+        }
+      }
+    },
+    {
+      "name": "pl 844x390: nothing past the right edge",
+      "pass": true,
+      "detail": {
+        "vw": 844,
+        "vbox": {
+          "x": 16,
+          "y": 500,
+          "w": 812,
+          "h": 44,
+          "r": 828,
+          "b": 543
+        },
+        "link": {
+          "x": 418,
+          "y": 558,
+          "w": 182,
+          "h": 44,
+          "r": 600,
+          "b": 602
+        },
+        "small": {
+          "x": 16,
+          "y": 617,
+          "w": 424,
+          "h": 44,
+          "r": 440,
+          "b": 661
+        }
+      }
+    },
+    {
+      "name": "pl 844x390: parts do not overlap",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "pl 844x390: no page error",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "ru 1366x768: verdict is goggles",
+      "pass": true,
+      "detail": {
+        "verdict": "goggles"
+      }
+    },
+    {
+      "name": "ru 1366x768: text whole and not empty",
+      "pass": true,
+      "detail": {
+        "text": "Это очки DJI. Очки не передают стики на компьютер. Чтобы летать, подключите сам пульт кабелем для передачи данных и включите его, затем нажмите ещё раз «Подключить мой пульт»."
+      }
+    },
+    {
+      "name": "ru 1366x768: link goes to the goggles page of the language, new tab",
+      "pass": true,
+      "detail": {
+        "href": "/ru/dji-goggles/",
+        "target": "_blank"
+      }
+    },
+    {
+      "name": "ru 1366x768: no main Send this list",
+      "pass": true,
+      "detail": {
+        "mainSend": false
+      }
+    },
+    {
+      "name": "ru 1366x768: small report link exists",
+      "pass": true,
+      "detail": {
+        "text": "Я считаю, что мои очки должны работать как пульт: отправить этот список"
+      }
+    },
+    {
+      "name": "ru 1366x768: link and small link are at least 44 px high",
+      "pass": true,
+      "detail": {
+        "link": {
+          "x": 615,
+          "y": 936,
+          "w": 182,
+          "h": 44,
+          "r": 797,
+          "b": 980
+        },
+        "small": {
+          "x": 133,
+          "y": 995,
+          "w": 492,
+          "h": 44,
+          "r": 625,
+          "b": 1039
+        }
+      }
+    },
+    {
+      "name": "ru 1366x768: nothing past the right edge",
+      "pass": true,
+      "detail": {
+        "vw": 1366,
+        "vbox": {
+          "x": 133,
+          "y": 878,
+          "w": 1100,
+          "h": 44,
+          "r": 1233,
+          "b": 921
+        },
+        "link": {
+          "x": 615,
+          "y": 936,
+          "w": 182,
+          "h": 44,
+          "r": 797,
+          "b": 980
+        },
+        "small": {
+          "x": 133,
+          "y": 995,
+          "w": 492,
+          "h": 44,
+          "r": 625,
+          "b": 1039
+        }
+      }
+    },
+    {
+      "name": "ru 1366x768: parts do not overlap",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "ru 1366x768: no page error",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "ru 844x390: verdict is goggles",
+      "pass": true,
+      "detail": {
+        "verdict": "goggles"
+      }
+    },
+    {
+      "name": "ru 844x390: text whole and not empty",
+      "pass": true,
+      "detail": {
+        "text": "Это очки DJI. Очки не передают стики на компьютер. Чтобы летать, подключите сам пульт кабелем для передачи данных и включите его, затем нажмите ещё раз «Подключить мой пульт»."
+      }
+    },
+    {
+      "name": "ru 844x390: link goes to the goggles page of the language, new tab",
+      "pass": true,
+      "detail": {
+        "href": "/ru/dji-goggles/",
+        "target": "_blank"
+      }
+    },
+    {
+      "name": "ru 844x390: no main Send this list",
+      "pass": true,
+      "detail": {
+        "mainSend": false
+      }
+    },
+    {
+      "name": "ru 844x390: small report link exists",
+      "pass": true,
+      "detail": {
+        "text": "Я считаю, что мои очки должны работать как пульт: отправить этот список"
+      }
+    },
+    {
+      "name": "ru 844x390: link and small link are at least 44 px high",
+      "pass": true,
+      "detail": {
+        "link": {
+          "x": 498,
+          "y": 558,
+          "w": 182,
+          "h": 44,
+          "r": 680,
+          "b": 602
+        },
+        "small": {
+          "x": 16,
+          "y": 617,
+          "w": 492,
+          "h": 44,
+          "r": 508,
+          "b": 661
+        }
+      }
+    },
+    {
+      "name": "ru 844x390: nothing past the right edge",
+      "pass": true,
+      "detail": {
+        "vw": 844,
+        "vbox": {
+          "x": 16,
+          "y": 500,
+          "w": 812,
+          "h": 44,
+          "r": 828,
+          "b": 543
+        },
+        "link": {
+          "x": 498,
+          "y": 558,
+          "w": 182,
+          "h": 44,
+          "r": 680,
+          "b": 602
+        },
+        "small": {
+          "x": 16,
+          "y": 617,
+          "w": 492,
+          "h": 44,
+          "r": 508,
+          "b": 661
+        }
+      }
+    },
+    {
+      "name": "ru 844x390: parts do not overlap",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "ru 844x390: no page error",
+      "pass": true,
+      "detail": []
+    }
+  ]
+}

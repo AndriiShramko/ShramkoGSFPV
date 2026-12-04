@@ -522,9 +522,21 @@ sha 62e07d7dbca9fa54ab6df74374a4bd63b43fe64c; lanes fix-gen3, fix-mouse2, p-gogg
 
 - [x] S1 the merges: origin/main a059a796 (lead note), a32cca4e fix-mouse2, 9eecac62 p-goggles, 7617b5d7 p-save-msg;
       fix-gen3 held (review HOLD at S1 start). Every merged head an ancestor of HEAD; pnpm -r typecheck rc 0.
-- [ ] S2 the seams (p-save-msg x n-save Save dialog x car 11 Add by route; live-checks.sh hunks; four locales;
+- [x] S2 the seams (p-save-msg x n-save Save dialog x car 11 Add by route; live-checks.sh hunks; four locales;
       fix-gen3's seams fall away with the lane held), gen-quality quick once, gates once, a6, sonic-fpv tests once,
       release build, probes of fix-mouse2 (fix-sonic-mouse 5 of 5), p-goggles, p-save-msg, accept-fly B6-B16.
+      Seam step 9e8a2dc1 (n-level2-defects e-route-add-marks). gen-quality --set quick once: exit 1, 6 breaks, all
+      '887f27aa refusal', owner fix-gen3 (held; its review HOLD); eb5f51dc 0 breaks; ledger +2 (570bf6fb). Gates on
+      9e8a2dc1: typecheck, vitest (537 files, 6381 tests PASS, 4 skipped), api-unittest, architecture, i18n, catalog,
+      b18, leaks all PASS (the first run failed vitest/api-unittest/leaks only on 'spawn python ENOENT': no python on
+      the shell's PATH; rerun with Python311 on PATH: PASS). a6-reference 1/1 PASS; packages/sonic-fpv 82 files, 1471
+      tests PASS (7 skipped); since 62e07d7d nothing in packages/sim-core, the a6 test, packages/sonic-fpv, apps/api,
+      apps/rooms, deploy/nginx.conf. One release build of 570bf6fb (2027 files with the nine walls) on :6180
+      (int4/probes-car12.sh, logs-car12/summary.txt, evidence/2026-12-04/int4-car12), render=off: fix-sonic-mouse 5 of 5
+      PASS (67-69 s each), p-goggles-look PASS (en es pl ru, 1366x768 and 844x390), p-save-msg-accept PASS, n-save-accept
+      PASS, n-level2-defects 6/6 PASS (e-route-add-marks: before false, after true, route 16 points), accept-fly B6 B7
+      B9 B10 B11 B12 B13 B14 B15 B16 all PASS. Picture 1 of 8: shots/int4-car12-goggles-844.png. No seam broke; no
+      product source change in S2. dist kept (570bf6fb) for S3.
 - [ ] S3 the hand-over (int4-car12.json).
 
 ## Progress
@@ -640,6 +652,9 @@ Car 12 (head of car 11: 62e07d7d, from U:/Temp/gsfpv-train4/int4-car11.json).
 - Every merged lane head is an ancestor of HEAD; pnpm -r typecheck rc 0 on 7617b5d7. Since 62e07d7d nothing in
   apps/api, apps/rooms, deploy/nginx*, packages/sim-core, packages/sonic-fpv, a6-reference.test.ts; outside the page
   only tools/rc-bridge/rc_bridge.py (p-goggles, the pilot's local bridge) and deploy/live-checks.sh (fix-mouse2).
+- S2: seam step e-route-add-marks (9e8a2dc1); gen-quality 6 breaks owned by fix-gen3 (held); gates, a6, sonic-fpv
+  PASS; release build of 570bf6fb: fix-sonic-mouse 5/5, p-goggles-look, p-save-msg-accept, n-save-accept,
+  n-level2-defects 6/6, accept-fly B6-B16 PASS.
 
 ## Seams
 
@@ -1035,6 +1050,24 @@ Car 11 (the seams of n-level2 with cars 1-10; tools/bench/test/int4-car11-seams.
   not open after the reload: the pointer lock not taken, see the picture above); 768x365 x2: the first click took no
   pointer lock (lock false), so steps 1-5 FAIL there while the dialog itself opened by Shift+G and drew right. The
   probe is made for 1536x730 render=off; not changed here (named under Not verified).
+
+Car 12 (S2, on 9e8a2dc1 / 570bf6fb). fix-gen3 is held, so its seams (the pause menu's level switch and the dialog laying
+by the repaired generator, g2/g3 addresses gate for gate, Generate and Add here, the light path) are not met in this car.
+- p-save-msg x n-save's Save dialog: course.ts has one setter of the change mark (markChanged); the Save dialog of n-save
+  is dropped there for every change but 'fix' (as before). p-save-msg-accept on the build: calmNote (an unchanged saved
+  course: the calm note, nothing posted) and moved (a gate moved by the mouse: the Save dialog comes) PASS;
+  n-save-accept PASS on the same build. No conflict, no change.
+- p-save-msg x car 11's Add by route: addGateAt (the Add of a route course, placed by the route since n-level2 S4)
+  calls markChanged('add'). Made real: a new step e-route-add-marks in n-level2-defects.mjs (9e8a2dc1): the generated
+  route course opens with changed false and its first Add sets it true (the top bar's Save then saves, it does not say
+  'saved already'). PASS on the build (before false, after true, route 16 points). No negative-control build for this
+  step (see Not verified).
+- deploy/live-checks.sh: only fix-mouse2 changed it in this car (the fix-sonic-mouse comment); fix-gen3's hunk is not
+  merged. One hunk, no conflict.
+- Four locales: p-goggles (fly/usb en es pl ru) and p-save-msg (course en es pl ru) touch different files; the i18n
+  gate PASS; p-goggles-look PASS in en, es, pl, ru. The goggles block looked at once at 844x390 (en): the words whole,
+  the Shramko Goggles Link button and the small report link apart, nothing cut.
+- p-goggles x fix-mouse2: no shared file. fix-mouse2 changes only its probe, judge, test and a comment.
 
 ## Deploy order
 
@@ -2014,6 +2047,10 @@ Car 11 (n-level2)
   1-5 FAIL), so its keys went nowhere. Not repaired: no second drawn run this stage (one GPU lock a stage), and the
   same build passed with render=off. A person clicks again when 'Click to fly' shows; a real pilot's click after a
   reload with drawing on was not measured.
+- Car 12: the seam step e-route-add-marks has no negative control of its own (no scratch build without the mark of
+  Add); it fails by its own terms only if the course already opens marked or the Add leaves it unmarked. The six
+  gen-quality breaks on 887f27aa stand (fix-gen3 held). No real DJI Goggles 3, no person and no real mouse in a
+  visible window took part; everything ran headless with render=off.
 
 ## Cost notes
 
@@ -2105,3 +2142,4 @@ Car 11 (n-level2)
 - car 11 S2 run 2 (about 25 tool calls): the most turns went to waiting (gen-quality quick 12.5 min, the n-level2 acceptance 10 min with render=off) and to reading the drawn run's failures. Cheaper: run gen-quality while the release build runs, and give the probe a COURSE_MS and a lock check before a drawn run.
 - car 11 S3 (about 20 tool calls): the most turns went to finding the section boundaries of the 1900-line status file and checking the lane's probes were read-only (they had no request guard). Cheaper: a lane's live-check probe should carry the GET-only guard from the start (say so in the lane prompt).
 - car 12 S1 (about 12 tool calls): the most turns went to finding the car blocks in the 2000-line status file and the one generated b18 evidence conflict. Cheaper: a grep of '^Car 11' lines first gives every insertion point in one call.
+- car 12 S2 (about 35 tool calls): the most turns went to waiting (gates, the probes' 30 min) and one gates rerun because the shell had no python on PATH. Cheaper: export Python311 on PATH before gates.py, as the probe scripts do.
