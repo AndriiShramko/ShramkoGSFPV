@@ -85,6 +85,27 @@ with the level the pause row shows.
   server fails it with 'No connection to the site' on car 12 as well).
 - If live step 4 still fails: read buildMs/buildDone and `wheel` in its JSON before suspecting the page.
 
+## Review
+
+Independent check of head e8eb23b3 (2026-12-04), by own runs, local release build on port 7920 (render=off, 1536x730
+x1.25). `git diff --quiet 7655a74c e8eb23b3 -- apps packages scripts pnpm-lock.yaml` holds, so one build stands for both.
+Verdict: SHIP.
+
+1. Cause reproduces: 7 runs at once of the 7655a74c probe (with one added record line, temporary copy, deleted): step 4
+   FAIL 7 of 7 with the live signature (opened false, via pause item, rowLevel pro); at the Shift+G press the page showed
+   "Building the course 67-71 %" (the rebuild after the reload), the fallback item click missed. Alone the old probe
+   passes (no build at the press), so it is a race, as claim 2 says. Under the same load the head's probe: 3 of 3 PASS.
+   Car 12's page diff (course.ts, play.ts) touches only the change mark, the note and the reminder key filter.
+2. Pilot's path by the mouse (head probe STEP4=item): pause, Course level Pro, reload, pause, the wheel brings the
+   pause item into view (top 1220, 1020, 820), a click opens the dialog with Pro pressed, Beginner, Cancel: row Beginner. PASS.
+3. `SITE=http://localhost:7920 LIVE_ONLY=n-level2-accept,n-save-dialog bash deploy/live-checks.sh` 3 rounds: both PASS
+   3 of 3. p-save-msg-accept dist mode (`PORT=7921 API_PORT=7922 ... dist eb5f51dc <out.json>`): PASS 8 of 8 steps.
+   Claim 4's command lacks the out.json argument (exits 2 with usage); the remaining parts of the claim hold.
+4. Negative control STEP4=item WHEEL=0 on the 7655a74c page: step 4 FAIL, itemPressed false, the live signature.
+5. gates.py typecheck,vitest,architecture,i18n,b18,leaks: exit 0. a6-reference.test.ts: PASS (hash holds).
+Not checked: live (off limits); the step-4 build wait was not met by a build in the head's runs here either
+(buildMs 3-4): its value rests on the reproduced race and its plain logic.
+
 ## Cost notes
 
 - S1: the most replies went to telling the live race from the off-screen click (two live runs, one wasted on a step-1
@@ -94,3 +115,4 @@ with the level the pause row shows.
   progress box shows, not for a track, should have been the first form. p-save-msg-accept needs its dist mode and
   Python 3.11 on PATH (Python312 has no python.exe); node 22 for the release build (node 20 lacks util.styleText).
 - S3: four replies; only the b18 gate on the status file ran (git bash has no python: call py or the 3.11 path).
+- Review: the most replies went to reproducing the race (the old probe passes alone; 7 runs at once with one record line at the press named it); the probe recording the build box at the press from the start would have saved two runs.
