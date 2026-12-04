@@ -202,4 +202,13 @@ describe('a window that needs the mouse gets the mouse', () => {
         // the settings root is a panel ('panel interactive settings', ui/settings/screen.ts), not '.screen.settings'
         expect(M.CURSOR_WINDOWS as readonly string[]).not.toContain('.screen.settings');
     });
+
+    // lane fix-gen4 S3: the course's 'not here' box (course/progress-box.ts, class 'gen-box gen-noroom') comes after the
+    // dialog's Build took the lock back; its button 'Build over the whole scan' is pressed by the mouse, so it needs the cursor
+    it('the course box that asks a choice (not here, no room) holds the mouse; the progress box does not', () => {
+        const page = (...matches: string[]): Pick<ParentNode, 'querySelector'> =>
+            ({ querySelector: (s: string) => (matches.includes(s) ? ({} as Element) : null) }) as Pick<ParentNode, 'querySelector'>;
+        expect(M.cursorWindowOpen(page('.gen-noroom'))).toBe(true);
+        expect(M.cursorWindowOpen(page('.gen-box'))).toBe(false);
+    });
 });
