@@ -1,0 +1,187 @@
+{
+ "what": "gen-quality --sweep here (lane fix-gen3): the dialog's Here at every level, fixed seeds at the spawn, the good and the poor anchor; far = gate 1 farther than 10 m (flat) from the anchor the course grew from (anchorOf)",
+ "set": "quick",
+ "date": "2026-12-03",
+ "commit": "8da33a40",
+ "versions": [
+  "head"
+ ],
+ "seedsPerAnchor": 71,
+ "wallMinutes": 25.32,
+ "cells": [
+  {
+   "scan": "eb5f51dc",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 213,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.02,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 213,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "eb5f51dc",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 213,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.16,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 3,
+   "openShare": 0.014,
+   "coneHit": 196,
+   "coneShare": 0.92,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "eb5f51dc",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 213,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.21,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 124,
+   "coneShare": 0.582,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 213,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 3.85,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 213,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 213,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 2.55,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 3,
+   "openShare": 0.014,
+   "coneHit": 213,
+   "coneShare": 1,
+   "coneBlock": 1,
+   "coneBlockShare": 0.005,
+   "blockCases": [
+    {
+     "anchor": "spawn",
+     "seed": 134846037,
+     "gates": [
+      7,
+      8,
+      9
+     ]
+    }
+   ],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 213,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 2.47,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 202,
+   "coneShare": 0.948,
+   "coneBlock": 1,
+   "coneBlockShare": 0.005,
+   "blockCases": [
+    {
+     "anchor": "good",
+     "seed": 2222926690,
+     "gates": [
+      13
+     ]
+    }
+   ],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  }
+ ]
+}

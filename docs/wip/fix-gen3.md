@@ -18,7 +18,7 @@ Work copy C:/dev/gsfpv-t7-n-route, branch fix-gen3. Temp U:/Temp/gsfpv-train4/fi
 - [x] S2 HERE IS HERE: the repair, a unit test with seed iviw32 that fails on the base, the sweep again (far share 0).
   Commits 0b19504b (the repair), 5664aad4 (tests that named generation 3), 105a69ec (gen-quality asks the page's
   generation) and the S2 status commit. The design and the numbers: 'S2 findings'.
-- [ ] S3 ADD HERE ON 887f27aa AND THE START POSE. (run 1: LANE-STAGE-LEFT; see 'S3 findings')
+- [x] S3 ADD HERE ON 887f27aa AND THE START POSE (runs 1-4; see 'S3 findings'). Last commits 8da33a40 and the S3 status commit.
   - [x] the start pose: route.ts `startPose` moves the start nearer gate 1 on its approach when another gate stands before
     START in the camera's cone (`gatesInStartCone`, the sweep's measure moved into packages/tracks); test
     packages/tracks/test/start-cone.test.ts (recorded course here-spawn-medium-1141340654), NEG OK against 62e07d7d.
@@ -49,7 +49,9 @@ Work copy C:/dev/gsfpv-t7-n-route, branch fix-gen3. Temp U:/Temp/gsfpv-train4/fi
     route-start.test.ts 'fix-gen3 S3: a lap whose last gate stands before START is turned', NEG OK against f05ea513
     (--files plan.ts route.ts). The 3 recorded cases: pro 1023621970 now clean (the square is gate 1); medium 3419033239
     clean (start 0.25 m); medium 134846037 (9 gates curling in about 2 m) has no clean turn at all, left as laid.
-  - [ ] LEFT 3e: the sweep again on the run 4 commit (26 min, background): the 'before START' column; then S3 done.
+  - [x] LEFT 3e: the sweep again on 8da33a40 (25.3 min, exit 0, GEN-QUALITY here PASS, far 0;
+    evidence/2026-11-19/fix-gen3/here-sweep-s3-8da33a40.json): 'another gate before START' 23 of 1278 -> 2 (table 'S3
+    findings', run 4). S3 done.
 - [ ] S4 A GATE THAT TESTS THE SAME COURSES EVERY RUN.
 - [ ] S5 THE ACCEPTANCE.
 
@@ -236,6 +238,25 @@ round the houses), so a join over a path of new gates is possible in principle; 
 not a repair (for the lead). The page's answer to this refusal has its way on (course.addNone: "No new gates join the
 course here. Fly nearer to the course, press key Esc, then key Shift+G. Or choose Here for a new course").
 
+Run 4: the lap turned (generation 4, startOnStraight `turn`, see Status LEFT 3d). The sweep on 8da33a40 (the same
+command, --jobs 16, --out .../sweep-s3d):
+
+| scan level | far share | worst gate 1, m | another gate before START (base, 5e59bef7, 8da33a40) |
+|---|---|---|---|
+| eb5f51dc beginner | 0 | 7.02 | 0.746, 0, 0 |
+| eb5f51dc medium | 0 | 7.16 | 0.150, 0, 0 |
+| eb5f51dc pro | 0 | 7.21 | 0.413, 0.023, 0 |
+| 887f27aa beginner | 0 | 3.85 | 0.991, 0, 0 |
+| 887f27aa medium | 0 | 2.55 | 0.869, 0.009, 0.005 (1) |
+| 887f27aa pro | 0 | 2.47 | 0.357, 0.075, 0.005 (1) |
+
+Refusals 0, open courses as before (0.014 for medium on both scans). The 2 left, the lap as laid because no turned lap
+had a clean start that passed the checks: 887f27aa spawn medium 134846037 (9 gates curling in about 2 m, legs 0.24-1.0
+m: every gate's start sees a neighbour, measured by the one-off at each of the 8 turns) and 887f27aa good pro 2222926690
+(gate 13, a ring 0.26 m before START on its line; which check refused its turns was not traced). The eb5f51dc pro
+worst gate 1 grew 7.10 -> 7.21 m (a turned lap; still within the 10 m bound, which every turn is checked against).
+The DOUBT of fact 3 is closed for 1276 of 1278 courses; the 2 are named above.
+
 ## What the owner does
 
 (written at S5)
@@ -247,6 +268,9 @@ course here. Fly nearer to the course, press key Esc, then key Shift+G. Or choos
 2. The far share is 0 on every scan and level of the quick set (1278 courses): `cd tools/bench && npx tsx
    src/gen-quality.ts --set quick --sweep here --seeds 67 --jobs 10 ...`: GEN-QUALITY here PASS, exit 0 (S2).
 3. A released `g3.` address lays its course gate for gate: fix-gen3-here.test.ts 'the shared address g3.iviw32': passed.
+4. A Here course's start sees no other gate before START on 1276 of 1278 sweep courses (was 0.15-0.99 a level on the
+   base): the sweep command of claim 2 on 8da33a40, exit 0, 'before START' 0 / 0.005 a cell (S3 findings, run 4); the
+   turned lap: `npx vitest run packages/tracks/test/route-start.test.ts` passed (NEG OK against f05ea513).
 
 ## Not verified
 
@@ -270,3 +294,5 @@ CI). No course of the sweep reached 'not-here'; the page's box for it is checked
 - S3 run 3 (about 40 replies, LANE-STAGE-LEFT): finding that the generator, the sweep and the page each had their own
   start or frame size; the 26 min sweep. Cheaper: measure what the page does (its own call), never a copy of it.
 - S3 run 1 (about 40 replies, LANE-STAGE-LEFT): the join proof (6 plans, 2-7 min each, a background job cut at 10 min) and finding that moving the start back never helps took the most. Cheaper: run long one-offs as parallel detached jobs from the start, and test a start rule offline on the sweep's rows before coding it.
+- S3 run 4 (about 30 replies, done): the 25 min sweep and a false alarm (an evidence list capped at 10 names hid a case
+  that was already there). Cheaper: print every block case uncapped in the sweep's own log.
