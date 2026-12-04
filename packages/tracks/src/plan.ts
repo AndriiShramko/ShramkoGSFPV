@@ -489,7 +489,8 @@ export interface RouteGround {
 /**
  * Lane fix-gen3: a Here ask of generation 4 is laid by the pilot or not at all (the owner, 2026-11-25: 'generate here' lays
  * the course round the pilot; the quality map only forbids, it never pulls the course away from him). A course counts only
- * when its gate 1 stands within ANCHOR_GATE_M of `at` (the anchor of the plan's first step, anchorOf) over the ground; every
+ * when its gate 1 stands within ANCHOR_GATE_M of `at` (the place asked, request.anchor: lane fix-gen4; never the anchor
+ * the mass map moved, anchorOf) over the ground; every
  * step of planCourse that lays a Here ask (layByRoute's near and far laps, routeOverScan, the open course, the walk) asks
  * hereHolds. `far` counts the courses refused for that alone: planCourse then answers 'not-here', not 'no-room'. The far
  * course it repairs: 'g3.iviw32.bc.0.2.0.m2' on 887f27aa, gate 1 41.5 m from the pilot (docs/wip/fix-gen3.md S1).
@@ -499,7 +500,7 @@ export interface HereBound {
     far: number;
 }
 
-/** the bound of a request at anchor `at` (planCourse's first anchor): generation 4, Here (compact, not voxels only), no kept course */
+/** the bound of a request at `at` (planCourse: the place asked, request.anchor): generation 4, Here (compact, not voxels only), no kept course */
 export function hereBoundOf(request: CourseRequest, at: Vec3, keep: boolean): HereBound | undefined {
     return request.generation === 4 && !keep && request.spread === 'compact' && !request.anyQuality ? { at: [at[0], at[1], at[2]], far: 0 } : undefined;
 }
@@ -549,8 +550,11 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     let filter = filterAt(shares[0]!);
     // lane w1-anchor: every start, the compact zone and its box grow from the pilot's place, never the core (an old link: the core)
     let anchor = anchorOf(input, a, allowedOf(filter));
-    // lane fix-gen3: a Here ask of generation 4 keeps gate 1 by this first anchor at every step below, or answers 'not-here'
-    const here = hereBoundOf(request, anchor, !!(input.keep && input.keep.gates.length > 0));
+    // lane fix-gen3: a Here ask of generation 4 keeps gate 1 by the pilot at every step below, or answers 'not-here'.
+    // Lane fix-gen4 (the lead, 2026-12-04): the bound is measured from the place ASKED (request.anchor), never from the
+    // anchor the mass map moved (the course may still grow from the moved anchor while gate 1 stays within the bound of
+    // the pilot): on 2f1ddf5f at [84, 14, -72] the moved anchor laid gate 1 36.6-38.5 m from the pilot, 12 of 12 seeds
+    const here = hereBoundOf(request, request.anchor ?? anchor, !!(input.keep && input.keep.gates.length > 0));
     // lane fix-gen3 S3: generation 4 may turn a closed lap whose last gate stands before START (startOnStraight), gate 1
     // still by the pilot (the bound asked without counting a refusal)
     const lapTurn = (request.generation ?? 0) >= 4 ? (t: TrackFile): boolean => hereHolds(t, transform, here ? { at: here.at, far: 0 } : undefined) : undefined;

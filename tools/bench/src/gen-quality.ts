@@ -25,7 +25,7 @@ import { ROUTE_GENERATION, analyzeScan, coursePath, courseStartPose, densityFrom
 import type { CourseGeneration, CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
 import { loadScene, sceneSettings } from './scenes';
 import { REPO } from './evidence';
-import { decidingVersions, expectedRefusal, tempDirOf, judgeCourse, compareRun, findingOf, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from './gen-quality-core';
+import { askedPlace, decidingVersions, expectedRefusal, tempDirOf, judgeCourse, compareRun, findingOf, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from './gen-quality-core';
 import type { AnchorKind, Break, CourseNumbers, Expectation, RankedTile, RunLine, Thresholds } from './gen-quality-core';
 import { densityMap, massAt, rankAt, rankedTiles, scannedSorted } from './splat-rank';
 import { forbidMap, forbidMapFile } from './forbid-map';
@@ -206,7 +206,7 @@ async function child(jobsFile: string): Promise<void> {
         if (!grounds.has(k)) {
             try {
                 const a = analyzeScan(w.walls, T);
-                const g = routeGround({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: 1, level, spread: 'compact', anyQuality: false, anchor: at.map((v) => Math.round(v) + 0) as V3, ...(density ? { forbid: 'mass' } : {}), generation: 3 }, elements: true, ...(density ? { density } : {}) }, a);
+                const g = routeGround({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: 1, level, spread: 'compact', anyQuality: false, anchor: askedPlace(at), ...(density ? { forbid: 'mass' } : {}), generation: 3 }, elements: true, ...(density ? { density } : {}) }, a);
                 grounds.set(k, [g.anchor[0], g.anchor[1], g.anchor[2]]);
             } catch { grounds.set(k, null); }
         }
@@ -220,7 +220,7 @@ async function child(jobsFile: string): Promise<void> {
         let fresh: number[] | undefined;
         let start: { pos: [number, number, number]; yawDeg: number } | null = null, planClosed: boolean | undefined;
         // the page's request (apps/fly/src/course/course.ts generate): the session spawn, the anchor in whole metres
-        const ask = (at: readonly number[], keep: TrackFile | null, deadline: { at: number; now: () => number }) => plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor: at.map((v) => Math.round(v) + 0), ...(density ? { forbid: 'mass' } : {}), generation: J.generation ?? ROUTE_GENERATION }, elements: true, ...(density ? { density } : {}), ...(keep ? { keep } : {}) }, { deadline });
+        const ask = (at: readonly number[], keep: TrackFile | null, deadline: { at: number; now: () => number }) => plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor: askedPlace(at), ...(density ? { forbid: 'mass' } : {}), generation: J.generation ?? ROUTE_GENERATION }, elements: true, ...(density ? { density } : {}), ...(keep ? { keep } : {}) }, { deadline });
         // lane w1-forbid, Add here: the course laid Here at the spawn first (not timed: the pilot laid it before), then Add here
         let kept: TrackFile | null = null;
         if (j.anchor === 'add' && J.version.flow === 'plan') {
@@ -433,12 +433,14 @@ async function parent(): Promise<void> {
                     goodShare: n ? r2(gs.filter((g) => massAt(s.d, g) >= s.d.median).length / n) : null,
                     poorShare: n ? r2(ranks.filter((k) => k < th.poorRank.value).length / n) : null,
                     minRank: n ? r2(Math.min(...ranks)) : null,
-                    gate1ToAnchorM: first ? r2(flat(first, j.at)) : null,
+                    gate1ToAnchorM: first ? r2(flat(first, askedPlace(j.at))) : null,
                     gate1ToUsableM: first && usable ? r2(flat(first, usable)) : null,
                     gatesInWalls: Number(r.gatesIn ?? 0), legsInWallsPath: Number(r.legsPath ?? 0), legsInWallsStraight: Number(r.legsStraight ?? 0),
                     seconds: Number(r.seconds ?? 0), anchorRank, gate1: first ?? null,
                     laidBy: (r.laidBy as CourseNumbers['laidBy']) ?? null, levelChecks: (r.checks as CourseNumbers['levelChecks']) ?? null,
-                    reason: (r.reason as string | undefined) ?? null, at: j.at
+                    reason: (r.reason as string | undefined) ?? null, at: j.at,
+                    // lane fix-gen4: the dialog's Here of generation 4 (plan.ts hereBoundOf) is judged from the place asked
+                    here: (J.generation ?? ROUTE_GENERATION) >= 4 && j.spread === 'compact' && j.anchor !== 'add'
                 };
                 const b = judgeCourse(c, th, setFile.expect ?? []);
                 vBreaks.push(...b);
@@ -499,7 +501,7 @@ const HERE_LIVE_SEEDS = ['iviw32', 'rk5t19', 'jbfukg', 'rm9vad'].map((s) => pars
 /** lane fix-gen3, `--sweep here [--seeds 67] [--jobs 6]`: the dialog's Here at every level, `--seeds` fixed seeds (and the live
  *  ones) at the spawn, the good and the poor anchor of every scan of the set; numbers only (gen-quality-here.ts). Writes
  *  here-sweep.json in the run folder (and --evidence <file>); exit 1 when a course of head lays gate 1 farther than
- *  HERE_FAR_M from the place it was grown from */
+ *  HERE_FAR_M from the place asked (lane fix-gen4) */
 async function hereSweep(scans: { id: string; rec: ScanRec; map: ForbidMap | null }[], versions: Version[], craftR: number, cache: string, outDir: string, hangMs: number, date: string, commit: string, setName: string, th: Thresholds): Promise<void> {
     const seeds = hereSeeds(Number(arg('--seeds') ?? 67), HERE_LIVE_SEEDS);
     const t0 = performance.now();
@@ -508,7 +510,7 @@ async function hereSweep(scans: { id: string; rec: ScanRec; map: ForbidMap | nul
     const far = cells.filter((c) => deciding.includes(c.version)).reduce((n, c) => n + c.far, 0);
     // lane fix-gen3 S4: judged by thresholds.json hereFarShareMax (and a lost course by crashesMax)
     const breaks = judgeHereCells(cells.filter((c) => deciding.includes(c.version)), th);
-    const out = { what: 'gen-quality --sweep here (lane fix-gen3): the dialog\'s Here at every level, fixed seeds at the spawn, the good and the poor anchor; far = gate 1 farther than 10 m (flat) from the anchor the course grew from (anchorOf)', set: setName, date, commit, versions: versions.map((v) => v.name), seedsPerAnchor: seeds.length, wallMinutes: r2((performance.now() - t0) / 60_000), cells, breaks };
+    const out = { what: 'gen-quality --sweep here (lane fix-gen3): the dialog\'s Here at every level, fixed seeds at the spawn, the good and the poor anchor; far = gate 1 farther than 10 m (flat) from the place asked (lane fix-gen4; never the anchor the map moved)', set: setName, date, commit, versions: versions.map((v) => v.name), seedsPerAnchor: seeds.length, wallMinutes: r2((performance.now() - t0) / 60_000), cells, breaks };
     writeFileSync(join(outDir, 'here-sweep.json'), JSON.stringify(out, null, 1));
     const ev = arg('--evidence');
     if (ev) { mkdirSync(dirname(ev), { recursive: true }); writeFileSync(ev, JSON.stringify(out, null, 1) + '\n'); }

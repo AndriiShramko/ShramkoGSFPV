@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FIT_BUDGET_MS } from '@gsfpv/tracks';
 import { runChild } from '../src/job-runner';
-import { compareRun, decidingVersions, DEFAULT_TEMP, expectedRefusal, tempDirOf, findingOf, isoWeek, judgeCourse, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from '../src/gen-quality-core';
+import { askedPlace, compareRun, decidingVersions, DEFAULT_TEMP, expectedRefusal, tempDirOf, findingOf, isoWeek, judgeCourse, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from '../src/gen-quality-core';
 import type { CourseNumbers, Expectation, RankedTile, RunLine, Thresholds } from '../src/gen-quality-core';
 import { hereCells, hereKey, judgeHereCells } from '../src/gen-quality-here';
 import type { HereRow } from '../src/gen-quality-here';
@@ -90,6 +90,20 @@ describe('lane fix-gen3 S4: the Here sweep judged by thresholds.json (hereFarSha
         const lost = hereCells('887f27aa', [{ key: hereKey('good', 'medium', 7), ok: false, hang: true, seconds: 0, gates: [] }], { good: [0, 2, 0] }).map((c) => ({ ...c, version: 'head' }));
         expect(judgeHereCells(lost, TH).map((x) => x.number)).toEqual(['here.lost']);
     });
+    it('lane fix-gen4: gate 1 is measured from the place asked, never from the anchor the map moved (row.ground)', () => {
+        // 2f1ddf5f good, Beginner, Here before lane fix-gen4 (g4.1ossqao.bc.84.14.-72.m2): the map moved the anchor about
+        // 36 m, gate 1 stood 36.58 m from the pilot and 1 m from the moved anchor
+        const at: [number, number, number] = [84, 14, -72];
+        const moved: [number, number, number] = [84 + 35.6, 14, -72];
+        const row: HereRow = { key: hereKey('good', 'beginner', parseInt('1ossqao', 36)), ok: true, seconds: 5, gates: [[84 + 36.58, 14, -72], [125, 14, -70]], ground: moved };
+        const c = hereCells('2f1ddf5f', [row], { good: at }).map((x) => ({ ...x, version: 'head' }));
+        expect(c[0]!.far).toBe(1);
+        expect(c[0]!.worstM).toBe(36.58);
+        expect(judgeHereCells(c, TH).map((x) => x.number)).toEqual(['here.far']);
+        // the answer 'not-here' there is no far course
+        const no = hereCells('2f1ddf5f', [{ key: row.key, ok: false, note: 'not-here', seconds: 98, gates: [], ground: moved }], { good: at }).map((x) => ({ ...x, version: 'head' }));
+        expect(judgeHereCells(no, TH)).toEqual([]);
+    });
 });
 
 describe('lane fix-gen3: a refusal proved right for its place (set.json expect)', () => {
@@ -117,6 +131,24 @@ describe('lane fix-gen3: a refusal proved right for its place (set.json expect)'
         expect(judgeCourse(add({ status: 'ok', gates: 10, reason: null, gatesInWalls: 1 }), TH, ex).map((b) => b.number)).toEqual(['gatesInWalls']);
         expect(expectedRefusal(add(), ex)?.refusal).toBe('no-join');
     });
+    it('lane fix-gen4: Here at the good place of 2f1ddf5f answers not-here (proved), no break; a course laid there far still breaks', () => {
+        const ex = SET.expect ?? [];
+        const e = ex.find((x) => x.scan === '2f1ddf5f' && x.anchor === 'good');
+        expect(e?.refusal).toBe('not-here');
+        expect(e!.at).toEqual(SET.scans['2f1ddf5f']!.good!.pos);
+        expect(e!.proof).toMatch(/fix-gen4/);
+        const here = (o: Partial<CourseNumbers> = {}): CourseNumbers => course({ scan: '2f1ddf5f', anchor: 'good', status: 'refused', gates: 0, reason: 'not-here', at: [84.3, 13.7, -72.3], here: true, ...o });
+        expect(judgeCourse(here(), TH, ex)).toEqual([]);
+        expect(judgeCourse(here({ reason: 'no-room' }), TH, ex).map((b) => b.number)).toEqual(['refusal']);
+        expect(judgeCourse(here({ status: 'ok', gates: 12, reason: null, gate1ToAnchorM: 36.58 }), TH, ex).map((b) => b.number)).toEqual(['gate1ToAnchorM']);
+    });
+    it('lane fix-gen4: gate 1 is measured from the place as the page asks it (whole metres, askedPlace)', () => {
+        expect(askedPlace([84.3, 13.7, -72.3])).toEqual([84, 14, -72]);
+        expect(askedPlace([-0.4, 2, 0.2]).map((v) => Object.is(v, -0))).toEqual([false, false, false]);
+        // a gate 1 the plan laid 10 m from the asked place [10, 0, 0] is no far course though 10.4 m from [9.6, 0, 0]
+        const c = hereCells('70b50d42', [{ key: hereKey('poor', 'pro', 1), ok: true, seconds: 1, gates: [[20, 0, 0]] }], { poor: [9.6, 0, 0] });
+        expect(c[0]!.far).toBe(0);
+    });
 });
 
 describe('judgeCourse', () => {
@@ -143,6 +175,15 @@ describe('judgeCourse', () => {
         expect(judgeCourse(course({ anchor: 'poor', anchorRank: 0.1, minRank: 0.3, gate1ToAnchorM: 40, gate1ToUsableM: 31 }), TH).map((b) => b.number)).toEqual(['gate1ToUsableM']);
         // a usable anchor is judged by gate1ToAnchorM alone
         expect(judgeCourse(course({ gate1ToAnchorM: 3, gate1ToUsableM: 31 }), TH)).toEqual([]);
+    });
+    it('lane fix-gen4: a Here course (here) is judged from the place asked at the poor anchor too; other choices keep w1-forbid', () => {
+        const poorHere = course({ anchor: 'poor', anchorRank: 0.1, minRank: 0.3, gate1ToAnchorM: 14, gate1ToUsableM: 4, here: true });
+        expect(judgeCourse(poorHere, TH).map((b) => b.number)).toEqual(['gate1ToAnchorM']);
+        expect(judgeCourse({ ...poorHere, gate1ToAnchorM: 6 }, TH)).toEqual([]);
+        // the whole scan (not Here) at the same place: w1-forbid's rule, from the nearest usable tile
+        expect(judgeCourse({ ...poorHere, here: false, spread: 'wide' }, TH)).toEqual([]);
+        // a usable anchor: the same either way
+        expect(judgeCourse(course({ anchor: 'good', gate1ToAnchorM: 36.58, here: true }), TH).map((b) => b.number)).toEqual(['gate1ToAnchorM']);
     });
     it('walls, path legs, seconds, refusal and hang each break', () => {
         expect(judgeCourse(course({ gatesInWalls: 1, legsInWallsPath: 2, seconds: 121 }), TH).map((b) => b.number).sort()).toEqual(['gatesInWalls', 'legsInWallsPath', 'seconds']);

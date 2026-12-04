@@ -120,7 +120,9 @@ const OLD_G2 = 'g2.38.pc.27.3.-27';
 describe('the table: a level travels with its course', () => {
     const walls = cityFromAbove();
     it('a link made at Pro opens the Pro course in a fresh profile (Beginner there), in Pro\'s range, the chip says Pro', () => {
-        const ask: CourseRequest = { ...courseAsk('pro', 'compact', false), seed: 4242, anchor: [27, 3, -27] };
+        // lane fix-gen4: Here is measured from the place asked; at [27, 3, -27] the city has no Pro course by the pilot (fix-gen3
+        // laid gate 1 35.5 m away from the moved anchor; now 'not-here'), so the link is made where one fits (gate 1 4.9 m)
+        const ask: CourseRequest = { ...courseAsk('pro', 'compact', false), seed: 4242, anchor: [15, 3, 0] };
         const id = courseLinkId(ask);
         const there = fresh(`?scene=abcdef12&course=${id}`);
         expect(there.level).toBe('beginner');

@@ -506,6 +506,10 @@ run fix-sonic-mouse node scripts/fix-sonic-mouse-probe.mjs "$SITE" "$OUT/fix-son
 # the light path drawn by the course's own route at beginner (no turn over 50 deg); the same at Pro (a turn sharper than
 # a beginner may fly); Share gives a g4 address that a fresh context opens to the same gates; on eb5f51dc also the drone
 # held in the dark field: no gate on a tile either map forbids. The maps come from FORBID_CACHE as for w1-forbid-accept.
+# Lane fix-gen4 (Here measured from the place asked, the lead's decision of 2026-12-04): step 5 'poorEdge' passes with
+# gate 1 within 10 m of the place asked, or with the 'not-here' box whose button (pressed by the mouse) builds the
+# beginner course over the whole scan, no gate on a forbidden tile. Before fix-gen4 step 5 took any course grown from the
+# anchor the map moved, however far from the drone.
 # Lane fix-gen3: steps 6.n lay the SAME courses at every run (the script's FIXED list, each address in a fresh context, its
 # id in the JSON): the seeds the live check met, among them g4.iviw32 on 887f27aa (as g3 it laid gate 1 41.51 m from the
 # pilot), each with gate 1 within 10 m and its level's checks; the shared address g3.iviw32 still lays its 11 gates.
