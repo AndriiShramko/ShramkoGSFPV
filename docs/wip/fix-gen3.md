@@ -69,10 +69,18 @@ Work copy C:/dev/gsfpv-t7-n-route, branch fix-gen3. Temp U:/Temp/gsfpv-train4/fi
     comment only (its function unchanged).
   - [x] local release build of 29482fff (serve-csp, port 7901): 3 of 3 PASS on both scans (887f27aa 9 steps, eb5f51dc 10).
     Live, read only, 887f27aa: FAIL [2, 3, 4, 6.1-6.4], 6.5 PASS (the negative control). dist removed.
-- [ ] S5 THE ACCEPTANCE. Already done on unchanged inputs (do not re-run): `--set quick` exit 0 (S4, cc6359d0; packages/
-  unchanged since S3); the mouse acceptance 3 of 3 on the release build of 29482fff. Left: `--set full` once (count against
-  41, each named with its owner), gates.py --only typecheck,vitest,architecture,i18n,b18,leaks,catalog, a6-reference
-  hash, the tree clean, 'What the owner does', 'For the lead'.
+- [x] S5 THE ACCEPTANCE. Already done on unchanged inputs (not re-run): `--set quick` exit 0 (S4, cc6359d0; packages/
+  unchanged since S3); the mouse acceptance 3 of 3 on the release build of 29482fff.
+  - [x] gates (typecheck, vitest, architecture, i18n, b18, leaks, catalog): first run FAIL typecheck (route-start.test.ts's
+    hand gate type, a square frame) and vitest (level-places.test.ts: a host's g4 course was no course for the guests,
+    race.ts `/^g[23]\./`); both repaired in fc779ec2 (race.ts `/^g[234]\./`, NEG OK against a29bd8e3). Again on fc779ec2:
+    typecheck PASS; vitest 6355 passed, 1 failed: app-dji-rc2.test.ts 'answers 60 ms late' (a timing test, run while
+    the full set loaded the CPU; alone it passes, with a6-reference.test.ts: 16 passed, the hash kept; no input, flight
+    or collision file changed). architecture, i18n, catalog, b18, leaks PASS on the first run.
+  - [x] `--set full` once (19.1 min, exit 1, 33 breaks; evidence s5-full-summary.json): 31 of them are the known ones, 3 a
+    load artifact, none caused by this lane; table and owners in 'S5 findings'. The lane's 6 '887f27aa refusal' are gone.
+  - [x] a finding the full set showed: Here courses far from the place ASKED when the map moves the anchor (2f1ddf5f good:
+    36-40 m); not repaired, a decision for the lead (S5 findings, For the lead). dist removed (none left); tree clean.
 
 ## S1 findings
 
@@ -298,6 +306,37 @@ course id it got. The mouse steps (the dialog, Here, Build at Beginner and Pro; 
 they now ask generation 4. A run takes about 1.5 min a scan locally (render off). Evidence: s4-accept-local-r1-*.json,
 s4-accept-live-887f27aa.json (22 requests aborted there: analytics and non-GET; nothing saved).
 
+## S5 findings
+
+`cd tools/bench && npx tsx src/gen-quality.ts --set full --temp U:/Temp/gsfpv-train4/fix-gen3 --out
+U:/Temp/gsfpv-train4/fix-gen3/full-s5` on fc779ec2: exit 1, 33 breaks (car 10's tree: 41). By scan, against car 10:
+
+| scan | car 10 | now | the breaks now and their owner |
+|---|---|---|---|
+| 70b50d42 | 12 | 10 | legsInWallsPath 4 (spawn medium x2, Add here medium x2) and gate1ToUsableM 6 (poor, 12.3-14.3 m): n-route2 / w1-forbid, as named at car 10 |
+| 39e63ce9 | 4 | 2 | gate1ToAnchorM 10.06 m (good pro compact and wide): n-route2, as named |
+| eb5f51dc | 0 | 0 | |
+| 887f27aa | 7 | 1 | legsInWallsPath 2 legs (poor pro wide): n-route2, as named; the 6 'refusal' (this lane's) are gone: S3's proved expectation |
+| 2f1ddf5f | 12 | 12 | gate1ToAnchorM 31-37 m (good, every level and spread, and Add here): the anchor's rule (anchorOf), see below |
+| 9baef54b | 6 | 8 | gate1ToUsableM 5 (poor): w1-forbid, as named; poor medium wide level.turn 112.5, level.radius 0.08, level.climb 1.6: a load artifact, see below |
+
+The 3 level breaks of 9baef54b poor medium wide: in the full run that case was laid by the walk after 74.5 s (the route's
+own time slice, `routeStepAt` / ROUTE_SHARE, ran out while the gate run loaded the CPU). The same scan alone, generation 4
+(`--scans 9baef54b --no-here`): laid by the route in 42.1 s, 6 breaks (all gate1ToUsableM; s5-full-9baef54b-g4-alone.json);
+generation 3 alone: the same 6 (s5-full-9baef54b-g3-alone.json). So with a quiet CPU the full set has 31 breaks. Still a
+real property, not this lane's: on a slow machine the route's deadline gives a beginner-unfriendly walk course (n-route2).
+
+The finding: Here far from the place ASKED. The Here bound (S2) measures gate 1 from planCourse's first anchor, `anchorOf`:
+the pilot's place, or, when the map forbids that tile, the nearest allowed tile. The full run's Here cells (4 live seeds a
+place and level; script U:/Temp/gsfpv-train4/fix-gen3/asked.mjs) measured from the place asked: 99 of 108 cells hold
+every gate 1 within 10 m; the 9 others are 2f1ddf5f good [84.3, 13.7, -72.3] (12 of 12 courses, 36.2-40.0 m: the map
+moves the anchor about 36 m although the judge ranks the place 1) and the poor places of 70b50d42 (12 of 12, 14.8-16.7 m)
+and 9baef54b (9 of 12, 10.2-16.7 m), where the move is the design (w1-anchor: a pilot in a badly scanned place gets the
+course at the nearest usable tile). The S1-S2 sweep measured from the same moved anchor, so it did not show these. Not
+repaired here: measuring the bound from the asked place would answer 'not-here' at those places, which changes w1-anchor's
+documented rule for poor places and the gen-quality set's poor-anchor expectations (gate1ToUsableM cases become refusals,
+refusalsMax 0): a decision for the lead (For the lead).
+
 ## What the owner does
 
 1. Open scan 887f27aa (Tunis), press key Esc, then key Shift+G; choose Beginner, Here, press Build: gate 1 stands a few metres ahead of the drone, every press (the old 41 m course is gone); the course link starts with `g4.`.
@@ -306,8 +345,11 @@ s4-accept-live-887f27aa.json (22 requests aborted there: analytics and non-GET; 
 
 ## Claims
 
-1. A Here course of generation 4 never lays gate 1 farther than 10 m from the pilot: either by him, or the box 'not-here'.
+1. A Here course of generation 4 never lays gate 1 farther than 10 m from the anchor it grew from (`anchorOf`: the
+   pilot's place, or the nearest allowed tile when the map forbids that place): there, or the box 'not-here'.
    `npx vitest run packages/tracks/test/here-bound.test.ts tools/bench/test/fix-gen3-here.test.ts`: 6 passed (S2).
+   Measured from the place ASKED it does not hold where the map moves the anchor: 2f1ddf5f good 36-40 m, poor places
+   10-17 m (S5 findings; a decision for the lead).
 2. The far share is 0 on every scan and level of the quick set (1278 courses): `cd tools/bench && npx tsx
    src/gen-quality.ts --set quick --sweep here --seeds 67 --jobs 10 ...`: GEN-QUALITY here PASS, exit 0 (S2).
 3. A released `g3.` address lays its course gate for gate: fix-gen3-here.test.ts 'the shared address g3.iviw32': passed.
@@ -326,7 +368,9 @@ s4-accept-live-887f27aa.json (22 requests aborted there: analytics and non-GET; 
 
 No person, phone or real controller took part. The 887f27aa test needs the local scan cache and the mass map (skipped in
 CI). No course of the sweep reached 'not-here'; the page's box for it is checked by unit tests only: no course of the browser runs of S4 met it either. The live run of S4
-was on 887f27aa only; eb5f51dc's steps were not run against the live site.
+was on 887f27aa only; eb5f51dc's steps were not run against the live site. S5: the vitest gate on fc779ec2 had one timing
+failure (app-dji-rc2.test.ts, under the full set's CPU load; it passes alone), so the whole vitest gate was not seen green
+in one run on the final tree; the full set ran once beside other work (its 3 level breaks were load, shown by a quiet rerun).
 
 ## For the lead
 
@@ -337,7 +381,8 @@ was on 887f27aa only; eb5f51dc's steps were not run against the live site.
 - Outside the lane's named files, done at S5 because the gates caught it: apps/fly/src/rooms/race.ts `parseCourse` took `/^g[23]\./` only, so a host's `g4.` course was no course for the guests; now `/^g[234]\./`. Proof: n-level2's own seam test tools/bench/test/level-places.test.ts 'a room: the guests ... lay the host's Pro course' (NEG OK against HEAD a29bd8e3 --files race.ts).
 - Files outside packages/tracks: apps/fly/src/course/generate-dialog.ts, apps/fly/src/app/builtin/course.ts, apps/fly/src/course/worker.ts (one type line: the reason 'not-here', not named in the prompt), packages/i18n/locales/fly/course/{en,es,pl,ru}.json (2 keys), docs/course-levels.md, deploy/live-checks.sh (nroute2 comment only), tools/bench (gen-quality, n-route2-accept.mjs, fix-gen3-*.ts one-offs, tests). Deploy: page only.
 - Live check: n-route2-accept (`LIVE_ONLY=n-route2-accept bash deploy/live-checks.sh <outdir>`); against today's live site it FAILS steps 2, 3, 4 and 6.1-6.4 on 887f27aa (no g4 there): the lane's negative control, until this lane is released.
-- gen-quality: `--set quick` exit 0 (was 6 breaks, '887f27aa refusal': the Add here refusal proved right, its expectation named in set.json and the ledger; refusalsMax unchanged); new threshold hereFarShareMax 0. `--set full`: see S5 in Status.
+- gen-quality: `--set quick` exit 0 (was 6 breaks, '887f27aa refusal': the Add here refusal proved right, its expectation named in set.json and the ledger; refusalsMax unchanged); new threshold hereFarShareMax 0. `--set full`: 33 breaks against 41 (31 with a quiet CPU; 3 were 9baef54b's route deadline under load), every one named with its owner in 'S5 findings'; none is this lane's.
+- DECISION NEEDED: when the map forbids the pilot's own tile, `anchorOf` moves the anchor to the nearest allowed tile and the Here bound is measured from there. On 2f1ddf5f's good place (judge rank 1) every Here course lays gate 1 36-40 m away (12 of 12); at poor places 10-17 m (w1-anchor's design). The owner's rule ('the map only forbids, it never pulls the course away') says: measure the bound from the asked place, so these give 'not-here' with the whole-scan button. That changes w1-anchor's poor-place rule and gen-quality's poor-anchor expectations, so it was not done here.
 - Start pose: 'another gate before START' 0.15-0.99 a level on the base, 2 of 1278 now (887f27aa medium, a 9-gate lap curling in 2 m has no clean turn).
 - Not verified: no person or phone; the 'not-here' box only by unit tests (no sweep course met it); eb5f51dc's steps not run live.
 
@@ -359,3 +404,6 @@ was on 887f27aa only; eb5f51dc's steps were not run against the live site.
   write small edits with the Edit tool rather than a patch script.
 - S3 run 4 (about 30 replies, done): the 25 min sweep and a false alarm (an evidence list capped at 10 names hid a case
   that was already there). Cheaper: print every block case uncapped in the sweep's own log.
+- S5 (about 45 replies, done): the gates caught race.ts's g4 gap (a targeted vitest in S2 missed it: run `vitest
+  --changed` after a new link form), and the full set's new breaks had to be told from load (a second quiet run of one
+  scan). Cheaper: never run the gates beside the full set; measure Here from the place asked from the first sweep.
