@@ -114,7 +114,7 @@
   "course.edit.allDone": "Ten tor jest już zapisany dla wszystkich",
   "course.edit.unsaved": "Zmiany nie są zapisane. Esc jeszcze raz wychodzi bez zapisu",
   "course.edit.unsavedAgain": "Zmiany nie są zapisane. Zrób to jeszcze raz, aby je porzucić",
-  "course.edit.nothing": "Nic się nie zmieniło: ten tor jest już zapisany",
+  "course.edit.nothing": "Ten tor jest już zapisany: od tego czasu nic się nie zmieniło. Aby zapisać nową wersję, zmień bramkę albo nazwę toru",
   "course.edit.noCourse": "Nie ma jeszcze toru: Shift+G go tworzy, potem Shift+B go edytuje",
   "course.edit.list": "Tory tej sceny",
   "course.edit.listEmpty": "Dla tej sceny nie zapisano jeszcze żadnego toru",

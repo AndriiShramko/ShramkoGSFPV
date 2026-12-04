@@ -114,7 +114,7 @@
   "course.edit.allDone": "This course is already saved for everyone",
   "course.edit.unsaved": "The changes are not saved. Esc again leaves without saving",
   "course.edit.unsavedAgain": "The changes are not saved. Do it again to drop them",
-  "course.edit.nothing": "Nothing changed: this course is already saved",
+  "course.edit.nothing": "This course is saved already: nothing has changed since. To save a new version, change a gate or the course name",
   "course.edit.noCourse": "There is no course yet: Shift+G builds one, then Shift+B edits it",
   "course.edit.list": "Courses of this scene",
   "course.edit.listEmpty": "No course is saved for this scene yet",
