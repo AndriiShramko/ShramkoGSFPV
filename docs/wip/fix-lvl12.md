@@ -4,8 +4,8 @@ Train 5, repair lane. Branch fix-lvl12 from origin/main 8a7c2a3d (car 12 head 76
 
 ## Status
 
-- [x] S1 reproduce, bisect, name the cause (this commit)
-- [ ] S2 repair (probe), picture, n-level2-accept 3 of 3, p-save-msg-accept, n-save-dialog, gates
+- [x] S1 reproduce, bisect, name the cause (43abefd0)
+- [x] S2 repair (probe), picture, n-level2-accept 3 of 3, p-save-msg-accept, n-save-dialog, gates (this commit)
 - [ ] S3 status file, For the lead
 
 ## What the owner does
@@ -36,11 +36,38 @@ with the level the pause row shows.
       the dialog at Pro, Beginner there and Cancel make the pause row Beginner (c11-wheel, c12-wheel: step 4 PASS).
    Command: `ITEM=1 WHEEL=1 QUERY='&render=off' EDITOR=0 node tools/bench/scripts/fix-lvl12-why.mjs http://localhost:<port>/en 70b50d42 1536x730 1.25 <out>`; last result PASS on both builds (without WHEEL: FAIL on both).
 
+3. Repair, the probe only (tools/bench/scripts/n-level2-accept.mjs; no page file changed): (a) every `press` brings an
+   item that lies outside the window into view with the mouse wheel over its scroll box, waiting up to 3 s per turn for
+   it to move, and does not click while it stays outside (before, it clicked at an off-screen centre and hit nothing);
+   (b) step 4 leaves the pause first, then waits while the course build's progress box shows, then presses Shift+G
+   (the pause item is the fallback). Two new switches: STEP4=item (step 4 by the pause item with the mouse only) and
+   WHEEL=0 (the negative control). The JSON now records the step-4 build wait and every wheel turn.
+4. Runs on release builds (served on localhost by serve-csp.mjs, `?render=off`, 1536x730 x1.25). Evidence:
+   evidence/2026-12-04/fix-lvl12/s2-repair.json, built by a script from the run JSONs.
+   - Negative control, car 12 7655a74c, STEP4=item WHEEL=0: step 4 FAIL, the item not pressed, the same signature as on
+     live (`opened false, via pause item, rowLevel pro`).
+   - Head 43abefd0, STEP4=item: PASS. Wheel turns: item top 1220, 1020, 820, then in view. A click opens the dialog at
+     Pro, Beginner is chosen there, Cancel, and the pause row shows Beginner. Picture U:/Temp/gsfpv-train4/shots/fix-lvl12.png
+     (looked at: "Generate a course", Pro pressed).
+   - Head, `SITE=http://localhost:7903 LIVE_ONLY=n-level2-accept,p-save-msg-accept,n-save-dialog bash
+     deploy/live-checks.sh` three rounds: n-level2-accept PASS 3 of 3 (by Shift+G), n-save-dialog PASS 3 of 3.
+   - p-save-msg-accept: PASS 8 of 8 steps in its local-API mode on the head build (`PORT=7904 API_PORT=7905 node
+     tools/bench/scripts/p-save-msg-accept.mjs dist eb5f51dc`, the way car 12 accepted it). In its http mode against a
+     static server (the three rounds above) it FAILs noteStays and calmNote with "No connection to the site". Car 12's own
+     build fails the same way in that setup, because the server has no API and the probe aborts the Save POST. That
+     environment can't run the check, and this lane did not cause it.
+
 ## Not verified
 
 - No person, phone or real controller took part; all runs are headless Chrome with `?render=off`.
 - The live build time after a reload was not measured over many runs; one live diagnostic run showed the race, a second
   live run never built the Pro course in step 1 (480 s) and says nothing about step 4.
+- The new wait in step 4 never met a build in progress in S2: in every S2 run on the head build, the reload built no
+  course (no progress box shown, wait 3 ms). The S1 local runs did show one. So the wait was not exercised against a
+  running build locally. It is proven only by design (it waits while the box shows) and by the S1 timelines. Why the
+  reload rebuilds sometimes and not at other times was not traced.
+- n-level2-accept with the repair has not run against live (no release, by the lane's rules).
+- p-save-msg-accept in its http mode was not run against an https site that has the API; the live site is off limits here.
 
 ## For the lead
 
@@ -51,3 +78,6 @@ with the level the pause row shows.
 - S1: the most replies went to telling the live race from the off-screen click (two live runs, one wasted on a step-1
   build that never ended); a timeline and the item's rect in the probe's own JSON from the start would have named both in
   one local run.
+- S2: two runs (about 20 min) were lost to a 480 s wait for a course that a reload did not build. Waiting while the
+  progress box shows, not for a track, should have been the first form. p-save-msg-accept needs its dist mode and
+  Python 3.11 on PATH (Python312 has no python.exe); node 22 for the release build (node 20 lacks util.styleText).
