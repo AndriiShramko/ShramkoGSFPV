@@ -51,6 +51,10 @@ export interface CourseNumbers {
     reason?: string | null;
     /** lane fix-gen3: the place the course was asked at (the job's anchor), for an expectation that names its place */
     at?: readonly number[] | null;
+    /** lane fix-gen4: the dialog's Here of generation 4 or later (spread compact, a new course: plan.ts hereBoundOf). Its
+     *  gate 1 is judged from the place ASKED (gate1ToAnchorM) at every anchor, the poor one too, never from the nearest
+     *  usable tile (gate1ToUsableM: lane w1-forbid's rule, kept for every other choice). The lead, 2026-12-04 */
+    here?: boolean;
 }
 
 /** lane fix-gen3: a refusal that is RIGHT for one place, proved and named (set.json `expect`). It never softens a
@@ -123,9 +127,12 @@ export function judgeCourse(c: CourseNumbers, t: Thresholds, expects: readonly E
     if (c.status !== 'ok') return out;
     if (c.gatesInWalls > t.gatesInWallsMax.value) brk('gatesInWalls', c.gatesInWalls, t.gatesInWallsMax.value);
     if (c.legsInWallsPath > t.legsInWallsPathMax.value) brk('legsInWallsPath', c.legsInWallsPath, t.legsInWallsPathMax.value);
-    if (anchorUsable(c.anchorRank, t) && c.gate1ToAnchorM !== null && c.gate1ToAnchorM > t.gate1ToAnchorMaxM.value)
+    // lane fix-gen4: a Here course is judged from the place asked at every anchor (the map only forbids, it never pulls
+    // the course away); every other choice keeps w1-forbid's rule (a poor anchor: from the nearest usable tile)
+    const fromAsked = c.here === true || anchorUsable(c.anchorRank, t);
+    if (fromAsked && c.gate1ToAnchorM !== null && c.gate1ToAnchorM > t.gate1ToAnchorMaxM.value)
         brk('gate1ToAnchorM', c.gate1ToAnchorM, t.gate1ToAnchorMaxM.value);
-    if (!anchorUsable(c.anchorRank, t) && c.gate1ToUsableM != null && c.gate1ToUsableM > t.gate1ToUsableMaxM.value)
+    if (!fromAsked && c.gate1ToUsableM != null && c.gate1ToUsableM > t.gate1ToUsableMaxM.value)
         brk('gate1ToUsableM', c.gate1ToUsableM, t.gate1ToUsableMaxM.value);
     // lane w1-forbid: no gate on a poor tile from ANY anchor (the poor anchor too: the map forbids, the course leaves the fringe)
     if (c.poorShare !== null && c.poorShare > t.poorShareMax.value) brk('poorShare', c.poorShare, t.poorShareMax.value);

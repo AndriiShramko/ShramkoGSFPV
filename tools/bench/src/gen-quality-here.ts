@@ -5,8 +5,8 @@
 import { START_CONE_HALF_DEG, START_CONE_NEAR_M, gatesInStartCone } from '@gsfpv/tracks';
 import type { AnchorKind, Break, Thresholds } from './gen-quality-core';
 
-/** a course is far when gate 1 stands farther than this (flat m) from the place the generator grew it from (the
- *  product's rule, docs/course-levels.md 'Where a course grows from': gate 1 within ANCHOR_GATE_M 10 m of the pilot) */
+/** a course is far when gate 1 stands farther than this (flat m) from the place ASKED (lane fix-gen4; the product's rule,
+ *  docs/course-levels.md 'Here is measured from the place asked': gate 1 within ANCHOR_GATE_M 10 m of the pilot) */
 export const HERE_FAR_M = 10;
 /** the DOUBT of lane n-route2's review: another gate's frame right before the camera at the start. A gate counts when
  *  its centre is within CONE_NEAR_M of the start position and the angle from the start heading to its centre is at most
@@ -31,7 +31,8 @@ export interface HereRow {
     readonly start?: { pos: V3; yawDeg: number } | null;
     /** the plan's own start (track.start, plan.ts startOnStraight) */
     readonly planStart?: { pos: V3; yawDeg: number } | null;
-    /** the anchor the generator grew the course from (anchorOf at the map's first step: a poor tile's anchor moves) */
+    /** the anchor the generator grew the course from (anchorOf at the map's first step: a poor tile's anchor moves); kept
+     *  in the row for reading only: since lane fix-gen4 gate 1 is measured from the place asked, never from here */
     readonly ground?: V3 | null;
     readonly laps?: number;
     readonly version?: string | null;
@@ -94,8 +95,8 @@ function parseKey(key: string): { anchor: string; level: string; seed: number } 
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 
-/** the sweep's table of one scan: one cell a level over every anchor and seed; `at` the anchor asked (gate 1 is measured
- *  from the row's ground anchor, the asked one when the row has none) */
+/** the sweep's table of one scan: one cell a level over every anchor and seed; `at` the place asked, gate 1 is measured
+ *  from it (lane fix-gen4; the row's ground anchor is not used) */
 export function hereCells(scan: string, rows: readonly HereRow[], at: Readonly<Record<string, V3>>): HereCell[] {
     const by = new Map<string, HereRow[]>();
     for (const r of rows) {
@@ -121,7 +122,9 @@ export function hereCells(scan: string, rows: readonly HereRow[], at: Readonly<R
                 reasons[why] = (reasons[why] ?? 0) + 1;
                 continue;
             }
-            const from = r.ground ?? at[k.anchor]!;
+            // lane fix-gen4 (the lead, 2026-12-04): from the place ASKED, never the anchor the map moved (r.ground): on
+            // 2f1ddf5f good [84, 14, -72] the moved anchor hid gate 1 36.6-38.5 m from the pilot
+            const from = at[k.anchor]!;
             const d = flat(r.gates[0]!, from);
             worst = worst === null ? d : Math.max(worst, d);
             if (d > HERE_FAR_M) {
