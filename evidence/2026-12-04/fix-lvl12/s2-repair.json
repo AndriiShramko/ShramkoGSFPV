@@ -1,0 +1,285 @@
+{
+ "lane": "fix-lvl12",
+ "stage": "S2",
+ "probe": "tools/bench/scripts/n-level2-accept.mjs",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "query": "&render=off",
+ "head": {
+  "release": {
+   "sha": "43abefd0",
+   "sonic": "9ac7876",
+   "built": "2026-12-04T05:05:13.134Z"
+  },
+  "served": "serve-csp.mjs on localhost:7903"
+ },
+ "repair": [
+  "press(): an item out of the window is brought in by the mouse wheel over its scroll box (as a pilot does), and is not clicked while it stays out",
+  "step 4: leaves the pause, then waits while the course build progress box is shown, then Shift+G (or, STEP4=item, the pause item by the mouse)"
+ ],
+ "negativeControl": {
+  "build": "7655a74c (+8a7c2a3d docs) on localhost:7902",
+  "env": "STEP4=item WHEEL=0",
+  "verdict": "FAIL",
+  "steps": {
+   "1-pause-switch-pro": "PASS",
+   "2-chip-pro": "PASS",
+   "3-reload-keeps-pro": "PASS",
+   "4-dialog-one-value": "FAIL",
+   "5-fresh-beginner-no-question": "PASS"
+  },
+  "step4": {
+   "ok": false,
+   "buildMs": 7073,
+   "buildDone": true,
+   "via": "pause item",
+   "itemPressed": false,
+   "dialogLevel": null,
+   "dialogLevelAfter": null,
+   "rowLevel": "pro"
+  },
+  "wheel": []
+ },
+ "itemByMouse": {
+  "build": "head",
+  "env": "STEP4=item",
+  "picture": "U:/Temp/gsfpv-train4/shots/fix-lvl12.png",
+  "verdict": "PASS",
+  "steps": {
+   "1-pause-switch-pro": "PASS",
+   "2-chip-pro": "PASS",
+   "3-reload-keeps-pro": "PASS",
+   "4-dialog-one-value": "PASS",
+   "5-fresh-beginner-no-question": "PASS"
+  },
+  "step4": {
+   "ok": true,
+   "buildMs": 480777,
+   "buildDone": false,
+   "buildEnd": {
+    "gates": 0,
+    "problem": null,
+    "building": null,
+    "pause": false
+   },
+   "via": "pause item",
+   "itemPressed": true,
+   "dialogLevel": "pro",
+   "dialogLevelAfter": "beginner",
+   "rowLevel": "beginner"
+  },
+  "wheel": [
+   {
+    "sel": ".pause-menu [data-action=\"pause.course\"]",
+    "turns": [
+     1220,
+     1020,
+     820
+    ],
+    "inside": true,
+    "onTop": true
+   }
+  ]
+ },
+ "liveChecks": [
+  {
+   "run": "SITE=http://localhost:7903 LIVE_ONLY=n-level2-accept,p-save-msg-accept,n-save-dialog bash deploy/live-checks.sh",
+   "round": 1,
+   "n-level2-accept": {
+    "verdict": "PASS",
+    "steps": {
+     "1-pause-switch-pro": "PASS",
+     "2-chip-pro": "PASS",
+     "3-reload-keeps-pro": "PASS",
+     "4-dialog-one-value": "PASS",
+     "5-fresh-beginner-no-question": "PASS"
+    },
+    "step4": {
+     "ok": true,
+     "buildMs": 3,
+     "buildDone": true,
+     "buildEnd": {
+      "gates": 0,
+      "problem": null,
+      "building": null,
+      "pause": false
+     },
+     "via": "Shift+G",
+     "itemPressed": null,
+     "dialogLevel": "pro",
+     "dialogLevelAfter": "beginner",
+     "rowLevel": "beginner"
+    },
+    "wheel": []
+   },
+   "n-save-dialog": {
+    "fails": [],
+    "build": true,
+    "dialog": true,
+    "postsAborted": true
+   },
+   "p-save-msg-accept (http mode, static server, no API)": {
+    "verdict": "FAIL",
+    "address": "http://localhost:7903/en",
+    "live": true,
+    "fails": [
+     "noteStays",
+     "calmNote"
+    ],
+    "steps": {
+     "open": "PASS",
+     "codeless": "PASS",
+     "noteStays": "FAIL",
+     "calmNote": "FAIL",
+     "noteFits": "PASS"
+    }
+   }
+  },
+  {
+   "run": "SITE=http://localhost:7903 LIVE_ONLY=n-level2-accept,p-save-msg-accept,n-save-dialog bash deploy/live-checks.sh",
+   "round": 2,
+   "n-level2-accept": {
+    "verdict": "PASS",
+    "steps": {
+     "1-pause-switch-pro": "PASS",
+     "2-chip-pro": "PASS",
+     "3-reload-keeps-pro": "PASS",
+     "4-dialog-one-value": "PASS",
+     "5-fresh-beginner-no-question": "PASS"
+    },
+    "step4": {
+     "ok": true,
+     "buildMs": 3,
+     "buildDone": true,
+     "buildEnd": {
+      "gates": 0,
+      "problem": null,
+      "building": null,
+      "pause": false
+     },
+     "via": "Shift+G",
+     "itemPressed": null,
+     "dialogLevel": "pro",
+     "dialogLevelAfter": "beginner",
+     "rowLevel": "beginner"
+    },
+    "wheel": []
+   },
+   "n-save-dialog": {
+    "fails": [],
+    "build": true,
+    "dialog": true,
+    "postsAborted": true
+   },
+   "p-save-msg-accept (http mode, static server, no API)": {
+    "verdict": "FAIL",
+    "address": "http://localhost:7903/en",
+    "live": true,
+    "fails": [
+     "noteStays",
+     "calmNote"
+    ],
+    "steps": {
+     "open": "PASS",
+     "codeless": "PASS",
+     "noteStays": "FAIL",
+     "calmNote": "FAIL",
+     "noteFits": "PASS"
+    }
+   }
+  },
+  {
+   "run": "SITE=http://localhost:7903 LIVE_ONLY=n-level2-accept,p-save-msg-accept,n-save-dialog bash deploy/live-checks.sh",
+   "round": 3,
+   "n-level2-accept": {
+    "verdict": "PASS",
+    "steps": {
+     "1-pause-switch-pro": "PASS",
+     "2-chip-pro": "PASS",
+     "3-reload-keeps-pro": "PASS",
+     "4-dialog-one-value": "PASS",
+     "5-fresh-beginner-no-question": "PASS"
+    },
+    "step4": {
+     "ok": true,
+     "buildMs": 3,
+     "buildDone": true,
+     "buildEnd": {
+      "gates": 0,
+      "problem": null,
+      "building": null,
+      "pause": false
+     },
+     "via": "Shift+G",
+     "itemPressed": null,
+     "dialogLevel": "pro",
+     "dialogLevelAfter": "beginner",
+     "rowLevel": "beginner"
+    },
+    "wheel": []
+   },
+   "n-save-dialog": {
+    "fails": [],
+    "build": true,
+    "dialog": true,
+    "postsAborted": true
+   },
+   "p-save-msg-accept (http mode, static server, no API)": {
+    "verdict": "FAIL",
+    "address": "http://localhost:7903/en",
+    "live": true,
+    "fails": [
+     "noteStays",
+     "calmNote"
+    ],
+    "steps": {
+     "open": "PASS",
+     "codeless": "PASS",
+     "noteStays": "FAIL",
+     "calmNote": "FAIL",
+     "noteFits": "PASS"
+    }
+   }
+  }
+ ],
+ "pSaveMsg": {
+  "localApi": {
+   "run": "PORT=7904 API_PORT=7905 node tools/bench/scripts/p-save-msg-accept.mjs dist eb5f51dc",
+   "build": "head",
+   "verdict": "PASS",
+   "address": "http://localhost:7904/en",
+   "live": false,
+   "fails": [],
+   "steps": {
+    "open": "PASS",
+    "codeless": "PASS",
+    "seed": "PASS",
+    "noteStays": "PASS",
+    "calmNote": "PASS",
+    "noteFits": "PASS",
+    "moved": "PASS",
+    "savedAgain": "PASS"
+   }
+  },
+  "httpModeOnCar12": {
+   "why": "the same http-mode FAIL on car 12 build: a static server has no API, Save is aborted, so the page says No connection; not this lane",
+   "verdict": "FAIL",
+   "address": "http://localhost:7902/en",
+   "live": true,
+   "fails": [
+    "noteStays",
+    "calmNote"
+   ],
+   "steps": {
+    "open": "PASS",
+    "codeless": "PASS",
+    "noteStays": "FAIL",
+    "calmNote": "FAIL",
+    "noteFits": "PASS"
+   }
+  }
+ }
+}

@@ -1,0 +1,292 @@
+{
+ "lane": "fix-lvl12",
+ "stage": "S1",
+ "probe": "tools/bench/scripts/n-level2-accept.mjs (step 4) and its diagnostic copy fix-lvl12-why.mjs (not committed)",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "query": "&render=off",
+ "runs": {
+  "car12-local-original": {
+   "build": "7655a74c (+8a7c2a3d docs)",
+   "address": "http://localhost:7900",
+   "verdict": "PASS",
+   "step4": {
+    "ok": true,
+    "opened": true,
+    "via": "Shift+G",
+    "dialogLevel": "pro",
+    "picked": true,
+    "dialogLevelAfter": "beginner",
+    "cancelled": true,
+    "paused": true,
+    "rowLevel": "beginner"
+   }
+  },
+  "car12-live-diagnostic": {
+   "address": "https://gsfpv.flyreelstudio.eu (read-only, every POST aborted)",
+   "verdict": "FAIL",
+   "step4": {
+    "ok": false,
+    "opened": false,
+    "via": "pause item",
+    "dialogLevel": null,
+    "picked": false,
+    "dialogLevelAfter": null,
+    "cancelled": false,
+    "paused": true,
+    "rowLevel": "pro"
+   },
+   "beforeShiftG": {
+    "on": false,
+    "progress": [
+     "gen-box interactive:Building the course66 %finding the best scanned part. Step 2"
+    ]
+   },
+   "afterShiftG": {
+    "on": true,
+    "dialogs": []
+   },
+   "pauseItemPressed": true
+  },
+  "car11-local-item-no-scroll": {
+   "build": "62e07d7d",
+   "address": "http://localhost:7901",
+   "step4": {
+    "ok": false,
+    "opened": false,
+    "via": "pause item",
+    "dialogLevel": null,
+    "picked": false,
+    "dialogLevelAfter": null,
+    "cancelled": false,
+    "paused": true,
+    "rowLevel": "pro"
+   },
+   "item": {
+    "rect": [
+     648,
+     1220,
+     342,
+     41
+    ],
+    "vh": 730,
+    "text": "Course: a new random courseShift+G",
+    "disabled": false,
+    "at": null,
+    "same": false
+   }
+  },
+  "car12-local-item-no-scroll": {
+   "build": "7655a74c",
+   "address": "http://localhost:7900",
+   "step4": {
+    "ok": false,
+    "opened": false,
+    "via": "pause item",
+    "dialogLevel": null,
+    "picked": false,
+    "dialogLevelAfter": null,
+    "cancelled": false,
+    "paused": true,
+    "rowLevel": "pro"
+   },
+   "item": {
+    "rect": [
+     648,
+     1220,
+     342,
+     41
+    ],
+    "vh": 730,
+    "text": "Course: a new random courseShift+G",
+    "disabled": false,
+    "at": null,
+    "same": false
+   }
+  },
+  "car11-local-item-wheel": {
+   "build": "62e07d7d",
+   "step4": {
+    "ok": true,
+    "opened": true,
+    "via": "pause item",
+    "dialogLevel": "pro",
+    "picked": true,
+    "dialogLevelAfter": "beginner",
+    "cancelled": true,
+    "paused": true,
+    "rowLevel": "beginner"
+   },
+   "item": {
+    "scroller": "panel interactive pause-menu summary has-stats sh=1831 ch=626",
+    "menu": [
+     90,
+     628
+    ],
+    "rect": [
+     648,
+     1220,
+     342,
+     41
+    ],
+    "vh": 730,
+    "text": "Course: a new random courseShift+G",
+    "disabled": false,
+    "at": null,
+    "same": false
+   },
+   "wheel": [
+    1220,
+    1020,
+    820,
+    -1
+   ],
+   "afterReload": [
+    [
+     "ready",
+     {
+      "t": 2165,
+      "on": false,
+      "track": null,
+      "gen": "false:1:Building the course0 %reading where the scan holds",
+      "pause": false
+     }
+    ],
+    [
+     "paused3",
+     {
+      "t": 9572,
+      "on": false,
+      "track": null,
+      "gen": "false:1:Building the course65 %finding the best scanned pa",
+      "pause": true
+     }
+    ],
+    [
+     "paused3+3s",
+     {
+      "t": 12583,
+      "on": true,
+      "track": "g3.67ykui.pc.-12.3.-17.m2",
+      "gen": "",
+      "pause": true
+     }
+    ],
+    [
+     "unpaused",
+     {
+      "t": 13112,
+      "on": true,
+      "track": "g3.67ykui.pc.-12.3.-17.m2",
+      "gen": "",
+      "pause": false
+     }
+    ],
+    [
+     "beforeKey",
+     {
+      "t": 20049,
+      "on": true,
+      "track": "g3.67ykui.pc.-12.3.-17.m2",
+      "gen": "",
+      "pause": false
+     }
+    ]
+   ]
+  },
+  "car12-local-item-wheel": {
+   "build": "7655a74c",
+   "step4": {
+    "ok": true,
+    "opened": true,
+    "via": "pause item",
+    "dialogLevel": "pro",
+    "picked": true,
+    "dialogLevelAfter": "beginner",
+    "cancelled": true,
+    "paused": true,
+    "rowLevel": "beginner"
+   },
+   "item": {
+    "scroller": "panel interactive pause-menu summary has-stats sh=1831 ch=626",
+    "menu": [
+     90,
+     628
+    ],
+    "rect": [
+     648,
+     1220,
+     342,
+     41
+    ],
+    "vh": 730,
+    "text": "Course: a new random courseShift+G",
+    "disabled": false,
+    "at": null,
+    "same": false
+   },
+   "wheel": [
+    1220,
+    1020,
+    820,
+    -1
+   ],
+   "afterReload": [
+    [
+     "ready",
+     {
+      "t": 2175,
+      "on": false,
+      "track": null,
+      "gen": "false:1:Building the course0 %reading where the scan holds",
+      "pause": false
+     }
+    ],
+    [
+     "paused3",
+     {
+      "t": 9601,
+      "on": false,
+      "track": null,
+      "gen": "false:1:Building the course22 %reading where the scan hold",
+      "pause": true
+     }
+    ],
+    [
+     "paused3+3s",
+     {
+      "t": 12616,
+      "on": false,
+      "track": null,
+      "gen": "false:1:Building the course70 %finding the best scanned pa",
+      "pause": true
+     }
+    ],
+    [
+     "unpaused",
+     {
+      "t": 13197,
+      "on": true,
+      "track": "g3.6acl5a.pc.-12.3.-17.m2",
+      "gen": "",
+      "pause": false
+     }
+    ],
+    [
+     "beforeKey",
+     {
+      "t": 20141,
+      "on": true,
+      "track": "g3.6acl5a.pc.-12.3.-17.m2",
+      "gen": "",
+      "pause": false
+     }
+    ]
+   ]
+  }
+ },
+ "cause": "the probe, not the page: (1) Shift+G is pressed about 18 s after the reload without waiting for the course the page rebuilds after it (live: Building the course 66 %, About 0:15 left); a press during a build shows the progress by design (generate-dialog.ts pressAction wait), so no dialog; (2) the fallback clicks the pause item at y 1220 in a 730 px window without scrolling the menu (scroll box 1831/626 px): elementFromPoint is null, the click misses on car 11 and car 12 alike. With the wheel the item is reached and the dialog opens at Pro on both builds."
+}

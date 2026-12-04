@@ -12,7 +12,10 @@
 //                    course: tools/bench/scripts/n-level2-defects.mjs run on the same address (its steps a, b, c, d); EDITOR=0 skips
 // Read only on any address: nothing is saved, sent or created (Save, Share, rooms are never pressed).
 //   node tools/bench/scripts/n-level2-accept.mjs <address with /en> <scan> <WxH> <dsf> <out.json>
-// Env: QUERY (e.g. '&render=off'), SHOTS (a folder for at most two PNGs), EDITOR=0, COURSE_MS. One JSON verdict; exit 1 on a failure.
+// Env: QUERY (e.g. '&render=off'), SHOTS (a folder for at most two PNGs), EDITOR=0, COURSE_MS, STEP4=item (step 4 by the
+// pause menu's item only, the mouse), WHEEL=0 (negative control: an item out of the window is not scrolled to, so not pressed).
+// fix-lvl12: step 4 waits for the course rebuilt after the reload; every press turns the wheel over the item's scroll box
+// until the item is inside the window (at 1536x730 the pause menu's last items start below its edge). One JSON verdict; exit 1 on a failure.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -56,11 +59,12 @@ const READ = () => {
         dialogLevel: pressedIn('[data-testid=gen-dialog]'), switches: shown('[data-testid=course-level]').length,
         confirm: shown('[data-testid=course-level-confirm]').length > 0,
         chip: chip ? { level: chip.getAttribute('data-level'), text: (chip.textContent || '').trim().slice(0, 80) } : null,
+        building: shown('.gen-box').map((x) => (x.textContent || '').trim().slice(0, 80)).join(' | ') || null,
         asks: shown('.life-ask, [role=dialog]').map((x) => (x.getAttribute('data-testid') || x.className || '').toString().slice(0, 40))
     };
 };
 
-const res = { address: base, scan, size: [W, H], dsf: DSF, query: QUERY, date: new Date().toISOString(), steps: {}, log: [], shots: [] };
+const res = { address: base, scan, size: [W, H], dsf: DSF, query: QUERY, date: new Date().toISOString(), steps: {}, log: [], shots: [], wheel: [] };
 const fails = [];
 function judge(step, ok, why) {
     res.steps[step] = { ok: !!ok, ...why };
@@ -99,14 +103,48 @@ async function ready(page) {
     return r.ms;
 }
 const read = (page) => page.evaluate(READ);
+// fix-lvl12: where the item is, as a person sees it: its centre, whether it is inside the window and is the element on
+// top there, and the visible middle of its scroll box (the pause menu scrolls: at 1536x730 its last items start below the
+// window's edge, and a click at a centre outside the window reaches nothing)
+const WHERE = (s) => {
+    const e = [...document.querySelectorAll(s)].find((x) => x.getClientRects().length);
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const inside = r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
+    const at = inside ? document.elementFromPoint(x, y) : null;
+    let sc = e.parentElement;
+    while (sc && !(sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+    let box = null;
+    if (sc) {
+        const q = sc.getBoundingClientRect();
+        const top = Math.max(0, q.top);
+        const bottom = Math.min(innerHeight, q.bottom);
+        box = { x: q.left + q.width / 2, y: (top + bottom) / 2 };
+    }
+    return { x, y, top: Math.round(r.top), inside, seen: inside && !!at && (at === e || e.contains(at)), box };
+};
+/** a person's way to an item out of sight: the mouse over its scroll box, the wheel turned until the item shows */
+async function reveal(page, sel) {
+    let b = await page.evaluate(WHERE, sel);
+    if (env.WHEEL === '0') return b; // the negative control: the wheel never turned, an item out of the window stays out
+    const turns = [];
+    for (let i = 0; b && !b.inside && b.box && i < 12; i++) {
+        turns.push(b.top);
+        await page.mouse.move(b.box.x, b.box.y, { steps: 4 });
+        await page.mouse.wheel(0, b.top < 0 ? -200 : 200);
+        // a busy page scrolls late: up to 3 s for the item to move before the next turn
+        const was = b.top;
+        b = (await until(() => page.evaluate(WHERE, sel), (v) => !v || v.top !== was, 3000, 200)).v;
+    }
+    if (turns.length) res.wheel.push({ sel, turns, inside: !!b?.inside, onTop: !!b?.seen });
+    return b;
+}
 async function press(page, sel, after = 500) {
-    const b = await page.evaluate((s) => {
-        const e = [...document.querySelectorAll(s)].find((x) => x.getClientRects().length);
-        if (!e) return null;
-        const r = e.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    }, sel);
-    if (!b) return false;
+    const b = await reveal(page, sel);
+    // out of the window after the wheel: no click (a person cannot reach it); inside but covered: clicked as before
+    if (!b || !b.inside) return false;
     await page.mouse.move(b.x, b.y, { steps: 4 });
     await page.mouse.click(b.x, b.y);
     await sleep(after);
@@ -184,15 +222,26 @@ try {
 
     // 4 key Shift+G: the dialog shows Pro; Beginner there, then the pause row shows Beginner
     {
+        // fix-lvl12: the reload builds the Pro course anew; a Shift+G or the item pressed during that build shows its
+        // progress by design (generate-dialog.ts pressAction 'wait'), so the probe waits for the course as a person does
+        // (with the pause menu open the build may not start at all: the probe leaves the pause first, as a pilot does)
         await unpause(page);
         await intoScene(page);
-        await page.keyboard.press('Shift+KeyG');
-        let opened = await page.waitForSelector('[data-testid=gen-dialog]', { timeout: 5000 }).then(() => true, () => false);
+        // a build after the reload shows its progress box from the page's ready on (S1 timeline); a reload that builds
+        // nothing shows none: the probe waits while the box is shown
+        await sleep(1500);
+        const built = await until(() => read(page), (s) => !s.building || (!!s.problem && s.problem !== 'cancelled'), COURSE_MS, 1000);
+        let opened = false;
         let via = 'Shift+G';
+        if (env.STEP4 !== 'item') {
+            await page.keyboard.press('Shift+KeyG');
+            opened = await page.waitForSelector('[data-testid=gen-dialog]', { timeout: 5000 }).then(() => true, () => false);
+        }
+        let itemPressed = null;
         if (!opened) {
             via = 'pause item';
             await pause(page);
-            await press(page, '.pause-menu [data-action="pause.course"]', 500);
+            itemPressed = await press(page, '.pause-menu [data-action="pause.course"]', 500);
             opened = await page.waitForSelector('[data-testid=gen-dialog]', { timeout: 5000 }).then(() => true, () => false);
         }
         await sleep(300);
@@ -205,7 +254,7 @@ try {
         const paused = await pause(page);
         const s = await read(page);
         judge('4-dialog-one-value', opened && d0.dialogLevel === 'pro' && picked && d1.dialogLevel === 'beginner' && cancelled && paused && s.rowLevel === 'beginner',
-            { opened, via, dialogLevel: d0.dialogLevel, picked, dialogLevelAfter: d1.dialogLevel, cancelled, paused, rowLevel: s.rowLevel });
+            { buildMs: built.ms, buildDone: built.ok, trackAfterReload: built.v.track, buildEnd: { gates: built.v.gates, problem: built.v.problem, building: built.v.building, pause: built.v.pause }, opened, via, itemPressed, dialogLevel: d0.dialogLevel, picked, dialogLevelAfter: d1.dialogLevel, cancelled, paused, rowLevel: s.rowLevel });
     }
     await ctx.close();
 
