@@ -1,0 +1,98 @@
+{
+ "address": "http://localhost:6181/en",
+ "scan": "70b50d42",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "query": "&render=off",
+ "date": "2026-12-04T07:17:39.938Z",
+ "steps": {
+  "1-pause-switch-pro": {
+   "ok": true,
+   "paused": true,
+   "row": 1,
+   "rowLevelBefore": "beginner",
+   "pressed": true,
+   "confirmed": null,
+   "ms": 11080,
+   "trackBefore": null,
+   "track": "g4.a5a7ud.pc.-12.3.-17.m2",
+   "gates": 13,
+   "request": {
+    "level": "pro",
+    "spread": "compact"
+   },
+   "path": {
+    "level": "pro",
+    "maxTurnDeg": 180,
+    "sharpTurns": 2
+   },
+   "problem": null
+  },
+  "2-chip-pro": {
+   "ok": true,
+   "chip": {
+    "level": "pro",
+    "text": "Course a5a7ud · Pro"
+   }
+  },
+  "3-reload-keeps-pro": {
+   "ok": true,
+   "paused": true,
+   "rowLevel": "pro"
+  },
+  "4-dialog-one-value": {
+   "ok": true,
+   "buildMs": 2,
+   "buildDone": true,
+   "trackAfterReload": "g4.a5a7ud.pc.-12.3.-17.m2",
+   "buildEnd": {
+    "gates": 13,
+    "problem": null,
+    "building": null,
+    "pause": false
+   },
+   "opened": true,
+   "via": "Shift+G",
+   "itemPressed": null,
+   "dialogLevel": "pro",
+   "picked": true,
+   "dialogLevelAfter": "beginner",
+   "cancelled": true,
+   "paused": true,
+   "rowLevel": "beginner"
+  },
+  "5-fresh-beginner-no-question": {
+   "ok": true,
+   "switchesBeforePause": 0,
+   "dialog": false,
+   "asks": [
+    "screen radio interactive"
+   ],
+   "paused": true,
+   "rowLevel": "beginner"
+  }
+ },
+ "log": [],
+ "shots": [],
+ "wheel": [],
+ "blocked": [
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e"
+ ],
+ "readyMs": 3036,
+ "lock": true,
+ "lockAfterPause": false,
+ "editor": "skipped (EDITOR=0)",
+ "fails": [],
+ "verdict": "PASS"
+}

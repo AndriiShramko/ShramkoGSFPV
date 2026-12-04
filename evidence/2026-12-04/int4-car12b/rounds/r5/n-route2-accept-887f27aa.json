@@ -1,0 +1,394 @@
+{
+ "probe": "n-route2-accept",
+ "base": "http://localhost:6181/en",
+ "scene": "887f27aa",
+ "live": false,
+ "render": false,
+ "maps": true,
+ "viewport": "1536x730@1.25",
+ "date": "2026-12-04T07:20:46.392Z",
+ "steps": [
+  {
+   "step": 1,
+   "name": "lock: a click into the scene takes the pointer lock",
+   "pass": true,
+   "detail": {}
+  },
+  {
+   "step": 2,
+   "name": "beginner: the route of the level from the pilot, the craft on the straight before gate 1, the light path by the course route within the beginner turns",
+   "pass": true,
+   "detail": {
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 11,
+    "ms": 20521,
+    "problem": null,
+    "request": {
+     "level": "beginner",
+     "generation": 4,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g4.h8kp0r.bc.0.2.0.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "beginner",
+     "maxTurnDeg": 33.75,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.2150693129607385,
+     "lit": 11,
+     "sharpTurns": 0
+    },
+    "start": {
+     "distM": 0.5,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 3.85,
+    "anchor": [
+     0,
+     2,
+     0
+    ],
+    "offMap": 0
+   }
+  },
+  {
+   "step": 3,
+   "name": "pro: the route of the level from the pilot, the light path by the course route, a turn no beginner course has (visibly harder)",
+   "pass": true,
+   "detail": {
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 12,
+    "ms": 2113,
+    "problem": null,
+    "request": {
+     "level": "pro",
+     "generation": 4,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g4.aojs9b.pc.1.2.4.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "pro",
+     "maxTurnDeg": 180,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.27395733912855974,
+     "lit": 12,
+     "sharpTurns": 2
+    },
+    "start": {
+     "distM": 1.5,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 0,
+    "anchor": [
+     1,
+     2,
+     4
+    ],
+    "offMap": 0,
+    "harder": true,
+    "beginnerMaxTurnDeg": 33.75
+   }
+  },
+  {
+   "step": 4,
+   "name": "link: a g4 address; a fresh context lays the same gates and draws the same route",
+   "pass": true,
+   "detail": {
+    "share": true,
+    "course": "g4.aojs9b.pc.1.2.4.m2",
+    "gates": 12,
+    "same": true,
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "pro",
+     "maxTurnDeg": 180,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.27395733912855974,
+     "lit": 12,
+     "sharpTurns": 2
+    },
+    "ms": 4892
+   }
+  },
+  {
+   "step": "6.1",
+   "name": "fixed g4.iviw32.bc.0.2.0.m2: the course of the address, gate 1 by the pilot, the craft on the straight before it, the light path of its level",
+   "pass": true,
+   "detail": {
+    "course": "g4.iviw32.bc.0.2.0.m2",
+    "id": "g4.iviw32.bc.0.2.0.m2",
+    "level": "beginner",
+    "opened": true,
+    "pressed": [
+     true
+    ],
+    "gates": 13,
+    "ms": 21225,
+    "problem": null,
+    "request": {
+     "level": "beginner",
+     "generation": 4,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g4.iviw32.bc.0.2.0.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "beginner",
+     "maxTurnDeg": 33.75,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.5701043692768782,
+     "lit": 13,
+     "sharpTurns": 1
+    },
+    "start": {
+     "distM": 1.28,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 2.73,
+    "anchor": [
+     0,
+     2,
+     0
+    ],
+    "offMap": 0
+   }
+  },
+  {
+   "step": "6.2",
+   "name": "fixed g4.rk5t19.bc.0.2.0.m2: the course of the address, gate 1 by the pilot, the craft on the straight before it, the light path of its level",
+   "pass": true,
+   "detail": {
+    "course": "g4.rk5t19.bc.0.2.0.m2",
+    "id": "g4.rk5t19.bc.0.2.0.m2",
+    "level": "beginner",
+    "opened": true,
+    "pressed": [
+     true
+    ],
+    "gates": 12,
+    "ms": 21250,
+    "problem": null,
+    "request": {
+     "level": "beginner",
+     "generation": 4,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g4.rk5t19.bc.0.2.0.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "beginner",
+     "maxTurnDeg": 33.75,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.2150693129607385,
+     "lit": 12,
+     "sharpTurns": 0
+    },
+    "start": {
+     "distM": 0.25,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 3.76,
+    "anchor": [
+     0,
+     2,
+     0
+    ],
+    "offMap": 0
+   }
+  },
+  {
+   "step": "6.3",
+   "name": "fixed g4.qu71kv.pc.-15.13.38.m2: the course of the address, gate 1 by the pilot, the craft on the straight before it, the light path of its level",
+   "pass": true,
+   "detail": {
+    "course": "g4.qu71kv.pc.-15.13.38.m2",
+    "id": "g4.qu71kv.pc.-15.13.38.m2",
+    "level": "pro",
+    "opened": true,
+    "pressed": [
+     true
+    ],
+    "gates": 15,
+    "ms": 4350,
+    "problem": null,
+    "request": {
+     "level": "pro",
+     "generation": 4,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g4.qu71kv.pc.-15.13.38.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "pro",
+     "maxTurnDeg": 180,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.32175051978650165,
+     "lit": 15,
+     "sharpTurns": 2
+    },
+    "start": {
+     "distM": 1.5,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 0.4,
+    "anchor": [
+     -15,
+     13,
+     38
+    ],
+    "offMap": 0
+   }
+  },
+  {
+   "step": "6.4",
+   "name": "fixed g4.1gbb5m.pc.0.2.5.m2: the course of the address, gate 1 by the pilot, the craft on the straight before it, the light path of its level",
+   "pass": true,
+   "detail": {
+    "course": "g4.1gbb5m.pc.0.2.5.m2",
+    "id": "g4.1gbb5m.pc.0.2.5.m2",
+    "level": "pro",
+    "opened": true,
+    "pressed": [
+     true
+    ],
+    "gates": 15,
+    "ms": 5513,
+    "problem": null,
+    "request": {
+     "level": "pro",
+     "generation": 4,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g4.1gbb5m.pc.0.2.5.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "pro",
+     "maxTurnDeg": 180,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.2321383060528606,
+     "lit": 15,
+     "sharpTurns": 2
+    },
+    "start": {
+     "distM": 1.5,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 0.28,
+    "anchor": [
+     0,
+     2,
+     5
+    ],
+    "offMap": 0
+   }
+  },
+  {
+   "step": "6.5",
+   "name": "fixed g3.iviw32.bc.0.2.0.m2: a shared address lays the course it laid (11 gates, gate 1 41.51 m)",
+   "pass": true,
+   "detail": {
+    "course": "g3.iviw32.bc.0.2.0.m2",
+    "id": "g3.iviw32.bc.0.2.0.m2",
+    "gates": 11,
+    "gate1ToAnchorM": 41.51,
+    "anchor": [
+     0,
+     2,
+     0
+    ],
+    "problem": null,
+    "ms": 21751
+   }
+  }
+ ],
+ "blocked": [
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/share",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e"
+ ],
+ "errors": [],
+ "verdict": {
+  "pass": true,
+  "failed": []
+ }
+}
