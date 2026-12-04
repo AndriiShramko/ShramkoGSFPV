@@ -6,7 +6,7 @@ Train 5, repair lane. Branch fix-lvl12 from origin/main 8a7c2a3d (car 12 head 76
 
 - [x] S1 reproduce, bisect, name the cause (43abefd0)
 - [x] S2 repair (probe), picture, n-level2-accept 3 of 3, p-save-msg-accept, n-save-dialog, gates (this commit)
-- [ ] S3 status file, For the lead
+- [x] S3 status file, For the lead (this commit)
 
 ## What the owner does
 
@@ -71,7 +71,19 @@ with the level the pause row shows.
 
 ## For the lead
 
-(S3)
+- Verdict: car 12 broke nothing on the page; the n-level2-accept step-4 FAIL was the probe (a race with the course
+  rebuild after the reload, and a click on an off-screen pause item). No page, API or sound-package file changed.
+- Files changed (tools, evidence, docs only): tools/bench/scripts/n-level2-accept.mjs (the repair; new env STEP4=item,
+  WHEEL=0), evidence/2026-11-19/fix-lvl12/s1-cause.json, evidence/2026-12-04/fix-lvl12/s2-repair.json,
+  evidence/2026-12-04/b-repo-b18.json (refreshed by the b18 gate), docs/wip/fix-lvl12.md.
+- Not committed on purpose: tools/bench/scripts/fix-lvl12-why.mjs (the S1 diagnostic copy, untracked in the work
+  copy); delete it or keep it outside the repository.
+- Deploy order: nothing to deploy to the site; merge the branch so deploy/live-checks.sh runs the repaired probe
+  (its line in live-checks.sh is unchanged).
+- Live checks after the merge, against live: n-level2-accept (expect 3 of 3 PASS; step 4 now records buildMs,
+  buildDone and the wheel turns), n-save-dialog, p-save-msg-accept (its http mode needs the site's API; a local static
+  server fails it with 'No connection to the site' on car 12 as well).
+- If live step 4 still fails: read buildMs/buildDone and `wheel` in its JSON before suspecting the page.
 
 ## Cost notes
 
@@ -81,3 +93,4 @@ with the level the pause row shows.
 - S2: two runs (about 20 min) were lost to a 480 s wait for a course that a reload did not build. Waiting while the
   progress box shows, not for a track, should have been the first form. p-save-msg-accept needs its dist mode and
   Python 3.11 on PATH (Python312 has no python.exe); node 22 for the release build (node 20 lacks util.styleText).
+- S3: four replies; only the b18 gate on the status file ran (git bash has no python: call py or the 3.11 path).
