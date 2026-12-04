@@ -11,7 +11,9 @@
 //                over pro's limit (180)
 //   4 link       the pause menu's Share: a g4 address; a fresh context opens it and lays the same gates (1 cm)
 //   5 poorEdge   (eb5f51dc with the maps only) the drone held in the dark field 484 m from the author's camera (both maps call it
-//                poor, w1-forbid-accept.mjs), Here: no gate on a tile either map forbids
+//                poor, w1-forbid-accept.mjs), Here: no gate on a tile either map forbids; since lane fix-gen4 (Here measured
+//                from the place asked) gate 1 within ANCHOR_M of the place asked, or the 'not-here' box whose button, pressed
+//                by the mouse, builds the beginner course over the whole scan (no gate on a forbidden tile)
 //   6.n fixed    (lane fix-gen3 S4) the same courses at every run: each address of FIXED[scene] opened in a fresh context (no
 //                storage: the address lays the course); 'here' addresses (the seeds the live check met, among them g4.iviw32 on
 //                887f27aa that laid gate 1 41.51 m away as g3) pass the checks of steps 2 and 3 for their level, the course id
@@ -318,9 +320,32 @@ try {
         const drone = (await page.evaluate(READ)).drone;
         const b5 = await build(page, 'beginner', d3);
         const s5 = b5.s;
-        check(5, 'poorEdge: the drone in the dark field, Here: no gate on a tile either map forbids',
-            !!drone && flat(drone, FIELD) <= 1 && !bothOk(drone) && b5.pressed.every(Boolean) && courseUp(s5) && digest(s5) !== d3 && s5.poses.every((q) => bothOk(q.pos)),
-            { drone, droneRank: drone && rankAt(drone), gates: s5.gates, ms: s5.ms, offMap: s5.poses.filter((q) => !bothOk(q.pos)).length, minRank: s5.poses.length ? Math.min(...s5.poses.map((q) => rankAt(q.pos))) : null, gate1ToDroneM: flat(s5.poses[0] && s5.poses[0].pos, drone), request: s5.request && { level: s5.request.level, generation: s5.request.generation ?? null, forbid: s5.request.forbid ?? null }, path: s5.path });
+        // lane fix-gen4 (the lead, 2026-12-04): Here is measured from the place ASKED. Either a course with gate 1 within
+        // ANCHOR_M of it and no gate on a forbidden tile, or the 'not-here' box with its one button; its press builds the
+        // same level over the whole scan (a course comes up, no gate on a forbidden tile: never a dead end)
+        const asked5 = s5.request && s5.request.anchor ? s5.request.anchor : drone;
+        const laid5 = courseUp(s5) && digest(s5) !== d3;
+        const near5 = laid5 && flat(s5.poses[0] && s5.poses[0].pos, asked5) !== null && flat(s5.poses[0].pos, asked5) <= ANCHOR_M && s5.poses.every((q) => bothOk(q.pos));
+        const box5 = laid5 ? null : await page.evaluate(() => {
+            const b = document.querySelector('[data-testid="gen-noroom"]');
+            const grow = b && b.querySelector('[data-action="gen-noroom-grow"]');
+            const r = grow && grow.getBoundingClientRect();
+            return b ? { text: (b.querySelector('.gen-noroom-text') || b).textContent, button: grow ? grow.textContent : null, visible: !!r && r.width > 0 && r.height > 0 } : null;
+        });
+        let wide5 = null;
+        if (box5 && box5.visible && s5.problem === 'not here') {
+            // the mouse presses the box's button, as the pilot does
+            const g = await page.locator('[data-testid="gen-noroom"] [data-action="gen-noroom-grow"]').first().boundingBox();
+            if (g) await page.mouse.click(g.x + g.width / 2, g.y + g.height / 2);
+            const w = await poll(page, COURSE_MS, (q) => (courseUp(q) && digest(q) !== d3) || (!!q.problem && q.problem !== 'cancelled' && q.problem !== 'not here'));
+            await sleep(1500);
+            const sw = await page.evaluate(READ);
+            wide5 = { gates: sw.gates, ms: w.ms, problem: sw.problem, spread: sw.request ? sw.request.spread : null, level: sw.request ? sw.request.level : null, offMap: sw.poses.filter((q) => !bothOk(q.pos)).length, ok: courseUp(sw) && digest(sw) !== d3 && !!sw.request && sw.request.spread === 'wide' && sw.request.level === 'beginner' && sw.poses.every((q) => bothOk(q.pos)) };
+        }
+        const notHere5 = !laid5 && s5.problem === 'not here' && !!box5 && box5.visible && !!box5.button && !!wide5 && wide5.ok;
+        check(5, 'poorEdge: the drone in the dark field, Here: gate 1 within 10 m of the place asked and no gate on a tile either map forbids, or the not-here box whose button builds over the whole scan',
+            !!drone && flat(drone, FIELD) <= 1 && !bothOk(drone) && b5.pressed.every(Boolean) && (near5 || notHere5),
+            { drone, droneRank: drone && rankAt(drone), asked: asked5, answer: laid5 ? 'course' : s5.problem, box: box5, wide: wide5, gates: s5.gates, ms: s5.ms, offMap: s5.poses.filter((q) => !bothOk(q.pos)).length, minRank: s5.poses.length ? Math.min(...s5.poses.map((q) => rankAt(q.pos))) : null, gate1ToAskedM: laid5 ? flat(s5.poses[0] && s5.poses[0].pos, asked5) : null, request: s5.request && { level: s5.request.level, generation: s5.request.generation ?? null, forbid: s5.request.forbid ?? null }, path: s5.path });
     }
 
     // 6 the fixed courses: each address in a fresh context (the same courses at every run; nothing stored)
