@@ -154,8 +154,22 @@ try {
     // 3 the box's button by the mouse: a beginner course over the whole scan
     if (notHere) {
         const g = await page.locator('[data-testid="gen-noroom"] [data-action="gen-noroom-grow"]').first().boundingBox();
+        // what lies under the pointer where the mouse presses (the button itself, or something over it)
+        const hit = g ? await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.getAttribute('data-action') || e.className || e.tagName) : null; }, [g.x + g.width / 2, g.y + g.height / 2]) : null;
         if (g) await page.mouse.click(g.x + g.width / 2, g.y + g.height / 2);
-        const w = await poll(page, COURSE_MS, (q) => courseUp(q) || (!!q.problem && q.problem !== 'cancelled' && q.problem !== 'not here'));
+        // a line every 10 s: which box shows, the problem, the request's spread (where the press led)
+        const timeline = [];
+        const look = () => page.evaluate(() => {
+            const c = (window.__gsfpv || {}).course;
+            const box = ['gen-noroom', 'gen-progress'].filter((id) => { const b = document.querySelector(`[data-testid="${id}"]`); return b && b.getBoundingClientRect().height > 0; });
+            return { box, problem: c ? c.problem ?? null : null, spread: c && c.request ? c.request.spread : null, gates: c ? c.gates : 0 };
+        });
+        let last = 0;
+        const w = await poll(page, COURSE_MS, (q) => {
+            if (Date.now() - last > 10000) { last = Date.now(); look().then((v) => timeline.push(v), () => 0); }
+            return courseUp(q) || (!!q.problem && q.problem !== 'cancelled' && q.problem !== 'not here');
+        });
+        out.grow = { hit, button: g, timeline };
         await sleep(1500);
         const sw = await page.evaluate(READ);
         check(3, 'grow: the box\'s button builds the beginner course over the whole scan',
