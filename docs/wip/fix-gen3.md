@@ -407,3 +407,20 @@ in one run on the final tree; the full set ran once beside other work (its 3 lev
 - S5 (about 45 replies, done): the gates caught race.ts's g4 gap (a targeted vitest in S2 missed it: run `vitest
   --changed` after a new link form), and the full set's new breaks had to be told from load (a second quiet run of one
   scan). Cheaper: never run the gates beside the full set; measure Here from the place asked from the first sweep.
+- Independent check (about 35 replies): the seed sweep (1200 plans, 40 min with 24 shards) and gen-quality quick (13 min)
+  took the most wall time. Cheaper: one shared Node harness that lays a link list with the base and the head generator.
+
+## Review
+
+Verdict: HOLD (independent check, head 5145b52d; full text U:/Temp/gsfpv-train4/reviews/fix-gen3.md).
+- PROVEN, holds: plan.ts planCourse measures the Here bound from anchorOf's MOVED anchor. On 2f1ddf5f at [84, 14, -72]
+  every Here course (g4 as g3, 12 of 12 seeds) lays gate 1 36.58-38.49 m from the place asked. A release build moved the
+  drone 34.71 m with no box. This is the same symptom as car 12; it is not worse than live, but it breaks the owner's
+  rule of 2026-11-25. hereFarShareMax cannot see it (it measures from the same moved anchor). The fix (bound from
+  request.anchor) undoes w1-forbid's anchor rule and n-route2-accept step 5's expectation: a decision for the lead.
+- Fine: my own sweep, 300 seeds x beginner and pro on 887f27aa and 7a475d38, has far share 0 (worst 5.51 m), no
+  refusals. gen-quality quick PASS 0 breaks, exit 0. 7 shared g3 addresses have the same gates on base and head; DOUBT:
+  2 of them get a new start pose (startPose's cone step applies to every generation). No threshold softened. The
+  accept-check asserts are kept, with no retry and fixed addresses. Five mouse presses on 887f27aa: gate 1 at 0.2-2.72 m.
+  Negative control: a scratch build with the bound off FAILS n-route2-accept step 6.1 (41.51 m).
+- Not checked: the 'not-here' box in a browser (no place produced it); the full set; the gates (no code changed).
