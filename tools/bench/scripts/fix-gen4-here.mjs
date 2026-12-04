@@ -23,12 +23,15 @@ const [base, outFile] = process.argv.slice(2);
 const RENDER = process.env.RENDER === 'on';
 const SHOT = process.env.SHOT || '';
 const COURSE_MS = Number(process.env.COURSE_MS ?? 240000);
+// VIA=switch (int4 car 12b): step 2 asks through the pause menu's Course row (key Escape, the mouse on Beginner) instead of
+// key Shift+G and the dialog; steps 2 and 3 judge the same answer
+const VIA = process.env.VIA === 'switch' ? 'switch' : 'dialog';
 const SCENE = '2f1ddf5f';
 const PLACE = [84, 14, -72];
 const ANCHOR_M = 10;
 const PARAMS = `nowarn=1&set.input.howToFly=false&set.input.play=easy${RENDER ? '' : '&render=off'}`;
 
-const out = { probe: 'fix-gen4-here', base, scene: SCENE, place: PLACE, live: !/localhost|127\.0\.0\.1/.test(base), render: RENDER, viewport: '1536x730@1.25', date: new Date().toISOString(), steps: [], blocked: [], errors: [] };
+const out = { probe: 'fix-gen4-here', base, scene: SCENE, place: PLACE, live: !/localhost|127\.0\.0\.1/.test(base), via: VIA, render: RENDER, viewport: '1536x730@1.25', date: new Date().toISOString(), steps: [], blocked: [], errors: [] };
 const save = () => outFile && writeFileSync(outFile, JSON.stringify(out, null, 1));
 const check = (step, name, pass, detail) => {
     out.steps.push({ step, name, pass: !!pass, detail });
@@ -129,15 +132,26 @@ try {
     const drone = (await page.evaluate(READ)).drone;
     await page.keyboard.press('Escape');
     const paused = await page.waitForSelector('.pause-menu', { timeout: 6000 }).then(() => true, () => false);
-    await page.keyboard.press('Shift+KeyG');
-    let opened = await page.waitForSelector('[data-testid=gen-dialog]', { timeout: 5000 }).then(() => true, () => false);
-    if (!opened) {
-        const item = page.locator('.pause-menu [data-action="pause.course"]');
-        if (await item.count()) await item.first().click();
+    let opened = false;
+    let pressed = [];
+    if (VIA === 'switch') {
+        // int4 car 12b: the pause menu's Course row (car 11's level switch) lays a Here course at its level from the pilot's
+        // place; the 'not-here' answer must come as the same box and button as the dialog's, never a silent far course
+        const b = page.locator('.pause-menu [data-testid="course-level-row"] [data-action="course-level-beginner"]');
+        opened = (await b.count()) > 0;
+        if (opened) { await b.first().click(); await sleep(250); }
+        pressed = [opened];
+    } else {
+        await page.keyboard.press('Shift+KeyG');
         opened = await page.waitForSelector('[data-testid=gen-dialog]', { timeout: 5000 }).then(() => true, () => false);
+        if (!opened) {
+            const item = page.locator('.pause-menu [data-action="pause.course"]');
+            if (await item.count()) await item.first().click();
+            opened = await page.waitForSelector('[data-testid=gen-dialog]', { timeout: 5000 }).then(() => true, () => false);
+        }
+        await sleep(300);
+        pressed = [await press(page, 'gen-level-beginner'), await press(page, 'gen-where-here'), await press(page, 'gen-build')];
     }
-    await sleep(300);
-    const pressed = [await press(page, 'gen-level-beginner'), await press(page, 'gen-where-here'), await press(page, 'gen-build')];
     const s2 = await poll(page, COURSE_MS, (q) => courseUp(q) || (!!q.problem && q.problem !== 'cancelled'));
     await sleep(1500);
     const a2 = { ...(await page.evaluate(READ)), ms: s2.ms };
