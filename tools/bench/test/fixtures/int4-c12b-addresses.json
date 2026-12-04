@@ -1,0 +1,5272 @@
+{
+ "tracks": "packages/tracks/src of 7655a74c (car 12, the generator on the live site), laid by tools/bench/src/int4-c12b-addresses.ts",
+ "date": "2026-12-04T07:02:06.267Z",
+ "laid": {
+  "887f27aa g3.cl1zth.pc.-1.2.4.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -0.4,
+      1.2,
+      3.8
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      1.692,
+      1.022,
+      3.8
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      0.012,
+      0.972,
+      9.338
+     ],
+     "quat": [
+      -0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      0.012,
+      1.166,
+      13.024
+     ],
+     "quat": [
+      0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      0.012,
+      1.384,
+      16.71
+     ],
+     "quat": [
+      -0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      0.012,
+      1.432,
+      20.397
+     ],
+     "quat": [
+      0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      1.059,
+      1.329,
+      23.846
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -1.033,
+      1.687,
+      23.846
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -0.717,
+      1.538,
+      20.63
+     ],
+     "quat": [
+      0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -0.717,
+      1.726,
+      17.227
+     ],
+     "quat": [
+      -0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -0.717,
+      1.782,
+      13.823
+     ],
+     "quat": [
+      0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -0.717,
+      1.795,
+      10.419
+     ],
+     "quat": [
+      -0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g13",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -0.717,
+      1.464,
+      7.016
+     ],
+     "quat": [
+      0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "887f27aa g3.rk5t19.bc.0.2.0.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      1.6,
+      2.4,
+      3.4
+     ],
+     "quat": [
+      0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      2.096,
+      2.396,
+      3.301
+     ],
+     "quat": [
+      0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      2.638,
+      2.394,
+      3.466
+     ],
+     "quat": [
+      0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      3.022,
+      2.393,
+      3.85
+     ],
+     "quat": [
+      0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      3.198,
+      2.391,
+      4.429
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      3.018,
+      2.39,
+      5.021
+     ],
+     "quat": [
+      -0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      2.538,
+      2.396,
+      5.415
+     ],
+     "quat": [
+      -0.556,
+      0,
+      -0.831,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      1.933,
+      2.402,
+      5.474
+     ],
+     "quat": [
+      -0.773,
+      0,
+      -0.634,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      1.415,
+      2.405,
+      5.197
+     ],
+     "quat": [
+      -0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      1.124,
+      2.403,
+      4.762
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      1.024,
+      2.404,
+      4.262
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      1.182,
+      2.402,
+      3.743
+     ],
+     "quat": [
+      0.957,
+      0,
+      -0.29,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "887f27aa g3.iviw32.bc.0.2.0.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -12.678,
+      13.219,
+      39.526
+     ],
+     "quat": [
+      0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -11.028,
+      13.226,
+      41.537
+     ],
+     "quat": [
+      0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -10.82,
+      13.221,
+      43.654
+     ],
+     "quat": [
+      -0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -12.022,
+      13.206,
+      45.903
+     ],
+     "quat": [
+      -0.383,
+      0,
+      -0.924,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -14.636,
+      13.222,
+      47.3
+     ],
+     "quat": [
+      -0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -17.65,
+      13.213,
+      47.003
+     ],
+     "quat": [
+      -0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -19.756,
+      13.211,
+      45.275
+     ],
+     "quat": [
+      -0.957,
+      0,
+      -0.29,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -20.38,
+      13.2,
+      43.217
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -19.772,
+      13.211,
+      41.211
+     ],
+     "quat": [
+      0.957,
+      0,
+      -0.29,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -18.069,
+      13.219,
+      39.508
+     ],
+     "quat": [
+      0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -15.403,
+      13.218,
+      38.7
+     ],
+     "quat": [
+      0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "887f27aa g3.qu71kv.pc.-15.13.38.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -15,
+      12.4,
+      38.4
+     ],
+     "quat": [
+      0.383,
+      0,
+      -0.924,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -12.95,
+      12.669,
+      42.236
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -11.064,
+      12.203,
+      44.122
+     ],
+     "quat": [
+      0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -9.178,
+      12.088,
+      46.008
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -7.292,
+      11.803,
+      47.894
+     ],
+     "quat": [
+      0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -5.406,
+      11.35,
+      49.779
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -3.52,
+      10.877,
+      51.665
+     ],
+     "quat": [
+      0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -2.519,
+      11.053,
+      52.2
+     ],
+     "quat": [
+      0.383,
+      0,
+      -0.924,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -3.999,
+      11.144,
+      53.68
+     ],
+     "quat": [
+      -0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -5.328,
+      11.325,
+      51.691
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -7.783,
+      11.612,
+      49.235
+     ],
+     "quat": [
+      -0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.239,
+      11.679,
+      46.78
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g13",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -12.695,
+      11.897,
+      44.324
+     ],
+     "quat": [
+      -0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g14",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -15.151,
+      12.233,
+      41.868
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g15",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -16.479,
+      12.264,
+      39.879
+     ],
+     "quat": [
+      -0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "eb5f51dc g3.1qnbhe.bc.-9.6.-21.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -8.8,
+      7.2,
+      -21.6
+     ],
+     "quat": [
+      0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -7.094,
+      7.21,
+      -21.432
+     ],
+     "quat": [
+      0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -5.453,
+      7.215,
+      -20.934
+     ],
+     "quat": [
+      0.556,
+      0,
+      -0.831,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -3.768,
+      7.202,
+      -19.551
+     ],
+     "quat": [
+      0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      -3.091,
+      7.221,
+      -17.32
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -3.829,
+      7.207,
+      -14.886
+     ],
+     "quat": [
+      -0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -5.949,
+      7.214,
+      -13.146
+     ],
+     "quat": [
+      -0.556,
+      0,
+      -0.831,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -8.798,
+      7.201,
+      -12.865
+     ],
+     "quat": [
+      -0.773,
+      0,
+      -0.634,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -11.322,
+      7.211,
+      -14.215
+     ],
+     "quat": [
+      -0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      -12.615,
+      7.239,
+      -16.633
+     ],
+     "quat": [
+      -0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      -12.365,
+      7.222,
+      -19.165
+     ],
+     "quat": [
+      0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -10.886,
+      7.218,
+      -20.967
+     ],
+     "quat": [
+      0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "eb5f51dc g3.yqixsp.pc.-11.7.-22.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.4,
+      5.6,
+      -21.6
+     ],
+     "quat": [
+      0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -9.28,
+      5.322,
+      -27.229
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -3.733,
+      5.068,
+      -27.229
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -4.853,
+      5.035,
+      -15.861
+     ],
+     "quat": [
+      -0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -4.853,
+      5.059,
+      -8.214
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -4.853,
+      4.901,
+      -0.566
+     ],
+     "quat": [
+      -0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -4.853,
+      4.3,
+      7.081
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -4.853,
+      4.513,
+      14.728
+     ],
+     "quat": [
+      -0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -5.972,
+      3.672,
+      26.096
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -11.52,
+      4.473,
+      26.096
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.4,
+      4.995,
+      20.467
+     ],
+     "quat": [
+      0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.4,
+      6.091,
+      9.95
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g13",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.4,
+      5.393,
+      -0.566
+     ],
+     "quat": [
+      0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g14",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.4,
+      6.2,
+      -11.083
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "eb5f51dc g3.5yr0ej.bc.-37.23.-5.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -37.463,
+      19.993,
+      -1.582
+     ],
+     "quat": [
+      0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -36,
+      20,
+      -0.8
+     ],
+     "quat": [
+      0.383,
+      0,
+      -0.924,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -35.191,
+      20.013,
+      0.713
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -35.359,
+      19.999,
+      2.418
+     ],
+     "quat": [
+      -0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -36.407,
+      19.995,
+      3.696
+     ],
+     "quat": [
+      -0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -37.893,
+      19.988,
+      4.147
+     ],
+     "quat": [
+      -0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -39.28,
+      19.995,
+      3.726
+     ],
+     "quat": [
+      -0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -40.164,
+      19.983,
+      3.001
+     ],
+     "quat": [
+      -0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -40.806,
+      19.993,
+      1.799
+     ],
+     "quat": [
+      -0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -40.806,
+      20.004,
+      0.56
+     ],
+     "quat": [
+      0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -40.146,
+      20.007,
+      -0.675
+     ],
+     "quat": [
+      0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -39.018,
+      19.993,
+      -1.429
+     ],
+     "quat": [
+      0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "eb5f51dc g3.qwq8w9.bc.-9.6.-21.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -8.8,
+      7.2,
+      -21.6
+     ],
+     "quat": [
+      0.773,
+      0,
+      -0.634,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -6.199,
+      7.207,
+      -21.344
+     ],
+     "quat": [
+      0.556,
+      0,
+      -0.831,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -4.217,
+      7.217,
+      -19.717
+     ],
+     "quat": [
+      0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      -3.313,
+      7.235,
+      -17.535
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -3.564,
+      7.249,
+      -14.984
+     ],
+     "quat": [
+      -0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -5.223,
+      7.263,
+      -12.963
+     ],
+     "quat": [
+      -0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -7.79,
+      7.24,
+      -12.184
+     ],
+     "quat": [
+      -0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -10.42,
+      7.241,
+      -12.982
+     ],
+     "quat": [
+      -0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -12.189,
+      7.213,
+      -15.137
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      -12.462,
+      7.206,
+      -17.911
+     ],
+     "quat": [
+      0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -11.166,
+      7.218,
+      -20.335
+     ],
+     "quat": [
+      0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "eb5f51dc g3.n3ziig.bw.-430.-20.218.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -442.493,
+      -210.4,
+      216.93
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -442.734,
+      -210.401,
+      217.726
+     ],
+     "quat": [
+      -0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -443.351,
+      -210.401,
+      218.232
+     ],
+     "quat": [
+      -0.556,
+      0,
+      -0.831,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -444.114,
+      -210.397,
+      218.307
+     ],
+     "quat": [
+      -0.773,
+      0,
+      -0.634,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -444.773,
+      -210.405,
+      217.955
+     ],
+     "quat": [
+      -0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -445.155,
+      -210.407,
+      217.573
+     ],
+     "quat": [
+      -0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -445.507,
+      -210.41,
+      216.914
+     ],
+     "quat": [
+      -0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -445.432,
+      -210.406,
+      216.151
+     ],
+     "quat": [
+      0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -444.926,
+      -210.405,
+      215.534
+     ],
+     "quat": [
+      0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -444.13,
+      -210.405,
+      215.293
+     ],
+     "quat": [
+      0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -443.311,
+      -210.404,
+      215.541
+     ],
+     "quat": [
+      0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -442.741,
+      -210.4,
+      216.111
+     ],
+     "quat": [
+      0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "eb5f51dc g3.1v0y1s.pc.-11.7.-21.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.4,
+      7.2,
+      -21.6
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -4.853,
+      7.238,
+      -21.6
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -5.81,
+      6.751,
+      -18.445
+     ],
+     "quat": [
+      -0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -5.81,
+      6.623,
+      -9.024
+     ],
+     "quat": [
+      0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -5.81,
+      6.231,
+      0.397
+     ],
+     "quat": [
+      -0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -5.81,
+      6.785,
+      9.818
+     ],
+     "quat": [
+      0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -5.81,
+      6.279,
+      19.239
+     ],
+     "quat": [
+      -0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -6.767,
+      5.993,
+      22.394
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -12.314,
+      5.823,
+      22.394
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.146,
+      6.22,
+      11.496
+     ],
+     "quat": [
+      0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.146,
+      6.528,
+      5.132
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.146,
+      7.06,
+      -1.232
+     ],
+     "quat": [
+      0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g13",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.146,
+      6.73,
+      -7.597
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g14",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.146,
+      7.018,
+      -13.961
+     ],
+     "quat": [
+      0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g15",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -10.146,
+      6.794,
+      -20.325
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "eb5f51dc g3.udjcdv.bc.-9.6.-21.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -8.8,
+      7.2,
+      -21.6
+     ],
+     "quat": [
+      0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -6.382,
+      7.222,
+      -21.838
+     ],
+     "quat": [
+      0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -4.348,
+      7.221,
+      -20.751
+     ],
+     "quat": [
+      0.383,
+      0,
+      -0.924,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -3.287,
+      7.216,
+      -18.766
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      -3.105,
+      7.216,
+      -16.926
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -3.515,
+      7.19,
+      -14.868
+     ],
+     "quat": [
+      -0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -5.03,
+      7.176,
+      -13.021
+     ],
+     "quat": [
+      -0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -7.456,
+      7.151,
+      -12.286
+     ],
+     "quat": [
+      -0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -10.013,
+      7.172,
+      -13.061
+     ],
+     "quat": [
+      -0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -11.76,
+      7.145,
+      -15.19
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      -12.03,
+      7.16,
+      -17.929
+     ],
+     "quat": [
+      0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -10.772,
+      7.178,
+      -20.282
+     ],
+     "quat": [
+      0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "eb5f51dc g3.1z01b.bc.-37.23.-5.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -37.489,
+      20.009,
+      -1.596
+     ],
+     "quat": [
+      0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -36,
+      20,
+      -0.8
+     ],
+     "quat": [
+      0.383,
+      0,
+      -0.924,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -35.193,
+      19.995,
+      0.71
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -35.361,
+      19.99,
+      2.414
+     ],
+     "quat": [
+      -0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -36.432,
+      19.991,
+      3.718
+     ],
+     "quat": [
+      -0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -38.008,
+      20.008,
+      4.197
+     ],
+     "quat": [
+      -0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -39.544,
+      19.999,
+      3.731
+     ],
+     "quat": [
+      -0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -40.543,
+      20.01,
+      2.514
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -40.826,
+      20.003,
+      1.091
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -40.369,
+      20.008,
+      -0.416
+     ],
+     "quat": [
+      0.957,
+      0,
+      -0.29,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -39.128,
+      20.016,
+      -1.434
+     ],
+     "quat": [
+      0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "eb5f51dc g3.yf7fdf.bc.-9.6.-21.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -8.8,
+      7.2,
+      -21.6
+     ],
+     "quat": [
+      0.773,
+      0,
+      -0.634,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -6.13,
+      7.191,
+      -21.337
+     ],
+     "quat": [
+      0.556,
+      0,
+      -0.831,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -4.109,
+      7.183,
+      -19.679
+     ],
+     "quat": [
+      0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      -3.365,
+      7.186,
+      -17.226
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -3.826,
+      7.172,
+      -14.909
+     ],
+     "quat": [
+      -0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -5.452,
+      7.161,
+      -12.927
+     ],
+     "quat": [
+      -0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -7.954,
+      7.157,
+      -12.168
+     ],
+     "quat": [
+      -0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -10.521,
+      7.159,
+      -12.947
+     ],
+     "quat": [
+      -0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "square",
+      "side": 1.92,
+      "bar": 0.128
+     },
+     "pos": [
+      -12.265,
+      7.151,
+      -15.072
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      -12.538,
+      7.17,
+      -17.846
+     ],
+     "quat": [
+      0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.536,
+      "tube": 0.102
+     },
+     "pos": [
+      -11.224,
+      7.173,
+      -20.304
+     ],
+     "quat": [
+      0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "eb5f51dc g3.idjy2o.bw.-430.-20.218.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -442.707,
+      -210.4,
+      216.857
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -442.888,
+      -210.404,
+      217.456
+     ],
+     "quat": [
+      -0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -443.298,
+      -210.4,
+      217.866
+     ],
+     "quat": [
+      -0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -443.922,
+      -210.405,
+      218.055
+     ],
+     "quat": [
+      -0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -444.536,
+      -210.405,
+      217.933
+     ],
+     "quat": [
+      -0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -445.081,
+      -210.402,
+      217.485
+     ],
+     "quat": [
+      -0.957,
+      0,
+      -0.29,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -445.293,
+      -210.405,
+      216.786
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.614,
+      "tube": 0.041
+     },
+     "pos": [
+      -445.078,
+      -210.402,
+      216.078
+     ],
+     "quat": [
+      0.957,
+      0,
+      -0.29,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -444.514,
+      -210.405,
+      215.614
+     ],
+     "quat": [
+      0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -443.812,
+      -210.411,
+      215.545
+     ],
+     "quat": [
+      0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -443.233,
+      -210.408,
+      215.785
+     ],
+     "quat": [
+      0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -442.82,
+      -210.405,
+      216.288
+     ],
+     "quat": [
+      0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "70b50d42 g3.gs4ayh.bc.-10.3.-21.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 1.08,
+      "bar": 0.072
+     },
+     "pos": [
+      -9.2,
+      2.8,
+      -20.8
+     ],
+     "quat": [
+      0.773,
+      0,
+      -0.634,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 1.08,
+      "bar": 0.072
+     },
+     "pos": [
+      -7.357,
+      2.786,
+      -20.618
+     ],
+     "quat": [
+      0.556,
+      0,
+      -0.831,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -5.938,
+      2.801,
+      -19.67
+     ],
+     "quat": [
+      0.383,
+      0,
+      -0.924,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -5.064,
+      2.814,
+      -18.037
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "square",
+      "side": 1.08,
+      "bar": 0.072
+     },
+     "pos": [
+      -5.25,
+      2.821,
+      -16.157
+     ],
+     "quat": [
+      -0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -6.479,
+      2.817,
+      -14.659
+     ],
+     "quat": [
+      -0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -8.38,
+      2.832,
+      -14.082
+     ],
+     "quat": [
+      -0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -10.307,
+      2.822,
+      -14.667
+     ],
+     "quat": [
+      -0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -11.585,
+      2.806,
+      -16.224
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -11.779,
+      2.802,
+      -18.2
+     ],
+     "quat": [
+      0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "square",
+      "side": 1.08,
+      "bar": 0.072
+     },
+     "pos": [
+      -10.865,
+      2.785,
+      -19.91
+     ],
+     "quat": [
+      0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "70b50d42 g3.hfig45.bc.-12.3.-17.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -12.2,
+      2.6,
+      -17
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -11.624,
+      2.595,
+      -18.9
+     ],
+     "quat": [
+      0.957,
+      0,
+      -0.29,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -10.067,
+      2.593,
+      -20.178
+     ],
+     "quat": [
+      0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -8.062,
+      2.606,
+      -20.375
+     ],
+     "quat": [
+      0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -6.311,
+      2.607,
+      -19.439
+     ],
+     "quat": [
+      0.383,
+      0,
+      -0.924,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -5.397,
+      2.601,
+      -17.73
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -5.582,
+      2.619,
+      -15.85
+     ],
+     "quat": [
+      -0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -6.757,
+      2.629,
+      -14.418
+     ],
+     "quat": [
+      -0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -8.334,
+      2.617,
+      -13.765
+     ],
+     "quat": [
+      -0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -10.178,
+      2.608,
+      -13.947
+     ],
+     "quat": [
+      -0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -11.637,
+      2.613,
+      -15.145
+     ],
+     "quat": [
+      -0.957,
+      0,
+      -0.29,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "70b50d42 g3.n2a6lj.bc.-10.3.-21.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 1.08,
+      "bar": 0.072
+     },
+     "pos": [
+      -10.4,
+      2.8,
+      -20.4
+     ],
+     "quat": [
+      0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 1.08,
+      "bar": 0.072
+     },
+     "pos": [
+      -8.85,
+      2.79,
+      -20.87
+     ],
+     "quat": [
+      0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 1.08,
+      "bar": 0.072
+     },
+     "pos": [
+      -7.61,
+      2.784,
+      -20.748
+     ],
+     "quat": [
+      0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -6.288,
+      2.767,
+      -20.042
+     ],
+     "quat": [
+      0.383,
+      0,
+      -0.924,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -5.545,
+      2.759,
+      -18.93
+     ],
+     "quat": [
+      0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "square",
+      "side": 1.08,
+      "bar": 0.072
+     },
+     "pos": [
+      -5.279,
+      2.757,
+      -17.59
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "square",
+      "side": 1.08,
+      "bar": 0.072
+     },
+     "pos": [
+      -5.557,
+      2.765,
+      -16.192
+     ],
+     "quat": [
+      -0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "square",
+      "side": 1.08,
+      "bar": 0.072
+     },
+     "pos": [
+      -6.617,
+      2.768,
+      -14.9
+     ],
+     "quat": [
+      -0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -8.14,
+      2.779,
+      -14.269
+     ],
+     "quat": [
+      -0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -10.006,
+      2.791,
+      -14.453
+     ],
+     "quat": [
+      -0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -11.502,
+      2.804,
+      -15.681
+     ],
+     "quat": [
+      -0.957,
+      0,
+      -0.29,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -12.059,
+      2.81,
+      -17.518
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g13",
+     "shape": {
+      "kind": "ring",
+      "diameter": 0.864,
+      "tube": 0.058
+     },
+     "pos": [
+      -11.527,
+      2.814,
+      -19.273
+     ],
+     "quat": [
+      0.957,
+      0,
+      -0.29,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "70b50d42 g3.1zwdy0.pc.-12.3.-17.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -12.2,
+      3,
+      -17
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -11.783,
+      2.641,
+      -21.231
+     ],
+     "quat": [
+      0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -11.783,
+      2.056,
+      -29.798
+     ],
+     "quat": [
+      -0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -11.783,
+      2.792,
+      -38.364
+     ],
+     "quat": [
+      0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -11.783,
+      2.798,
+      -46.93
+     ],
+     "quat": [
+      -0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -11.783,
+      3.012,
+      -55.497
+     ],
+     "quat": [
+      0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -11.367,
+      3.852,
+      -59.728
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -6.651,
+      3.827,
+      -59.728
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -7.904,
+      3.912,
+      -47.013
+     ],
+     "quat": [
+      -0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -7.904,
+      3.547,
+      -38.426
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -7.904,
+      3.992,
+      -29.839
+     ],
+     "quat": [
+      -0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -7.904,
+      3.764,
+      -21.252
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g13",
+     "shape": {
+      "kind": "square",
+      "side": 0.768,
+      "bar": 0.051
+     },
+     "pos": [
+      -7.485,
+      3.75,
+      -17
+     ],
+     "quat": [
+      0,
+      0,
+      -1,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "70b50d42 g3.9axak7.bc.-9.4.-21.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -9,
+      3.4,
+      -21
+     ],
+     "quat": [
+      0.773,
+      0,
+      -0.634,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -7.247,
+      3.398,
+      -20.827
+     ],
+     "quat": [
+      0.556,
+      0,
+      -0.831,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -5.987,
+      3.408,
+      -19.793
+     ],
+     "quat": [
+      0.29,
+      0,
+      -0.957,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -5.388,
+      3.399,
+      -18.672
+     ],
+     "quat": [
+      0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -5.236,
+      3.41,
+      -17.125
+     ],
+     "quat": [
+      -0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -5.605,
+      3.419,
+      -15.908
+     ],
+     "quat": [
+      -0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -6.639,
+      3.424,
+      -14.648
+     ],
+     "quat": [
+      -0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -8.324,
+      3.421,
+      -14.137
+     ],
+     "quat": [
+      -0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -10.151,
+      3.399,
+      -14.691
+     ],
+     "quat": [
+      -0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -11.436,
+      3.407,
+      -16.256
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -11.638,
+      3.411,
+      -18.314
+     ],
+     "quat": [
+      0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -10.684,
+      3.401,
+      -20.1
+     ],
+     "quat": [
+      0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "70b50d42 g3.aeeapu.bc.-12.3.-17.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -11.6,
+      3.6,
+      -17.2
+     ],
+     "quat": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -11.088,
+      3.598,
+      -18.889
+     ],
+     "quat": [
+      0.957,
+      0,
+      -0.29,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -9.613,
+      3.605,
+      -20.099
+     ],
+     "quat": [
+      0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -7.606,
+      3.607,
+      -20.297
+     ],
+     "quat": [
+      0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -5.792,
+      3.583,
+      -19.327
+     ],
+     "quat": [
+      0.383,
+      0,
+      -0.924,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -4.842,
+      3.594,
+      -17.55
+     ],
+     "quat": [
+      0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -5.029,
+      3.592,
+      -15.656
+     ],
+     "quat": [
+      -0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -6.146,
+      3.591,
+      -14.294
+     ],
+     "quat": [
+      -0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -7.712,
+      3.591,
+      -13.82
+     ],
+     "quat": [
+      -0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -8.987,
+      3.596,
+      -13.945
+     ],
+     "quat": [
+      -0.773,
+      0,
+      -0.634,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -10.299,
+      3.599,
+      -14.489
+     ],
+     "quat": [
+      -0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -11.304,
+      3.595,
+      -15.714
+     ],
+     "quat": [
+      -0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  },
+  "70b50d42 g3.wdvwb8.bc.-9.4.-21.m2": {
+   "ok": true,
+   "reason": null,
+   "gates": [
+    {
+     "id": "g1",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -8.4,
+      3.6,
+      -20.4
+     ],
+     "quat": [
+      0.707,
+      0,
+      -0.707,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g2",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -6.412,
+      3.594,
+      -19.797
+     ],
+     "quat": [
+      0.471,
+      0,
+      -0.882,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g3",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -5.123,
+      3.597,
+      -18.226
+     ],
+     "quat": [
+      0.195,
+      0,
+      -0.981,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g4",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -4.935,
+      3.588,
+      -16.322
+     ],
+     "quat": [
+      -0.098,
+      0,
+      -0.995,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g5",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -5.765,
+      3.581,
+      -14.77
+     ],
+     "quat": [
+      -0.383,
+      0,
+      -0.924,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g6",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -7.196,
+      3.572,
+      -14.005
+     ],
+     "quat": [
+      -0.634,
+      0,
+      -0.773,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g7",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -8.607,
+      3.571,
+      -14.005
+     ],
+     "quat": [
+      -0.773,
+      0,
+      -0.634,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g8",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -9.793,
+      3.569,
+      -14.365
+     ],
+     "quat": [
+      -0.831,
+      0,
+      -0.556,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g9",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -10.966,
+      3.583,
+      -15.149
+     ],
+     "quat": [
+      -0.924,
+      0,
+      -0.383,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g10",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -11.731,
+      3.598,
+      -16.58
+     ],
+     "quat": [
+      -0.995,
+      0,
+      -0.098,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g11",
+     "shape": {
+      "kind": "ring",
+      "diameter": 1.152,
+      "tube": 0.077
+     },
+     "pos": [
+      -11.559,
+      3.592,
+      -18.331
+     ],
+     "quat": [
+      0.981,
+      0,
+      -0.195,
+      0
+     ],
+     "direction": "forward"
+    },
+    {
+     "id": "g12",
+     "shape": {
+      "kind": "square",
+      "side": 1.44,
+      "bar": 0.096
+     },
+     "pos": [
+      -10.345,
+      3.593,
+      -19.81
+     ],
+     "quat": [
+      0.882,
+      0,
+      -0.471,
+      0
+     ],
+     "direction": "forward"
+    }
+   ]
+  }
+ }
+}

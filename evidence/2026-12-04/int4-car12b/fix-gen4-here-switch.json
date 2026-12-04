@@ -1,0 +1,105 @@
+{
+ "probe": "fix-gen4-here",
+ "base": "http://localhost:6181/en",
+ "scene": "2f1ddf5f",
+ "place": [
+  84,
+  14,
+  -72
+ ],
+ "live": false,
+ "via": "switch",
+ "render": false,
+ "viewport": "1536x730@1.25",
+ "date": "2026-12-04T06:50:10.158Z",
+ "steps": [
+  {
+   "step": 1,
+   "name": "lock: a click into the scene takes the pointer lock",
+   "pass": true,
+   "detail": {}
+  },
+  {
+   "step": 2,
+   "name": "here: asked at the drone's place; gate 1 within 10 m of the place asked, or the not-here box with its button",
+   "pass": true,
+   "detail": {
+    "drone": [
+     84,
+     14,
+     -72
+    ],
+    "asked": [
+     84,
+     14,
+     -72
+    ],
+    "answer": "not here",
+    "gate1ToAskedM": null,
+    "gates": 0,
+    "box": {
+     "text": "No course of this level fits round the drone here. Fly to a more open place, press key Esc, then key Shift+G. Or build it over the whole scan",
+     "button": "Build over the whole scan",
+     "visible": true
+    },
+    "lockAtAnswer": false,
+    "ms": 151655,
+    "paused": true,
+    "opened": true,
+    "pressed": [
+     true
+    ],
+    "level": "beginner",
+    "spread": "compact"
+   }
+  },
+  {
+   "step": 3,
+   "name": "grow: the box's button builds the beginner course over the whole scan",
+   "pass": true,
+   "detail": {
+    "gates": 11,
+    "problem": null,
+    "spread": "wide",
+    "level": "beginner",
+    "ms": 12072,
+    "boxLeft": false
+   }
+  }
+ ],
+ "blocked": [
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e",
+  "POST http://localhost:6181/api/e"
+ ],
+ "errors": [],
+ "grow": {
+  "hit": "gen-noroom-grow",
+  "button": {
+   "x": 763.078125,
+   "y": 177.8125,
+   "width": 219.921875,
+   "height": 44
+  },
+  "timeline": [
+   {
+    "box": [
+     "gen-progress"
+    ],
+    "problem": null,
+    "spread": "wide",
+    "gates": 0
+   },
+   {
+    "box": [],
+    "problem": null,
+    "spread": "wide",
+    "gates": 0
+   }
+  ]
+ },
+ "verdict": {
+  "pass": true,
+  "failed": []
+ }
+}

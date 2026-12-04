@@ -552,6 +552,15 @@ run n-level2-card env QUERY='&render=off' node scripts/n-level2-card.mjs "$SITE/
 # every request to /api/ but GET and HEAD is aborted and listed in its JSON as 'posts'; seed and moved (they save) run only
 # against a local dist. Before car 12: codeless FAILs ("reading 'startsWith'") and calmNote FAILs (an error line).
 run p-save-msg-accept node scripts/p-save-msg-accept.mjs "$SITE/en" eb5f51dc "$OUT/p-save-msg-accept.json"
+# Train 5 integration, car 12b (fix-gen4: Here measured from the place asked). fix-gen4-here.mjs (about 3 min each, most of
+# it the generator's answer), scan 2f1ddf5f, the drone held at [84, 14, -72] (the place where the mass map moved the
+# anchor), 1536x730 x1.25, render off, the mouse and the pointer lock; read-only (every request but GET, HEAD and OPTIONS,
+# and analytics, is aborted and listed in its JSON; no save button is pressed). fix-gen4-here: Esc, Shift+G, Beginner,
+# Here, Build; fix-gen4-here-switch: Esc, the pause menu's Course level row, Beginner. Each: gate 1 within 10 m of the
+# place asked, or the 'not-here' box with its button, the pointer lock let go, and the button builds the beginner course
+# over the whole scan. Before car 12b: step 2 FAILs (gate 1 laid 36-38 m from the place asked).
+run fix-gen4-here node scripts/fix-gen4-here.mjs "$SITE/en" "$OUT/fix-gen4-here.json"
+run fix-gen4-here-switch env VIA=switch node scripts/fix-gen4-here.mjs "$SITE/en" "$OUT/fix-gen4-here-switch.json"
 
 if [ "$FAILED" = 0 ]; then echo "LIVE CHECKS: PASS"; exit 0; fi
 echo "LIVE CHECKS: FAIL"
