@@ -544,6 +544,15 @@ sha 62e07d7dbca9fa54ab6df74374a4bd63b43fe64c; lanes fix-gen3, fix-mouse2, p-gogg
       release build of 570bf6fb in S2 (p-save-msg-accept.json). Deploy order, Live checks, What the owner should try, Not
       verified written; U:/Temp/gsfpv-train4/int4-car12.json written for the head that carries them (held: fix-gen3).
 
+Car 12b (job int4, work copy C:/dev/gsfpv-v13-int, branch train4 on car 12's head 7655a74c, released: int4-car12.json
+sha 7655a74ce0c930182fff8d4bc4dfa927a9d55c27; lanes fix-lvl12, fix-gen3, fix-gen4).
+
+- [x] S1 the merges: origin/main 8a7c2a3d (lead note), fix-lvl12, fix-gen3 1d8b18db, fix-gen4 0960262e (see Progress);
+      every lane head an ancestor of HEAD; pnpm -r typecheck rc 0.
+- [ ] S2 the seams (Here 'not-here' x the pause menu's level switch of car 11; car 12's fix-gen3 seams), gen-quality
+      quick once, gates once, a6, release build, n-level2-accept 5 of 5, n-route2-accept 5 of 5, lane probes, accept-fly.
+- [ ] S3 the hand-over (int4-car12b.json).
+
 ## Progress
 
 Car 1 (one line a lane, in the merge order)
@@ -660,6 +669,17 @@ Car 12 (head of car 11: 62e07d7d, from U:/Temp/gsfpv-train4/int4-car11.json).
 - S2: seam step e-route-add-marks (9e8a2dc1); gen-quality 6 breaks owned by fix-gen3 (held); gates, a6, sonic-fpv
   PASS; release build of 570bf6fb: fix-sonic-mouse 5/5, p-goggles-look, p-save-msg-accept, n-save-accept,
   n-level2-defects 6/6, accept-fly B6-B16 PASS.
+
+Car 12b (head of car 12: 7655a74c, from U:/Temp/gsfpv-train4/int4-car12.json).
+- origin/main: 8a7c2a3d (the lead's note "car 12 is live": STATE.md, docs/wip/train5-lead.md; docs only) merged first.
+- fix-lvl12: merged c170f3a3 (review SHIP, head 0948d536), no conflict; it changes only the probe
+  tools/bench/scripts/n-level2-accept.mjs (the live check), its status file and evidence.
+- fix-gen3: merged 1d8b18db (head 5c9d4c66, its own review HOLD, taken because fix-gen4 is built on it and fix-gen4's
+  review is SHIP); one conflict, evidence/2026-12-04/b-repo-b18.json (gate output): ours.
+- fix-gen4: merged 0960262e (review SHIP, head d3d45973, code be325ec4 reviewed); the same b18 conflict: ours.
+- car 12 held only fix-gen3, taken above: no other held lane.
+- Every lane head is an ancestor of HEAD; pnpm -r typecheck rc 0 on 0960262e. Since 7655a74c nothing in apps/api,
+  apps/rooms, deploy/nginx.conf, packages/sim-core, packages/sonic-fpv, a6-reference.test.ts.
 
 ## Seams
 
@@ -2237,3 +2257,4 @@ Car 11 (n-level2)
 - car 12 S1 (about 12 tool calls): the most turns went to finding the car blocks in the 2000-line status file and the one generated b18 evidence conflict. Cheaper: a grep of '^Car 11' lines first gives every insertion point in one call.
 - car 12 S2 (about 35 tool calls): the most turns went to waiting (gates, the probes' 30 min) and one gates rerun because the shell had no python on PATH. Cheaper: export Python311 on PATH before gates.py, as the probe scripts do.
 - car 12 S3 (about 15 tool calls): the most turns went to finding the section ends in the 2150-line status file and checking how the new live probe guards its requests. Cheaper: lanes write their live check's live-checks.sh line themselves in 'For the lead', with its negative-control evidence.
+- Car 12b S1: three merges, two trivial b18 conflicts; the most replies went to reading the car 12 design; cheaper: a car-12b note listing only the deltas.
