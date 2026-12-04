@@ -8,7 +8,8 @@
 // steps, a retry, and a quiet watch that connects as soon as it starts. The details block ("My controller is not in
 // the list") keeps the look and "Send this list" for support. Pilots never read the word "bridge".
 import { h, clear } from './dom';
-import { t } from '../i18n';
+import { locale, t } from '../i18n';
+import './usb-look-block.css';
 import { chooseDji, helperOffered, reportText, routeOf, usbApi } from '../devices/usb-look';
 import type { UsbLook } from '../devices/usb-look';
 import { DjiRc2Device, Rc2Error, hasStickChannel } from '../devices/dji-rc2-source';
@@ -17,6 +18,9 @@ import { RC_BRIDGE_SOURCE, Rc2BridgeDevice, lnaStatus } from '../devices/dji-rc2
 import type { PermissionsLike } from '../devices/dji-rc2-bridge';
 import { HELPER_NAMES, helperFiles, helperRaw } from '../devices/helper-files';
 import type { HelperFile } from '../devices/helper-files';
+
+/** The goggles page of this site (apps/site GOGGLES_PAGE) in the page's language. */
+export const gogglesPage = (lang: string): string => `/${lang}/dji-goggles/`;
 
 /** pickDji's outcome: 'none' nothing chosen, 'noapi' no WebUSB here, 'gesture' the browser wants a fresh press, 'shown' a look for the report, 'trying' a route to flying started */
 export type PickResult = 'none' | 'noapi' | 'gesture' | 'shown' | 'trying' | 'failed';
@@ -217,7 +221,14 @@ export function usbLookBlock(send?: (text: string) => void, fly?: (d: DjiRc2Devi
             say = s;
             out.append(h('button', { type: 'button', class: 'btn primary', 'data-action': 'usb-rc2-fly', onclick: () => void tryFly(new DjiRc2Device(dev), s, 'usb.rc2.opening', () => { if (helperOffered(l, true, false)) helperTry(); }) }, t('usb.rc2.fly')), s);
         }
-        if (send) {
+        if (l.verdict === 'goggles') {
+            // goggles are not a controller: the way on is the controller itself and Shramko Goggles Link (the site's goggles page)
+            out.append(h('p', {}, t('usb.goggles.see'), ' ',
+                h('a', { class: 'btn usb-goggles-link', href: gogglesPage(locale), target: '_blank', rel: 'noopener', 'data-testid': 'usb-goggles-link' }, t('usb.goggles.link'))));
+            // the report stays reachable as a small second link: nothing is missing from a list
+            if (send) out.append(h('p', {}, h('button', { type: 'button', class: 'usb-small-link', 'data-action': 'usb-goggles-send',
+                onclick: () => send(reportText(l, (k, p) => t(k, p))) }, t('usb.goggles.send'))));
+        } else if (send) {
             out.append(h('button', { type: 'button', class: 'btn', 'data-action': 'usb-look-send',
                 onclick: () => send(reportText(l, (k, p) => t(k, p))) }, t('usb.send')));
         }
