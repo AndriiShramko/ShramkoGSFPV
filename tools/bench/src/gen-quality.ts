@@ -33,7 +33,7 @@ import type { ForbidMap } from './forbid-map';
 import { doneKeys, pool, runChild } from './job-runner';
 import type { Density } from './splat-rank';
 import { levelChecks, measureRoute } from './route-measure';
-import { hereCells, hereKey, hereSeeds } from './gen-quality-here';
+import { hereCells, hereKey, hereSeeds, judgeHereCells } from './gen-quality-here';
 import type { HereCell, HereRow } from './gen-quality-here';
 
 function arg(name: string): string | null {
@@ -368,7 +368,7 @@ async function parent(): Promise<void> {
     // arrays of plain values on one line: the file stays readable by a person
     if (setChanged) writeFileSync(SET_FILE, JSON.stringify(setFile, null, 1).replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, inner: string) => `[${inner.split(/,\s*/).join(', ')}]`) + '\n');
 
-    if (arg('--sweep') === 'here') { await hereSweep(scans, versions, craftR, cache, outDir, hangMs, date, commit, setName); return; }
+    if (arg('--sweep') === 'here') { await hereSweep(scans, versions, craftR, cache, outDir, hangMs, date, commit, setName, th); return; }
 
     // the jobs: every level and spread; the spawn with the set's seeds, each flown anchor with its seeds
     const work: { label: string; jobs: string; rows: string }[] = [];
@@ -459,12 +459,24 @@ async function parent(): Promise<void> {
         picture(s.d, s.sorted, s.rec, drawn, th.poorRank.value, (v) => join(outDir, `top-${s.id}-${v.replace(/[:/]/g, '-')}.png`));
     }
     writeFileSync(join(outDir, 'table.tsv'), table.join('\n') + '\n');
+    // lane fix-gen3 S4: the Here sweep's worst case as a threshold of every set run (hereFarShareMax): the dialog's Here at the
+    // spawn, the good and the poor anchor, every level, the seeds the live check met (iviw32 laid gate 1 41.51 m away);
+    // --no-here leaves it out (a trial of one case)
+    let here: (HereCell & { version: string })[] = [];
+    if (!process.argv.includes('--no-here') && !arg('--anchors')) {
+        here = await hereRun(scans, versions, craftR, cache, outDir, hangMs, hereSeeds(0, HERE_LIVE_SEEDS), 6);
+        for (const b of judgeHereCells(here, th)) {
+            if (deciding.includes(b.version)) breaks.push(b);
+            else { const o = (otherBreaks[b.version] ??= {}); o[`${b.scan} ${b.number}`] = (o[`${b.scan} ${b.number}`] ?? 0) + 1; }
+        }
+        for (const c of here) console.log(`${c.scan} ${c.version} Here ${c.level}: ${c.courses} courses, far ${c.far}, worst gate 1 ${c.worstM} m, refused ${c.refused}, lost ${c.lost}`);
+    }
     const exit = breaks.length ? 1 : 0;
     const summary = {
         what: 'gen-quality: courses of the generator judged against the splats (tools/bench/gen-quality/thresholds.json); breaks = every threshold a course of head breaks',
         set: setName, date, commit, versions: versions.map((v) => v.name), rotated, wallMinutes: wallMin,
         scans: scans.map((s) => ({ id: s.id, name: setFile.names[s.id] ?? null, splats: s.d.splats, lod: s.d.level, tileM: r2(s.d.tileM), frame: s.d.frame, anchors: s.rec })),
-        perScan, exit, breaks, otherVersionsBreaks: otherBreaks
+        perScan, here, exit, breaks, otherVersionsBreaks: otherBreaks
     };
     writeFileSync(join(outDir, 'summary.json'), JSON.stringify(summary, null, 1));
     if (!process.argv.includes('--no-ledger') && !arg('--anchors')) {
@@ -488,8 +500,28 @@ const HERE_LIVE_SEEDS = ['iviw32', 'rk5t19', 'jbfukg', 'rm9vad'].map((s) => pars
  *  ones) at the spawn, the good and the poor anchor of every scan of the set; numbers only (gen-quality-here.ts). Writes
  *  here-sweep.json in the run folder (and --evidence <file>); exit 1 when a course of head lays gate 1 farther than
  *  HERE_FAR_M from the place it was grown from */
-async function hereSweep(scans: { id: string; rec: ScanRec; map: ForbidMap | null }[], versions: Version[], craftR: number, cache: string, outDir: string, hangMs: number, date: string, commit: string, setName: string): Promise<void> {
+async function hereSweep(scans: { id: string; rec: ScanRec; map: ForbidMap | null }[], versions: Version[], craftR: number, cache: string, outDir: string, hangMs: number, date: string, commit: string, setName: string, th: Thresholds): Promise<void> {
     const seeds = hereSeeds(Number(arg('--seeds') ?? 67), HERE_LIVE_SEEDS);
+    const t0 = performance.now();
+    const cells = await hereRun(scans, versions, craftR, cache, outDir, hangMs, seeds, Number(arg('--jobs') ?? 6));
+    const deciding = decidingVersions(versions.map((v) => v.name));
+    const far = cells.filter((c) => deciding.includes(c.version)).reduce((n, c) => n + c.far, 0);
+    // lane fix-gen3 S4: judged by thresholds.json hereFarShareMax (and a lost course by crashesMax)
+    const breaks = judgeHereCells(cells.filter((c) => deciding.includes(c.version)), th);
+    const out = { what: 'gen-quality --sweep here (lane fix-gen3): the dialog\'s Here at every level, fixed seeds at the spawn, the good and the poor anchor; far = gate 1 farther than 10 m (flat) from the anchor the course grew from (anchorOf)', set: setName, date, commit, versions: versions.map((v) => v.name), seedsPerAnchor: seeds.length, wallMinutes: r2((performance.now() - t0) / 60_000), cells, breaks };
+    writeFileSync(join(outDir, 'here-sweep.json'), JSON.stringify(out, null, 1));
+    const ev = arg('--evidence');
+    if (ev) { mkdirSync(dirname(ev), { recursive: true }); writeFileSync(ev, JSON.stringify(out, null, 1) + '\n'); }
+    console.log('scan\tversion\tlevel\tcourses\tfar\tworstM\trefused\topen\tcone\tlost');
+    for (const c of cells) console.log([c.scan, c.version, c.level, c.courses, c.farShare, c.worstM, c.refusedShare, c.openShare, c.coneShare, c.coneBlockShare, c.lost].join('\t'));
+    console.log(`GEN-QUALITY here ${breaks.length ? 'FAIL' : 'PASS'}: far courses ${far}; breaks ${breaks.map((b) => `${b.scan} ${b.level} ${b.number}`).join(', ') || 0}; ${out.wallMinutes} min; ${outDir}`);
+    process.exitCode = breaks.length ? 1 : 0;
+}
+
+/** the Here sweep's plans (the dialog's Here, spread compact, at the spawn, the good and the poor anchor, every level, `seeds`),
+ *  `jobsAtOnce` children at a time (none with --report-only: the rows already written are read); its cells a scan, version
+ *  and level */
+async function hereRun(scans: { id: string; rec: ScanRec; map: ForbidMap | null }[], versions: Version[], craftR: number, cache: string, outDir: string, hangMs: number, seeds: readonly number[], jobsAtOnce: number): Promise<(HereCell & { version: string })[]> {
     const work: { label: string; jobs: string; rows: string; scan: string; version: string; at: Record<string, V3> }[] = [];
     for (const s of scans) for (const v of versions) {
         if (v.flow !== 'plan') continue;
@@ -508,11 +540,10 @@ async function hereSweep(scans: { id: string; rec: ScanRec; map: ForbidMap | nul
             }
         }
     }
-    const t0 = performance.now();
     const lostRow = (rows: string) => (key: string | null, hang: boolean, code: number | null): void => {
         if (key !== null) appendFileSync(rows, JSON.stringify({ key, ok: false, hang, crash: !hang, note: hang ? 'hang' : `crash ${code}`, seconds: 0, gates: [] }) + '\n');
     };
-    if (!process.argv.includes('--report-only')) await pool(work, Number(arg('--jobs') ?? 6), async (x) => { await runChild({ label: x.label, args: [x.jobs], hangMs, lost: lostRow(x.rows), nodeArgs: ['--max-old-space-size=8192'] }); });
+    if (!process.argv.includes('--report-only')) await pool(work, jobsAtOnce, async (x) => { await runChild({ label: x.label, args: [x.jobs], hangMs, lost: lostRow(x.rows), nodeArgs: ['--max-old-space-size=8192'] }); });
     const cells: (HereCell & { version: string })[] = [];
     for (const s of scans) for (const v of versions) {
         const mine = work.filter((x) => x.scan === s.id && x.version === v.name);
@@ -520,15 +551,7 @@ async function hereSweep(scans: { id: string; rec: ScanRec; map: ForbidMap | nul
         const rows: HereRow[] = mine.flatMap((x) => (existsSync(x.rows) ? readFileSync(x.rows, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as HereRow) : []));
         for (const c of hereCells(s.id, rows, mine[0]!.at)) cells.push({ ...c, version: v.name });
     }
-    const far = cells.filter((c) => decidingVersions(versions.map((v) => v.name)).includes(c.version)).reduce((n, c) => n + c.far, 0);
-    const out = { what: 'gen-quality --sweep here (lane fix-gen3): the dialog\'s Here at every level, fixed seeds at the spawn, the good and the poor anchor; far = gate 1 farther than 10 m (flat) from the anchor the course grew from (anchorOf)', set: setName, date, commit, versions: versions.map((v) => v.name), seedsPerAnchor: seeds.length, wallMinutes: r2((performance.now() - t0) / 60_000), cells };
-    writeFileSync(join(outDir, 'here-sweep.json'), JSON.stringify(out, null, 1));
-    const ev = arg('--evidence');
-    if (ev) { mkdirSync(dirname(ev), { recursive: true }); writeFileSync(ev, JSON.stringify(out, null, 1) + '\n'); }
-    console.log('scan\tversion\tlevel\tcourses\tfar\tworstM\trefused\topen\tcone\tlost');
-    for (const c of cells) console.log([c.scan, c.version, c.level, c.courses, c.farShare, c.worstM, c.refusedShare, c.openShare, c.coneShare, c.coneBlockShare, c.lost].join('\t'));
-    console.log(`GEN-QUALITY here ${far ? 'FAIL' : 'PASS'}: far courses ${far}; ${out.wallMinutes} min; ${outDir}`);
-    process.exitCode = far ? 1 : 0;
+    return cells;
 }
 
 function nearestUsable(tiles: readonly RankedTile[], p: readonly number[]): V3 | null {

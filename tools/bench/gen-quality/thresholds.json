@@ -18,5 +18,6 @@
   "start": "The craft starts on the straight before gate 1: at most the level's straight + 2 m from gate 1 (beginner 8 m, medium 5 m, pro 2 m) and facing it within 15 deg. Brief item 4: the pilot sees the course ahead from the first second.",
   "lap": "The lap's length: beginner 200-320 m, medium 120-250 m, pro 200-500 m at the 5 inch scale; a shrunk lap has no lower bound and its upper bound grows with routeScale over 1. n-route S4 calibration from the legs the level allows. An open course's length by the open row: beginner 60-120 m (the brief's own), medium 60-160 m, pro 80-250 m, shrunk the same way.",
   "climb": "The largest height change gate to gate: beginner 0.5 m, medium 2 m, pro 6 m. Brief item 3: a beginner flies level, a professional dives."
- } }
+ } },
+ "hereFarShareMax": { "value": 0, "why": "Lane fix-gen3 S4: the dialog's Here (spread compact) at the spawn, the good and the poor anchor, every level, the seeds the live check met (iviw32, rk5t19, jbfukg, rm9vad; --sweep here adds 67 spread seeds): the share of courses with gate 1 farther than 10 m (flat) from the place the course grew from, a scan and level. Owner 2026-11-25: 'generate here' lays the course round the pilot; the map only forbids, it never pulls the course away. Before fix-gen3: 1 of 213 on 887f27aa beginner (g3.iviw32 at the Tunis spawn, gate 1 41.51 m, the live check of car 11); after: 0 of 1278. A break is named 'here.far'; a hang or crash of a sweep course 'here.lost' (crashesMax)." }
 }

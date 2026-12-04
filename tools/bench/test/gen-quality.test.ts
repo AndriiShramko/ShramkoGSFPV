@@ -9,6 +9,8 @@ import { FIT_BUDGET_MS } from '@gsfpv/tracks';
 import { runChild } from '../src/job-runner';
 import { compareRun, decidingVersions, DEFAULT_TEMP, expectedRefusal, tempDirOf, findingOf, isoWeek, judgeCourse, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from '../src/gen-quality-core';
 import type { CourseNumbers, Expectation, RankedTile, RunLine, Thresholds } from '../src/gen-quality-core';
+import { hereCells, hereKey, judgeHereCells } from '../src/gen-quality-here';
+import type { HereRow } from '../src/gen-quality-here';
 import { LEVEL_RULES, levelChecks } from '../src/route-measure';
 import type { RouteMeasure } from '../src/route-measure';
 import { craftScaleOf } from '@gsfpv/tracks';
@@ -62,6 +64,31 @@ describe('n-route2 S3: the level rules as numbers', () => {
     it('routeShare: the share of measured courses the level route laid', () => {
         const cs = [course({ laidBy: 'route' }), course({ laidBy: 'walk' }), course({ laidBy: null })];
         expect(scanNumbers(cs, 0).routeShare).toBe(0.5);
+    });
+});
+
+describe('lane fix-gen3 S4: the Here sweep judged by thresholds.json (hereFarShareMax)', () => {
+    // the live check's far course (g3.iviw32 at the Tunis spawn, gate 1 41.51 m) and three courses by the pilot
+    const rows: HereRow[] = [
+        { key: hereKey('spawn', 'beginner', parseInt('iviw32', 36)), ok: true, seconds: 1, gates: [[41.51, 2, 0], [42, 2, 1]] },
+        ...['rk5t19', 'jbfukg', 'rm9vad'].map((s) => ({ key: hereKey('spawn', 'beginner', parseInt(s, 36)), ok: true, seconds: 1, gates: [[3.8, 2, 0], [4, 2, 1]] as [number, number, number][] })),
+        { key: hereKey('spawn', 'pro', 1), ok: false, note: 'not-here no lap by the pilot', seconds: 1, gates: [] }
+    ];
+    const cells = hereCells('887f27aa', rows, { spawn: [0, 2, 0] }).map((c) => ({ ...c, version: 'head' }));
+    it('the threshold is in thresholds.json at 0 with its why', () => {
+        expect(TH.hereFarShareMax?.value).toBe(0);
+        expect(TH.hereFarShareMax?.why).toMatch(/iviw32/);
+    });
+    it('a far course breaks here.far and names its seed; a refusal with its reason is no far course', () => {
+        const b = judgeHereCells(cells, TH);
+        expect(b.map((x) => `${x.level} ${x.number} ${x.seed.toString(36)}`)).toEqual(['beginner here.far iviw32']);
+        expect(cells.find((c) => c.level === 'pro')!.reasons).toEqual({ 'not-here': 1 });
+    });
+    it('courses by the pilot break nothing; a lost course breaks here.lost', () => {
+        const near = hereCells('887f27aa', rows.slice(1), { spawn: [0, 2, 0] }).map((c) => ({ ...c, version: 'head' }));
+        expect(judgeHereCells(near, TH)).toEqual([]);
+        const lost = hereCells('887f27aa', [{ key: hereKey('good', 'medium', 7), ok: false, hang: true, seconds: 0, gates: [] }], { good: [0, 2, 0] }).map((c) => ({ ...c, version: 'head' }));
+        expect(judgeHereCells(lost, TH).map((x) => x.number)).toEqual(['here.lost']);
     });
 });
 

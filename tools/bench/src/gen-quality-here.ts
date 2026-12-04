@@ -3,6 +3,7 @@
 // the plan refuses or lays an open course, and whether the start pose looks at another gate's frame.
 // Pure functions over the child's rows; gen-quality.ts runs the plans.
 import { START_CONE_HALF_DEG, START_CONE_NEAR_M, gatesInStartCone } from '@gsfpv/tracks';
+import type { AnchorKind, Break, Thresholds } from './gen-quality-core';
 
 /** a course is far when gate 1 stands farther than this (flat m) from the place the generator grew it from (the
  *  product's rule, docs/course-levels.md 'Where a course grows from': gate 1 within ANCHOR_GATE_M 10 m of the pilot) */
@@ -138,6 +139,20 @@ export function hereCells(scan: string, rows: readonly HereRow[], at: Readonly<R
         const n = rs.length;
         const share = (x: number): number => (n ? Math.round((x / n) * 1000) / 1000 : 0);
         out.push({ scan, level, anchors: [...anchors], courses: n, far, farShare: share(far), worstM: worst === null ? null : r2(worst), refused, refusedShare: share(refused), open, openShare: share(open), coneHit: cone, coneShare: share(cone), coneBlock: block, coneBlockShare: share(block), blockCases, lost, farCases, reasons });
+    }
+    return out;
+}
+
+/** lane fix-gen3 S4: the Here sweep's breaks against thresholds.json. A cell whose share of far courses is over
+ *  `hereFarShareMax` breaks 'here.far' (its worst case's anchor and seed named); a lost course (hang or crash) breaks
+ *  'here.lost' against `crashesMax`. A threshold the file lacks is no break (an older thresholds file) */
+export function judgeHereCells(cells: readonly (HereCell & { version: string })[], t: Pick<Thresholds, 'hereFarShareMax' | 'crashesMax'>): Break[] {
+    const out: Break[] = [];
+    for (const c of cells) {
+        const worst = c.farCases.reduce<HereCell['farCases'][number] | null>((a, b) => (a && a.gate1M >= b.gate1M ? a : b), null);
+        const base = { scan: c.scan, version: c.version, level: c.level, spread: 'compact', seed: worst ? worst.seed : 0, anchor: (worst ? worst.anchor : 'spawn') as AnchorKind };
+        if (t.hereFarShareMax && c.farShare > t.hereFarShareMax.value) out.push({ ...base, number: 'here.far', value: `${c.farShare} (${c.far} of ${c.courses}, worst ${c.worstM} m)`, limit: t.hereFarShareMax.value });
+        if (c.lost > t.crashesMax.value) out.push({ ...base, number: 'here.lost', value: c.lost, limit: t.crashesMax.value });
     }
     return out;
 }

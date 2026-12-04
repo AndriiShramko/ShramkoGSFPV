@@ -87,6 +87,8 @@ export interface Thresholds {
     poorAnchorGatesBetter: Threshold;
     /** lane n-route2: 1: a course obeys its level's numbers (LEVEL_TABLE); `rules` gives each rule's why */
     levelRules?: Threshold & { rules: Record<string, string> };
+    /** lane fix-gen3 S4: the largest share of Here courses (a scan and level) with gate 1 farther than 10 m from the pilot */
+    hereFarShareMax?: Threshold;
 }
 
 export interface Break {
