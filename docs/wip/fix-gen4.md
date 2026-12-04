@@ -110,6 +110,12 @@ scan; the line 'Click to fly' at the bottom (with 7ca18903 that line is hidden w
 7. n-route2-accept on eb5f51dc passes with step 5 as reworked in S2. Proof: `node tools/bench/scripts/n-route2-accept.mjs
    http://localhost:<port>/en eb5f51dc <out.json> <forbid-v2 map> <density map>` on the release build of 7ca18903: 9 of
    9 PASS, step 5 gate 1 9.62 m from the place asked (evidence/2026-11-19/fix-gen4/n-route2-accept-eb5f51dc.json).
+8. The gates and the generator's quick set pass on the lane's head. Proof: `python -X utf8
+   C:/Users/andri/.claude/skills/gsfpv/scripts/gates.py --repo C:/dev/gsfpv-t7-n-route`: the full run on 5f7f7d5c failed
+   only level-places.test.ts (repaired in 75d9bad8, see For the lead); on 75d9bad8 `--only typecheck,vitest,b18` (the
+   gates whose inputs changed) exit 0, vitest 1152 s; api-unittest, architecture, i18n, catalog and leaks passed in the
+   full run and nothing of theirs changed since. `cd tools/bench && npx tsx src/gen-quality.ts --set quick`: exit 0,
+   PASS 0 breaks on eb5f51dc and 887f27aa, Here far 0 at every level (worst gate 1 9.22 m).
 
 ## Not verified
 
@@ -161,3 +167,6 @@ scan; the line 'Click to fly' at the bottom (with 7ca18903 that line is hidden w
   (baked folder, not .cache) and to vitest hiding console lines. Cheaper: give the lane the loader and the log path.
 - S2: two 15-minute gen-quality runs (the first showed the whole-metre mismatch); most replies went to reading
   gen-quality's judge and the probe. Cheaper: name in the prompt that the set's places are not whole metres.
+- S3: about 45 replies; the most went to the dead box (a drawn run, a timeline rerun, the cursor fix, a second build)
+  and to a full-suite failure S1 caused but its stage never ran (level-places). Cheaper: run the full vitest once at the
+  end of the stage that changes the planner, not only at the last stage.
