@@ -517,6 +517,16 @@ Car 11 (job int4, work copy C:/dev/gsfpv-v13-int, branch train4 on car 10's head
       with the head of the commit that ticks this box: api [], rooms false, nginx false, package_sha '', held [],
       live_only as in Live checks, car 11.
 
+Car 12 (job int4, work copy C:/dev/gsfpv-v13-int, branch train4 on car 11's head 62e07d7d, released: int4-car11.json
+sha 62e07d7dbca9fa54ab6df74374a4bd63b43fe64c; lanes fix-gen3, fix-mouse2, p-goggles, p-save-msg).
+
+- [x] S1 the merges: origin/main a059a796 (lead note), a32cca4e fix-mouse2, 9eecac62 p-goggles, 7617b5d7 p-save-msg;
+      fix-gen3 held (review HOLD at S1 start). Every merged head an ancestor of HEAD; pnpm -r typecheck rc 0.
+- [ ] S2 the seams (p-save-msg x n-save Save dialog x car 11 Add by route; live-checks.sh hunks; four locales;
+      fix-gen3's seams fall away with the lane held), gen-quality quick once, gates once, a6, sonic-fpv tests once,
+      release build, probes of fix-mouse2 (fix-sonic-mouse 5 of 5), p-goggles, p-save-msg, accept-fly B6-B16.
+- [ ] S3 the hand-over (int4-car12.json).
+
 ## Progress
 
 Car 1 (one line a lane, in the merge order)
@@ -616,6 +626,20 @@ Car 11 (head of car 10: d1f3525d).
 - S3: origin/main nothing new; live checks n-level2-accept, n-level2-card added (b7b03a7e), PASS local, FAIL live
   (negative control); gates b18, leaks, architecture PASS on the S3 tree (the rest stand from S2: no product code
   changed); hand-over int4-car11.json (held: none).
+
+Car 12 (head of car 11: 62e07d7d, from U:/Temp/gsfpv-train4/int4-car11.json).
+- origin/main: a059a796 (the lead's note "car 11 is live": STATE.md, docs/wip/train5-lead.md; docs only) merged first.
+- car 11 held nothing: no held lane to take.
+- fix-gen3: left out, held. Its review (U:/Temp/gsfpv-train4/reviews/fix-gen3.md) starts 'Verdict: HOLD' when S1
+  started: Here still lays gate 1 36-38 m from the pilot where the mass map moves the anchor (plan.ts hereBoundOf
+  measures from the moved anchor; scan 2f1ddf5f [84,14,-72], 12 of 12 seeds); a rule choice for the lead.
+- fix-mouse2: merged a32cca4e (review SHIP, head f774e52c), no conflict.
+- p-goggles: merged 9eecac62 (review SHIP, head 101bf30c); one conflict, evidence/2026-12-03/b-repo-b18.json (gate
+  output, context date and gitHead only): ours; the S2 gates write it again.
+- p-save-msg: merged 7617b5d7 (review SHIP, head 9d72ad60), no conflict.
+- Every merged lane head is an ancestor of HEAD; pnpm -r typecheck rc 0 on 7617b5d7. Since 62e07d7d nothing in
+  apps/api, apps/rooms, deploy/nginx*, packages/sim-core, packages/sonic-fpv, a6-reference.test.ts; outside the page
+  only tools/rc-bridge/rc_bridge.py (p-goggles, the pilot's local bridge) and deploy/live-checks.sh (fix-mouse2).
 
 ## Seams
 
@@ -2080,3 +2104,4 @@ Car 11 (n-level2)
 - car 11 S2 run 1 (about 40 tool calls): the most turns went to the route-Add seam (Beginner's 2-3 m legs gave one place, refused by the page's warning: a diagnostic run each to see it) and to neg_control's path (limit-safe-work, not gsfpv/scripts) and 'python' missing in Git Bash (use py). Cheaper: name neg_control's full path and 'py' in the int prompt.
 - car 11 S2 run 2 (about 25 tool calls): the most turns went to waiting (gen-quality quick 12.5 min, the n-level2 acceptance 10 min with render=off) and to reading the drawn run's failures. Cheaper: run gen-quality while the release build runs, and give the probe a COURSE_MS and a lock check before a drawn run.
 - car 11 S3 (about 20 tool calls): the most turns went to finding the section boundaries of the 1900-line status file and checking the lane's probes were read-only (they had no request guard). Cheaper: a lane's live-check probe should carry the GET-only guard from the start (say so in the lane prompt).
+- car 12 S1 (about 12 tool calls): the most turns went to finding the car blocks in the 2000-line status file and the one generated b18 evidence conflict. Cheaper: a grep of '^Car 11' lines first gives every insertion point in one call.
