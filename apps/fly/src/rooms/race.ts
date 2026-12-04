@@ -78,8 +78,9 @@ export function parseCourse(id: string): CourseRef | null {
         const seed = Number(g[1]);
         return seed <= 0xffffffff ? { kind: 'seed', seed } : null;
     }
-    // int4 car 10: 'g3.' too (lane n-route2: every course the page asks is path first), so every racer lays the host's course
-    if (/^g[23]\./.test(id)) {
+    // int4 car 10: 'g3.' too (lane n-route2: every course the page asks is path first), so every racer lays the host's course;
+    // lane fix-gen3: 'g4.' (the Here bound), the generation every new course of the page has
+    if (/^g[234]\./.test(id)) {
         const l = parseCourseLink(id);
         return l?.kind === 'request' ? { kind: 'request', request: l.request } : null;
     }

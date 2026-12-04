@@ -10,7 +10,8 @@ const H = Math.SQRT1_2;
 const dist = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
 /** a ring at `pos` crossed toward +x (quat: -90 deg about y) */
 const ringPlusX = (id: string, pos: Vec3) => ({ id, shape: { kind: 'ring', diameter: 1.2, tube: 0.05 }, pos, quat: [H, 0, -H, 0], direction: 'forward' });
-const handTrack = (id: string, gates: ReturnType<typeof ringPlusX>[], start?: Vec3): TrackFile =>
+type HandGate = Omit<ReturnType<typeof ringPlusX>, 'shape'> & { shape: { kind: string } & Record<string, number | string> };
+const handTrack = (id: string, gates: HandGate[], start?: Vec3): TrackFile =>
     ({ v: 1, id, title: 't', scene: { id: 'abcdef12', version: 1 }, transform: [1, 0, 0, 0], laps: 1, gates, ...(start ? { start: { pos: start, yawDeg: 0 } } : {}) }) as unknown as TrackFile;
 
 describe('n-route S2: startPose', () => {

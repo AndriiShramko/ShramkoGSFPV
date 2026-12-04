@@ -300,7 +300,9 @@ s4-accept-live-887f27aa.json (22 requests aborted there: analytics and non-GET; 
 
 ## What the owner does
 
-(written at S5)
+1. Open scan 887f27aa (Tunis), press key Esc, then key Shift+G; choose Beginner, Here, press Build: gate 1 stands a few metres ahead of the drone, every press (the old 41 m course is gone); the course link starts with `g4.`.
+2. Where no lap of the level fits round the drone, the course box says "No course of this level fits round the drone here..." with one button, "Build over the whole scan".
+3. An old shared link (`g3.` or `g2.`) opens the very course it opened before, gate for gate.
 
 ## Claims
 
@@ -328,7 +330,16 @@ was on 887f27aa only; eb5f51dc's steps were not run against the live site.
 
 ## For the lead
 
-(written at S5) Already known: apps/fly/src/rooms/race.ts needs `/^g[234]\./` before this lane is released (S2 findings).
+- Cause: for Here, when no lap of the seed's shape fitted by the pilot, layByRoute's `farther` step laid the lap anywhere in the wide zone (g3.iviw32 on 887f27aa: 41.51 m); repaired as generation 4 (link `g4.`): every step keeps a Here course only with gate 1 within 10 m, else the answer 'not-here'.
+- Far share, Here, 213 courses a cell (3 places x 71 seeds): base 887f27aa beginner 0.005 (41.51 m), every other cell 0; head 0 in all 6 cells (worst 7.16 m).
+- Not fitting here: the course box 'no room' with the text course.gen.notHere and one button "Build over the whole scan" (same level and seed, wide); no new screen; no course is laid elsewhere silently.
+- Shared addresses: no `g2.`/`g3.` address changes its gates (no bound on them; test fix-gen3-here.test.ts 'the shared address g3.iviw32': 11 gates, 41.51 m).
+- Outside the lane's named files, done at S5 because the gates caught it: apps/fly/src/rooms/race.ts `parseCourse` took `/^g[23]\./` only, so a host's `g4.` course was no course for the guests; now `/^g[234]\./`. Proof: n-level2's own seam test tools/bench/test/level-places.test.ts 'a room: the guests ... lay the host's Pro course' (NEG OK against HEAD a29bd8e3 --files race.ts).
+- Files outside packages/tracks: apps/fly/src/course/generate-dialog.ts, apps/fly/src/app/builtin/course.ts, apps/fly/src/course/worker.ts (one type line: the reason 'not-here', not named in the prompt), packages/i18n/locales/fly/course/{en,es,pl,ru}.json (2 keys), docs/course-levels.md, deploy/live-checks.sh (nroute2 comment only), tools/bench (gen-quality, n-route2-accept.mjs, fix-gen3-*.ts one-offs, tests). Deploy: page only.
+- Live check: n-route2-accept (`LIVE_ONLY=n-route2-accept bash deploy/live-checks.sh <outdir>`); against today's live site it FAILS steps 2, 3, 4 and 6.1-6.4 on 887f27aa (no g4 there): the lane's negative control, until this lane is released.
+- gen-quality: `--set quick` exit 0 (was 6 breaks, '887f27aa refusal': the Add here refusal proved right, its expectation named in set.json and the ledger; refusalsMax unchanged); new threshold hereFarShareMax 0. `--set full`: see S5 in Status.
+- Start pose: 'another gate before START' 0.15-0.99 a level on the base, 2 of 1278 now (887f27aa medium, a 9-gate lap curling in 2 m has no clean turn).
+- Not verified: no person or phone; the 'not-here' box only by unit tests (no sweep course met it); eb5f51dc's steps not run live.
 
 ## Cost notes
 
