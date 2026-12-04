@@ -494,7 +494,9 @@ run w1-forbid-accept forbidaccept
 # fix-sonic-mouse-probe.mjs (about 3 min, the owner's message 84): W held and the mouse moved inside a real headless
 # pointer lock: in the game scheme, the free flight by sound and the lessons move-speed, hover-turn, free-garden the
 # heading follows a 30 degree mouse turn; ears-walls (cap 0) moves nothing and says why. Before train 5: the sound
-# places do not turn.
+# places do not turn. Repaired in train 5 (fix-mouse2): the game row flies in open air (walls off) and measures only once the
+# craft is in the flying state; a crash is flown again (at most twice, said in the JSON and the line); a flying craft that does
+# not follow the mouse, or a row that never lifts, is a FAIL with its reason.
 run fix-sonic-mouse node scripts/fix-sonic-mouse-probe.mjs "$SITE" "$OUT/fix-sonic-mouse.json"
 # Train 5 integration, car 10 (n-route2: courses by level and the light path). Each: render off, no GPU lock, new throwaway
 # browser contexts at 1536x730 x1.25; read-only on any site (every request but GET, HEAD and OPTIONS, and analytics, is

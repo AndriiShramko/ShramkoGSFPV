@@ -1,0 +1,101 @@
+{
+  "lane": "fix-mouse2",
+  "stage": "S2",
+  "base": "62e07d7d",
+  "probe": "tools/bench/scripts/fix-sonic-mouse-probe.mjs",
+  "local": {
+    "runs": 20,
+    "pass": 20,
+    "retries": 0,
+    "maxOvershootDeg": 0.6,
+    "maxTakeoffS": 0.8
+  },
+  "negativeControl": {
+    "file": "s2-negative-control.json",
+    "runs": 3,
+    "fail": 3,
+    "reason": "flying-no-follow",
+    "change": "yaw loop gain set to 0 in a scratch copy of the built main js"
+  },
+  "live": {
+    "site": "https://gsfpv.flyreelstudio.eu",
+    "release": "62e07d7d",
+    "runs": [
+      {
+        "run": 1,
+        "pass": true,
+        "rows": [
+          "game:PASS",
+          "free:PASS",
+          "ears-walls:PASS",
+          "move-speed:PASS",
+          "hover-turn:PASS",
+          "free-garden:PASS"
+        ],
+        "retries": 0,
+        "gameOvershootDeg": 0.6,
+        "takeoffS": 0.8
+      },
+      {
+        "run": 2,
+        "pass": true,
+        "rows": [
+          "game:PASS",
+          "free:PASS",
+          "ears-walls:PASS",
+          "move-speed:PASS",
+          "hover-turn:PASS",
+          "free-garden:PASS"
+        ],
+        "retries": 0,
+        "gameOvershootDeg": 0.5,
+        "takeoffS": 0.8
+      },
+      {
+        "run": 3,
+        "pass": true,
+        "rows": [
+          "game:PASS",
+          "free:PASS",
+          "ears-walls:PASS",
+          "move-speed:PASS",
+          "hover-turn:PASS",
+          "free-garden:PASS"
+        ],
+        "retries": 0,
+        "gameOvershootDeg": 0.6,
+        "takeoffS": 0.8
+      },
+      {
+        "run": 4,
+        "pass": true,
+        "rows": [
+          "game:PASS",
+          "free:PASS",
+          "ears-walls:PASS",
+          "move-speed:PASS",
+          "hover-turn:PASS",
+          "free-garden:PASS"
+        ],
+        "retries": 0,
+        "gameOvershootDeg": 0.5,
+        "takeoffS": 0.8
+      },
+      {
+        "run": 5,
+        "pass": true,
+        "rows": [
+          "game:PASS",
+          "free:PASS",
+          "ears-walls:PASS",
+          "move-speed:PASS",
+          "hover-turn:PASS",
+          "free-garden:PASS"
+        ],
+        "retries": 0,
+        "gameOvershootDeg": 0.6,
+        "takeoffS": 0.8
+      }
+    ]
+  }
+}
