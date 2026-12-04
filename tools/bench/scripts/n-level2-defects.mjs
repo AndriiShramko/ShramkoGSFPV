@@ -4,6 +4,8 @@
 //      no problem of the walls check (red) and no warning
 //   c  Course > New empty course, Yes, Add, one click into free air in front of the eye (b's seen leg pixel): one gate is added
 //   d  the gates b and c put stand level (tilt of the gate's up from the vertical under 2 deg)
+//   e  (int4 car 12 seam, p-save-msg x n-level2 S4) the generated route course opens with no change mark, and its first Add
+//      (placed by the route) sets it: the top bar's Save then saves, it does not say the course is saved already
 // A step PASS means the defect does NOT reproduce. Never presses Save, send, vote or create (nothing is stored).
 //   node tools/bench/scripts/n-level2-defects.mjs <address with /en> <scan> <WxH> <device scale> <out.json>
 // Prints one JSON verdict; exit 1 when a step fails. Takes no GPU lock itself (run with render=off in QUERY, or wrap it).
@@ -29,7 +31,7 @@ const SNAP = `(() => {
     const h = window.__gsfpv || {}; const c = h.course || {}; const e = c.editor || {};
     let v = null; try { v = window.__gsfpvEditView ? window.__gsfpvEditView() : null; } catch (x) { v = { err: String(x) }; }
     const shown = (q) => [...document.querySelectorAll(q)].filter((x) => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden' && getComputedStyle(x).display !== 'none');
-    return { open: !!e.open, mode: v && v.mode, said: String(e.said || '').slice(0, 200), refused: e.refused ?? null,
+    return { open: !!e.open, mode: v && v.mode, said: String(e.said || '').slice(0, 200), refused: e.refused ?? null, changed: e.changed ?? null,
         ids: v && v.course && v.course.gates ? v.course.gates.map((g) => g.id) : null,
         gates: v && v.course ? v.course.gates : null, problems: v && v.course ? v.course.problems : [],
         warn: v ? v.warn : null, place: v ? v.place : null, eye: e.view ? [...e.view.eye, ...e.view.at] : null,
@@ -162,12 +164,23 @@ try {
         for (const view of ['opened', 'Home']) {
         if (view === 'Home') { await page.keyboard.press('Home'); await sleep(2500); }
         res.view = view;
+        if (res.routeShownAtOpen === undefined) {
+            const r0 = await page.evaluate(() => (window.__gsfpvEditRoute ? window.__gsfpvEditRoute() : null)).catch(() => null);
+            res.routeShownAtOpen = Array.isArray(r0) ? r0.length : null;
+        }
         await armAdd();
         const cx = W * 0.62;
         const cy = H * 0.3;
-        const n0 = (await snap()).ids?.length ?? 0;
+        const s0 = await snap();
+        const n0 = s0.ids?.length ?? 0;
         await clickAt(cx, cy, 1200);
-        const cal = (await snap()).place;
+        const s1 = await snap();
+        const cal = s1.place;
+        // e (int4 car 12 seam): the first Add on the generated route course sets the change mark it opened without
+        if (!res.steps['e-route-add-marks'] && (s1.ids?.length ?? 0) > n0) {
+            judge('e-route-add-marks', s0.changed === false && s1.changed === true && res.routeShownAtOpen !== null,
+                { before: s0.changed, after: s1.changed, routeShown: res.routeShownAtOpen });
+        }
         if ((await snap()).ids?.length > n0) { await press('[data-top="undo"]', 800); }
         const s = await snap();
         if (!cal || !s.eye) throw new Error('no calibration click');
