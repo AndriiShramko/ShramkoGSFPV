@@ -499,12 +499,16 @@ run fix-sonic-mouse node scripts/fix-sonic-mouse-probe.mjs "$SITE" "$OUT/fix-son
 # Train 5 integration, car 10 (n-route2: courses by level and the light path). Each: render off, no GPU lock, new throwaway
 # browser contexts at 1536x730 x1.25; read-only on any site (every request but GET, HEAD and OPTIONS, and analytics, is
 # aborted and listed in its JSON; no save button is pressed). Each exits non-zero on a failed step.
-# n-route2-accept.mjs (about 4 min a scan), by the mouse: the pointer lock; pause, Shift+G, Beginner, Here, Build: the
-# route of generation 3 at beginner, gate 1 within 10 m of the pilot, the craft on the straight before gate 1 facing it,
+# n-route2-accept.mjs (about 6 min a scan), by the mouse: the pointer lock; pause, Shift+G, Beginner, Here, Build: the
+# route of generation 4 at beginner, gate 1 within 10 m of the pilot, the craft on the straight before gate 1 facing it,
 # the light path drawn by the course's own route at beginner (no turn over 50 deg); the same at Pro (a turn sharper than
-# a beginner may fly); Share gives a g3 address that a fresh context opens to the same gates; on eb5f51dc also the drone
+# a beginner may fly); Share gives a g4 address that a fresh context opens to the same gates; on eb5f51dc also the drone
 # held in the dark field: no gate on a tile either map forbids. The maps come from FORBID_CACHE as for w1-forbid-accept.
-# Before train 5 car 10: steps beginner, pro and link FAIL (g2, no route, no level on the light path).
+# Lane fix-gen3: steps 6.n lay the SAME courses at every run (the script's FIXED list, each address in a fresh context, its
+# id in the JSON): the seeds the live check met, among them g4.iviw32 on 887f27aa (as g3 it laid gate 1 41.51 m from the
+# pilot), each with gate 1 within 10 m and its level's checks; the shared address g3.iviw32 still lays its 11 gates.
+# Before train 5 car 10: steps beginner, pro and link FAIL (g2, no route, no level on the light path). Before fix-gen3:
+# steps beginner, pro, link (generation 3) and every g4 step 6 FAIL.
 nroute2() {
   local c="${FORBID_CACHE:-U:/Temp/gsfpv-train4/w1-forbid/cache}" s
   for s in eb5f51dc 887f27aa; do
