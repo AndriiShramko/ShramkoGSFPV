@@ -161,7 +161,25 @@ scan; the line 'Click to fly' at the bottom (with 7ca18903 that line is hidden w
   fits (gate 1 4.9 m); it tests the same thing (the level travels with the link). S1 and S2 had run only the tests named
   in their stages, not the full suite.
 
+## Review
+
+Independent check (train 5), code at be325ec4: SHIP. Full text: U:/Temp/gsfpv-train4/reviews/fix-gen4.md.
+- 2f1ddf5f [84,14,-72], Beginner, Here, the reviewer's own 12 seeds in Node: 12 of 12 'not-here' (95-99 s each).
+  Release build, the mouse at 1536x730@1.25: fix-gen4-here 3 of 3 PASS, the box came at 155 s (machine loaded); its
+  button built 11 gates wide.
+- Negative control: fix-gen4-here.test.ts fails on 5145b52d's plan.ts (NEG OK).
+- Base generator 62e07d7d against the head: 9 shared g2/g3 addresses gate for gate; a6 hash holds. Other choices (wide,
+  voxels only, g3) at the forbidden place: 5 of 5 the same gates as fix-gen3's head (w1-forbid's rule kept).
+- live-checks.sh n-route2-accept against a local serve-csp of be325ec4: PASS, eb5f51dc and 887f27aa 9 of 9; step 5
+  gate 1 9.62 m from the place asked, 0 gates off the maps.
+- gates.py full: exit 0. gen-quality --set quick in a fresh --out folder: PASS 0 breaks, exit 0.
+- Doubts for the lead: the not-here answer takes 95-155 s. Without --out, gen-quality resumes from a shared folder named
+  by set and date, so a PASS printed from there can come from rows another tree left.
+
 ## Cost notes
+
+- Review: about 30 replies; most time went into waiting (12 Node seeds near the deadline, the full gates of 19 min).
+  One gen-quality run was wasted because it resumed a shared run folder. Cheaper: pass --out from the start.
 
 - S1: the 12-seed test runs 20 minutes (each seed to the deadline); the most replies went to finding the scan's walls
   (baked folder, not .cache) and to vitest hiding console lines. Cheaper: give the lane the loader and the log path.
