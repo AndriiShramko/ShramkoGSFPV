@@ -1004,6 +1004,14 @@
       "Tu lugar favorito como escena para volar, a partir de un escaneo 3DGS."
     ],
     "fly": "Volar ahora",
+    "wallTitle": "Personas y medios que ayudaron",
+    "press": {
+      "title": "Escriben sobre ShramkoGSFPV",
+      "lead": "Artículos, vídeos y directos sobre el simulador, en varios idiomas. Nadie cobró por ellos: sus autores lo probaron y se lo contaron a sus lectores. Cada medio tiene en este sitio una página de agradecimiento.",
+      "post": "Artículo",
+      "video": "Vídeo",
+      "thanks": "Nuestro agradecimiento a {name}"
+    },
     "card": {
       "review": "Reseña en {platform}",
       "pending": "Reseña en camino"
@@ -1044,6 +1052,12 @@
     "h2": "Se puede pilotar un dron FPV de oído",
     "text": "Pilotos FPV que ven ya lo han volado con los ojos cerrados, solo de oído. Ahora buscamos pilotos ciegos. Dos objetivos: pilotos ciegos en competiciones internacionales y una aplicación para el teléfono que crea un mapa sonoro.",
     "link": "Para quién es y cómo unirte"
+  },
+  "pressBand": {
+    "eyebrow": "En los medios",
+    "h2": "Escriben sobre ShramkoGSFPV",
+    "text": "Sitios de drones, aviación y escaneo 3D escribieron sobre el simulador y lo mostraron en vídeo, en varios idiomas. Nadie cobró por ello.",
+    "link": "Todas las publicaciones y sus autores"
   },
   "sound": {
     "title": "Fly by Sound: aprende a pilotar un dron de oído | ShramkoGSFPV",

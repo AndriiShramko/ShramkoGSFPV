@@ -1004,6 +1004,14 @@
       "Twoje ulubione miejsce jako scena do latania, ze skanu 3DGS."
     ],
     "fly": "Leć teraz",
+    "wallTitle": "Ludzie i redakcje, które pomogły",
+    "press": {
+      "title": "Piszą o ShramkoGSFPV",
+      "lead": "Artykuły, filmy i transmisje o symulatorze, w kilku językach. Nikt nie dostał za nie pieniędzy: autorzy wypróbowali symulator i opowiedzieli o nim swoim czytelnikom. Każda redakcja ma na tej stronie własną stronę z podziękowaniem.",
+      "post": "Artykuł",
+      "video": "Wideo",
+      "thanks": "Podziękowanie dla: {name}"
+    },
     "card": {
       "review": "Recenzja: {platform}",
       "pending": "Recenzja w drodze"
@@ -1044,6 +1052,12 @@
     "h2": "Dronem FPV da się latać na słuch",
     "text": "Widzący piloci FPV latali już w symulatorze z zamkniętymi oczami, wyłącznie na słuch. Teraz szukamy niewidomych pilotów. Cele są dwa: niewidomi piloci na międzynarodowych zawodach i aplikacja na telefon, która buduje mapę dźwiękową.",
     "link": "Dla kogo to jest i jak dołączyć"
+  },
+  "pressBand": {
+    "eyebrow": "W mediach",
+    "h2": "Piszą o ShramkoGSFPV",
+    "text": "Portale o dronach, lotnictwie i skanowaniu 3D napisały o symulatorze i pokazały go na wideo, w kilku językach. Nikt nie dostał za to pieniędzy.",
+    "link": "Wszystkie publikacje i ich autorzy"
   },
   "sound": {
     "title": "Lot na słuch: naucz się latać dronem na słuch | ShramkoGSFPV",

@@ -1004,6 +1004,14 @@
       "Your favourite spot as a flyable scene, from a 3DGS scan of it."
     ],
     "fly": "Fly now",
+    "wallTitle": "People and outlets who helped",
+    "press": {
+      "title": "Written about ShramkoGSFPV",
+      "lead": "Articles, videos and live streams about the simulator, in several languages. Nobody was paid for them: their authors tried it and told their readers. Each outlet has a thank-you page on this site.",
+      "post": "Article",
+      "video": "Video",
+      "thanks": "Our thanks to {name}"
+    },
     "card": {
       "review": "Review on {platform}",
       "pending": "Review coming"
@@ -1044,6 +1052,12 @@
     "h2": "You can fly an FPV drone by ear",
     "text": "Sighted FPV pilots have already flown it with their eyes closed, by sound alone. Now we are looking for blind pilots. Two goals: blind pilots at international competitions, and a phone app that builds a sound map.",
     "link": "Who it is for and how to join"
+  },
+  "pressBand": {
+    "eyebrow": "In the press",
+    "h2": "Written about ShramkoGSFPV",
+    "text": "Drone, aviation and 3D scanning sites wrote about the simulator and showed it on video, in several languages. Nobody was paid for it.",
+    "link": "All publications and the people behind them"
   },
   "sound": {
     "title": "Fly by Sound: learn to fly a drone by ear | ShramkoGSFPV",

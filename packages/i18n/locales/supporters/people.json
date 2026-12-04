@@ -223,7 +223,8 @@
         "title": "PoDstream FPV #64. ShramkoGSFPV od kuchni – wywiad z Andriim + wyniki konkursu MEPSKING!",
         "date": "2026-11-19",
         "platform": "YouTube",
-        "thumb": "/media/supporters/prosto-o-dronach-review.webp"
+        "thumb": "/media/supporters/prosto-o-dronach-review.webp",
+        "lang": "pl"
       },
       "text": {
         "en": {
@@ -1808,7 +1809,7 @@
     {
       "slug": "radiance-fields",
       "name": "Radiance Fields",
-      "status": "invited",
+      "status": "joined",
       "since": "2026-10-29",
       "lang": "en",
       "photo": "/media/supporters/radiance-fields.webp",
@@ -1849,46 +1850,54 @@
       ],
       "scene": "ffc37bb8",
       "sceneCredit": "«Colorado» by radiancefields, SuperSplat (licence not specified)",
-      "review": null,
+      "review": {
+        "kind": "post",
+        "href": "https://radiancefields.com/shramkogsfpv-flies-fpv-drones-through-supersplat-scenes",
+        "title": "ShramkoGSFPV Flies FPV Drones Through SuperSplat Scenes",
+        "date": "2026-11-04",
+        "platform": "Radiance Fields",
+        "thumb": "/media/supporters/radiance-fields-review.webp",
+        "lang": "en"
+      },
       "text": {
         "en": {
           "role": "Gaussian splatting news, weekly show and newsletter",
           "about": "Radiance Fields is a news site on Gaussian splatting and NeRF, edited by its founder Michael Rubloff. It publishes articles on tools, scanners, research and individual creators, runs a weekly YouTube show and a newsletter, and accepts guest articles.",
-          "why": "I follow how Radiance Fields writes up free tools from solo creators and apps built around SuperSplat, and ShramkoGSFPV is one of them: free, open source and not an ad. I think your readers would enjoy flying a scan instead of just orbiting it.",
+          "why": "Michael Rubloff, thank you. You answered the same day, offered to mock up an article, and published it on 4 November 2026. It showed your readers a free simulator where a SuperSplat scene is a place you fly through, not only look at. It is free and open source and nobody is paid to talk about it, and I will keep you posted on updates, as you asked.",
           "offer": [
-            "A short news item or a guest article about the simulator, whichever suits Radiance Fields; I can write the article.",
+            "Your article shared in the 200+ drone groups I belong to on Facebook, on my profile and on LinkedIn, and Radiance Fields in the GitHub README.",
             "Your own public SuperSplat scan «Colorado», ready to fly in the browser: the button below opens it.",
-            "If you write about ShramkoGSFPV, I will share the story in the 200+ drone groups I belong to on Facebook, on my profile and on LinkedIn, and put Radiance Fields in the README on GitHub."
+            "News of the next updates first, with pictures and video you may use, and answers to any of your questions."
           ]
         },
         "es": {
           "role": "Noticias, programa semanal y boletín sobre Gaussian splatting",
           "about": "Radiance Fields es un sitio de noticias sobre Gaussian splatting y NeRF, dirigido por su fundador Michael Rubloff. Publica artículos sobre herramientas, escáneres, investigación y creadores, tiene un programa semanal en YouTube y un boletín, y acepta artículos de invitados.",
-          "why": "Sigo cómo Radiance Fields cuenta las herramientas gratuitas de creadores independientes y las aplicaciones construidas en torno a SuperSplat, y ShramkoGSFPV es una de ellas: gratuita, de código abierto y no es publicidad. Creo que a tus lectores les gustaría volar por un escaneo en lugar de limitarse a orbitar alrededor de él.",
+          "why": "Michael Rubloff, gracias. Respondiste el mismo día, te ofreciste a preparar un borrador del artículo y lo publicaste el 4 de noviembre de 2026. Mostró a tus lectores un simulador gratuito donde una escena de SuperSplat es un lugar por el que se vuela, no solo algo que se mira. Es gratuito y de código abierto y a nadie se le paga por hablar de él, y te mantendré al tanto de las novedades, como pediste.",
           "offer": [
-            "Una noticia breve o un artículo de invitado sobre el simulador, lo que le convenga a Radiance Fields; el artículo puedo escribirlo yo.",
+            "Tu artículo compartido en los más de 200 grupos de drones de Facebook en los que estoy, en mi perfil y en LinkedIn, y Radiance Fields en el README de GitHub.",
             "Tu propio escaneo público de SuperSplat «Colorado», listo para volar en el navegador: el botón de abajo lo abre.",
-            "Si escribes sobre ShramkoGSFPV, compartiré la historia en los más de 200 grupos de drones de Facebook en los que estoy, en mi perfil y en LinkedIn, y pondré a Radiance Fields en el README de GitHub."
+            "Las novedades de las próximas actualizaciones antes que nadie, con imágenes y vídeo que puedes usar, y respuesta a todas tus preguntas."
           ]
         },
         "pl": {
           "role": "Wiadomości, cotygodniowy program i newsletter o Gaussian splatting",
           "about": "Radiance Fields to serwis informacyjny o Gaussian splatting i NeRF, redagowany przez założyciela, Michaela Rubloffa. Publikuje artykuły o narzędziach, skanerach, badaniach i twórcach, prowadzi cotygodniowy program na YouTube oraz newsletter i przyjmuje artykuły gościnne.",
-          "why": "Obserwuję, jak Radiance Fields opisuje darmowe narzędzia samodzielnych twórców i aplikacje zbudowane wokół SuperSplat, a ShramkoGSFPV jest jedną z nich: darmowa, open source i nie jest reklamą. Myślę, że Twoi czytelnicy chętnie polecieliby przez skan zamiast tylko go obracać.",
+          "why": "Michael Rubloff, dziękuję. Odpisałeś tego samego dnia, zaproponowałeś, że przygotujesz makietę artykułu, i opublikowałeś go 4 listopada 2026. Pokazał Twoim czytelnikom darmowy symulator, w którym scena z SuperSplat to miejsce do przelotu, a nie tylko do oglądania. Jest darmowy i open source, a nikt nie dostaje pieniędzy za to, że o nim mówi, i będę Cię informować o aktualizacjach, tak jak prosiłeś.",
           "offer": [
-            "Krótka wiadomość albo artykuł gościnny o symulatorze, zależnie od tego, co pasuje do Radiance Fields; artykuł mogę napisać sam.",
+            "Twój artykuł udostępniony w ponad 200 grupach o dronach na Facebooku, do których należę, na moim profilu i w LinkedIn, a Radiance Fields w README na GitHubie.",
             "Twój własny publiczny skan z SuperSplat «Colorado», gotowy do lotu w przeglądarce: przycisk poniżej go otwiera.",
-            "Jeśli napiszesz o ShramkoGSFPV, udostępnię tekst w ponad 200 grupach dronowych na Facebooku, do których należę, na moim profilu i na LinkedIn, a Radiance Fields trafi do README na GitHubie."
+            "Wiadomości o kolejnych aktualizacjach jako pierwszy, ze zdjęciami i wideo, których możesz używać, oraz odpowiedzi na każde Twoje pytanie."
           ]
         },
         "ru": {
           "role": "Новости, еженедельное шоу и рассылка о Gaussian splatting",
           "about": "Radiance Fields — новостной сайт о Gaussian splatting и NeRF, которым руководит его основатель Michael Rubloff. Он публикует статьи об инструментах, сканерах, исследованиях и авторах, ведёт еженедельное шоу на YouTube и рассылку и принимает гостевые статьи.",
-          "why": "Я слежу за тем, как Radiance Fields пишет о бесплатных инструментах одиночек и о приложениях вокруг SuperSplat, а ShramkoGSFPV — одно из них: бесплатное, с открытым кодом и не реклама. Думаю, вашим читателям понравится летать по скану, а не просто вращать его.",
+          "why": "Michael Rubloff, спасибо. Вы ответили в тот же день, предложили набросать статью и опубликовали её 4 ноября 2026 года. Она показала вашим читателям бесплатный симулятор, где сцена из SuperSplat — это место, по которому летаешь, а не только смотришь. Он бесплатный, с открытым кодом, и никому не платят за то, чтобы о нём рассказывать, а об обновлениях я буду сообщать вам, как вы просили.",
           "offer": [
-            "Короткая новость или гостевая статья о симуляторе — как больше подойдёт Radiance Fields; статью могу написать я.",
+            "Ваша статья в моих 200+ группах о дронах в Facebook, на моём профиле и в LinkedIn, а Radiance Fields — в README на GitHub.",
             "Ваш собственный публичный скан из SuperSplat «Colorado», готовый к полёту в браузере: кнопка ниже открывает его.",
-            "Если вы напишете о ShramkoGSFPV, я поделюсь материалом в 200+ дрон-группах Facebook, где я состою, на своём профиле и в LinkedIn, а Radiance Fields появится в README на GitHub."
+            "Новости о следующих обновлениях первыми, с картинками и видео, которые можно использовать, и ответы на любые ваши вопросы."
           ]
         }
       }
@@ -2727,6 +2736,457 @@
             "Твой собственный скан, опубликованный в SuperSplat, готовый к полёту в симуляторе, со ссылкой для твоих зрителей.",
             "Твоё видео в группах про дроны на Facebook, где я состою (больше 200), на моём профиле и в LinkedIn.",
             "Твоё имя в README проекта на GitHub."
+          ]
+        }
+      }
+    },
+    {
+      "slug": "dlapilota",
+      "name": "DlaPilota.pl",
+      "status": "joined",
+      "since": "2026-12-04",
+      "lang": "pl",
+      "photo": "/media/supporters/dlapilota.webp",
+      "links": [
+        {
+          "label": "dlapilota.pl",
+          "href": "https://dlapilota.pl/"
+        },
+        {
+          "label": "Facebook",
+          "href": "https://www.facebook.com/dlapilotapl"
+        },
+        {
+          "label": "Instagram",
+          "href": "https://www.instagram.com/sklep.dlapilota.pl/"
+        },
+        {
+          "label": "X",
+          "href": "https://twitter.com/dlapilota"
+        }
+      ],
+      "works": [
+        {
+          "title": "EASA wycofuje SORA 2.0 i aktualizuje zasady oceny ryzyka operacji dronowych",
+          "href": "https://dlapilota.pl/wiadomosci/swiat/easa-wycofuje-sora-20-i-aktualizuje-zasady-oceny-ryzyka-operacji-dronowych",
+          "date": "2026-11-28"
+        },
+        {
+          "title": "8. Drone Film Festival we Wrocławiu",
+          "href": "https://dlapilota.pl/wiadomosci/polska/8-drone-film-festival-we-wroclawiu",
+          "date": "2026-11-16"
+        }
+      ],
+      "review": {
+        "kind": "post",
+        "href": "https://dlapilota.pl/wiadomosci/polska/darmowy-symulator-fpv-w-ktorym-w-przegladarce-lata-sie-po-skanach-3dgs",
+        "title": "Darmowy symulator FPV, w którym w przeglądarce lata się po skanach 3DGS",
+        "date": "2026-12-04",
+        "platform": "DlaPilota.pl",
+        "thumb": "/media/supporters/dlapilota-review.webp",
+        "lang": "pl"
+      },
+      "text": {
+        "en": {
+          "role": "Polish aviation news portal, with drone coverage",
+          "about": "DlaPilota.pl is a Polish news portal for pilots and people in aviation. It publishes news from Poland and abroad on general aviation, airports, regulations and unmanned aircraft, and it runs a shop for pilots.",
+          "why": "Marcin Ziółek, thank you for asking me for a project description and a short bio, and for publishing the article on 4 December 2026. It showed your readers a free FPV simulator that runs in the browser and flies over 3DGS scans of real places. It mattered to me because the simulator is free and open source, and nobody is paid to talk about it.",
+          "offer": [
+            "Your article shared in the 200+ drone groups I belong to on Facebook, on my profile and on LinkedIn, and DlaPilota.pl in the GitHub README.",
+            "A flyable scene of a place you choose, made from a phone or 360 camera recording you send me.",
+            "News of the next updates first, with pictures and video you may use, and answers to any of your questions."
+          ]
+        },
+        "es": {
+          "role": "Portal polaco de noticias de aviación y drones",
+          "about": "DlaPilota.pl es un portal polaco de noticias para pilotos y gente de la aviación. Publica noticias de Polonia y del extranjero sobre aviación general, aeropuertos, normativa y aeronaves no tripuladas, y tiene una tienda para pilotos.",
+          "why": "Marcin Ziółek, gracias por pedirme una descripción del proyecto y una breve biografía, y por publicar el artículo el 4 de diciembre de 2026. Mostró a tus lectores un simulador FPV gratuito que funciona en el navegador y vuela sobre escaneos 3DGS de lugares reales. Para mí fue importante porque el simulador es gratuito y de código abierto, y a nadie se le paga por hablar de él.",
+          "offer": [
+            "Tu artículo compartido en los más de 200 grupos de drones de Facebook en los que estoy, en mi perfil y en LinkedIn, y DlaPilota.pl en el README de GitHub.",
+            "Una escena para volar de un lugar que elijas, hecha a partir de una grabación con el móvil o con una cámara 360 que me envíes.",
+            "Las novedades de las próximas actualizaciones antes que nadie, con imágenes y vídeo que puedes usar, y respuesta a todas tus preguntas."
+          ]
+        },
+        "pl": {
+          "role": "Polski portal informacyjny o lotnictwie i dronach",
+          "about": "DlaPilota.pl to polski portal informacyjny dla pilotów i ludzi lotnictwa. Publikuje wiadomości z kraju i ze świata o lotnictwie ogólnym, lotniskach, przepisach i bezzałogowych statkach powietrznych, a także prowadzi sklep dla pilotów.",
+          "why": "Dziękuję redakcji DlaPilota.pl, a szczególnie Panu Marcinowi Ziółkowi: poprosił Pan o opis projektu i notkę o mnie, a 4 grudnia 2026 opublikował artykuł. Czytelnicy portalu dowiedzieli się z niego o darmowym symulatorze FPV, który działa w przeglądarce i lata po skanach 3DGS prawdziwych miejsc. Symulator jest darmowy i open source, nikt nie dostaje pieniędzy za mówienie o nim, więc taki tekst ma dla mnie duże znaczenie.",
+          "offer": [
+            "Artykuł udostępniony w ponad 200 grupach o dronach na Facebooku, do których należę, na moim profilu i w LinkedIn, a DlaPilota.pl w README projektu na GitHubie.",
+            "Scena do latania z miejsca, które Państwo wybiorą, zrobiona z nagrania telefonem lub kamerą 360.",
+            "Wiadomości o kolejnych aktualizacjach jako pierwsi, ze zdjęciami i wideo do wykorzystania, oraz odpowiedź na każde pytanie."
+          ]
+        },
+        "ru": {
+          "role": "Польский новостной портал об авиации и дронах",
+          "about": "DlaPilota.pl — польский новостной портал для пилотов и людей авиации. Он публикует новости из Польши и других стран об авиации общего назначения, аэропортах, правилах и беспилотных аппаратах, а ещё держит магазин для пилотов.",
+          "why": "Marcin Ziółek, спасибо, что попросили у меня описание проекта и короткую биографию и что опубликовали статью 4 декабря 2026 года. Она показала вашим читателям бесплатный FPV-симулятор, который работает в браузере и летает по 3DGS-сканам реальных мест. Для меня это важно: симулятор бесплатный, с открытым кодом, и никому не платят за то, чтобы о нём рассказывать.",
+          "offer": [
+            "Ваша статья в моих 200+ группах о дронах в Facebook, на моём профиле и в LinkedIn, а DlaPilota.pl — в README на GitHub.",
+            "Сцена для полёта из места, которое вы выберете, сделанная по записи с телефона или камеры 360, которую вы пришлёте.",
+            "Новости о следующих обновлениях первыми, с картинками и видео, которые можно использовать, и ответы на любые ваши вопросы."
+          ]
+        }
+      }
+    },
+    {
+      "slug": "helicomicro",
+      "name": "Helicomicro",
+      "status": "joined",
+      "since": "2026-12-04",
+      "lang": "en",
+      "photo": "/media/supporters/helicomicro.webp",
+      "links": [
+        {
+          "label": "helicomicro.com",
+          "href": "https://www.helicomicro.com/"
+        },
+        {
+          "label": "YouTube",
+          "href": "https://www.youtube.com/@bkpressevideo/videos"
+        },
+        {
+          "label": "Facebook",
+          "href": "https://www.facebook.com/helico.micro"
+        },
+        {
+          "label": "X",
+          "href": "https://twitter.com/helicomicro"
+        }
+      ],
+      "works": [
+        {
+          "title": "Drones FPV et Urbex, un reportage Tracks d’Arte",
+          "href": "https://www.helicomicro.com/2026/06/19/fpv-urbex-tracks-arte/",
+          "date": "2026-06-19"
+        }
+      ],
+      "review": {
+        "kind": "post",
+        "href": "https://www.helicomicro.com/2026/10/07/shramkogsfpv-simulateur-fpv/",
+        "title": "ShramkoGSFPV : le simulateur de drones FPV gratuit et avec un simple navigateur web",
+        "date": "2026-10-07",
+        "platform": "Helicomicro",
+        "thumb": "/media/supporters/helicomicro-review.webp",
+        "lang": "fr"
+      },
+      "text": {
+        "en": {
+          "role": "French news and tests site about drones",
+          "about": "Helicomicro is a French website about drones, run by Fred. It publishes news, tests, regulations and tutorials, and it has its own YouTube channel.",
+          "why": "Thank you for writing about ShramkoGSFPV on 7 October 2026, on your own, and for the companion video on YouTube on 11 October. You showed your readers a free simulator that runs in a browser and flies through real places captured as 3D scans, and hundreds of them came to the simulator from your article in the first weeks. It is free and open source and nobody is paid to talk about it, so this mattered a lot.",
+          "offer": [
+            "Your article shared in the 200+ drone groups I belong to on Facebook, on my profile and on LinkedIn, and Helicomicro in the GitHub README.",
+            "A flyable scene of a place you choose, made from a phone or 360 camera recording you send me.",
+            "News of the next updates first, with pictures and video you may use, and answers to any of your questions."
+          ]
+        },
+        "es": {
+          "role": "Sitio francés de noticias y pruebas de drones",
+          "about": "Helicomicro es un sitio web francés sobre drones, dirigido por Fred. Publica noticias, pruebas, normativa y tutoriales, y tiene su propio canal de YouTube.",
+          "why": "Gracias por escribir sobre ShramkoGSFPV el 7 de octubre de 2026, por iniciativa propia, y por el vídeo complementario en YouTube del 11 de octubre. Mostraste a tus lectores un simulador gratuito que funciona en el navegador y vuela por lugares reales capturados como escaneos 3D, y cientos de ellos llegaron al simulador desde tu artículo en las primeras semanas. Es gratuito y de código abierto y a nadie se le paga por hablar de él, así que esto fue muy importante.",
+          "offer": [
+            "Tu artículo compartido en los más de 200 grupos de drones de Facebook en los que estoy, en mi perfil y en LinkedIn, y Helicomicro en el README de GitHub.",
+            "Una escena para volar de un lugar que elijas, hecha a partir de una grabación con el móvil o con una cámara 360 que me envíes.",
+            "Las novedades de las próximas actualizaciones antes que nadie, con imágenes y vídeo que puedes usar, y respuesta a todas tus preguntas."
+          ]
+        },
+        "pl": {
+          "role": "Francuski serwis o dronach: newsy i testy",
+          "about": "Helicomicro to francuski serwis o dronach, prowadzony przez Freda. Publikuje newsy, testy, przepisy i poradniki, a do tego ma własny kanał na YouTube.",
+          "why": "Dziękuję, że sam z siebie napisałeś o ShramkoGSFPV 7 października 2026 i że 11 października dodałeś do tego film na YouTube. Pokazałeś czytelnikom darmowy symulator, który działa w przeglądarce i lata po prawdziwych miejscach ze skanów 3D, a setki z nich weszły do symulatora z Twojego artykułu już w pierwszych tygodniach. Jest darmowy i open source, a nikt nie dostaje pieniędzy za to, że o nim mówi, więc to dla mnie bardzo ważne.",
+          "offer": [
+            "Twój artykuł udostępniony w ponad 200 grupach o dronach na Facebooku, do których należę, na moim profilu i w LinkedIn, a Helicomicro w README na GitHubie.",
+            "Scena do latania z miejsca, które wybierzesz, zrobiona z nagrania telefonem lub kamerą 360, które mi przyślesz.",
+            "Wiadomości o kolejnych aktualizacjach jako pierwszy, ze zdjęciami i wideo, których możesz używać, oraz odpowiedzi na każde Twoje pytanie."
+          ]
+        },
+        "ru": {
+          "role": "Французский сайт о дронах: новости и тесты",
+          "about": "Helicomicro — французский сайт о дронах, который ведёт Fred. Он публикует новости, тесты, правила и обучающие материалы, и у него есть свой канал на YouTube.",
+          "why": "Спасибо, что вы по своей инициативе написали о ShramkoGSFPV 7 октября 2026 года и 11 октября добавили к этому видео на YouTube. Вы показали читателям бесплатный симулятор, который работает в браузере и летает по реальным местам из 3D-сканов, и сотни из них пришли в симулятор с вашей статьи в первые же недели. Он бесплатный, с открытым кодом, и никому не платят за то, чтобы о нём рассказывать, поэтому для меня это очень важно.",
+          "offer": [
+            "Ваша статья в моих 200+ группах о дронах в Facebook, на моём профиле и в LinkedIn, а Helicomicro — в README на GitHub.",
+            "Сцена для полёта из места, которое вы выберете, сделанная по записи с телефона или камеры 360, которую вы пришлёте.",
+            "Новости о следующих обновлениях первыми, с картинками и видео, которые можно использовать, и ответы на любые ваши вопросы."
+          ]
+        }
+      }
+    },
+    {
+      "slug": "dronewatch",
+      "name": "Dronewatch",
+      "status": "joined",
+      "since": "2026-12-04",
+      "lang": "en",
+      "photo": "/media/supporters/dronewatch.webp",
+      "links": [
+        {
+          "label": "dronewatch.nl",
+          "href": "https://www.dronewatch.nl/"
+        },
+        {
+          "label": "YouTube",
+          "href": "https://www.youtube.com/channel/UCHryIwy5U6z0ZP2QglsmgMw"
+        },
+        {
+          "label": "Facebook",
+          "href": "https://www.facebook.com/dronewatchnl/"
+        },
+        {
+          "label": "X",
+          "href": "https://www.twitter.com/dronewatchnl"
+        }
+      ],
+      "works": [
+        {
+          "title": "Kijken: FPV-drone legt de ongekende kracht van de Atlantische Oceaan bij Nazaré vast",
+          "href": "https://www.dronewatch.nl/2026/09/05/kijken-fpv-drone-legt-de-ongekende-kracht-van-de-atlantische-oceaan-bij-nazare-vast/",
+          "date": "2026-09-05"
+        }
+      ],
+      "review": {
+        "kind": "post",
+        "href": "https://www.dronewatch.nl/2026/10/09/gratis-fpv-simulator-laat-je-rondvliegen-in-3d-scans-van-bestaande-locaties/",
+        "title": "Gratis FPV-simulator laat je rondvliegen in 3D-scans van bestaande locaties",
+        "date": "2026-10-09",
+        "platform": "Dronewatch",
+        "thumb": "/media/supporters/dronewatch-review.webp",
+        "lang": "nl"
+      },
+      "text": {
+        "en": {
+          "role": "Dutch news site about drones",
+          "about": "Dronewatch is a Dutch news platform about drones. It covers regulations, incidents, privacy, drone detection, aerial photography, inspection and reviews, and it also has a business guide and job listings.",
+          "why": "Wiebe de Jager, thank you for writing about ShramkoGSFPV on 9 October 2026, on your own. You showed your readers a free, open source simulator where you fly FPV through 3D scans of real places, right in the browser, and hundreds of them came to try it from your article. Nobody is paid to talk about it, so a story like yours is how people find it.",
+          "offer": [
+            "Your article shared in the 200+ drone groups I belong to on Facebook, on my profile and on LinkedIn, and Dronewatch in the GitHub README.",
+            "A flyable scene of a place you choose, made from a phone or 360 camera recording you send me.",
+            "News of the next updates first, with pictures and video you may use, and answers to any of your questions."
+          ]
+        },
+        "es": {
+          "role": "Sitio neerlandés de noticias sobre drones",
+          "about": "Dronewatch es una plataforma neerlandesa de noticias sobre drones. Cubre normativa, incidentes, privacidad, detección de drones, fotografía aérea, inspección y reseñas, y además tiene una guía de empresas y ofertas de empleo.",
+          "why": "Wiebe de Jager, gracias por escribir sobre ShramkoGSFPV el 9 de octubre de 2026, por iniciativa propia. Mostraste a tus lectores un simulador gratuito y de código abierto donde se vuela en FPV por escaneos 3D de lugares reales, directamente en el navegador, y cientos de ellos llegaron a probarlo desde tu artículo. A nadie se le paga por hablar de él, así que una historia como la tuya es la forma en que la gente lo encuentra.",
+          "offer": [
+            "Tu artículo compartido en los más de 200 grupos de drones de Facebook en los que estoy, en mi perfil y en LinkedIn, y Dronewatch en el README de GitHub.",
+            "Una escena para volar de un lugar que elijas, hecha a partir de una grabación con el móvil o con una cámara 360 que me envíes.",
+            "Las novedades de las próximas actualizaciones antes que nadie, con imágenes y vídeo que puedes usar, y respuesta a todas tus preguntas."
+          ]
+        },
+        "pl": {
+          "role": "Holenderski serwis informacyjny o dronach",
+          "about": "Dronewatch to holenderska platforma informacyjna o dronach. Pisze o przepisach, incydentach, prywatności, wykrywaniu dronów, fotografii z powietrza, inspekcjach i recenzjach, a ma też przewodnik po firmach i oferty pracy.",
+          "why": "Wiebe de Jager, dziękuję, że sam z siebie napisałeś o ShramkoGSFPV 9 października 2026. Pokazałeś czytelnikom darmowy symulator open source, w którym lata się w FPV po skanach 3D prawdziwych miejsc, od razu w przeglądarce, a setki z nich weszły go wypróbować z Twojego artykułu. Nikt nie dostaje pieniędzy za to, że o nim mówi, więc takie teksty jak Twój to sposób, w jaki ludzie go znajdują.",
+          "offer": [
+            "Twój artykuł udostępniony w ponad 200 grupach o dronach na Facebooku, do których należę, na moim profilu i w LinkedIn, a Dronewatch w README na GitHubie.",
+            "Scena do latania z miejsca, które wybierzesz, zrobiona z nagrania telefonem lub kamerą 360, które mi przyślesz.",
+            "Wiadomości o kolejnych aktualizacjach jako pierwszy, ze zdjęciami i wideo, których możesz używać, oraz odpowiedzi na każde Twoje pytanie."
+          ]
+        },
+        "ru": {
+          "role": "Нидерландский новостной сайт о дронах",
+          "about": "Dronewatch — нидерландская новостная платформа о дронах. Она пишет о правилах, происшествиях, приватности, обнаружении дронов, аэросъёмке, инспекциях и обзорах, а ещё у неё есть справочник компаний и вакансии.",
+          "why": "Wiebe de Jager, спасибо, что вы по своей инициативе написали о ShramkoGSFPV 9 октября 2026 года. Вы показали читателям бесплатный симулятор с открытым кодом, где в FPV летаешь по 3D-сканам реальных мест прямо в браузере, и сотни из них пришли попробовать его с вашей статьи. Никому не платят за то, чтобы о нём рассказывать, поэтому именно такие материалы, как ваш, помогают людям его найти.",
+          "offer": [
+            "Ваша статья в моих 200+ группах о дронах в Facebook, на моём профиле и в LinkedIn, а Dronewatch — в README на GitHub.",
+            "Сцена для полёта из места, которое вы выберете, сделанная по записи с телефона или камеры 360, которую вы пришлёте.",
+            "Новости о следующих обновлениях первыми, с картинками и видео, которые можно использовать, и ответы на любые ваши вопросы."
+          ]
+        }
+      }
+    },
+    {
+      "slug": "wearefpv",
+      "name": "WeAreFPV",
+      "status": "joined",
+      "since": "2026-12-04",
+      "lang": "en",
+      "photo": "/media/supporters/wearefpv.webp",
+      "links": [
+        {
+          "label": "wearefpv.fr",
+          "href": "https://www.wearefpv.fr/"
+        },
+        {
+          "label": "YouTube",
+          "href": "https://www.youtube.com/c/WearefpvFr"
+        },
+        {
+          "label": "Facebook",
+          "href": "https://www.facebook.com/wearefpv/"
+        },
+        {
+          "label": "Instagram",
+          "href": "https://www.instagram.com/wearefpv/"
+        },
+        {
+          "label": "TikTok",
+          "href": "https://www.tiktok.com/@wearefpv"
+        },
+        {
+          "label": "X",
+          "href": "https://twitter.com/wearefpv"
+        }
+      ],
+      "works": [
+        {
+          "title": "Visor débride enfin les DJI Goggles 3 (OSD custom, sortie 60 Mb/s et simu)",
+          "href": "https://www.wearefpv.fr/visor-dji-goggles-3-mod-osd-custom-sortie-video-simulateur-20261130/",
+          "date": "2026-11-30"
+        },
+        {
+          "title": "RadioMaster GX10 et GX10 MAX",
+          "href": "https://www.wearefpv.fr/radiomaster-gx10-gx10-max-20261111/",
+          "date": "2026-11-11"
+        }
+      ],
+      "review": {
+        "kind": "post",
+        "href": "https://www.wearefpv.fr/shramkogsfpv-simulateur-drone-fpv-gratuit-gaussian-splatting-navigateur-20261013/",
+        "title": "ShramkoGSFPV, le simulateur FPV gratuit avec des maps réelles !",
+        "date": "2026-10-13",
+        "platform": "WeAreFPV",
+        "thumb": "/media/supporters/wearefpv-review.webp",
+        "lang": "fr"
+      },
+      "text": {
+        "en": {
+          "role": "French site about FPV drones, tests and news",
+          "about": "WeAreFPV is a French site about FPV drones. It publishes news, tests, reviews, tutorials and guides for beginners on FPV drones, goggles and flying wings, and a weekly top 3 of FPV videos.",
+          "why": "Motard Geek, thank you for writing about ShramkoGSFPV on 13 October 2026, on your own. You showed your readers the SuperSplat scenes, the OSD, the cinema mode and flight recording, so they could see what the simulator does before they open it. It is free and open source and nobody is paid to talk about it, so your article mattered a lot.",
+          "offer": [
+            "Your article shared in the 200+ drone groups I belong to on Facebook, on my profile and on LinkedIn, and WeAreFPV in the GitHub README.",
+            "A flyable scene of a place you choose, made from a phone or 360 camera recording you send me.",
+            "News of the next updates first, with pictures and video you may use, and answers to any of your questions."
+          ]
+        },
+        "es": {
+          "role": "Sitio francés de noticias y pruebas de drones FPV",
+          "about": "WeAreFPV es un sitio francés sobre drones FPV. Publica noticias, pruebas, reseñas, tutoriales y guías para principiantes sobre drones FPV, gafas y alas voladoras, y cada semana un top 3 de vídeos FPV.",
+          "why": "Motard Geek, gracias por escribir sobre ShramkoGSFPV el 13 de octubre de 2026, por iniciativa propia. Mostraste a tus lectores las escenas de SuperSplat, el OSD, el modo cine y la grabación de vuelos, para que vieran lo que hace el simulador antes de abrirlo. Es gratuito y de código abierto y a nadie se le paga por hablar de él, así que tu artículo fue muy importante.",
+          "offer": [
+            "Tu artículo compartido en los más de 200 grupos de drones de Facebook en los que estoy, en mi perfil y en LinkedIn, y WeAreFPV en el README de GitHub.",
+            "Una escena para volar de un lugar que elijas, hecha a partir de una grabación con el móvil o con una cámara 360 que me envíes.",
+            "Las novedades de las próximas actualizaciones antes que nadie, con imágenes y vídeo que puedes usar, y respuesta a todas tus preguntas."
+          ]
+        },
+        "pl": {
+          "role": "Francuski serwis o dronach FPV: newsy i testy",
+          "about": "WeAreFPV to francuski serwis o dronach FPV. Publikuje newsy, testy, recenzje, poradniki i przewodniki dla początkujących o dronach FPV, goglach i latających skrzydłach, a co tydzień także top 3 filmów FPV.",
+          "why": "Motard Geek, dziękuję, że sam z siebie napisałeś o ShramkoGSFPV 13 października 2026. Pokazałeś czytelnikom sceny z SuperSplat, OSD, tryb kinowy i nagrywanie lotów, żeby zobaczyli, co robi symulator, zanim go otworzą. Jest darmowy i open source, a nikt nie dostaje pieniędzy za to, że o nim mówi, więc Twój artykuł bardzo się liczył.",
+          "offer": [
+            "Twój artykuł udostępniony w ponad 200 grupach o dronach na Facebooku, do których należę, na moim profilu i w LinkedIn, a WeAreFPV w README na GitHubie.",
+            "Scena do latania z miejsca, które wybierzesz, zrobiona z nagrania telefonem lub kamerą 360, które mi przyślesz.",
+            "Wiadomości o kolejnych aktualizacjach jako pierwszy, ze zdjęciami i wideo, których możesz używać, oraz odpowiedzi na każde Twoje pytanie."
+          ]
+        },
+        "ru": {
+          "role": "Французский сайт о FPV-дронах: новости и тесты",
+          "about": "WeAreFPV — французский сайт о FPV-дронах. Он публикует новости, тесты, обзоры, уроки и руководства для новичков о FPV-дронах, очках и летающих крыльях, а каждую неделю — топ-3 FPV-видео.",
+          "why": "Motard Geek, спасибо, что вы по своей инициативе написали о ShramkoGSFPV 13 октября 2026 года. Вы показали читателям сцены из SuperSplat, OSD, кинорежим и запись полётов, чтобы они увидели, что умеет симулятор, ещё до того как его откроют. Он бесплатный, с открытым кодом, и никому не платят за то, чтобы о нём рассказывать, поэтому ваша статья очень много значит.",
+          "offer": [
+            "Ваша статья в моих 200+ группах о дронах в Facebook, на моём профиле и в LinkedIn, а WeAreFPV — в README на GitHub.",
+            "Сцена для полёта из места, которое вы выберете, сделанная по записи с телефона или камеры 360, которую вы пришлёте.",
+            "Новости о следующих обновлениях первыми, с картинками и видео, которые можно использовать, и ответы на любые ваши вопросы."
+          ]
+        }
+      }
+    },
+    {
+      "slug": "drone-department",
+      "name": "Drone Department",
+      "status": "joined",
+      "since": "2026-12-04",
+      "lang": "en",
+      "photo": "/media/supporters/drone-department.webp",
+      "links": [
+        {
+          "label": "dronedepartment.eu",
+          "href": "https://dronedepartment.eu/"
+        },
+        {
+          "label": "YouTube",
+          "href": "https://www.youtube.com/@dronedepartmentnl"
+        },
+        {
+          "label": "Facebook",
+          "href": "https://www.facebook.com/dronedepartmentnl"
+        },
+        {
+          "label": "Instagram",
+          "href": "https://www.instagram.com/dronedepartmentnl/"
+        },
+        {
+          "label": "LinkedIn",
+          "href": "https://www.linkedin.com/company/dronedepartment"
+        },
+        {
+          "label": "Vimeo",
+          "href": "https://vimeo.com/dronedepartment"
+        }
+      ],
+      "works": [
+        {
+          "title": "Choosing FPV goggles for 2027",
+          "href": "https://dronedepartment.eu/news/choosing-fpv-goggles-2027.html",
+          "date": "2026-11-25"
+        },
+        {
+          "title": "Avata 360 gets waypoints: what it means for operators",
+          "href": "https://dronedepartment.eu/news/dji-avata-360-waypoints-operators.html",
+          "date": "2026-10-28"
+        }
+      ],
+      "review": {
+        "kind": "post",
+        "href": "https://dronedepartment.eu/news/shramkogsfpv-free-fpv-drone-simulator-browser.html",
+        "title": "ShramkoGSFPV brings free FPV simulation to the browser",
+        "date": "2026-10-07",
+        "platform": "Drone Department",
+        "thumb": "/media/supporters/drone-department-review.webp",
+        "lang": "en"
+      },
+      "text": {
+        "en": {
+          "role": "European drone services company with a news section",
+          "about": "Drone Department is a European drone partner for film, TV and commercial productions, certified in the EU Specific category. It offers cinema drone work, live broadcast, FPV fly-throughs, action and motorsport filming and drone shows, and it publishes drone news in English and Dutch.",
+          "why": "Thank you for writing about ShramkoGSFPV on 7 October 2026, on your own, and for the Dutch version of the piece. You told your readers that it is a free FPV simulator in the browser, and also what a simulator cannot replace, which is honest and useful. It is free and open source and nobody is paid to talk about it, so this mattered a lot.",
+          "offer": [
+            "Your article shared in the 200+ drone groups I belong to on Facebook, on my profile and on LinkedIn, and Drone Department in the GitHub README.",
+            "A flyable scene of a place you choose, made from a phone or 360 camera recording you send me.",
+            "News of the next updates first, with pictures and video you may use, and answers to any of your questions."
+          ]
+        },
+        "es": {
+          "role": "Empresa europea de servicios con drones y sección de noticias",
+          "about": "Drone Department es un socio europeo de drones para producciones de cine, televisión y comerciales, certificado en la categoría Específica de la UE. Ofrece drones de cine, retransmisión en directo, vuelos FPV a través de escenarios, rodaje de acción y motor y espectáculos de drones, y publica noticias sobre drones en inglés y neerlandés.",
+          "why": "Gracias por escribir sobre ShramkoGSFPV el 7 de octubre de 2026, por iniciativa propia, y por la versión en neerlandés del texto. Dijiste a tus lectores que es un simulador FPV gratuito en el navegador, y también lo que un simulador no puede sustituir, algo honesto y útil. Es gratuito y de código abierto y a nadie se le paga por hablar de él, así que esto fue muy importante.",
+          "offer": [
+            "Tu artículo compartido en los más de 200 grupos de drones de Facebook en los que estoy, en mi perfil y en LinkedIn, y Drone Department en el README de GitHub.",
+            "Una escena para volar de un lugar que elijas, hecha a partir de una grabación con el móvil o con una cámara 360 que me envíes.",
+            "Las novedades de las próximas actualizaciones antes que nadie, con imágenes y vídeo que puedes usar, y respuesta a todas tus preguntas."
+          ]
+        },
+        "pl": {
+          "role": "Europejska firma dronowa z działem wiadomości",
+          "about": "Drone Department to europejski partner dronowy dla produkcji filmowych, telewizyjnych i komercyjnych, z certyfikatem w kategorii Specific UE. Oferuje drony kinowe, transmisje na żywo, przeloty FPV, zdjęcia akcji i sportów motorowych oraz pokazy dronów, a także publikuje wiadomości o dronach po angielsku i holendersku.",
+          "why": "Dziękuję, że sam z siebie napisałeś o ShramkoGSFPV 7 października 2026 i że przygotowałeś też wersję tego tekstu po holendersku. Powiedziałeś czytelnikom, że to darmowy symulator FPV w przeglądarce, a także czego symulator nie zastąpi, i to jest uczciwe i pożyteczne. Jest darmowy i open source, a nikt nie dostaje pieniędzy za to, że o nim mówi, więc to dla mnie bardzo ważne.",
+          "offer": [
+            "Twój artykuł udostępniony w ponad 200 grupach o dronach na Facebooku, do których należę, na moim profilu i w LinkedIn, a Drone Department w README na GitHubie.",
+            "Scena do latania z miejsca, które wybierzesz, zrobiona z nagrania telefonem lub kamerą 360, które mi przyślesz.",
+            "Wiadomości o kolejnych aktualizacjach jako pierwszy, ze zdjęciami i wideo, których możesz używać, oraz odpowiedzi na każde Twoje pytanie."
+          ]
+        },
+        "ru": {
+          "role": "Европейская дрон-компания с разделом новостей",
+          "about": "Drone Department — европейский дрон-партнёр для кино, телевидения и коммерческих съёмок с сертификатом категории Specific в ЕС. Компания предлагает кинодроны, прямые трансляции, FPV-пролёты, съёмку экшена и автоспорта и дрон-шоу, а ещё публикует новости о дронах на английском и нидерландском.",
+          "why": "Спасибо, что вы по своей инициативе написали о ShramkoGSFPV 7 октября 2026 года и сделали ещё и нидерландскую версию текста. Вы рассказали читателям, что это бесплатный FPV-симулятор в браузере, и честно добавили, что симулятор заменить не может, это честно и полезно. Он бесплатный, с открытым кодом, и никому не платят за то, чтобы о нём рассказывать, поэтому для меня это очень важно.",
+          "offer": [
+            "Ваша статья в моих 200+ группах о дронах в Facebook, на моём профиле и в LinkedIn, а Drone Department — в README на GitHub.",
+            "Сцена для полёта из места, которое вы выберете, сделанная по записи с телефона или камеры 360, которую вы пришлёте.",
+            "Новости о следующих обновлениях первыми, с картинками и видео, которые можно использовать, и ответы на любые ваши вопросы."
           ]
         }
       }

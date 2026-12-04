@@ -335,7 +335,13 @@ Most useful now: real-radio test reports (EdgeTX version, radio model, RF on/off
 
 ShramkoGSFPV is free, and nobody is paid to talk about it. Pilots and creators who tried it and told their audience about it, or sent an idea that made it into the simulator, are listed on the [supporters wall](https://gsfpv.flyreelstudio.eu/en/supporters/), each with a page of their own, and in this section.
 
+- [DlaPilota.pl](https://gsfpv.flyreelstudio.eu/pl/supporters/dlapilota/) — Polish aviation news portal: [an article about the simulator](https://dlapilota.pl/wiadomosci/polska/darmowy-symulator-fpv-w-ktorym-w-przegladarce-lata-sie-po-skanach-3dgs) (4 December 2026).
 - [Prosto o Dronach](https://gsfpv.flyreelstudio.eu/pl/supporters/prosto-o-dronach/) — Polish FPV channel on YouTube: a live test of the simulator and an interview with the author, [PoDstream FPV #64](https://www.youtube.com/watch?v=FLZsDvynLrE) (19 November 2026).
+- [Radiance Fields](https://gsfpv.flyreelstudio.eu/en/supporters/radiance-fields/) — Gaussian splatting news by Michael Rubloff: [ShramkoGSFPV Flies FPV Drones Through SuperSplat Scenes](https://radiancefields.com/shramkogsfpv-flies-fpv-drones-through-supersplat-scenes) (4 November 2026).
+- [WeAreFPV](https://gsfpv.flyreelstudio.eu/en/supporters/wearefpv/) — French FPV site: [a review of the simulator](https://www.wearefpv.fr/shramkogsfpv-simulateur-drone-fpv-gratuit-gaussian-splatting-navigateur-20261013/) (13 October 2026).
+- [Dronewatch](https://gsfpv.flyreelstudio.eu/en/supporters/dronewatch/) — Dutch drone news site: [an article about the simulator](https://www.dronewatch.nl/2026/10/09/gratis-fpv-simulator-laat-je-rondvliegen-in-3d-scans-van-bestaande-locaties/) (9 October 2026).
+- [Helicomicro](https://gsfpv.flyreelstudio.eu/en/supporters/helicomicro/) — French drone news site: [an article](https://www.helicomicro.com/2026/10/07/shramkogsfpv-simulateur-fpv/) (7 October 2026) and [a video recorded in the simulator](https://www.youtube.com/watch?v=vlN9tMQM8Xg) (11 October 2026).
+- [Drone Department](https://gsfpv.flyreelstudio.eu/en/supporters/drone-department/) — drone production company with a news section: [ShramkoGSFPV brings free FPV simulation to the browser](https://dronedepartment.eu/news/shramkogsfpv-free-fpv-drone-simulator-browser.html) (7 October 2026).
 
 Want to be one of them? Fly it, say what you think wherever your audience is (a video, a post, a story, in any language) and send the link to zmei116@gmail.com. In return: your own page and card on the site, your name in this README, your review shared in the author's Facebook groups, on his profile and on LinkedIn, your quad as a preset from your Betaflight `diff all`, your favourite spot as a flyable scene from a 3DGS scan.
 

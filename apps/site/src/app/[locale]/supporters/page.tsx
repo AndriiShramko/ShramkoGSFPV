@@ -8,8 +8,9 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import JsonLd from "@/components/JsonLd";
 import StickyCTA from "@/components/StickyCTA";
+import PressList from "@/components/PressList";
 import SupporterCard from "@/components/SupporterCard";
-import { joinedSupporters } from "@/lib/supporters";
+import { joinedSupporters, pressItems } from "@/lib/supporters";
 import { pageMetadata } from "@/lib/meta";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 function Wall({ locale }: { locale: Locale }) {
   const t = useTranslations();
   const people = joinedSupporters();
+  const press = pressItems();
   const join = t.raw("supporters.join") as string[];
   const give = t.raw("supporters.give") as string[];
   return (
@@ -38,6 +40,22 @@ function Wall({ locale }: { locale: Locale }) {
           </div>
         </div>
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8">
+          {press.length ? (
+            <section id="press" aria-labelledby="press-title" className="mb-12 scroll-mt-16">
+              <h2 id="press-title" className="text-2xl font-semibold tracking-tight text-ink">
+                {t("supporters.press.title")}
+              </h2>
+              <p className="mt-3 max-w-2xl text-ink/85">{t("supporters.press.lead")}</p>
+              <div className="mt-6">
+                <PressList items={press} locale={locale} />
+              </div>
+            </section>
+          ) : null}
+          {people.length ? (
+            <h2 id="wall-title" className="mb-6 text-2xl font-semibold tracking-tight text-ink">
+              {t("supporters.wallTitle")}
+            </h2>
+          ) : null}
           {people.length ? (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="supporters-wall">
               {people.map((p) => (

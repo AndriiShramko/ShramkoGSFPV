@@ -18,6 +18,7 @@ import JsonLd from "@/components/JsonLd";
 import LeadForm from "@/components/LeadForm";
 import LiveNumbers from "@/components/LiveNumbers";
 import Parallax from "@/components/Parallax";
+import PressList from "@/components/PressList";
 import RandomScene from "@/components/RandomScene";
 import Roadmap from "@/components/Roadmap";
 import type { RoadmapLabels } from "@/components/Roadmap";
@@ -32,6 +33,7 @@ import Tour from "@/components/Tour";
 import { VIDEOS } from "@/config/videos";
 import type { VideoSlot } from "@/config/videos";
 import { pageMetadata } from "@/lib/meta";
+import { pressItems } from "@/lib/supporters";
 import { SHOTS, absolute, full, panel, shot, shotDate } from "@/lib/shots";
 import type { ShotCaption } from "@/lib/shots";
 import catalogSnapshot from "@/generated/catalog.json";
@@ -116,6 +118,7 @@ function VideoCredit({ slot, locale, className = "" }: { slot: VideoSlot; locale
 
 function Landing({ locale }: { locale: Locale }) {
   const t = useTranslations();
+  const press = pressItems();
   const how = t.raw("how.steps") as TD[];
   const real = t.raw("real.items") as TD[];
   const craft = t.raw("real.craft.rows") as CraftRow[];
@@ -260,6 +263,28 @@ function Landing({ locale }: { locale: Locale }) {
         </Section>
 
         {/* 1b. News: scene scale x0.25..x100, a room flown like a city */}
+        {/* Press band after section 01 (its scan picture stays in the first screen's lazy range): articles and videos about the simulator (joined supporters' reviews + press.json), no section number */}
+        {press.length ? (
+          <section id="press" aria-labelledby="press-band-title" className="scroll-mt-16 border-t border-line" data-testid="press-band">
+            <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-8 sm:py-16">
+              <p className="eyebrow">{t("pressBand.eyebrow")}</p>
+              <h2 id="press-band-title" className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+                {t("pressBand.h2")}
+              </h2>
+              <p className="mt-4 max-w-2xl text-lg text-ink/85">{t("pressBand.text")}</p>
+              <div className="mt-8">
+                <PressList items={press} locale={locale} compact />
+              </div>
+              <p className="mt-6">
+                <a href={`/${locale}/supporters/#press`} className="link inline-flex min-h-11 items-center text-lg">
+                  {t("pressBand.link")}
+                  <span aria-hidden="true" className="ml-2">→</span>
+                </a>
+              </p>
+            </div>
+          </section>
+        ) : null}
+
         <Section id="scale" index="02" eyebrow={t("scale.eyebrow")} title={t("scale.h2")} lead={t("scale.lead")} backdrop={<VideoBackdrop slot="scale" />}>
           <div className="mt-10 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:items-start">
             <div>

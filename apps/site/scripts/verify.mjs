@@ -214,6 +214,23 @@ const sitemap = readFileSync(join(OUT, "sitemap.xml"), "utf8");
   }
   ok(`supporters: ${PEOPLE.length} people x ${LOCALES.length} languages, drafts hidden, joined listed`, bad.length === 0, bad.join("; "));
 }
+{
+  // the press (lib/supporters pressItems): each joined person's review plus press.json's pieces, on the wall with
+  // pictures and on the landing compact, in every language; a link out to each publication, none to a draft page
+  const PRESS = JSON.parse(readFileSync(join(SITE_DIR, "..", "..", "packages", "i18n", "locales", "supporters", "press.json"), "utf8")).items;
+  const hrefs = [...new Set([...PEOPLE.filter((p) => p.status === "joined" && p.review).map((p) => p.review.href), ...PRESS.map((x) => x.href)])];
+  const drafts = PEOPLE.filter((p) => p.status === "invited").map((p) => p.slug);
+  const bad = [];
+  for (const l of LOCALES)
+    for (const [page, id] of [["supporters/", "press-list"], ["", "press-band-list"]]) {
+      const list = part(readFileSync(join(OUT, l, page, "index.html"), "utf8"), `data-testid="${id}"`, "</ul>");
+      const n = (list.match(/data-testid="press-item"/g) ?? []).length;
+      const missing = hrefs.filter((h) => !list.includes(`href="${h.replace(/&/g, "&amp;")}"`));
+      const toDraft = drafts.filter((s) => list.includes(`/supporters/${s}/"`));
+      if (n !== hrefs.length || missing.length || toDraft.length) bad.push(`${l}/${page}: ${n} of ${hrefs.length}, missing ${missing.join(" ")}, draft links ${toDraft.join(" ")}`);
+    }
+  ok(`press: ${hrefs.length} publications on the wall and the landing in ${LOCALES.length} languages, no link to a draft`, bad.length === 0, bad.join("; "));
+}
 const robots = readFileSync(join(OUT, "robots.txt"), "utf8");
 ok("robots allows AI crawlers + sitemap", ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"].every((b) => robots.includes(`User-agent: ${b}`)) && robots.includes("Sitemap: https://gsfpv.flyreelstudio.eu/sitemap.xml"));
 
