@@ -537,6 +537,13 @@ run n-level2-accept env QUERY='&render=off' EDITOR=0 node scripts/n-level2-accep
 # n-level2-card.mjs (about 1 min), scan 70b50d42 at 768x365 x2: the Generate progress card never lies over the credit's
 # walls chip (overPx 0). Before car 11: the card 15 px over the chip.
 run n-level2-card env QUERY='&render=off' node scripts/n-level2-card.mjs "$SITE/en" 70b50d42 768x365 2 "$OUT/n-level2-card.json"
+# Train 5 integration, car 12 (p-save-msg: the owner's report R-20261128-0003). p-save-msg-accept.mjs (about 1 min), scan
+# eb5f51dc at 1536x730 x1.25, render off, the mouse and the pointer lock: codeless (a keydown with no code, what a picked
+# Chrome suggestion sends, on the course title field: no page error) and calmNote (the first saved course of the scan opened
+# unchanged, the top bar's Save: a calm 'saved already' line, no problem, no report button). Read-only on an https site:
+# every request to /api/ but GET and HEAD is aborted and listed in its JSON as 'posts'; seed and moved (they save) run only
+# against a local dist. Before car 12: codeless FAILs ("reading 'startsWith'") and calmNote FAILs (an error line).
+run p-save-msg-accept node scripts/p-save-msg-accept.mjs "$SITE/en" eb5f51dc "$OUT/p-save-msg-accept.json"
 
 if [ "$FAILED" = 0 ]; then echo "LIVE CHECKS: PASS"; exit 0; fi
 echo "LIVE CHECKS: FAIL"

@@ -537,7 +537,12 @@ sha 62e07d7dbca9fa54ab6df74374a4bd63b43fe64c; lanes fix-gen3, fix-mouse2, p-gogg
       PASS, n-level2-defects 6/6 PASS (e-route-add-marks: before false, after true, route 16 points), accept-fly B6 B7
       B9 B10 B11 B12 B13 B14 B15 B16 all PASS. Picture 1 of 8: shots/int4-car12-goggles-844.png. No seam broke; no
       product source change in S2. dist kept (570bf6fb) for S3.
-- [ ] S3 the hand-over (int4-car12.json).
+- [x] S3 the hand-over: `git fetch origin` found nothing on origin/main that is not in HEAD (no merge, no code came
+      in). New read-only live check p-save-msg-accept in deploy/live-checks.sh (p-save-msg's 'For the lead'); against the
+      live site before the release (62e07d7d) it FAILs codeless, noteStays, calmNote and posts nothing (the negative
+      control, evidence/2026-12-04/int4-car12/live-live-p-save-msg-accept.json); the same probe PASSed every step on the
+      release build of 570bf6fb in S2 (p-save-msg-accept.json). Deploy order, Live checks, What the owner should try, Not
+      verified written; U:/Temp/gsfpv-train4/int4-car12.json written for the head that carries them (held: fix-gen3).
 
 ## Progress
 
@@ -1243,6 +1248,23 @@ packages/sonic-fpv packages/sim-core tools/bench/test/a6-reference.test.ts` give
    empty course in free air; packages/i18n: fly/course in four locales). sim-core untouched (SIM_CORE_VERSION stays,
    a6-reference.test.ts unchanged).
 
+Car 12 (what changed since car 11's head 62e07d7d, the live release: `git diff 62e07d7d HEAD -- apps/api apps/rooms deploy
+packages/sonic-fpv packages/sim-core tools/bench/test/a6-reference.test.ts tools/rc-bridge` gives deploy/live-checks.sh
+(fix-mouse2's comment, car 12's new check) and tools/rc-bridge/rc_bridge.py (p-goggles: one comment); S3's `git fetch
+origin` found nothing on origin/main that is not in HEAD)
+
+1. Walls: no new walls (no gap lane; the build used the nine release walls); deploy/release-walls.sh need not run.
+2. The sound package: nothing. The pin of packages/sonic-fpv stays 9ac7876dee42b8a874e51e6d46eb7cf8d70c3a48 (live);
+   package_sha is empty.
+3. The API files: none (apps/api unchanged). Nothing restarts.
+4. Rooms: no (apps/rooms and apps/api/rooms unchanged).
+5. nginx: no (deploy/nginx.conf unchanged).
+6. The page: one release of this head (apps/fly: p-goggles' block for DJI goggles in the controller chooser, usb-look.ts
+   and ui/usb-look-block.ts/.css; p-save-msg's calm 'saved already' note and the code-less keydown repair, course.ts,
+   play.ts, ui/controls-card-logic.ts; packages/i18n: fly/usb and fly/course in four locales). sim-core untouched
+   (SIM_CORE_VERSION stays, a6-reference.test.ts unchanged). rc_bridge.py changed in a comment only: no helper release.
+   fix-mouse2 is a probe repair only (nothing in apps/fly or packages). fix-gen3 is held: nothing of it is in this head.
+
 ## Live checks
 
 Car 1. After the release and the nginx reload: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names
@@ -1581,6 +1603,37 @@ tutor-air-first-flight,w6-latency-quick,w6-mode3,sonic-course-wroclaw-n,sonic-in
 w1-dialog-where,gap-sound-start,w1-forbid-map,w1-forbid-accept,fix-sonic-mouse,n-route2-accept,n-path-accept,
 n-level2-accept,n-level2-card
 
+Car 12. After the page: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names below (the hand-over's
+live_only), then the whole file as usual.
+
+The two repaired checks of the header (five runs each against the release build before the hand-over):
+- fix-sonic-mouse (fix-mouse2, probe repair): 5 of 5 PASS on the release build of 570bf6fb (car 12 S2, 67-69 s each,
+  evidence/2026-12-04/int4-car12/fix-sonic-mouse-1..5.json); the lane's own 5 of 5 PASS live on 62e07d7d and its
+  negative control (yaw gain 0) 3 of 3 FAIL.
+- n-route2-accept (fix-gen3's repair): NOT in this head. fix-gen3 is held (review HOLD at S1), so its hunk of
+  deploy/live-checks.sh was not merged and the check stays car 10's; the five runs belong to fix-gen3's next car.
+
+New in deploy/live-checks.sh (car 12 S3, from p-save-msg's 'For the lead'):
+- p-save-msg-accept (scan eb5f51dc, 1536x730 x1.25, render off, no GPU lock): codeless (a keydown with no code on the
+  course title field: no page error), noteStays and calmNote (the first saved course of the scan opened unchanged, the
+  top bar's Save: a calm 'This course is saved already...' line that stays, not orange, no problem, no report button,
+  nothing posted), noteFits. Read-only: every request to /api/ but GET and HEAD is aborted and listed as 'posts'; seed
+  and moved (they save) run only against a local dist. Honours LIVE_ONLY through run(); a failed step exits 1.
+  Positive side: every step PASS on the release build of 570bf6fb with a local API (car 12 S2,
+  evidence/2026-12-04/int4-car12/p-save-msg-accept.json). Negative side against the live site before the release
+  (62e07d7d, sonic 9ac7876; U:/Temp/gsfpv-train4/int4/live-car12/live, evidence/.../live-live-p-save-msg-accept.json):
+  FAIL codeless ("reading 'startsWith'"), noteStays and calmNote ('Nothing changed: this course is already saved',
+  orange, refused); posts [] (nothing sent).
+- p-goggles: no live check (the browser's own USB chooser cannot be driven headless); p-goggles-look ran on the release
+  build (S2, en es pl ru, 1366x768 and 844x390: PASS).
+The sound start screen and the tutorial's first step keep their read-only checks (gap-sound-start,
+tutor-air-first-flight); no car 12 lane touches them.
+
+live_only (int4-car12.json, one line): accept-fly,w1-anchor-accept,one-course,sonic-course-wroclaw,
+tutor-air-first-flight,w6-latency-quick,w6-mode3,sonic-course-wroclaw-n,sonic-in-place-tunis,scans-open,n-save-dialog,
+w1-dialog-where,gap-sound-start,w1-forbid-map,w1-forbid-accept,fix-sonic-mouse,n-route2-accept,n-path-accept,
+n-level2-accept,n-level2-card,p-save-msg-accept
+
 ## What the owner should try
 
 Car 1, in the order of his messages (tails4: train 2's leftovers; menu4: brief line 373; head4: the head tracking plan;
@@ -1890,6 +1943,37 @@ For the answer to the pilots (plain words a pilot can follow):
 - In the course editor, "Generate a new course" now clears the old gates at once and shows its progress, and a gate you
   add on the light path sits on the path instead of turning red.
 
+Car 12 (the site is https://gsfpv.flyreelstudio.eu after the release)
+
+(a) Gate 1 near you with Here (fix-gen3): NOT in this release. fix-gen3 is held: its independent review found that on
+    some scans Here still lays gate 1 36-38 m from the pilot (scan 2f1ddf5f, 12 of 12 seeds), so it was not merged. On
+    the live page after this release, Shift+G, Beginner, Here, Build still behaves as today: gate 1 can be tens of metres
+    away. Nothing to try here yet; it comes with fix-gen3's next car.
+(b) DJI Goggles 3: plug the goggles in with a data cable and switch them on. Open any scan, press "Connect my
+    controller", then "Look at my DJI controller", and choose the goggles in Chrome's list. You read: "These are DJI
+    goggles. Goggles do not send the sticks to a computer. To fly, plug the controller itself in with a data cable and
+    switch it on, then press "Connect my controller" again." Under it: "To see the simulator inside the goggles there is a
+    free tool:" with the button Shramko Goggles Link, and a small link "I think my goggles should work as a controller:
+    send this list". The page no longer calls the goggles "the drone itself".
+(c) Save in the editor: open any scan, Shift+B, Courses on the top bar, open one of your saved courses, and press Save at
+    once, changing nothing. The top bar says calmly, in its normal colour: "This course is saved already: nothing has
+    changed since. To save a new version, change a gate or the course name". No orange line, no "send it to the author",
+    nothing is sent. Then drag one gate a little with its arrow and press Save: the Save dialog comes as before (warnings,
+    "Save as it is"), and the save goes through. Typing in the course name and picking one of Chrome's suggestions no
+    longer gives an error on the page.
+
+For the answer to the pilots (plain words a pilot can follow, one answer an item):
+- R-20261202-0001 and R-20261202-0002 (DJI Goggles 3 called "the drone itself"): Thank you. What you plugged in were DJI
+  goggles, not a controller, and the page wrongly called them the drone. It now says they are goggles, and that goggles
+  do not send the sticks to a computer. To fly, plug the controller itself in with a data cable, switch it on, and press
+  "Connect my controller" again. To see the simulator inside your goggles, use the free tool Shramko Goggles Link (the
+  button is right under the message).
+- R-20261128-0003 (Save said "Nothing changed: this course is already saved" after an error): Your course was already
+  saved and you had not changed it since, so there was nothing new to save; the page said that like an error. Now it
+  says it calmly and tells you the next step: change a gate or the course name to save a new version. The error you saw
+  just before came from picking one of Chrome's suggestions in the course name field; that is repaired, and your course
+  was never touched by it.
+
 ## Not verified
 
 Car 1
@@ -2051,6 +2135,15 @@ Car 11 (n-level2)
   Add); it fails by its own terms only if the course already opens marked or the Add leaves it unmarked. The six
   gen-quality breaks on 887f27aa stand (fix-gen3 held). No real DJI Goggles 3, no person and no real mouse in a
   visible window took part; everything ran headless with render=off.
+- Car 12 (S3): no person, no screen reader and no real ears took part; the testers and the authors of the reports
+  (R-20261202-0001, R-20261202-0002, R-20261128-0003) are the real check. The goggles block was checked only by a unit
+  test and p-goggles-look, which shows the block from a fake USB device list: Chrome's own USB chooser with real DJI
+  Goggles 3 was never driven, and whether the goggles really report the product name the page keys on is the lane's
+  reading of the reports, not a measurement. The live check p-save-msg-accept uses the first saved course of scan
+  eb5f51dc on the live site: if that course is deleted, the check's calmNote has nothing to open (a FAIL that is not a
+  page defect). Its positive side ran only on the local release build with a local API, not on the live site after a
+  release. The repaired n-route2-accept was not run five times: it belongs to fix-gen3 (held). The owner's path (a)
+  (gate 1 near the pilot with Here) does not hold on this release.
 
 ## Cost notes
 
@@ -2143,3 +2236,4 @@ Car 11 (n-level2)
 - car 11 S3 (about 20 tool calls): the most turns went to finding the section boundaries of the 1900-line status file and checking the lane's probes were read-only (they had no request guard). Cheaper: a lane's live-check probe should carry the GET-only guard from the start (say so in the lane prompt).
 - car 12 S1 (about 12 tool calls): the most turns went to finding the car blocks in the 2000-line status file and the one generated b18 evidence conflict. Cheaper: a grep of '^Car 11' lines first gives every insertion point in one call.
 - car 12 S2 (about 35 tool calls): the most turns went to waiting (gates, the probes' 30 min) and one gates rerun because the shell had no python on PATH. Cheaper: export Python311 on PATH before gates.py, as the probe scripts do.
+- car 12 S3 (about 15 tool calls): the most turns went to finding the section ends in the 2150-line status file and checking how the new live probe guards its requests. Cheaper: lanes write their live check's live-checks.sh line themselves in 'For the lead', with its negative-control evidence.
