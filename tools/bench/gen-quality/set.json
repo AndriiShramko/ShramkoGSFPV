@@ -191,6 +191,14 @@
    "refusal": "no-join",
    "why": "Add here at the good anchor of Tunis, 46.7 m from the course laid Here at the spawn and behind houses: the generator joins a part only by one straight free leg each way (extend.ts joinCourses), and the nearest point to the pilot such a leg from a kept gate reaches is 24-28 m away (every level and spread), so a join would lay the new part far from him, not here. The refusal is right for this place and the page gives its way on (course.addNone: fly nearer to the course, or choose Here for a new course). Lane fix-gen3 S3; before it the case broke refusal at every run (n-route2 claim 9, n-level2 S5).",
    "proof": "docs/wip/fix-gen3.md S3 findings (tools/bench/src/fix-gen3-join.ts 887f27aa 35.47,2,30.4)"
+  },
+  {
+   "scan": "2f1ddf5f",
+   "anchor": "good",
+   "at": [84.3, 13.7, -72.3],
+   "refusal": "not-here",
+   "why": "The dialog's Here at the good place of Lublin: the mass map forbids the pilot's own tile (although the judge ranks it 1) and moves the anchor about 36 m; before lane fix-gen4 every Here course there laid gate 1 36.6-38.5 m from the pilot with no box (12 of 12 seeds, the review of fix-gen3). The lead's decision of 2026-12-04 (the owner's rule of 2026-11-25: the map only forbids, it never pulls the course away; when it does not fit here, say so): the Here bound is measured from the place asked, so no course fits here at any level and the plan answers 'not-here'; the page shows the box with one button that builds the same level over the whole scan. Only the compact (Here) courses refuse; the whole scan and Add here at this place are judged as always.",
+   "proof": "docs/wip/fix-gen4.md S2 (tools/bench/test/fix-gen4-here.test.ts: Beginner, 12 of 12 seeds not-here; gen-quality --set full --scans 2f1ddf5f,70b50d42,9baef54b on d0b32159: the Here sweep's 4 live seeds not-here at every level, the set's compact course at every level not-here)"
   }
  ]
 }

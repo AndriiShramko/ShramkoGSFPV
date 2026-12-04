@@ -25,7 +25,7 @@ import { ROUTE_GENERATION, analyzeScan, coursePath, courseStartPose, densityFrom
 import type { CourseGeneration, CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
 import { loadScene, sceneSettings } from './scenes';
 import { REPO } from './evidence';
-import { decidingVersions, expectedRefusal, tempDirOf, judgeCourse, compareRun, findingOf, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from './gen-quality-core';
+import { askedPlace, decidingVersions, expectedRefusal, tempDirOf, judgeCourse, compareRun, findingOf, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from './gen-quality-core';
 import type { AnchorKind, Break, CourseNumbers, Expectation, RankedTile, RunLine, Thresholds } from './gen-quality-core';
 import { densityMap, massAt, rankAt, rankedTiles, scannedSorted } from './splat-rank';
 import { forbidMap, forbidMapFile } from './forbid-map';
@@ -206,7 +206,7 @@ async function child(jobsFile: string): Promise<void> {
         if (!grounds.has(k)) {
             try {
                 const a = analyzeScan(w.walls, T);
-                const g = routeGround({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: 1, level, spread: 'compact', anyQuality: false, anchor: at.map((v) => Math.round(v) + 0) as V3, ...(density ? { forbid: 'mass' } : {}), generation: 3 }, elements: true, ...(density ? { density } : {}) }, a);
+                const g = routeGround({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: 1, level, spread: 'compact', anyQuality: false, anchor: askedPlace(at), ...(density ? { forbid: 'mass' } : {}), generation: 3 }, elements: true, ...(density ? { density } : {}) }, a);
                 grounds.set(k, [g.anchor[0], g.anchor[1], g.anchor[2]]);
             } catch { grounds.set(k, null); }
         }
@@ -220,7 +220,7 @@ async function child(jobsFile: string): Promise<void> {
         let fresh: number[] | undefined;
         let start: { pos: [number, number, number]; yawDeg: number } | null = null, planClosed: boolean | undefined;
         // the page's request (apps/fly/src/course/course.ts generate): the session spawn, the anchor in whole metres
-        const ask = (at: readonly number[], keep: TrackFile | null, deadline: { at: number; now: () => number }) => plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor: at.map((v) => Math.round(v) + 0), ...(density ? { forbid: 'mass' } : {}), generation: J.generation ?? ROUTE_GENERATION }, elements: true, ...(density ? { density } : {}), ...(keep ? { keep } : {}) }, { deadline });
+        const ask = (at: readonly number[], keep: TrackFile | null, deadline: { at: number; now: () => number }) => plan({ walls: w.walls, transform: T, spawn: J.spawn, scene: { id: J.scan, version: w.version }, created: CREATED, craftRadiusM: J.craftR, request: { seed: j.seed, level: j.level, spread: j.spread, anyQuality: false, anchor: askedPlace(at), ...(density ? { forbid: 'mass' } : {}), generation: J.generation ?? ROUTE_GENERATION }, elements: true, ...(density ? { density } : {}), ...(keep ? { keep } : {}) }, { deadline });
         // lane w1-forbid, Add here: the course laid Here at the spawn first (not timed: the pilot laid it before), then Add here
         let kept: TrackFile | null = null;
         if (j.anchor === 'add' && J.version.flow === 'plan') {
@@ -433,7 +433,7 @@ async function parent(): Promise<void> {
                     goodShare: n ? r2(gs.filter((g) => massAt(s.d, g) >= s.d.median).length / n) : null,
                     poorShare: n ? r2(ranks.filter((k) => k < th.poorRank.value).length / n) : null,
                     minRank: n ? r2(Math.min(...ranks)) : null,
-                    gate1ToAnchorM: first ? r2(flat(first, j.at)) : null,
+                    gate1ToAnchorM: first ? r2(flat(first, askedPlace(j.at))) : null,
                     gate1ToUsableM: first && usable ? r2(flat(first, usable)) : null,
                     gatesInWalls: Number(r.gatesIn ?? 0), legsInWallsPath: Number(r.legsPath ?? 0), legsInWallsStraight: Number(r.legsStraight ?? 0),
                     seconds: Number(r.seconds ?? 0), anchorRank, gate1: first ?? null,

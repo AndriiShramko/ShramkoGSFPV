@@ -109,6 +109,13 @@ export interface Break {
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 
+/** lane fix-gen4: the place a plan is asked at, as the page asks it (request.anchor in whole metres: the course address
+ *  carries them, g4.<seed>.bc.84.14.-72). gen-quality asks every plan here and measures gate 1 from here: the plan's Here
+ *  bound holds from this place, and a place of the set off whole metres (70b50d42 poor) read 10.4 m for a bound of 10 */
+export function askedPlace(at: readonly number[]): [number, number, number] {
+    return [Math.round(at[0]!) + 0, Math.round(at[1]!) + 0, Math.round(at[2]!) + 0];
+}
+
 /** the anchor's tile is usable when it is not poor by the judge's splat rank */
 export function anchorUsable(anchorRank: number, t: Thresholds): boolean {
     return anchorRank >= t.poorRank.value;

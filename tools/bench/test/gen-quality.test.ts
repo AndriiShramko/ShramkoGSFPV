@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FIT_BUDGET_MS } from '@gsfpv/tracks';
 import { runChild } from '../src/job-runner';
-import { compareRun, decidingVersions, DEFAULT_TEMP, expectedRefusal, tempDirOf, findingOf, isoWeek, judgeCourse, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from '../src/gen-quality-core';
+import { askedPlace, compareRun, decidingVersions, DEFAULT_TEMP, expectedRefusal, tempDirOf, findingOf, isoWeek, judgeCourse, lastRun, ledgerText, parseLedger, pickAnchors, rotatingScan, scanNumbers } from '../src/gen-quality-core';
 import type { CourseNumbers, Expectation, RankedTile, RunLine, Thresholds } from '../src/gen-quality-core';
 import { hereCells, hereKey, judgeHereCells } from '../src/gen-quality-here';
 import type { HereRow } from '../src/gen-quality-here';
@@ -130,6 +130,24 @@ describe('lane fix-gen3: a refusal proved right for its place (set.json expect)'
         // a course laid there is judged as always (the expectation is no pass for its numbers)
         expect(judgeCourse(add({ status: 'ok', gates: 10, reason: null, gatesInWalls: 1 }), TH, ex).map((b) => b.number)).toEqual(['gatesInWalls']);
         expect(expectedRefusal(add(), ex)?.refusal).toBe('no-join');
+    });
+    it('lane fix-gen4: Here at the good place of 2f1ddf5f answers not-here (proved), no break; a course laid there far still breaks', () => {
+        const ex = SET.expect ?? [];
+        const e = ex.find((x) => x.scan === '2f1ddf5f' && x.anchor === 'good');
+        expect(e?.refusal).toBe('not-here');
+        expect(e!.at).toEqual(SET.scans['2f1ddf5f']!.good!.pos);
+        expect(e!.proof).toMatch(/fix-gen4/);
+        const here = (o: Partial<CourseNumbers> = {}): CourseNumbers => course({ scan: '2f1ddf5f', anchor: 'good', status: 'refused', gates: 0, reason: 'not-here', at: [84.3, 13.7, -72.3], here: true, ...o });
+        expect(judgeCourse(here(), TH, ex)).toEqual([]);
+        expect(judgeCourse(here({ reason: 'no-room' }), TH, ex).map((b) => b.number)).toEqual(['refusal']);
+        expect(judgeCourse(here({ status: 'ok', gates: 12, reason: null, gate1ToAnchorM: 36.58 }), TH, ex).map((b) => b.number)).toEqual(['gate1ToAnchorM']);
+    });
+    it('lane fix-gen4: gate 1 is measured from the place as the page asks it (whole metres, askedPlace)', () => {
+        expect(askedPlace([84.3, 13.7, -72.3])).toEqual([84, 14, -72]);
+        expect(askedPlace([-0.4, 2, 0.2]).map((v) => Object.is(v, -0))).toEqual([false, false, false]);
+        // a gate 1 the plan laid 10 m from the asked place [10, 0, 0] is no far course though 10.4 m from [9.6, 0, 0]
+        const c = hereCells('70b50d42', [{ key: hereKey('poor', 'pro', 1), ok: true, seconds: 1, gates: [[20, 0, 0]] }], { poor: [9.6, 0, 0] });
+        expect(c[0]!.far).toBe(0);
     });
 });
 

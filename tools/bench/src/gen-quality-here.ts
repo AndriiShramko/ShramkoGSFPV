@@ -3,6 +3,7 @@
 // the plan refuses or lays an open course, and whether the start pose looks at another gate's frame.
 // Pure functions over the child's rows; gen-quality.ts runs the plans.
 import { START_CONE_HALF_DEG, START_CONE_NEAR_M, gatesInStartCone } from '@gsfpv/tracks';
+import { askedPlace } from './gen-quality-core';
 import type { AnchorKind, Break, Thresholds } from './gen-quality-core';
 
 /** a course is far when gate 1 stands farther than this (flat m) from the place ASKED (lane fix-gen4; the product's rule,
@@ -124,7 +125,7 @@ export function hereCells(scan: string, rows: readonly HereRow[], at: Readonly<R
             }
             // lane fix-gen4 (the lead, 2026-12-04): from the place ASKED, never the anchor the map moved (r.ground): on
             // 2f1ddf5f good [84, 14, -72] the moved anchor hid gate 1 36.6-38.5 m from the pilot
-            const from = at[k.anchor]!;
+            const from = askedPlace(at[k.anchor]!);
             const d = flat(r.gates[0]!, from);
             worst = worst === null ? d : Math.max(worst, d);
             if (d > HERE_FAR_M) {
