@@ -1,0 +1,110 @@
+{
+ "what": "gen-quality --sweep here (lane fix-gen3): the dialog's Here at every level, fixed seeds at the spawn, the good and the poor anchor; far = gate 1 farther than 10 m (flat) from the anchor the course grew from (anchorOf)",
+ "set": "quick",
+ "date": "2026-12-04",
+ "commit": "29482fff",
+ "versions": [
+  "head"
+ ],
+ "seedsPerAnchor": 4,
+ "wallMinutes": 1.42,
+ "cells": [
+  {
+   "scan": "887f27aa",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 1,
+   "farShare": 0.083,
+   "worstM": 41.51,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [
+    {
+     "anchor": "spawn",
+     "seed": 1141340654,
+     "gate1M": 41.51
+    }
+   ],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 2.47,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 2.25,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  }
+ ],
+ "breaks": [
+  {
+   "scan": "887f27aa",
+   "version": "head",
+   "level": "beginner",
+   "spread": "compact",
+   "seed": 1141340654,
+   "anchor": "spawn",
+   "number": "here.far",
+   "value": "0.083 (1 of 12, worst 41.51 m)",
+   "limit": 0
+  }
+ ]
+}

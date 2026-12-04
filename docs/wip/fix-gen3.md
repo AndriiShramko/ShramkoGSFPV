@@ -52,8 +52,27 @@ Work copy C:/dev/gsfpv-t7-n-route, branch fix-gen3. Temp U:/Temp/gsfpv-train4/fi
   - [x] LEFT 3e: the sweep again on 8da33a40 (25.3 min, exit 0, GEN-QUALITY here PASS, far 0;
     evidence/2026-11-19/fix-gen3/here-sweep-s3-8da33a40.json): 'another gate before START' 23 of 1278 -> 2 (table 'S3
     findings', run 4). S3 done.
-- [ ] S4 A GATE THAT TESTS THE SAME COURSES EVERY RUN.
-- [ ] S5 THE ACCEPTANCE.
+- [x] S4 A GATE THAT TESTS THE SAME COURSES EVERY RUN. Commits cc6359d0 (gen-quality), 29482fff (the check) and the S4
+  status commit; details in 'S4 findings'.
+  - [x] gen-quality: thresholds.json `hereFarShareMax` 0 (gen-quality-here.ts `judgeHereCells`: 'here.far', and 'here.lost'
+    against crashesMax); `--sweep here` exits by it; every set run (`--set quick|full`, unless --no-here or --anchors) lays
+    the four live seeds Here at the spawn, the good and the poor anchor, every level (72 courses on quick) and counts its
+    breaks. Test gen-quality.test.ts 'lane fix-gen3 S4', NEG OK against 5c069e30 (--files gen-quality-here.ts
+    gen-quality-core.ts thresholds.json gen-quality.ts).
+  - [x] `gen-quality --set quick` on cc6359d0: GEN-QUALITY quick PASS, head breaks 0, exit 0, 12.9 min (was 6 breaks on the
+    base); its Here cells far 0 on every scan and level (evidence s4-quick-summary.json, ledger +2). The threshold's negative
+    control: `--sweep here --seeds 0 --generation 3 --scans 887f27aa` FAIL '887f27aa beginner here.far' (1 of 12, 41.51 m),
+    exit 1 (s4-here-neg-generation3.json).
+  - [x] n-route2-accept.mjs: steps 6.n lay the script's FIXED addresses a scan in fresh contexts (4 g4 seeds a scan,
+    among them g4.iviw32.bc.0.2.0.m2; on 887f27aa also the shared g3.iviw32 with its 11 gates at 41.51 m); the mouse steps
+    ask generation 4 (`ROUTE_GEN`), step 4 a g4 address; no assert widened, no retry. deploy/live-checks.sh: the nroute2
+    comment only (its function unchanged).
+  - [x] local release build of 29482fff (serve-csp, port 7901): 3 of 3 PASS on both scans (887f27aa 9 steps, eb5f51dc 10).
+    Live, read only, 887f27aa: FAIL [2, 3, 4, 6.1-6.4], 6.5 PASS (the negative control). dist removed.
+- [ ] S5 THE ACCEPTANCE. Already done on unchanged inputs (do not re-run): `--set quick` exit 0 (S4, cc6359d0; packages/
+  unchanged since S3); the mouse acceptance 3 of 3 on the release build of 29482fff. Left: `--set full` once (count against
+  41, each named with its owner), gates.py --only typecheck,vitest,architecture,i18n,b18,leaks,catalog, a6-reference
+  hash, the tree clean, 'What the owner does', 'For the lead'.
 
 ## S1 findings
 
@@ -257,6 +276,28 @@ m: every gate's start sees a neighbour, measured by the one-off at each of the 8
 worst gate 1 grew 7.10 -> 7.21 m (a turned lap; still within the 10 m bound, which every turn is checked against).
 The DOUBT of fact 3 is closed for 1276 of 1278 courses; the 2 are named above.
 
+## S4 findings
+
+The page needs nothing stored to lay a course: `?scene=<id>&course=<address>` opened in a fresh browser context lays that
+address's course (the probe's step 4 did it already). So the check now lays the same courses at every run
+(n-route2-accept.mjs `FIXED`, the seeds the live check met at the releases of cars 10 and 11, in generation 4):
+
+| scan | address | kind | local (3 runs) | live (before this lane) |
+|---|---|---|---|---|
+| 887f27aa | g4.iviw32.bc.0.2.0.m2 | here, beginner | PASS (13 gates, gate 1 2.73 m in Node) | FAIL (no g4 address) |
+| 887f27aa | g4.rk5t19.bc.0.2.0.m2 | here, beginner | PASS | FAIL |
+| 887f27aa | g4.qu71kv.pc.-15.13.38.m2 | here, pro | PASS | FAIL |
+| 887f27aa | g4.1gbb5m.pc.0.2.5.m2 | here, pro | PASS | FAIL |
+| 887f27aa | g3.iviw32.bc.0.2.0.m2 | shared: 11 gates, gate 1 41.51 m | PASS | PASS (the same course) |
+| eb5f51dc | g4.udjcdv.bc.-9.6.-21.m2, g4.dolkku.bc.-9.6.-21.m2 | here, beginner | PASS | not run (read only, one scan is enough) |
+| eb5f51dc | g4.1v0y1s.pc.-11.7.-21.m2, g4.xfl9sc.pc.-11.7.-21.m2 | here, pro | PASS | not run |
+
+Each 'here' step runs the checks of the mouse steps for its level (gate 1 within 10 m of the address's anchor, the craft on
+the straight before gate 1 facing it, the light path of its level, every gate on a tile both maps allow) and names the
+course id it got. The mouse steps (the dialog, Here, Build at Beginner and Pro; Share; the dark field) keep every assert;
+they now ask generation 4. A run takes about 1.5 min a scan locally (render off). Evidence: s4-accept-local-r1-*.json,
+s4-accept-live-887f27aa.json (22 requests aborted there: analytics and non-GET; nothing saved).
+
 ## What the owner does
 
 (written at S5)
@@ -272,10 +313,18 @@ The DOUBT of fact 3 is closed for 1276 of 1278 courses; the 2 are named above.
    base): the sweep command of claim 2 on 8da33a40, exit 0, 'before START' 0 / 0.005 a cell (S3 findings, run 4); the
    turned lap: `npx vitest run packages/tracks/test/route-start.test.ts` passed (NEG OK against f05ea513).
 
+5. gen-quality fails a far Here course by its threshold (hereFarShareMax 0): `npx vitest run
+   tools/bench/test/gen-quality.test.ts` 28 passed (NEG OK against 5c069e30); `cd tools/bench && npx tsx src/gen-quality.ts
+   --set quick`: PASS, 0 breaks, exit 0 (S4); with `--sweep here --seeds 0 --generation 3 --scans 887f27aa`: FAIL here.far.
+6. The release check lays the same courses every run: `node tools/bench/scripts/n-route2-accept.mjs
+   http://localhost:<port>/en <scan> <out.json> <forbid map> <density map>` on a release build of 29482fff: 3 of 3 PASS on
+   887f27aa and eb5f51dc; against https://gsfpv.flyreelstudio.eu/en (887f27aa): FAIL 2, 3, 4, 6.1-6.4 (S4).
+
 ## Not verified
 
 No person, phone or real controller took part. The 887f27aa test needs the local scan cache and the mass map (skipped in
-CI). No course of the sweep reached 'not-here'; the page's box for it is checked by unit tests, not yet in a browser (S4).
+CI). No course of the sweep reached 'not-here'; the page's box for it is checked by unit tests only: no course of the browser runs of S4 met it either. The live run of S4
+was on 887f27aa only; eb5f51dc's steps were not run against the live site.
 
 ## For the lead
 
@@ -294,5 +343,8 @@ CI). No course of the sweep reached 'not-here'; the page's box for it is checked
 - S3 run 3 (about 40 replies, LANE-STAGE-LEFT): finding that the generator, the sweep and the page each had their own
   start or frame size; the 26 min sweep. Cheaper: measure what the page does (its own call), never a copy of it.
 - S3 run 1 (about 40 replies, LANE-STAGE-LEFT): the join proof (6 plans, 2-7 min each, a background job cut at 10 min) and finding that moving the start back never helps took the most. Cheaper: run long one-offs as parallel detached jobs from the start, and test a start rule offline on the sweep's rows before coding it.
+- S4 (about 30 replies, done): a quoting slip in a scripted edit (a RegExp in a template string) and waiting on the
+  quick set (13 min) took the most. Cheaper: start the long quick run right after the gen-quality commit (done), and
+  write small edits with the Edit tool rather than a patch script.
 - S3 run 4 (about 30 replies, done): the 25 min sweep and a false alarm (an evidence list capped at 10 names hid a case
   that was already there). Cheaper: print every block case uncapped in the sweep's own log.

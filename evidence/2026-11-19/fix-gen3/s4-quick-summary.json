@@ -1,0 +1,345 @@
+{
+ "what": "gen-quality: courses of the generator judged against the splats (tools/bench/gen-quality/thresholds.json); breaks = every threshold a course of head breaks",
+ "set": "quick",
+ "date": "2026-12-04",
+ "commit": "cc6359d0",
+ "versions": [
+  "head"
+ ],
+ "rotated": null,
+ "wallMinutes": 12.94,
+ "scans": [
+  {
+   "id": "eb5f51dc",
+   "name": "wide open place",
+   "splats": 11748234,
+   "lod": 0,
+   "tileM": 3,
+   "frame": {
+    "used": 1,
+    "other": 0.06
+   },
+   "anchors": {
+    "spawn": {
+     "pos": [
+      -8.59,
+      5.89,
+      -21.18
+     ],
+     "rank": 1
+    },
+    "good": {
+     "pos": [
+      13.1,
+      10.89,
+      25.3
+     ],
+     "rank": 1,
+     "distM": 51.29
+    },
+    "poor": {
+     "pos": [
+      -25.9,
+      5.89,
+      -34.7
+     ],
+     "rank": 0.15,
+     "distM": 21.96
+    },
+    "found": "2026-11-28"
+   }
+  },
+  {
+   "id": "887f27aa",
+   "name": "Tunis",
+   "splats": 43031431,
+   "lod": 0,
+   "tileM": 1.65,
+   "frame": {
+    "used": 0.98,
+    "other": 0.11
+   },
+   "anchors": {
+    "spawn": {
+     "pos": [
+      0,
+      2,
+      0
+     ],
+     "rank": 1
+    },
+    "good": {
+     "pos": [
+      35.47,
+      2,
+      30.4
+     ],
+     "rank": 1,
+     "distM": 46.71
+    },
+    "poor": {
+     "pos": [
+      -10.84,
+      2,
+      -10.95
+     ],
+     "rank": 0.04,
+     "distM": 15.41
+    },
+    "found": "2026-11-28"
+   }
+  }
+ ],
+ "perScan": [
+  {
+   "scan": "eb5f51dc",
+   "name": "wide open place",
+   "version": "head",
+   "verdict": "pass",
+   "numbers": {
+    "courses": 18,
+    "meanRank": 1,
+    "goodShare": 1,
+    "poorShare": 0,
+    "medGate1ToSpawnM": 0.47,
+    "medGate1ToGoodM": 4.33,
+    "medGate1ToPoorM": null,
+    "medGate1ToUsableAtPoorM": null,
+    "medGate1ToAddM": 5.67,
+    "gatesInWalls": 0,
+    "legsInWallsPath": 0,
+    "legsInWallsStraight": 0,
+    "maxSeconds": 30.88,
+    "refusals": 0,
+    "hangs": 0,
+    "crashes": 0,
+    "spawnStartSpreadM": 0,
+    "routeShare": 1,
+    "breaks": 0
+   },
+   "change": {
+    "meanRank": "same",
+    "goodShare": "same",
+    "poorShare": "same",
+    "medGate1ToSpawnM": "same",
+    "medGate1ToGoodM": "same",
+    "medGate1ToAddM": "same",
+    "gatesInWalls": "same",
+    "legsInWallsPath": "same",
+    "legsInWallsStraight": "same",
+    "maxSeconds": "better",
+    "refusals": "same",
+    "hangs": "same",
+    "crashes": "same",
+    "routeShare": "same",
+    "breaks": "same"
+   },
+   "breakNumbers": []
+  },
+  {
+   "scan": "887f27aa",
+   "name": "Tunis",
+   "version": "head",
+   "verdict": "pass",
+   "numbers": {
+    "courses": 18,
+    "meanRank": 0.94,
+    "goodShare": 1,
+    "poorShare": 0,
+    "medGate1ToSpawnM": 0.4,
+    "medGate1ToGoodM": 0.37,
+    "medGate1ToPoorM": null,
+    "medGate1ToUsableAtPoorM": null,
+    "medGate1ToAddM": null,
+    "gatesInWalls": 0,
+    "legsInWallsPath": 0,
+    "legsInWallsStraight": 0,
+    "maxSeconds": 119.69,
+    "refusals": 6,
+    "hangs": 0,
+    "crashes": 0,
+    "spawnStartSpreadM": 3.76,
+    "routeShare": 1,
+    "breaks": 0
+   },
+   "change": {
+    "meanRank": "same",
+    "goodShare": "same",
+    "poorShare": "same",
+    "medGate1ToSpawnM": "same",
+    "medGate1ToGoodM": "same",
+    "gatesInWalls": "same",
+    "legsInWallsPath": "same",
+    "legsInWallsStraight": "same",
+    "maxSeconds": "better",
+    "refusals": "same",
+    "hangs": "same",
+    "crashes": "same",
+    "routeShare": "same",
+    "breaks": "better"
+   },
+   "breakNumbers": []
+  }
+ ],
+ "here": [
+  {
+   "scan": "eb5f51dc",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.01,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "eb5f51dc",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 6.85,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 11,
+   "coneShare": 0.917,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "eb5f51dc",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.1,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 8,
+   "coneShare": 0.667,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 3.85,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 2.47,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 2.25,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  }
+ ],
+ "exit": 0,
+ "breaks": [],
+ "otherVersionsBreaks": {}
+}

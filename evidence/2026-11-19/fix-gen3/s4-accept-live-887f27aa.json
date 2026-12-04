@@ -1,0 +1,334 @@
+{
+ "probe": "n-route2-accept",
+ "base": "https://gsfpv.flyreelstudio.eu/en",
+ "scene": "887f27aa",
+ "live": true,
+ "render": false,
+ "maps": true,
+ "viewport": "1536x730@1.25",
+ "date": "2026-12-04T00:38:23.063Z",
+ "steps": [
+  {
+   "step": 1,
+   "name": "lock: a click into the scene takes the pointer lock",
+   "pass": true,
+   "detail": {}
+  },
+  {
+   "step": 2,
+   "name": "beginner: the route of the level from the pilot, the craft on the straight before gate 1, the light path by the course route within the beginner turns",
+   "pass": false,
+   "detail": {
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 11,
+    "ms": 27832,
+    "problem": null,
+    "request": {
+     "level": "beginner",
+     "generation": 3,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g3.8c8jnl.bc.0.2.0.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "beginner",
+     "maxTurnDeg": 33.75,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.2150693129607385,
+     "lit": 11,
+     "sharpTurns": 0
+    },
+    "start": {
+     "distM": 2.56,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 3.76,
+    "anchor": [
+     0,
+     2,
+     0
+    ],
+    "offMap": 0
+   }
+  },
+  {
+   "step": 3,
+   "name": "pro: the route of the level from the pilot, the light path by the course route, a turn no beginner course has (visibly harder)",
+   "pass": false,
+   "detail": {
+    "opened": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 15,
+    "ms": 2146,
+    "problem": null,
+    "request": {
+     "level": "pro",
+     "generation": 3,
+     "spread": "compact",
+     "forbid": "mass"
+    },
+    "track": {
+     "id": "g3.tpfra2.pc.-1.2.5.m2",
+     "version": 1
+    },
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "pro",
+     "maxTurnDeg": 180,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.27395733912855974,
+     "lit": 15,
+     "sharpTurns": 2
+    },
+    "start": {
+     "distM": 1.5,
+     "approachCos": 1,
+     "offDeg": 0,
+     "droneToStartM": 0
+    },
+    "gate1ToAnchorM": 0.28,
+    "anchor": [
+     -1,
+     2,
+     5
+    ],
+    "offMap": 0,
+    "harder": true,
+    "beginnerMaxTurnDeg": 33.75
+   }
+  },
+  {
+   "step": 4,
+   "name": "link: a g4 address; a fresh context lays the same gates and draws the same route",
+   "pass": false,
+   "detail": {
+    "share": true,
+    "course": "g3.tpfra2.pc.-1.2.5.m2",
+    "gates": 15,
+    "same": true,
+    "path": {
+     "mode": "lap",
+     "drawn": true,
+     "level": "pro",
+     "maxTurnDeg": 180,
+     "feasible": true,
+     "walls": true,
+     "limitRadiusM": 0.27395733912855974,
+     "lit": 15,
+     "sharpTurns": 2
+    },
+    "ms": 5128
+   }
+  },
+  {
+   "step": "6.1",
+   "name": "fixed g4.iviw32.bc.0.2.0.m2: the course of the address, gate 1 by the pilot, the craft on the straight before it, the light path of its level",
+   "pass": false,
+   "detail": {
+    "course": "g4.iviw32.bc.0.2.0.m2",
+    "id": null,
+    "level": "beginner",
+    "opened": true,
+    "pressed": [
+     true
+    ],
+    "gates": 0,
+    "ms": 60195,
+    "problem": null,
+    "request": null,
+    "track": null,
+    "path": {
+     "mode": "lap",
+     "drawn": false,
+     "level": null,
+     "maxTurnDeg": 0,
+     "feasible": false,
+     "walls": false,
+     "limitRadiusM": 0,
+     "lit": 0,
+     "sharpTurns": 0
+    },
+    "start": null,
+    "gate1ToAnchorM": null,
+    "anchor": null,
+    "offMap": 0
+   }
+  },
+  {
+   "step": "6.2",
+   "name": "fixed g4.rk5t19.bc.0.2.0.m2: the course of the address, gate 1 by the pilot, the craft on the straight before it, the light path of its level",
+   "pass": false,
+   "detail": {
+    "course": "g4.rk5t19.bc.0.2.0.m2",
+    "id": null,
+    "level": "beginner",
+    "opened": true,
+    "pressed": [
+     true
+    ],
+    "gates": 0,
+    "ms": 60108,
+    "problem": null,
+    "request": null,
+    "track": null,
+    "path": {
+     "mode": "lap",
+     "drawn": false,
+     "level": null,
+     "maxTurnDeg": 0,
+     "feasible": false,
+     "walls": false,
+     "limitRadiusM": 0,
+     "lit": 0,
+     "sharpTurns": 0
+    },
+    "start": null,
+    "gate1ToAnchorM": null,
+    "anchor": null,
+    "offMap": 0
+   }
+  },
+  {
+   "step": "6.3",
+   "name": "fixed g4.qu71kv.pc.-15.13.38.m2: the course of the address, gate 1 by the pilot, the craft on the straight before it, the light path of its level",
+   "pass": false,
+   "detail": {
+    "course": "g4.qu71kv.pc.-15.13.38.m2",
+    "id": null,
+    "level": "pro",
+    "opened": true,
+    "pressed": [
+     true
+    ],
+    "gates": 0,
+    "ms": 60137,
+    "problem": null,
+    "request": null,
+    "track": null,
+    "path": {
+     "mode": "lap",
+     "drawn": false,
+     "level": null,
+     "maxTurnDeg": 0,
+     "feasible": false,
+     "walls": false,
+     "limitRadiusM": 0,
+     "lit": 0,
+     "sharpTurns": 0
+    },
+    "start": null,
+    "gate1ToAnchorM": null,
+    "anchor": null,
+    "offMap": 0
+   }
+  },
+  {
+   "step": "6.4",
+   "name": "fixed g4.1gbb5m.pc.0.2.5.m2: the course of the address, gate 1 by the pilot, the craft on the straight before it, the light path of its level",
+   "pass": false,
+   "detail": {
+    "course": "g4.1gbb5m.pc.0.2.5.m2",
+    "id": null,
+    "level": "pro",
+    "opened": true,
+    "pressed": [
+     true
+    ],
+    "gates": 0,
+    "ms": 60016,
+    "problem": null,
+    "request": null,
+    "track": null,
+    "path": {
+     "mode": "lap",
+     "drawn": false,
+     "level": null,
+     "maxTurnDeg": 0,
+     "feasible": false,
+     "walls": false,
+     "limitRadiusM": 0,
+     "lit": 0,
+     "sharpTurns": 0
+    },
+    "start": null,
+    "gate1ToAnchorM": null,
+    "anchor": null,
+    "offMap": 0
+   }
+  },
+  {
+   "step": "6.5",
+   "name": "fixed g3.iviw32.bc.0.2.0.m2: a shared address lays the course it laid (11 gates, gate 1 41.51 m)",
+   "pass": true,
+   "detail": {
+    "course": "g3.iviw32.bc.0.2.0.m2",
+    "id": "g3.iviw32.bc.0.2.0.m2",
+    "gates": 11,
+    "gate1ToAnchorM": 41.51,
+    "anchor": [
+     0,
+     2,
+     0
+    ],
+    "problem": null,
+    "ms": 29513
+   }
+  }
+ ],
+ "blocked": [
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/share",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e",
+  "POST https://gsfpv.flyreelstudio.eu/api/e"
+ ],
+ "errors": [],
+ "verdict": {
+  "pass": false,
+  "failed": [
+   2,
+   3,
+   4,
+   "6.1",
+   "6.2",
+   "6.3",
+   "6.4"
+  ]
+ }
+}
