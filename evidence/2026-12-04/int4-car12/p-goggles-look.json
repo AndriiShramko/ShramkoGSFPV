@@ -222,7 +222,7 @@
       "name": "es 1366x768: text whole and not empty",
       "pass": true,
       "detail": {
-        "text": "Estas son unas gafas DJI. Las gafas no envían las palancas a un ordenador. Para volar, conecta el propio mando con un cable de datos y enciéndelo; luego pulsa de nuevo \"Conectar mi mando\"."
+        "text": "Estas son unas gafas DJI. Las gafas no env\u00edan las palancas a un ordenador. Para volar, conecta el propio mando con un cable de datos y enci\u00e9ndelo; luego pulsa de nuevo \"Conectar mi mando\"."
       }
     },
     {
@@ -244,7 +244,7 @@
       "name": "es 1366x768: small report link exists",
       "pass": true,
       "detail": {
-        "text": "Creo que mis gafas deberían funcionar como mando: enviar esta lista"
+        "text": "Creo que mis gafas deber\u00edan funcionar como mando: enviar esta lista"
       }
     },
     {
@@ -321,7 +321,7 @@
       "name": "es 844x390: text whole and not empty",
       "pass": true,
       "detail": {
-        "text": "Estas son unas gafas DJI. Las gafas no envían las palancas a un ordenador. Para volar, conecta el propio mando con un cable de datos y enciéndelo; luego pulsa de nuevo \"Conectar mi mando\"."
+        "text": "Estas son unas gafas DJI. Las gafas no env\u00edan las palancas a un ordenador. Para volar, conecta el propio mando con un cable de datos y enci\u00e9ndelo; luego pulsa de nuevo \"Conectar mi mando\"."
       }
     },
     {
@@ -343,7 +343,7 @@
       "name": "es 844x390: small report link exists",
       "pass": true,
       "detail": {
-        "text": "Creo que mis gafas deberían funcionar como mando: enviar esta lista"
+        "text": "Creo que mis gafas deber\u00edan funcionar como mando: enviar esta lista"
       }
     },
     {
@@ -420,7 +420,7 @@
       "name": "pl 1366x768: text whole and not empty",
       "pass": true,
       "detail": {
-        "text": "To są gogle DJI. Gogle nie wysyłają drążków do komputera. Aby latać, podłącz sam kontroler kablem do transmisji danych i włącz go, potem naciśnij jeszcze raz \"Podłącz mój kontroler\"."
+        "text": "To s\u0105 gogle DJI. Gogle nie wysy\u0142aj\u0105 dr\u0105\u017ck\u00f3w do komputera. Aby lata\u0107, pod\u0142\u0105cz sam kontroler kablem do transmisji danych i w\u0142\u0105cz go, potem naci\u015bnij jeszcze raz \"Pod\u0142\u0105cz m\u00f3j kontroler\"."
       }
     },
     {
@@ -442,7 +442,7 @@
       "name": "pl 1366x768: small report link exists",
       "pass": true,
       "detail": {
-        "text": "Uważam, że moje gogle powinny działać jak kontroler: wyślij tę listę"
+        "text": "Uwa\u017cam, \u017ce moje gogle powinny dzia\u0142a\u0107 jak kontroler: wy\u015blij t\u0119 list\u0119"
       }
     },
     {
@@ -519,7 +519,7 @@
       "name": "pl 844x390: text whole and not empty",
       "pass": true,
       "detail": {
-        "text": "To są gogle DJI. Gogle nie wysyłają drążków do komputera. Aby latać, podłącz sam kontroler kablem do transmisji danych i włącz go, potem naciśnij jeszcze raz \"Podłącz mój kontroler\"."
+        "text": "To s\u0105 gogle DJI. Gogle nie wysy\u0142aj\u0105 dr\u0105\u017ck\u00f3w do komputera. Aby lata\u0107, pod\u0142\u0105cz sam kontroler kablem do transmisji danych i w\u0142\u0105cz go, potem naci\u015bnij jeszcze raz \"Pod\u0142\u0105cz m\u00f3j kontroler\"."
       }
     },
     {
@@ -541,7 +541,7 @@
       "name": "pl 844x390: small report link exists",
       "pass": true,
       "detail": {
-        "text": "Uważam, że moje gogle powinny działać jak kontroler: wyślij tę listę"
+        "text": "Uwa\u017cam, \u017ce moje gogle powinny dzia\u0142a\u0107 jak kontroler: wy\u015blij t\u0119 list\u0119"
       }
     },
     {
@@ -618,7 +618,7 @@
       "name": "ru 1366x768: text whole and not empty",
       "pass": true,
       "detail": {
-        "text": "Это очки DJI. Очки не передают стики на компьютер. Чтобы летать, подключите сам пульт кабелем для передачи данных и включите его, затем нажмите ещё раз «Подключить мой пульт»."
+        "text": "\u042d\u0442\u043e \u043e\u0447\u043a\u0438 DJI. \u041e\u0447\u043a\u0438 \u043d\u0435 \u043f\u0435\u0440\u0435\u0434\u0430\u044e\u0442 \u0441\u0442\u0438\u043a\u0438 \u043d\u0430 \u043a\u043e\u043c\u043f\u044c\u044e\u0442\u0435\u0440. \u0427\u0442\u043e\u0431\u044b \u043b\u0435\u0442\u0430\u0442\u044c, \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u0441\u0430\u043c \u043f\u0443\u043b\u044c\u0442 \u043a\u0430\u0431\u0435\u043b\u0435\u043c \u0434\u043b\u044f \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0438 \u0434\u0430\u043d\u043d\u044b\u0445 \u0438 \u0432\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u0435\u0433\u043e, \u0437\u0430\u0442\u0435\u043c \u043d\u0430\u0436\u043c\u0438\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437 \u00ab\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u043c\u043e\u0439 \u043f\u0443\u043b\u044c\u0442\u00bb."
       }
     },
     {
@@ -640,7 +640,7 @@
       "name": "ru 1366x768: small report link exists",
       "pass": true,
       "detail": {
-        "text": "Я считаю, что мои очки должны работать как пульт: отправить этот список"
+        "text": "\u042f \u0441\u0447\u0438\u0442\u0430\u044e, \u0447\u0442\u043e \u043c\u043e\u0438 \u043e\u0447\u043a\u0438 \u0434\u043e\u043b\u0436\u043d\u044b \u0440\u0430\u0431\u043e\u0442\u0430\u0442\u044c \u043a\u0430\u043a \u043f\u0443\u043b\u044c\u0442: \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u044d\u0442\u043e\u0442 \u0441\u043f\u0438\u0441\u043e\u043a"
       }
     },
     {
@@ -717,7 +717,7 @@
       "name": "ru 844x390: text whole and not empty",
       "pass": true,
       "detail": {
-        "text": "Это очки DJI. Очки не передают стики на компьютер. Чтобы летать, подключите сам пульт кабелем для передачи данных и включите его, затем нажмите ещё раз «Подключить мой пульт»."
+        "text": "\u042d\u0442\u043e \u043e\u0447\u043a\u0438 DJI. \u041e\u0447\u043a\u0438 \u043d\u0435 \u043f\u0435\u0440\u0435\u0434\u0430\u044e\u0442 \u0441\u0442\u0438\u043a\u0438 \u043d\u0430 \u043a\u043e\u043c\u043f\u044c\u044e\u0442\u0435\u0440. \u0427\u0442\u043e\u0431\u044b \u043b\u0435\u0442\u0430\u0442\u044c, \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u0441\u0430\u043c \u043f\u0443\u043b\u044c\u0442 \u043a\u0430\u0431\u0435\u043b\u0435\u043c \u0434\u043b\u044f \u043f\u0435\u0440\u0435\u0434\u0430\u0447\u0438 \u0434\u0430\u043d\u043d\u044b\u0445 \u0438 \u0432\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u0435\u0433\u043e, \u0437\u0430\u0442\u0435\u043c \u043d\u0430\u0436\u043c\u0438\u0442\u0435 \u0435\u0449\u0451 \u0440\u0430\u0437 \u00ab\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u043c\u043e\u0439 \u043f\u0443\u043b\u044c\u0442\u00bb."
       }
     },
     {
@@ -739,7 +739,7 @@
       "name": "ru 844x390: small report link exists",
       "pass": true,
       "detail": {
-        "text": "Я считаю, что мои очки должны работать как пульт: отправить этот список"
+        "text": "\u042f \u0441\u0447\u0438\u0442\u0430\u044e, \u0447\u0442\u043e \u043c\u043e\u0438 \u043e\u0447\u043a\u0438 \u0434\u043e\u043b\u0436\u043d\u044b \u0440\u0430\u0431\u043e\u0442\u0430\u0442\u044c \u043a\u0430\u043a \u043f\u0443\u043b\u044c\u0442: \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u044d\u0442\u043e\u0442 \u0441\u043f\u0438\u0441\u043e\u043a"
       }
     },
     {
