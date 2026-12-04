@@ -561,7 +561,12 @@ sha 7655a74ce0c930182fff8d4bc4dfa927a9d55c27; lanes fix-lvl12, fix-gen3, fix-gen
       plan's deadline, 119.6-119.8 s in every earlier run); gates.py full: typecheck, vitest (a6-reference hash held),
       api-unittest, architecture, i18n, catalog, leaks PASS, b18 FAILed on run 1's word in Seams, reworded, b18 PASS;
       packages/sonic-fpv (9ac7876) 1474 tests PASS; accept-fly B6-B16 PASS on http://localhost:6181; one picture.
-- [ ] S3 the hand-over (int4-car12b.json).
+- [x] S3 the hand-over: `git fetch origin` found nothing on origin/main that is not in HEAD (no merge, no code came
+      in; since S2's gates only evidence/gen-quality/ledger.jsonl and this file changed). Deploy order (page only),
+      Live checks (n-route2-accept and n-level2-accept 5 of 5 rechecked from rounds r1-r5; new fix-gen4-here,
+      fix-gen4-here-switch, fix-gen4-here-editor), What the owner should try (a), the pilots' answer (nothing: the two
+      reports are about goggles), Not verified written; b18 run on this file; dist deleted, no server left.
+      U:/Temp/gsfpv-train4/int4-car12b.json written for the head that carries them (held: none).
 
 ## Progress
 
@@ -703,6 +708,9 @@ Car 12b (head of car 12: 7655a74c, from U:/Temp/gsfpv-train4/int4-car12.json).
   is not from this car (no editor bar, top bar or style file changed since 7655a74c): for the lead, a repair for a later
   car. The box's words 'press key Esc, then key Shift+G' are the flight's words; over the editor its own path is Course,
   Generate (whether Esc and Shift+G lead on from the editor was not tried by a probe): for the lead.
+- S3: origin/main had nothing new. Hand-over parts written (Deploy order, Live checks, What the owner should try, Not
+  verified); int4-car12b.json: held none (fix-lvl12, fix-gen3, fix-gen4 all in), live_only car 12's 21 names plus
+  fix-gen4-here, fix-gen4-here-switch, fix-gen4-here-editor. dist deleted.
 
 ## Seams
 
@@ -1344,6 +1352,26 @@ origin` found nothing on origin/main that is not in HEAD)
    (SIM_CORE_VERSION stays, a6-reference.test.ts unchanged). rc_bridge.py changed in a comment only: no helper release.
    fix-mouse2 is a probe repair only (nothing in apps/fly or packages). fix-gen3 is held: nothing of it is in this head.
 
+Car 12b (what changed since car 12's head 7655a74c, the live release: `git diff 7655a74c HEAD -- apps/api apps/rooms
+deploy packages/sonic-fpv packages/sim-core tools/bench/test/a6-reference.test.ts tools/rc-bridge` gives only
+deploy/live-checks.sh (fix-gen3 and fix-gen4's n-route2-accept comment, car 12b's three fix-gen4-here checks); S3's
+`git fetch origin` found nothing on origin/main that is not in HEAD)
+
+1. Walls: no new walls (the build used the nine release walls); deploy/release-walls.sh need not run.
+2. The sound package: nothing. The pin of packages/sonic-fpv stays 9ac7876dee42b8a874e51e6d46eb7cf8d70c3a48 (live);
+   package_sha is empty.
+3. The API files: none (apps/api unchanged). Nothing restarts.
+4. Rooms: no (apps/rooms and apps/api/rooms unchanged). apps/fly/src/rooms/race.ts is the page's own room client
+   (it now takes a host's 'g4.' course): it goes out with the page.
+5. nginx: no (deploy/nginx.conf unchanged).
+6. The page: one release of this head. fix-gen3 and fix-gen4: packages/tracks (plan.ts, request.ts, route.ts:
+   generation 4, link 'g4.': a Here ask lays gate 1 within 10 m of the place asked or answers 'not-here'; 'g3.'
+   addresses lay what they laid), apps/fly (app/builtin/course.ts, course/generate-dialog.ts, course/worker.ts: the
+   'not-here' box with its one button 'Build over the whole scan'; play/mouse-look.ts: that box frees the cursor;
+   rooms/race.ts), packages/i18n fly/course (two keys, four locales). fix-lvl12 is a probe repair only
+   (tools/bench/scripts/n-level2-accept.mjs). sim-core untouched (SIM_CORE_VERSION stays, a6-reference.test.ts
+   unchanged and its hash held in S2's gates).
+
 ## Live checks
 
 Car 1. After the release and the nginx reload: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names
@@ -1713,6 +1741,31 @@ tutor-air-first-flight,w6-latency-quick,w6-mode3,sonic-course-wroclaw-n,sonic-in
 w1-dialog-where,gap-sound-start,w1-forbid-map,w1-forbid-accept,fix-sonic-mouse,n-route2-accept,n-path-accept,
 n-level2-accept,n-level2-card,p-save-msg-accept
 
+Car 12b. After the page: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names below (the hand-over's
+live_only), then the whole file as usual.
+
+The repaired checks (five runs each against the release build of 09f173d0 before the hand-over, S2 run 1, through
+deploy/live-checks.sh with LIVE_ONLY; evidence/2026-12-04/int4-car12b/rounds/r1..r5):
+- n-route2-accept (fix-gen3 and fix-gen4): 5 of 5 PASS, both scans (887f27aa, eb5f51dc) every round; the same courses
+  at every run (the FIXED list), Here gate 1 within 10 m or the 'not-here' box. Against the live site before the
+  release it FAILs (no 'g4.' there): fix-gen3's negative control.
+- n-level2-accept (fix-lvl12): 5 of 5 PASS with step '4-dialog-one-value' among them. The lane's negative control
+  (STEP4=item WHEEL=0 on 7655a74c) FAILs step 4 with the live signature.
+
+New in deploy/live-checks.sh (car 12b S2, read-only: every request but GET, HEAD and OPTIONS, and analytics, is aborted
+and listed in the JSON; no save button is pressed; each honours LIVE_ONLY through run(); a failed step exits 1):
+- fix-gen4-here (Esc, Shift+G, Beginner, Here, Build on 2f1ddf5f with the drone held at [84, 14, -72]): PASS on the
+  build (fix-gen4-here-dialog.json); FAILs on the live site (fix-gen4's own live run,
+  evidence/2026-11-19/fix-gen4/fix-gen4-here-live.json, steps 2 and 3).
+- fix-gen4-here-switch (the pause menu's Course level row, Beginner): PASS on the build (fix-gen4-here-switch.json). Its
+  live side was not run separately: the switch asks the same Here ask as the dialog (see Seams).
+- fix-gen4-here-editor (the editor's Course, Generate, Here): PASS on the build (fix-gen4-here-editor.json); FAILs on
+  the live site step 2, gate 1 laid 36.6 m from the place asked (live-fix-gen4-here-editor.json).
+The sound start screen and the tutorial's first step keep their read-only checks (gap-sound-start,
+tutor-air-first-flight); no car 12b lane touches them.
+
+live_only (int4-car12b.json, one line): car 12's names, then fix-gen4-here,fix-gen4-here-switch,fix-gen4-here-editor.
+
 ## What the owner should try
 
 Car 1, in the order of his messages (tails4: train 2's leftovers; menu4: brief line 373; head4: the head tracking plan;
@@ -2053,6 +2106,24 @@ For the answer to the pilots (plain words a pilot can follow, one answer an item
   just before came from picking one of Chrome's suggestions in the course name field; that is repaired, and your course
   was never touched by it.
 
+Car 12b (the site is https://gsfpv.flyreelstudio.eu after the release)
+
+(a) Gate 1 near you with Here (fix-gen3, fix-gen4): open any scan and take off. Press key Shift+G, choose Beginner, then
+    Here, then Build. The box shows its progress while the course is laid (on a tight spot this can take one to two
+    and a half minutes). Then one of two things happens, every time:
+    - a course comes, and gate 1 is near you, at most 10 m from where you were; the line under it says how many gates
+      there are and where the start gate is; or
+    - the page says: "No course of this level fits round the drone here. Fly to a more open place, press key Esc, then
+      key Shift+G. Or build it over the whole scan", with the green button "Build over the whole scan" and Close. The
+      mouse is free to press it; the button lays a beginner course over the whole scan. Your course from before is kept
+      until you press it.
+    Do it several times, from different places. The same happens when you change the level in the pause menu (key Esc,
+    the Course level row) and from the course editor (key Shift+B, Course, Generate, Here). A course address you
+    already shared ('g3.') still opens the same gates as before.
+
+For the answer to the pilots: nothing in this car. R-20261202-0001 and R-20261202-0002 are about DJI Goggles 3, not
+about the course; car 12 answered them.
+
 ## Not verified
 
 Car 1
@@ -2223,6 +2294,16 @@ Car 11 (n-level2)
   page defect). Its positive side ran only on the local release build with a local API, not on the live site after a
   release. The repaired n-route2-accept was not run five times: it belongs to fix-gen3 (held). The owner's path (a)
   (gate 1 near the pilot with Here) does not hold on this release.
+- Car 12b (S3): no person, no phone and no real controller took part; every probe ran headless with render off, the
+  mouse simulated. The five rounds of n-route2-accept and n-level2-accept and the three fix-gen4-here paths ran on the
+  local release build of 09f173d0, not on the live site after the release (only their negative sides ran live).
+  fix-gen4-here-switch has no live run of its own (it shares the dialog's Here ask). The 'not-here' answer can take up
+  to about 150 s on 2f1ddf5f before the box comes (the progress box shows meanwhile); a pilot's patience with that was
+  not measured. Over the editor the box's words 'press key Esc, then key Shift+G' are the flight's path (the editor's own
+  path is Course, Generate), and the editor's top bar lies over the page's Share and the icons left of it (not from this
+  car): both for a later car. gen-quality quick has one break left (887f27aa add beginner wide 120.14 s over 120 s, an
+  old row at the plan's deadline; owner lane w1-dialog, see Seams). Only the course reports are in scope here: the
+  goggles reports R-20261202-0001/0002 were answered by car 12.
 
 ## Cost notes
 
@@ -2319,3 +2400,4 @@ Car 11 (n-level2)
 - Car 12b S1: three merges, two trivial b18 conflicts; the most replies went to reading the car 12 design; cheaper: a car-12b note listing only the deltas.
 - Car 12b S2 run 2: the most replies went to waiting on long runs and to two own slips (p-save-msg-accept run with a URL instead of 'dist'; accept-fly wrapped in the GPU lock it takes itself: a deadlock); cheaper: a one-line usage table of every probe's mode and whether it takes the lock.
 - Car 12b S2 run 1: the most replies went to the g3 address table (the CDN 403 on eb5f51dc's voxels until the baked walls were used, the -0 in JSON); cheaper: a shared Node helper that opens the baked walls (gen-quality's openWalls exported).
+- Car 12b S3: the most replies went to finding car 12's parts in the long status file to mirror them; cheaper: one hand-over template per car with its slots (deploy, live, owner, not verified).
