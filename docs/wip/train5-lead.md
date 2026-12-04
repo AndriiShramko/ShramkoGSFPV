@@ -597,3 +597,10 @@ physics on splats; an MCP design) and bring the owner a staged plan with a small
    first report that carries a result, not into a message of their own. The answer to that author in the Facebook
    thread: the lead decides by the rules of the fb-engage skill.
 5. The parked lanes stay parked until the next car is planned. Write each decision into this file.
+
+### 2026-12-04 02:40 UTC: LEAD 4 (chat 4) TOOK OVER; r-fix-gen3 HOLD; car 12 goes without fix-gen3; repair fix-gen4 and car 12b queued
+
+- r-fix-gen3 HOLD (U:/Temp/gsfpv-train4/reviews/fix-gen3.md): Here still lays gate 1 36-41 m from the pilot on 2f1ddf5f [84,14,-72], 12 of 12 seeds, because the 10 m bound is measured from the anchor w1-forbid moved. Not worse than live.
+- DECISION (lead 4): the owner's rule of 2026-11-25 wins for the choice Here: the bound is measured from the place asked; a course that does not fit answers 'not-here' with 'Build over the whole scan'. w1-forbid's moved anchor stays for the other choices; the exception goes into docs/course-levels.md.
+- car12 started at 02:20 UTC with fix-mouse2, p-goggles, p-save-msg (all SHIP); p-goggles was in car 12's order from the start.
+- Queued: fix-gen4 (opus, on branch fix-gen3, prompt t12-fix-gen4.md), r-fix-gen4 (opus), car12b (after r-fix-gen4 and ship-car12, prompt t12-car12b.md, hand-over int4-car12b.json), ship-car12b. Cars 13 and 14 stay on hold (the owner's pause of 2026-12-03).
