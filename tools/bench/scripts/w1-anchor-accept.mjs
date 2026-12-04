@@ -203,7 +203,7 @@ try {
     const url = /^https?:\/\//.test(clip) ? clip : field;
     const course = url ? new URL(url).searchParams.get('course') : null;
     // int4 car 9: w1-forbid's link ends with the map marker ('.m2' laid with the mass map, '.n' without one); no marker: before it
-    check(3, 'linkHas: the shared address names the course with its anchor', !!course && /^g[23]\.[0-9a-z]+\.[a-z]{2}\.-?\d+\.-?\d+\.-?\d+(\.m2|\.n)?$/.test(course),
+    check(3, 'linkHas: the shared address names the course with its anchor', !!course && /^g[234]\.[0-9a-z]+\.[a-z]{2}\.-?\d+\.-?\d+\.-?\d+(\.m2|\.n)?$/.test(course),
         { share: hasShare, clipboard: clip, field, course });
     await ctx.close();
 

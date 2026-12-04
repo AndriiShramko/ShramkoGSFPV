@@ -284,7 +284,7 @@ try {
     const s3 = fresh ? await poll(fresh, COURSE_MS, (q) => courseUp(q) && q.gates >= both.length) : null;
     check(3, 'link: the address names both parts; a fresh context lays the same gates',
         // int4 car 9: each part may end with w1-forbid's map marker ('.m2' with the mass map, '.n' without one)
-        !!course && /^g[23]\.[^_]+_[0-9a-z]+\.[a-z]{2}\.-?\d+\.-?\d+\.-?\d+(\.m2|\.n)?$/.test(course) && !!s3 && digest(s3) === d2,
+        !!course && /^g[234]\.[^_]+_[0-9a-z]+\.[a-z]{2}\.-?\d+\.-?\d+\.-?\d+(\.m2|\.n)?$/.test(course) && !!s3 && digest(s3) === d2,
         { share: hasShare, course, gates: s3 ? s3.gates : 0, same: !!s3 && digest(s3) === d2, ms: s3 ? s3.ms : null });
     await ctx2.close();
     // back to the first tab: the share panel and the pause menu are closed by Escape

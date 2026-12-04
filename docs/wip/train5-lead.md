@@ -604,3 +604,17 @@ physics on splats; an MCP design) and bring the owner a staged plan with a small
 - DECISION (lead 4): the owner's rule of 2026-11-25 wins for the choice Here: the bound is measured from the place asked; a course that does not fit answers 'not-here' with 'Build over the whole scan'. w1-forbid's moved anchor stays for the other choices; the exception goes into docs/course-levels.md.
 - car12 started at 02:20 UTC with fix-mouse2, p-goggles, p-save-msg (all SHIP); p-goggles was in car 12's order from the start.
 - Queued: fix-gen4 (opus, on branch fix-gen3, prompt t12-fix-gen4.md), r-fix-gen4 (opus), car12b (after r-fix-gen4 and ship-car12, prompt t12-car12b.md, hand-over int4-car12b.json), ship-car12b. Cars 13 and 14 stay on hold (the owner's pause of 2026-12-03).
+
+### 2026-12-04 10:30 UTC: CAR 12 (7655a74c) AND CAR 12b (a8a2739d) ARE LIVE; PAUSE BY THE OWNER'S WORD OF 2026-12-03
+
+- The owner, 2026-12-03 (translated): finish the car in work, publish, check, then pause: he works on another project now; the rest continues later.
+- LIVE: a8a2739d. Car 12 (fix-mouse2, p-goggles, p-save-msg) live 04:24 UTC; its regression n-level2-accept step 4 repaired by fix-lvl12. Car 12b (fix-gen3 + fix-gen4: Here bound from the place asked, generation g4; fix-lvl12) live 10:04 UTC. Live checks 22 of 24; the two failures were probes that knew only g2/g3 addresses (w1-anchor-accept, w1-dialog-accept): the lead taught them g4, both PASS on live (U:/Temp/gsfpv-train4/ship-car12b/live-r4).
+- Hub items closed (title, release 7655a74c, summary): R-20261202-0001, R-20261202-0002 (no e-mail address), R-20261128-0003 (draft M-11 waits for the owner's Send in Telegram).
+- ON HOLD (train4.py status: nothing running or ready): p-start, r-p-start, p-drone, r-p-drone, car13, ship-car13, p-start-server, r-p-start-server, car14, ship-car14; the old mc*, w5-probes, n-level, r-n-level, r-n-route hold for ever.
+- Car 13's prompt was written on car 11's head: its base is now a8a2739d (car 12b). p-start and p-drone start from origin/main, so they take it themselves; car13's header names car 12's head: read int4-car12b.json instead (edit t12-car13-header.txt point 1 before releasing).
+- TO RESUME (the first commands, from the vault root):
+  1. `python -X utf8 .claude/tools/gsfpv/train4.py status` and `python -X utf8 ~/.claude/hooks/limit_reserve.py status`.
+  2. Edit C:/dev/.gsfpv-lanes/prompts/t12-car13-header.txt: base = int4-car12b.json (a8a2739d).
+  3. `for j in p-start r-p-start p-drone r-p-drone car13 ship-car13; do python -X utf8 .claude/tools/gsfpv/train4.py set --name $j --state wait; done` (car 13); after ship-car13 is live the same for p-start-server r-p-start-server car14 ship-car14 (car 14).
+  4. The watcher: `LEAD_WATCH_QUIET=1 bash .claude/tools/gsfpv/lead_watch.sh 0 5` in the background of the lead chat.
+  5. Then the remaining items of '2026-12-03 21:20 UTC' (Unreal stage 1 after car 14, the Facebook item RR-2026-11-28-01).
