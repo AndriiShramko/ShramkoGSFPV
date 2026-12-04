@@ -26,13 +26,14 @@ export interface CourseRequest {
     /** lane w1-forbid: what keeps the gates off the badly scanned part (CourseForbid); absent: 'rough', an old link */
     readonly forbid?: CourseForbid;
     /** lane n-route: 3 lays the route first by the level's limits and stands the gates on it (plan.ts layByRoute, link
-     *  'g3.'); absent or 2: the walk of gen4a (link 'g2.', old links rebuild the very same course) */
+     *  'g3.'); absent or 2: the walk of gen4a (link 'g2.', old links rebuild the very same course); 4 (lane fix-gen3): path
+     *  first, a Here ask's gate 1 by the pilot or no course (plan.ts HereBound, link 'g4.'; a 'g3.' link lays what it laid) */
     readonly generation?: CourseGeneration;
 }
-/** 2: the walk (gen4a); 3: path first (lane n-route) */
-export type CourseGeneration = 2 | 3;
+/** 2: the walk (gen4a); 3: path first (lane n-route); 4: path first, a Here ask laid by the pilot or not at all (lane fix-gen3) */
+export type CourseGeneration = 2 | 3 | 4;
 /** the generation a new course is asked with */
-export const ROUTE_GENERATION: CourseGeneration = 3;
+export const ROUTE_GENERATION: CourseGeneration = 4;
 /**
  * lane w1-forbid (design w1-diag R3): how a course keeps off the badly scanned part.
  *   rough  the voxel roughness filter (scan.ts quality, plan.ts GOOD_Q tiers): every link made before this lane, which lays
@@ -95,8 +96,9 @@ export const ADD_SEP = '_';
 const LEVEL_CODE: Readonly<Record<CourseLevel, string>> = { beginner: 'b', medium: 'm', pro: 'p' };
 const CODE_LEVEL: Readonly<Record<string, CourseLevel>> = { b: 'beginner', m: 'medium', p: 'pro' };
 const LEGACY_RE = /^g1\.([0-9a-z]{1,7})$/;
-/** 'g2.' the walk, 'g3.' path first (lane n-route): one codec for both, the generation is the link's first digit */
-const REQUEST_RE = /^g([23])\.([0-9a-z]{1,7})\.([bmp])([cwv])(?:\.(-?\d{1,6})\.(-?\d{1,6})\.(-?\d{1,6})(?:\.(m\d{1,3}|n))?)?$/;
+/** 'g2.' the walk, 'g3.' path first (lane n-route), 'g4.' path first by the pilot (lane fix-gen3): one codec for all, the
+ *  generation is the link's first digit */
+const REQUEST_RE = /^g([234])\.([0-9a-z]{1,7})\.([bmp])([cwv])(?:\.(-?\d{1,6})\.(-?\d{1,6})\.(-?\d{1,6})(?:\.(m\d{1,3}|n))?)?$/;
 /** lane w1-forbid: a link's marker of its CourseForbid (none for 'rough': the links made before) */
 function forbidMark(f: CourseForbid | undefined): string {
     return f === 'mass' ? `.m${DENSITY_VERSION}` : f === 'none' ? '.n' : '';
@@ -120,7 +122,7 @@ function seedOf(s36: string): number | null {
 export function courseLinkId(r: CourseRequest): string {
     const spread = r.anyQuality ? 'v' : r.spread === 'wide' ? 'w' : 'c';
     const at = r.anchor ? `.${courseAnchor(r.anchor).join('.')}${forbidMark(r.forbid)}` : '';
-    return `g${r.generation === 3 ? 3 : 2}.${(r.seed >>> 0).toString(36)}.${LEVEL_CODE[r.level]}${spread}${at}`;
+    return `g${r.generation === 3 || r.generation === 4 ? r.generation : 2}.${(r.seed >>> 0).toString(36)}.${LEVEL_CODE[r.level]}${spread}${at}`;
 }
 
 /** lane w1-dialog: the link of `base` (a course's own link id) with one Add here part more; null when `base` is no 'g2.'
@@ -155,8 +157,9 @@ export function parseCourseLink(id: string): CourseLink | null {
     const [first, ...rest] = id.split(ADD_SEP);
     const m = REQUEST_RE.exec(first!);
     if (!m || rest.length > MAX_ADDS) return null;
-    // lane n-route: a 'g3.' link's parts (its first and its Add here parts) are all laid path first
-    const gen = (r: CourseRequest): CourseRequest => (m[1] === '3' ? { ...r, generation: 3 } : r);
+    // lane n-route: a 'g3.' link's parts (its first and its Add here parts) are all laid path first (lane fix-gen3: 'g4.' too)
+    const g = Number(m[1]) as CourseGeneration;
+    const gen = (r: CourseRequest): CourseRequest => (g === 2 ? r : { ...r, generation: g });
     const request = requestOf(m, 2);
     if (!request) return null;
     const adds: CourseRequest[] = [];
@@ -228,4 +231,7 @@ export type PlanAnswer =
     | { readonly ok: true; readonly track: TrackFile; readonly stats: PlanStats; readonly start: { readonly pos: Vec3; readonly yawDeg: number }; readonly shrunk: boolean; readonly eased: boolean }
     | { readonly ok: false; readonly reason: 'no-room'; readonly kind: ScanKind; readonly fitSize: number | null }
     /** Add here: no course laid round the anchor joined the kept ring (or the kept course has SERVER_MAX_GATES already) */
-    | { readonly ok: false; readonly reason: 'no-join'; readonly kind: ScanKind; readonly fitSize: null };
+    | { readonly ok: false; readonly reason: 'no-join'; readonly kind: ScanKind; readonly fitSize: null }
+    /** lane fix-gen3, a Here ask of generation 4: courses of the level fit the scan, but none with gate 1 within ANCHOR_GATE_M
+     *  of the pilot (plan.ts HereBound); the page offers the whole scan, it never lays the course elsewhere by itself */
+    | { readonly ok: false; readonly reason: 'not-here'; readonly kind: ScanKind; readonly fitSize: null };

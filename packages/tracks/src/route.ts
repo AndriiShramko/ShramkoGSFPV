@@ -11,9 +11,11 @@ import type { SceneTransform, TrackFile, Vec3, VoxelCollision } from './types';
 import { parseCourseLink } from './request';
 import type { CourseLevel } from './request';
 import { flownCollision, sweeperOf } from './check';
+import { halfOuter } from './elements';
 
-/** A gate as the route sees it: its centre, the direction a pilot crosses it (unit), its opening (flown m). */
-export interface RouteGate { readonly pos: Vec3; readonly normal: Vec3; readonly openingM: number }
+/** A gate as the route sees it: its centre, the direction a pilot crosses it (unit), its opening (flown m); `frameM` the
+ *  radius of its frame as the camera sees it (frameRadiusOf, flown m; openingM / 2 when not given). */
+export interface RouteGate { readonly pos: Vec3; readonly normal: Vec3; readonly openingM: number; readonly frameM?: number }
 
 /** What a route may do between two gates (flown m, degrees). */
 export interface RouteLimits {
@@ -226,9 +228,17 @@ export function routeGates(track: TrackFile, transform: SceneTransform = track.t
         if (opening <= 0) continue;
         // the craft crosses a gate toward its local -z (check.ts frame)
         const n = unit(mul(quatRotate(g.quat, [0, 0, 1]), -1)) ?? [0, 0, -1];
-        out.push({ pos: [s * g.pos[0] + tx, s * g.pos[1] + ty, s * g.pos[2] + tz], normal: n, openingM: s * opening });
+        out.push({ pos: [s * g.pos[0] + tx, s * g.pos[1] + ty, s * g.pos[2] + tz], normal: n, openingM: s * opening, frameM: s * frameRadiusOf(g.shape) });
     }
     return out;
+}
+
+/** Lane fix-gen3 S3: the radius of a gate's frame as the camera sees it (course m): the outer edge of a ring (elements.ts
+ *  halfOuter), the outer corner of a square or cube frame (its outer half side times sqrt 2); 0 for a shape without an
+ *  opening. One measure for the start's cone (startPose) and gen-quality's Here sweep. */
+export function frameRadiusOf(shape: TrackFile['gates'][number]['shape']): number {
+    if (openingOf(shape) <= 0) return 0;
+    return shape.kind === 'ring' ? halfOuter(shape) : halfOuter(shape) * Math.SQRT2;
 }
 
 // ------------------------------------------------------------------ the route (S3)
@@ -506,14 +516,67 @@ export function startPose(gates: readonly RouteGate[], limits: RouteLimits, clea
     const n = unit(g.normal) ?? [0, 0, -1];
     const yawDeg = yawOfDir(n);
     const at = (back: number): StartPose => ({ pos: sub(g.pos, mul(n, back)), yawDeg });
-    if (!clear) return at(want);
-    for (const f of START_TRIES) {
-        const back = Math.max(START_MIN_M, want * f);
-        const p = at(back);
-        if (clear(p.pos, g.pos)) return p;
-        if (back <= START_MIN_M) break;
+    let back = START_MIN_M;
+    if (!clear) back = want;
+    else
+        for (const f of START_TRIES) {
+            const b = Math.max(START_MIN_M, want * f);
+            if (clear(at(b).pos, g.pos)) { back = b; break; }
+            if (b <= START_MIN_M) break;
+        }
+    // lane fix-gen3 S3: on a closed lap the last gates stand on gate 1's own approach; when one of them (or any other gate)
+    // stands in the camera's cone nearer than gate 1, the start moves nearer gate 1 on the same line (the ladder's shorter
+    // parts, then START_STEP_M steps down to START_FLOOR_M) to the first place with no such gate and a clear way to gate 1
+    const frames = gates.map((x) => ({ pos: x.pos, radiusM: x.frameM ?? x.openingM / 2 }));
+    const blocked = (p: StartPose): boolean => gatesInStartCone(frames, p, true).length > 0;
+    const first = at(back);
+    if (!blocked(first)) return first;
+    const shorter = [...START_TRIES.map((f) => want * f), ...Array.from({ length: Math.floor((Math.min(back, START_MIN_M) - START_FLOOR_M) / START_STEP_M + 1e-9) + 1 }, (_, k) => Math.min(back, START_MIN_M) - k * START_STEP_M)];
+    for (const b of shorter) {
+        if (b >= back - 1e-9 || b < START_FLOOR_M - 1e-9) continue;
+        const p = at(b);
+        if (!blocked(p) && (!clear || clear(p.pos, g.pos))) return p;
     }
-    return at(START_MIN_M);
+    return first;
+}
+
+/** Lane fix-gen3 S3 (lane n-route2's review DOUBT: 'another gate's frame right before the camera'): the camera's cone at the
+ *  start. A gate counts when its centre is within START_CONE_NEAR_M of the start and the angle from the start's heading
+ *  to its centre is at most START_CONE_HALF_DEG plus its frame's angular half size atan(radius / distance). */
+export const START_CONE_NEAR_M = 6;
+export const START_CONE_HALF_DEG = 45;
+/** the least run before gate 1 the start shortens to when another gate stands before it in the cone (a shrunk lap's legs
+ *  are 0.5 m), and the step down from START_MIN_M */
+export const START_FLOOR_M = 0.25;
+export const START_STEP_M = 0.25;
+
+/** The indices (1 and up) of the gates other than gate 1 (`frames[0]`) in the start's cone (see START_CONE_NEAR_M);
+ *  `before`: only those nearer the start than gate 1 (between the camera and the START gate). The camera faces gate 1 over
+ *  the ground (startPose's heading; the start's yaw only when it stands right over or under gate 1). Only + - x / sqrt
+ *  (this file's rule): angle <= 45 deg + atan(r / L) is cos(angle) >= cos(45 deg + atan(r / L)) = (L - r) / (sqrt 2 *
+ *  sqrt(L^2 + r^2)). */
+export function gatesInStartCone(frames: readonly { readonly pos: Vec3; readonly radiusM: number }[], start: StartPose, before = false): number[] {
+    const out: number[] = [];
+    const g1 = frames[0];
+    const L1 = g1 ? len(sub(g1.pos, start.pos)) : Infinity;
+    const toG1: Vec3 = g1 ? [g1.pos[0] - start.pos[0], 0, g1.pos[2] - start.pos[2]] : [0, 0, 0];
+    const f: Vec3 = unit(toG1) ?? headingOfYaw(start.yawDeg);
+    for (let i = 1; i < frames.length; i++) {
+        const d = sub(frames[i]!.pos, start.pos);
+        const L = len(d);
+        if (L > START_CONE_NEAR_M || (before && L >= L1)) continue;
+        if (L < 1e-6) { out.push(i); continue; }
+        const cos = (d[0] * f[0] + d[1] * f[1] + d[2] * f[2]) / L;
+        const r = frames[i]!.radiusM;
+        if (cos >= (L - r) / (Math.SQRT2 * Math.sqrt(L * L + r * r))) out.push(i);
+    }
+    return out;
+}
+
+/** the flight direction of a yaw on the quarter turns (the cone's fallback only; the generator's starts face gate 1) */
+function headingOfYaw(yawDeg: number): Vec3 {
+    const q = ((Math.round(yawDeg / 90) % 4) + 4) % 4;
+    return q === 0 ? [0, 0, -1] : q === 1 ? [1, 0, 0] : q === 2 ? [0, 0, 1] : [-1, 0, 0];
 }
 
 /** The bound radius of the 5 inch craft the level table is written for (machr5sport 0.165 m, nazgulf5v3 0.186 m; estimate). */

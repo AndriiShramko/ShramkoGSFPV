@@ -1,7 +1,8 @@
 # Course levels: how a generated course is laid by level
 
 The owner's brief (t7, items 3 and 4): a course is beginner, intermediate (medium) or professional, and it is a continuous
-path with turns one can fly. Since lane n-route2 the page asks every generated course as **generation 3**: the level's
+path with turns one can fly. Since lane n-route2 the page asks every generated course path first (**generation 3**; since
+lane fix-gen3 **generation 4**, the same with a Here ask bound to the pilot, below): the level's
 route is laid first (the route curve, then the gates on it); the old walk (generation 2) is only the fallback when no
 route of the level can be laid. The code: `packages/tracks/src/route.ts` (the level table, the route curve, its limits)
 and `packages/tracks/src/plan.ts` (`planCourse`, `layByRoute`, `routeOverScan`). The measure: `docs/gen-quality.md`.
@@ -59,6 +60,14 @@ for it (`routeSizes`). The level's turns and climbs never change; the smallest r
 - **Here** (`spread: 'compact'`): the level's lap at the largest size that holds a gate by the anchor. When the anchor's
   zone holds no lap, the same ask is laid over the whole scan (`routeOverScan`) before anything else; the version letters
   stay the asked ones.
+- **Here is here** (lane fix-gen3, **generation 4**, link `g4.`, what the page asks since then): every step that lays a
+  Here ask (the near and far laps, `routeOverScan`, the open course, the walk) keeps a course only when its gate 1 stands
+  within `ANCHOR_GATE_M` 10 m of the anchor over the ground (`HereBound`, `hereHolds`). When courses of the level fit only
+  farther away the plan answers `not-here`: the course box says no course of this level fits round the drone, tells the
+  pilot to fly to a more open place and press key Shift+G, and its one press builds the same course over the whole scan
+  (`course.gen.notHere`). The course is never laid elsewhere by itself: generation 3 laid `g3.iviw32.bc.0.2.0.m2` on
+  887f27aa with gate 1 41.5 m from the pilot (its far step, any centre of the wide zone). A `g3.` link lays what it laid
+  before, gate for gate.
 - **Whole scan** (`spread: 'wide'`): gate spans from `WIDE_EXTENT_SHARE` 0.8 x the scan's extent down to `WIDE_SPAN` 1.6 x
   the compact course's span, still grown from the anchor. It is never smaller than the compact course of the same link
   (`notSmallerThan`: the compact course is laid when no wider lap places).
@@ -91,7 +100,9 @@ x1, not enlarged further.
   course (887f27aa, the medina, the good anchor 47 m from the kept lap), no straight splice leg sweeps free; the page
   then says `course.addNone` and offers Here for a new course. Growing the part from the kept gate would lay it by the
   kept course, not where the pilot is (the owner: "generate where I am"), so it is not done.
-- **An old link** (generation 2, or no generation) lays what it laid before, gate for gate (the pinned hashes).
+- **An old link** (generation 2, or no generation) lays what it laid before, gate for gate (the pinned hashes); a
+  generation 3 link too (generation 4 changed only its own asks).
+- **A Here ask of generation 4** reaches the walk too, but keeps its course only with gate 1 by the pilot (above).
 - **A route block that runs out of its time slice** leaves the rest of the plan's time to the walk: a course, never a
   refusal.
 

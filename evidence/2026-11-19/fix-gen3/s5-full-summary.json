@@ -1,0 +1,1381 @@
+{
+ "what": "gen-quality: courses of the generator judged against the splats (tools/bench/gen-quality/thresholds.json); breaks = every threshold a course of head breaks",
+ "set": "full",
+ "date": "2026-12-04",
+ "commit": "a29bd8e3",
+ "versions": [
+  "head"
+ ],
+ "rotated": "9baef54b",
+ "wallMinutes": 19.06,
+ "scans": [
+  {
+   "id": "70b50d42",
+   "name": "street (Wroclaw)",
+   "splats": 10772588,
+   "lod": 2,
+   "tileM": 3,
+   "frame": {
+    "used": 0.97,
+    "other": 0.06
+   },
+   "anchors": {
+    "spawn": {
+     "pos": [
+      -11.9,
+      3.12,
+      -16.83
+     ],
+     "rank": 0.99
+    },
+    "good": {
+     "pos": [
+      39.3,
+      3.12,
+      12.3
+     ],
+     "rank": 0.99,
+     "distM": 58.91
+    },
+    "poor": {
+     "pos": [
+      -32.7,
+      3.12,
+      -17.7
+     ],
+     "rank": 0.03,
+     "distM": 20.82
+    },
+    "found": "2026-11-28"
+   }
+  },
+  {
+   "id": "39e63ce9",
+   "name": "room (Modlinek)",
+   "splats": 3803289,
+   "lod": 0,
+   "tileM": 0.25,
+   "frame": {
+    "used": 1,
+    "other": 0.11
+   },
+   "anchors": {
+    "spawn": {
+     "pos": [
+      0.69,
+      1.58,
+      0.69
+     ],
+     "rank": 0.91
+    },
+    "good": {
+     "pos": [
+      -12.79,
+      1.58,
+      1.66
+     ],
+     "rank": 0.52,
+     "distM": 13.51
+    },
+    "poor": {
+     "pos": [
+      -5.93,
+      1.58,
+      -3.17
+     ],
+     "rank": 0.04,
+     "distM": 7.66
+    },
+    "found": "2026-11-28"
+   }
+  },
+  {
+   "id": "eb5f51dc",
+   "name": "wide open place",
+   "splats": 11748234,
+   "lod": 0,
+   "tileM": 3,
+   "frame": {
+    "used": 1,
+    "other": 0.06
+   },
+   "anchors": {
+    "spawn": {
+     "pos": [
+      -8.59,
+      5.89,
+      -21.18
+     ],
+     "rank": 1
+    },
+    "good": {
+     "pos": [
+      13.1,
+      10.89,
+      25.3
+     ],
+     "rank": 1,
+     "distM": 51.29
+    },
+    "poor": {
+     "pos": [
+      -25.9,
+      5.89,
+      -34.7
+     ],
+     "rank": 0.15,
+     "distM": 21.96
+    },
+    "found": "2026-11-28"
+   }
+  },
+  {
+   "id": "887f27aa",
+   "name": "Tunis",
+   "splats": 43031431,
+   "lod": 0,
+   "tileM": 1.65,
+   "frame": {
+    "used": 0.98,
+    "other": 0.11
+   },
+   "anchors": {
+    "spawn": {
+     "pos": [
+      0,
+      2,
+      0
+     ],
+     "rank": 1
+    },
+    "good": {
+     "pos": [
+      35.47,
+      2,
+      30.4
+     ],
+     "rank": 1,
+     "distM": 46.71
+    },
+    "poor": {
+     "pos": [
+      -10.84,
+      2,
+      -10.95
+     ],
+     "rank": 0.04,
+     "distM": 15.41
+    },
+    "found": "2026-11-28"
+   }
+  },
+  {
+   "id": "2f1ddf5f",
+   "name": "city (Lublin)",
+   "splats": 8092238,
+   "lod": 5,
+   "tileM": 3,
+   "frame": {
+    "used": 0.08,
+    "other": 0.01
+   },
+   "anchors": {
+    "spawn": {
+     "pos": [
+      92.35,
+      13.7,
+      -104.01
+     ],
+     "rank": 0.95
+    },
+    "good": {
+     "pos": [
+      84.3,
+      13.7,
+      -72.3
+     ],
+     "rank": 1,
+     "distM": 32.72
+    },
+    "poor": {
+     "pos": [
+      201.3,
+      13.7,
+      -132.3
+     ],
+     "rank": 0.16,
+     "distM": 112.56
+    },
+    "found": "2026-11-28"
+   }
+  },
+  {
+   "id": "9baef54b",
+   "name": null,
+   "splats": 11591495,
+   "lod": 1,
+   "tileM": 3,
+   "frame": {
+    "used": 1,
+    "other": 0.12
+   },
+   "anchors": {
+    "spawn": {
+     "pos": [
+      -14.83,
+      4.76,
+      0.57
+     ],
+     "rank": 0.99
+    },
+    "good": {
+     "pos": [
+      14.9,
+      5.26,
+      -3.5
+     ],
+     "rank": 1,
+     "distM": 30.01
+    },
+    "poor": {
+     "pos": [
+      8.9,
+      4.76,
+      23.5
+     ],
+     "rank": 0.19,
+     "distM": 33
+    },
+    "found": "2026-12-03"
+   }
+  }
+ ],
+ "perScan": [
+  {
+   "scan": "70b50d42",
+   "name": "street (Wroclaw)",
+   "version": "head",
+   "verdict": "fail",
+   "numbers": {
+    "courses": 36,
+    "meanRank": 0.95,
+    "goodShare": 1,
+    "poorShare": 0,
+    "medGate1ToSpawnM": 0.34,
+    "medGate1ToGoodM": 1.1,
+    "medGate1ToPoorM": 15.17,
+    "medGate1ToUsableAtPoorM": 12.62,
+    "medGate1ToAddM": 2.02,
+    "gatesInWalls": 0,
+    "legsInWallsPath": 4,
+    "legsInWallsStraight": 4,
+    "maxSeconds": 34.48,
+    "refusals": 0,
+    "hangs": 0,
+    "crashes": 0,
+    "spawnStartSpreadM": 0.85,
+    "routeShare": 1,
+    "breaks": 10
+   },
+   "change": {
+    "meanRank": "same",
+    "goodShare": "same",
+    "poorShare": "same",
+    "medGate1ToSpawnM": "same",
+    "medGate1ToGoodM": "same",
+    "medGate1ToUsableAtPoorM": "same",
+    "medGate1ToAddM": "same",
+    "gatesInWalls": "same",
+    "legsInWallsPath": "better",
+    "legsInWallsStraight": "same",
+    "maxSeconds": "worse",
+    "refusals": "same",
+    "hangs": "same",
+    "crashes": "same",
+    "routeShare": "same",
+    "breaks": "better"
+   },
+   "breakNumbers": [
+    "legsInWallsPath",
+    "gate1ToUsableM"
+   ]
+  },
+  {
+   "scan": "39e63ce9",
+   "name": "room (Modlinek)",
+   "version": "head",
+   "verdict": "fail",
+   "numbers": {
+    "courses": 36,
+    "meanRank": 0.86,
+    "goodShare": 0.96,
+    "poorShare": 0,
+    "medGate1ToSpawnM": 2.63,
+    "medGate1ToGoodM": 8.98,
+    "medGate1ToPoorM": 3.72,
+    "medGate1ToUsableAtPoorM": 3.38,
+    "medGate1ToAddM": 4.36,
+    "gatesInWalls": 0,
+    "legsInWallsPath": 0,
+    "legsInWallsStraight": 0,
+    "maxSeconds": 21.01,
+    "refusals": 0,
+    "hangs": 0,
+    "crashes": 0,
+    "spawnStartSpreadM": 3.5,
+    "routeShare": 1,
+    "breaks": 2
+   },
+   "change": {
+    "meanRank": "same",
+    "goodShare": "same",
+    "poorShare": "same",
+    "medGate1ToSpawnM": "same",
+    "medGate1ToGoodM": "better",
+    "medGate1ToUsableAtPoorM": "same",
+    "medGate1ToAddM": "same",
+    "gatesInWalls": "same",
+    "legsInWallsPath": "better",
+    "legsInWallsStraight": "same",
+    "maxSeconds": "worse",
+    "refusals": "same",
+    "hangs": "same",
+    "crashes": "same",
+    "routeShare": "same",
+    "breaks": "better"
+   },
+   "breakNumbers": [
+    "gate1ToAnchorM"
+   ]
+  },
+  {
+   "scan": "eb5f51dc",
+   "name": "wide open place",
+   "version": "head",
+   "verdict": "pass",
+   "numbers": {
+    "courses": 36,
+    "meanRank": 1,
+    "goodShare": 1,
+    "poorShare": 0,
+    "medGate1ToSpawnM": 0.47,
+    "medGate1ToGoodM": 4.33,
+    "medGate1ToPoorM": 6.62,
+    "medGate1ToUsableAtPoorM": 3.77,
+    "medGate1ToAddM": 5.67,
+    "gatesInWalls": 0,
+    "legsInWallsPath": 0,
+    "legsInWallsStraight": 0,
+    "maxSeconds": 30.8,
+    "refusals": 0,
+    "hangs": 0,
+    "crashes": 0,
+    "spawnStartSpreadM": 0,
+    "routeShare": 1,
+    "breaks": 0
+   },
+   "change": {
+    "meanRank": "same",
+    "goodShare": "same",
+    "poorShare": "same",
+    "medGate1ToSpawnM": "same",
+    "medGate1ToGoodM": "same",
+    "medGate1ToUsableAtPoorM": "same",
+    "medGate1ToAddM": "same",
+    "gatesInWalls": "same",
+    "legsInWallsPath": "same",
+    "legsInWallsStraight": "same",
+    "maxSeconds": "worse",
+    "refusals": "same",
+    "hangs": "same",
+    "crashes": "same",
+    "routeShare": "same",
+    "breaks": "same"
+   },
+   "breakNumbers": []
+  },
+  {
+   "scan": "887f27aa",
+   "name": "Tunis",
+   "version": "head",
+   "verdict": "fail",
+   "numbers": {
+    "courses": 36,
+    "meanRank": 0.94,
+    "goodShare": 1,
+    "poorShare": 0,
+    "medGate1ToSpawnM": 0.28,
+    "medGate1ToGoodM": 0.37,
+    "medGate1ToPoorM": 8.97,
+    "medGate1ToUsableAtPoorM": 5.67,
+    "medGate1ToAddM": null,
+    "gatesInWalls": 0,
+    "legsInWallsPath": 2,
+    "legsInWallsStraight": 0,
+    "maxSeconds": 119.71,
+    "refusals": 6,
+    "hangs": 0,
+    "crashes": 0,
+    "spawnStartSpreadM": 4.23,
+    "routeShare": 1,
+    "breaks": 1
+   },
+   "change": {
+    "meanRank": "same",
+    "goodShare": "same",
+    "poorShare": "same",
+    "medGate1ToSpawnM": "same",
+    "medGate1ToGoodM": "same",
+    "medGate1ToUsableAtPoorM": "same",
+    "gatesInWalls": "same",
+    "legsInWallsPath": "same",
+    "legsInWallsStraight": "same",
+    "maxSeconds": "better",
+    "refusals": "same",
+    "hangs": "same",
+    "crashes": "same",
+    "routeShare": "same",
+    "breaks": "better"
+   },
+   "breakNumbers": [
+    "legsInWallsPath"
+   ]
+  },
+  {
+   "scan": "2f1ddf5f",
+   "name": "city (Lublin)",
+   "version": "head",
+   "verdict": "fail",
+   "numbers": {
+    "courses": 36,
+    "meanRank": 0.93,
+    "goodShare": 1,
+    "poorShare": 0,
+    "medGate1ToSpawnM": 0.41,
+    "medGate1ToGoodM": 36.54,
+    "medGate1ToPoorM": 3.1,
+    "medGate1ToUsableAtPoorM": 4.24,
+    "medGate1ToAddM": 32.71,
+    "gatesInWalls": 0,
+    "legsInWallsPath": 0,
+    "legsInWallsStraight": 0,
+    "maxSeconds": 49.54,
+    "refusals": 0,
+    "hangs": 0,
+    "crashes": 0,
+    "spawnStartSpreadM": 0.98,
+    "routeShare": 1,
+    "breaks": 12
+   },
+   "change": {
+    "meanRank": "same",
+    "goodShare": "same",
+    "poorShare": "same",
+    "medGate1ToSpawnM": "same",
+    "medGate1ToGoodM": "same",
+    "medGate1ToUsableAtPoorM": "same",
+    "medGate1ToAddM": "same",
+    "gatesInWalls": "same",
+    "legsInWallsPath": "same",
+    "legsInWallsStraight": "same",
+    "maxSeconds": "worse",
+    "refusals": "same",
+    "hangs": "same",
+    "crashes": "same",
+    "routeShare": "same",
+    "breaks": "same"
+   },
+   "breakNumbers": [
+    "gate1ToAnchorM"
+   ]
+  },
+  {
+   "scan": "9baef54b",
+   "name": null,
+   "version": "head",
+   "verdict": "fail",
+   "numbers": {
+    "courses": 36,
+    "meanRank": 0.98,
+    "goodShare": 1,
+    "poorShare": 0,
+    "medGate1ToSpawnM": 0.49,
+    "medGate1ToGoodM": 0.76,
+    "medGate1ToPoorM": 15.36,
+    "medGate1ToUsableAtPoorM": 12.39,
+    "medGate1ToAddM": 2.02,
+    "gatesInWalls": 0,
+    "legsInWallsPath": 0,
+    "legsInWallsStraight": 0,
+    "maxSeconds": 74.53,
+    "refusals": 0,
+    "hangs": 0,
+    "crashes": 0,
+    "spawnStartSpreadM": 1.41,
+    "routeShare": 0.97,
+    "breaks": 8
+   },
+   "change": {
+    "meanRank": "same",
+    "goodShare": "same",
+    "poorShare": "same",
+    "medGate1ToSpawnM": "same",
+    "medGate1ToGoodM": "same",
+    "medGate1ToUsableAtPoorM": "better",
+    "medGate1ToAddM": "same",
+    "gatesInWalls": "same",
+    "legsInWallsPath": "same",
+    "legsInWallsStraight": "same",
+    "maxSeconds": "worse",
+    "refusals": "same",
+    "hangs": "same",
+    "crashes": "same",
+    "routeShare": "worse",
+    "breaks": "worse"
+   },
+   "breakNumbers": [
+    "gate1ToUsableM",
+    "level.turn",
+    "level.radius",
+    "level.climb"
+   ]
+  }
+ ],
+ "here": [
+  {
+   "scan": "70b50d42",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 4.53,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 9,
+   "coneShare": 0.75,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "70b50d42",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 2.95,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 6,
+   "coneShare": 0.5,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "70b50d42",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 2.42,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 3,
+   "coneShare": 0.25,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "39e63ce9",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.67,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "39e63ce9",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.45,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "39e63ce9",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.93,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "eb5f51dc",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.01,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "eb5f51dc",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 6.85,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 11,
+   "coneShare": 0.917,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "eb5f51dc",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.1,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 8,
+   "coneShare": 0.667,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 3.85,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 2.47,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 2.25,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "2f1ddf5f",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 6.91,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "2f1ddf5f",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.05,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "2f1ddf5f",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 6.91,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "9baef54b",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 9.58,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 12,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "9baef54b",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.85,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 11,
+   "coneShare": 0.917,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "9baef54b",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 12,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.74,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 7,
+   "coneShare": 0.583,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  }
+ ],
+ "exit": 1,
+ "breaks": [
+  {
+   "scan": "70b50d42",
+   "version": "head",
+   "level": "medium",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "spawn",
+   "number": "legsInWallsPath",
+   "value": 1,
+   "limit": 0
+  },
+  {
+   "scan": "70b50d42",
+   "version": "head",
+   "level": "medium",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "spawn",
+   "number": "legsInWallsPath",
+   "value": 1,
+   "limit": 0
+  },
+  {
+   "scan": "70b50d42",
+   "version": "head",
+   "level": "beginner",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 14.26,
+   "limit": 10
+  },
+  {
+   "scan": "70b50d42",
+   "version": "head",
+   "level": "beginner",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 14.26,
+   "limit": 10
+  },
+  {
+   "scan": "70b50d42",
+   "version": "head",
+   "level": "medium",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 12.62,
+   "limit": 10
+  },
+  {
+   "scan": "70b50d42",
+   "version": "head",
+   "level": "medium",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 12.62,
+   "limit": 10
+  },
+  {
+   "scan": "70b50d42",
+   "version": "head",
+   "level": "pro",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 12.3,
+   "limit": 10
+  },
+  {
+   "scan": "70b50d42",
+   "version": "head",
+   "level": "pro",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 12.3,
+   "limit": 10
+  },
+  {
+   "scan": "70b50d42",
+   "version": "head",
+   "level": "medium",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "add",
+   "number": "legsInWallsPath",
+   "value": 1,
+   "limit": 0
+  },
+  {
+   "scan": "70b50d42",
+   "version": "head",
+   "level": "medium",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "add",
+   "number": "legsInWallsPath",
+   "value": 1,
+   "limit": 0
+  },
+  {
+   "scan": "39e63ce9",
+   "version": "head",
+   "level": "pro",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "good",
+   "number": "gate1ToAnchorM",
+   "value": 10.06,
+   "limit": 10
+  },
+  {
+   "scan": "39e63ce9",
+   "version": "head",
+   "level": "pro",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "good",
+   "number": "gate1ToAnchorM",
+   "value": 10.06,
+   "limit": 10
+  },
+  {
+   "scan": "887f27aa",
+   "version": "head",
+   "level": "pro",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "legsInWallsPath",
+   "value": 2,
+   "limit": 0
+  },
+  {
+   "scan": "2f1ddf5f",
+   "version": "head",
+   "level": "beginner",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "good",
+   "number": "gate1ToAnchorM",
+   "value": 36.22,
+   "limit": 10
+  },
+  {
+   "scan": "2f1ddf5f",
+   "version": "head",
+   "level": "beginner",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "good",
+   "number": "gate1ToAnchorM",
+   "value": 36.22,
+   "limit": 10
+  },
+  {
+   "scan": "2f1ddf5f",
+   "version": "head",
+   "level": "medium",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "good",
+   "number": "gate1ToAnchorM",
+   "value": 37,
+   "limit": 10
+  },
+  {
+   "scan": "2f1ddf5f",
+   "version": "head",
+   "level": "medium",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "good",
+   "number": "gate1ToAnchorM",
+   "value": 37,
+   "limit": 10
+  },
+  {
+   "scan": "2f1ddf5f",
+   "version": "head",
+   "level": "pro",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "good",
+   "number": "gate1ToAnchorM",
+   "value": 36.54,
+   "limit": 10
+  },
+  {
+   "scan": "2f1ddf5f",
+   "version": "head",
+   "level": "pro",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "good",
+   "number": "gate1ToAnchorM",
+   "value": 36.54,
+   "limit": 10
+  },
+  {
+   "scan": "2f1ddf5f",
+   "version": "head",
+   "level": "beginner",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "add",
+   "number": "gate1ToAnchorM",
+   "value": 31.78,
+   "limit": 10
+  },
+  {
+   "scan": "2f1ddf5f",
+   "version": "head",
+   "level": "beginner",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "add",
+   "number": "gate1ToAnchorM",
+   "value": 31.78,
+   "limit": 10
+  },
+  {
+   "scan": "2f1ddf5f",
+   "version": "head",
+   "level": "medium",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "add",
+   "number": "gate1ToAnchorM",
+   "value": 31.33,
+   "limit": 10
+  },
+  {
+   "scan": "2f1ddf5f",
+   "version": "head",
+   "level": "medium",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "add",
+   "number": "gate1ToAnchorM",
+   "value": 32.77,
+   "limit": 10
+  },
+  {
+   "scan": "2f1ddf5f",
+   "version": "head",
+   "level": "pro",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "add",
+   "number": "gate1ToAnchorM",
+   "value": 32.71,
+   "limit": 10
+  },
+  {
+   "scan": "2f1ddf5f",
+   "version": "head",
+   "level": "pro",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "add",
+   "number": "gate1ToAnchorM",
+   "value": 32.71,
+   "limit": 10
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "beginner",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 10.83,
+   "limit": 10
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "beginner",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 54.89,
+   "limit": 10
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "medium",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 12.39,
+   "limit": 10
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "medium",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "level.turn",
+   "value": 112.5,
+   "limit": "<= 90"
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "medium",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "level.radius",
+   "value": 0.08,
+   "limit": ">= 0.87"
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "medium",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "level.climb",
+   "value": 1.6,
+   "limit": "<= 0.85"
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "pro",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 12.06,
+   "limit": 10
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "pro",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 22.92,
+   "limit": 10
+  }
+ ],
+ "otherVersionsBreaks": {}
+}

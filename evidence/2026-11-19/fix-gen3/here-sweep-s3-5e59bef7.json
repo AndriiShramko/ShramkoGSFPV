@@ -1,0 +1,315 @@
+{
+ "what": "gen-quality --sweep here (lane fix-gen3): the dialog's Here at every level, fixed seeds at the spawn, the good and the poor anchor; far = gate 1 farther than 10 m (flat) from the anchor the course grew from (anchorOf)",
+ "set": "quick",
+ "date": "2026-12-03",
+ "commit": "5e59bef7",
+ "versions": [
+  "head"
+ ],
+ "seedsPerAnchor": 71,
+ "wallMinutes": 25.83,
+ "cells": [
+  {
+   "scan": "eb5f51dc",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 213,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.02,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 213,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "eb5f51dc",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 213,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.16,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 3,
+   "openShare": 0.014,
+   "coneHit": 196,
+   "coneShare": 0.92,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "eb5f51dc",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 213,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 7.1,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 124,
+   "coneShare": 0.582,
+   "coneBlock": 5,
+   "coneBlockShare": 0.023,
+   "blockCases": [
+    {
+     "anchor": "poor",
+     "seed": 4189929589,
+     "gates": [
+      3,
+      14,
+      15
+     ]
+    },
+    {
+     "anchor": "poor",
+     "seed": 522295456,
+     "gates": [
+      3,
+      14,
+      15
+     ]
+    },
+    {
+     "anchor": "poor",
+     "seed": 2206837993,
+     "gates": [
+      3,
+      14,
+      15
+     ]
+    },
+    {
+     "anchor": "poor",
+     "seed": 593374602,
+     "gates": [
+      3,
+      14,
+      15
+     ]
+    },
+    {
+     "anchor": "poor",
+     "seed": 1469921479,
+     "gates": [
+      3,
+      14,
+      15
+     ]
+    }
+   ],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "beginner",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 213,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 3.85,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 213,
+   "coneShare": 1,
+   "coneBlock": 0,
+   "coneBlockShare": 0,
+   "blockCases": [],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "medium",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 213,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 2.55,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 3,
+   "openShare": 0.014,
+   "coneHit": 213,
+   "coneShare": 1,
+   "coneBlock": 2,
+   "coneBlockShare": 0.009,
+   "blockCases": [
+    {
+     "anchor": "spawn",
+     "seed": 134846037,
+     "gates": [
+      7,
+      8,
+      9
+     ]
+    },
+    {
+     "anchor": "spawn",
+     "seed": 3419033239,
+     "gates": [
+      9,
+      10
+     ]
+    }
+   ],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  },
+  {
+   "scan": "887f27aa",
+   "level": "pro",
+   "anchors": [
+    "spawn",
+    "good",
+    "poor"
+   ],
+   "courses": 213,
+   "far": 0,
+   "farShare": 0,
+   "worstM": 2.47,
+   "refused": 0,
+   "refusedShare": 0,
+   "open": 0,
+   "openShare": 0,
+   "coneHit": 202,
+   "coneShare": 0.948,
+   "coneBlock": 16,
+   "coneBlockShare": 0.075,
+   "blockCases": [
+    {
+     "anchor": "spawn",
+     "seed": 1023621970,
+     "gates": [
+      15
+     ]
+    },
+    {
+     "anchor": "spawn",
+     "seed": 4017131332,
+     "gates": [
+      15
+     ]
+    },
+    {
+     "anchor": "spawn",
+     "seed": 3050813657,
+     "gates": [
+      15
+     ]
+    },
+    {
+     "anchor": "spawn",
+     "seed": 3953164152,
+     "gates": [
+      3,
+      14,
+      15
+     ]
+    },
+    {
+     "anchor": "spawn",
+     "seed": 3023451616,
+     "gates": [
+      3,
+      14,
+      15
+     ]
+    },
+    {
+     "anchor": "spawn",
+     "seed": 4189929589,
+     "gates": [
+      3,
+      14,
+      15
+     ]
+    },
+    {
+     "anchor": "spawn",
+     "seed": 134846037,
+     "gates": [
+      3,
+      14,
+      15
+     ]
+    },
+    {
+     "anchor": "spawn",
+     "seed": 522295456,
+     "gates": [
+      3,
+      15
+     ]
+    },
+    {
+     "anchor": "spawn",
+     "seed": 1018375604,
+     "gates": [
+      13
+     ]
+    },
+    {
+     "anchor": "spawn",
+     "seed": 3324881617,
+     "gates": [
+      3,
+      14,
+      15
+     ]
+    }
+   ],
+   "lost": 0,
+   "farCases": [],
+   "reasons": {},
+   "version": "head"
+  }
+ ]
+}

@@ -47,6 +47,28 @@ export interface CourseNumbers {
     laidBy?: 'route' | 'walk' | null;
     /** lane n-route2: the level's rules (route-measure.ts levelChecks); absent: not judged */
     levelChecks?: readonly { rule: string; value: number; limit: string; ok: boolean }[] | null;
+    /** lane fix-gen3: the plan's refusal reason (planCourse's `reason`); null when it laid a course or gave none */
+    reason?: string | null;
+    /** lane fix-gen3: the place the course was asked at (the job's anchor), for an expectation that names its place */
+    at?: readonly number[] | null;
+}
+
+/** lane fix-gen3: a refusal that is RIGHT for one place, proved and named (set.json `expect`). It never softens a
+ *  threshold: the refusal is not a break only for that scan, anchor kind and place (within 0.5 m) and only with that
+ *  reason; any other refusal there, and a course laid there, are judged as always. `proof` names where the measure is. */
+export interface Expectation {
+    scan: string;
+    anchor: AnchorKind;
+    at: readonly number[];
+    refusal: string;
+    why: string;
+    proof: string;
+}
+
+/** the expectation that makes this refused course right, or null */
+export function expectedRefusal(c: CourseNumbers, expects: readonly Expectation[]): Expectation | null {
+    if (c.status !== 'refused' || !c.reason || !c.at) return null;
+    return expects.find((e) => e.scan === c.scan && e.anchor === c.anchor && e.refusal === c.reason && e.at.length === c.at!.length && e.at.every((v, i) => Math.abs(v - c.at![i]!) <= 0.5)) ?? null;
 }
 
 export interface Threshold { value: number; why: string }
@@ -65,6 +87,8 @@ export interface Thresholds {
     poorAnchorGatesBetter: Threshold;
     /** lane n-route2: 1: a course obeys its level's numbers (LEVEL_TABLE); `rules` gives each rule's why */
     levelRules?: Threshold & { rules: Record<string, string> };
+    /** lane fix-gen3 S4: the largest share of Here courses (a scan and level) with gate 1 farther than 10 m from the pilot */
+    hereFarShareMax?: Threshold;
 }
 
 export interface Break {
@@ -87,13 +111,13 @@ export function anchorUsable(anchorRank: number, t: Thresholds): boolean {
 }
 
 /** every threshold a course breaks (empty: the course passes) */
-export function judgeCourse(c: CourseNumbers, t: Thresholds): Break[] {
+export function judgeCourse(c: CourseNumbers, t: Thresholds, expects: readonly Expectation[] = []): Break[] {
     const out: Break[] = [];
     const brk = (number: string, value: number | string, limit: number | string): void => {
         out.push({ scan: c.scan, version: c.version, level: c.level, spread: c.spread, seed: c.seed, anchor: c.anchor, number, value, limit });
     };
     if (c.status === 'hang') brk('hang', 1, t.hangsMax.value);
-    if (c.status === 'refused') brk('refusal', 1, t.refusalsMax.value);
+    if (c.status === 'refused' && !expectedRefusal(c, expects)) brk('refusal', 1, t.refusalsMax.value);
     if (c.status === 'crash') brk('crash', 1, t.crashesMax.value);
     if (c.seconds > t.secondsMax.value) brk('seconds', c.seconds, t.secondsMax.value);
     if (c.status !== 'ok') return out;

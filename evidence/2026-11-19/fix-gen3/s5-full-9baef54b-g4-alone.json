@@ -1,0 +1,174 @@
+{
+ "what": "gen-quality: courses of the generator judged against the splats (tools/bench/gen-quality/thresholds.json); breaks = every threshold a course of head breaks",
+ "set": "full",
+ "date": "2026-12-04-g4probe",
+ "commit": "fc779ec2",
+ "versions": [
+  "head"
+ ],
+ "rotated": null,
+ "wallMinutes": 6.64,
+ "scans": [
+  {
+   "id": "9baef54b",
+   "name": null,
+   "splats": 11591495,
+   "lod": 1,
+   "tileM": 3,
+   "frame": {
+    "used": 1,
+    "other": 0.12
+   },
+   "anchors": {
+    "spawn": {
+     "pos": [
+      -14.83,
+      4.76,
+      0.57
+     ],
+     "rank": 0.99
+    },
+    "good": {
+     "pos": [
+      14.9,
+      5.26,
+      -3.5
+     ],
+     "rank": 1,
+     "distM": 30.01
+    },
+    "poor": {
+     "pos": [
+      8.9,
+      4.76,
+      23.5
+     ],
+     "rank": 0.19,
+     "distM": 33
+    },
+    "found": "2026-12-03"
+   }
+  }
+ ],
+ "perScan": [
+  {
+   "scan": "9baef54b",
+   "name": null,
+   "version": "head",
+   "verdict": "fail",
+   "numbers": {
+    "courses": 36,
+    "meanRank": 0.98,
+    "goodShare": 1,
+    "poorShare": 0,
+    "medGate1ToSpawnM": 0.49,
+    "medGate1ToGoodM": 0.76,
+    "medGate1ToPoorM": 24.37,
+    "medGate1ToUsableAtPoorM": 22.92,
+    "medGate1ToAddM": 2.02,
+    "gatesInWalls": 0,
+    "legsInWallsPath": 0,
+    "legsInWallsStraight": 0,
+    "maxSeconds": 50.12,
+    "refusals": 0,
+    "hangs": 0,
+    "crashes": 0,
+    "spawnStartSpreadM": 1.41,
+    "routeShare": 1,
+    "breaks": 6
+   },
+   "change": {
+    "meanRank": "same",
+    "goodShare": "same",
+    "poorShare": "same",
+    "medGate1ToSpawnM": "same",
+    "medGate1ToGoodM": "same",
+    "medGate1ToUsableAtPoorM": "better",
+    "medGate1ToAddM": "same",
+    "gatesInWalls": "same",
+    "legsInWallsPath": "same",
+    "legsInWallsStraight": "same",
+    "maxSeconds": "better",
+    "refusals": "same",
+    "hangs": "same",
+    "crashes": "same",
+    "routeShare": "same",
+    "breaks": "same"
+   },
+   "breakNumbers": [
+    "gate1ToUsableM"
+   ]
+  }
+ ],
+ "here": [],
+ "exit": 1,
+ "breaks": [
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "beginner",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 10.83,
+   "limit": 10
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "beginner",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 54.89,
+   "limit": 10
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "medium",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 12.39,
+   "limit": 10
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "medium",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 23.89,
+   "limit": 10
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "pro",
+   "spread": "compact",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 12.06,
+   "limit": 10
+  },
+  {
+   "scan": "9baef54b",
+   "version": "head",
+   "level": "pro",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "poor",
+   "number": "gate1ToUsableM",
+   "value": 22.92,
+   "limit": 10
+  }
+ ],
+ "otherVersionsBreaks": {}
+}

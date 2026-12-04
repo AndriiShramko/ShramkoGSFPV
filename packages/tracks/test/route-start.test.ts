@@ -1,7 +1,7 @@
 // Lane n-route S2 (t7 plan Decision 6): the craft starts a course the level's straight before gate 1, facing it. The plain
 // flight used to keep the scene's spawn (eye-gen4a: 13 m to 503 m from gate 1); the generator's stored start was the walk's.
 import { describe, expect, it } from 'vitest';
-import { FIVE_INCH_RADIUS_M, LEVEL_TABLE, START_MIN_M, courseLevelOf, courseStartPose, flownStart, levelLimits, planCourse, routeGates, startOnStraight, startPose } from '../src';
+import { FIVE_INCH_RADIUS_M, LEVEL_TABLE, START_FLOOR_M, START_MIN_M, courseLevelOf, gatesInStartCone, courseStartPose, flownStart, levelLimits, planCourse, routeGates, startOnStraight, startPose } from '../src';
 import type { CourseLevel, RouteGate, TrackFile, Vec3 } from '../src';
 import { IDENTITY } from './worlds';
 import { ROOM_IN, scannedRoom } from './scan-worlds';
@@ -10,7 +10,8 @@ const H = Math.SQRT1_2;
 const dist = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!);
 /** a ring at `pos` crossed toward +x (quat: -90 deg about y) */
 const ringPlusX = (id: string, pos: Vec3) => ({ id, shape: { kind: 'ring', diameter: 1.2, tube: 0.05 }, pos, quat: [H, 0, -H, 0], direction: 'forward' });
-const handTrack = (id: string, gates: ReturnType<typeof ringPlusX>[], start?: Vec3): TrackFile =>
+type HandGate = Omit<ReturnType<typeof ringPlusX>, 'shape'> & { shape: { kind: string } & Record<string, number | string> };
+const handTrack = (id: string, gates: HandGate[], start?: Vec3): TrackFile =>
     ({ v: 1, id, title: 't', scene: { id: 'abcdef12', version: 1 }, transform: [1, 0, 0, 0], laps: 1, gates, ...(start ? { start: { pos: start, yawDeg: 0 } } : {}) }) as unknown as TrackFile;
 
 describe('n-route S2: startPose', () => {
@@ -84,10 +85,46 @@ describe('n-route S2: a generated course stores the same start', () => {
             const g1 = routeGates(r.track)[0]!;
             const d = dist(r.start.pos, g1.pos);
             expect(d).toBeLessThanOrEqual(Math.max(LEVEL_TABLE[level].straightM, START_MIN_M) + 1e-2);
-            expect(d).toBeGreaterThanOrEqual(START_MIN_M - 1e-2);
+            // lane fix-gen3 S3: under START_MIN_M only where another gate stood before gate 1 in the camera's cone at it
+            expect(d).toBeGreaterThanOrEqual(START_FLOOR_M - 1e-2);
+            if (d < START_MIN_M - 1e-2) {
+                const gs = routeGates(r.track).map((x) => ({ pos: x.pos, radiusM: x.openingM / 2 }));
+                const n = Math.hypot(g1.normal[0], g1.normal[1], g1.normal[2]);
+                const at: Vec3 = [g1.pos[0] - (g1.normal[0] / n) * START_MIN_M, g1.pos[1] - (g1.normal[1] / n) * START_MIN_M, g1.pos[2] - (g1.normal[2] / n) * START_MIN_M];
+                expect(gatesInStartCone(gs, { pos: at, yawDeg: r.start.yawDeg }, true).length).toBeGreaterThan(0);
+            }
             const to = [g1.pos[0] - r.start.pos[0], g1.pos[2] - r.start.pos[2]];
             const cos = (to[0]! * g1.normal[0] + to[1]! * g1.normal[2]) / Math.hypot(to[0]!, to[1]!) / Math.hypot(g1.normal[0], g1.normal[2]);
             expect(cos).toBeGreaterThan(Math.cos((15 * Math.PI) / 180));
+        }
+    });
+});
+
+// lane fix-gen3 S3 run 4: the sweep's last 23 courses with another gate before START had the lap's last gate, a square,
+// 0.22-0.34 m before the START ring on its own approach line (887f27aa pro g4.gxfrrm.pc.0.2.0.m2: gates 14, 15, 1 in one
+// line); every start on that line sees it. Generation 4 turns the lap so that the square is gate 1.
+describe('fix-gen3 S3: a lap whose last gate stands before START is turned (generation 4 only)', () => {
+    const square = (id: string, pos: Vec3) => ({ ...ringPlusX(id, pos), shape: { kind: 'square', side: 0.8, bar: 0.05 } });
+    const lap = (): TrackFile => ({ ...handTrack('g4.7.pc', [ringPlusX('g1', [5, 2, 2]), ringPlusX('g2', [8, 2, 4]), ringPlusX('g3', [5, 2, 6]), ringPlusX('g4', [2, 2, 4]), square('g5', [4.78, 2, 2])], [1, 1, 1]), laps: 3 });
+    const beforeAtPage = (t: TrackFile): number[] => {
+        const gs = routeGates(t, IDENTITY);
+        const page = courseStartPose(t, IDENTITY, 'pro', FIVE_INCH_RADIUS_M, scannedRoom())!;
+        return gatesInStartCone(gs.map((g) => ({ pos: g.pos, radiusM: g.frameM ?? g.openingM / 2 })), page, true);
+    };
+    it('the square becomes gate 1, the cyclic order kept, the ids renumbered, the page start clean', () => {
+        const room = scannedRoom();
+        expect(beforeAtPage(lap())).toEqual([4]);
+        const got = startOnStraight(lap(), room, IDENTITY, 'pro', FIVE_INCH_RADIUS_M, () => true);
+        expect(got.gates.map((g) => g.pos)).toEqual([[4.78, 2, 2], [5, 2, 2], [8, 2, 4], [5, 2, 6], [2, 2, 4]]);
+        expect(got.gates.map((g) => g.id)).toEqual(['g1', 'g2', 'g3', 'g4', 'g5']);
+        expect(beforeAtPage(got)).toEqual([]);
+    });
+    it('no turn without the generation 4 hook or when the Here bound refuses it; the start alone as before', () => {
+        const room = scannedRoom();
+        for (const turn of [undefined, () => false]) {
+            const got = startOnStraight(lap(), room, IDENTITY, 'pro', FIVE_INCH_RADIUS_M, turn);
+            expect(got.gates).toEqual(lap().gates);
+            expect(got.start).toEqual(startOnStraight(lap(), room, IDENTITY, 'pro', FIVE_INCH_RADIUS_M).start);
         }
     });
 });

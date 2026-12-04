@@ -3,21 +3,26 @@
 // where the pilot is). Steps, each PASS or FAIL in one JSON:
 //   1 lock       a click into the scene takes the pointer lock
 //   2 beginner   key Escape (the pause), key Shift+G, the mouse clicks Beginner, Here, Build: the page asked the route
-//                (generation 3, level beginner); gate 1 within ANCHOR_M of the pilot's place; the craft stands on the straight
+//                (generation ROUTE_GEN 4 since lane fix-gen3, level beginner); gate 1 within ANCHOR_M of the pilot's place; the craft stands on the straight
 //                before gate 1 (within the level's straight + 2 m, on its approach side, facing it within 15 deg); the light
 //                path is drawn by the course's own route: level beginner, every leg flyable, pushed off the walls, no turn over
 //                the beginner's soft limit (LEVEL_TABLE softTurnDeg 50); with the maps: every gate on a tile both maps allow
 //   3 pro        the same with Pro: level pro on the path, a turn sharper than any beginner may fly (visibly harder), none
 //                over pro's limit (180)
-//   4 link       the pause menu's Share: a g3 address; a fresh context opens it and lays the same gates (1 cm)
+//   4 link       the pause menu's Share: a g4 address; a fresh context opens it and lays the same gates (1 cm)
 //   5 poorEdge   (eb5f51dc with the maps only) the drone held in the dark field 484 m from the author's camera (both maps call it
 //                poor, w1-forbid-accept.mjs), Here: no gate on a tile either map forbids
+//   6.n fixed    (lane fix-gen3 S4) the same courses at every run: each address of FIXED[scene] opened in a fresh context (no
+//                storage: the address lays the course); 'here' addresses (the seeds the live check met, among them g4.iviw32 on
+//                887f27aa that laid gate 1 41.51 m away as g3) pass the checks of steps 2 and 3 for their level, the course id
+//                named; the 'shared' address g3.iviw32 lays what it laid on the live site (11 gates, gate 1 41.51 m from the pilot)
 // Usage: node tools/bench/scripts/n-route2-accept.mjs <base with /en> <scene> <out.json> [<generator map json> <judge map json>]
 // env: RENDER=on draws (hold the GPU lock C:/dev/.gpu-lock around the run), SHOTS=<prefix>: after step 2 one picture from the
 // pilot's eye (the craft at its start) and one from above (the editor's overview), then the run ends; SHOT_LEVEL=pro takes
 // step 2 at pro then; COURSE_MS. Read only: every request that is not a GET, HEAD or
 // OPTIONS, and analytics, are aborted (listed in the JSON); no save button is pressed. Against the live site (before this lane)
-// steps 2 and 3 must FAIL (the negative control). Exit 1 on a failure.
+// steps 2 and 3 must FAIL (the negative control); before lane fix-gen3 steps 2, 3, 4 (generation 3) and every 'here' step 6
+// (no g4 address) FAIL. FIXED_MS: the wait for a fixed course (default 120 s). Exit 1 on a failure.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pickBrowser } from '../src/chrome.mjs';
@@ -31,6 +36,23 @@ const SHOTS = process.env.SHOTS || '';
 const COURSE_MS = Number(process.env.COURSE_MS ?? 240000);
 /** gen-quality's gate1ToAnchorM limit: gate 1 by the pilot */
 const ANCHOR_M = 10;
+/** the generation a new course is asked with (packages/tracks request.ts ROUTE_GENERATION; 4 since lane fix-gen3) */
+const ROUTE_GEN = 4;
+const FIXED_MS = Number(process.env.FIXED_MS ?? 120000);
+/** lane fix-gen3 S4: the courses step 6 lays at every run, by scan: the seeds the live check met at the releases of cars 10
+ *  and 11 (U:/Temp/gsfpv-train4/ship-car1x/live*), in generation 4; 'shared' an address a pilot may hold, its gates fixed */
+const FIXED = {
+    '887f27aa': [
+        { id: 'g4.iviw32.bc.0.2.0.m2', kind: 'here' }, { id: 'g4.rk5t19.bc.0.2.0.m2', kind: 'here' },
+        { id: 'g4.qu71kv.pc.-15.13.38.m2', kind: 'here' }, { id: 'g4.1gbb5m.pc.0.2.5.m2', kind: 'here' },
+        { id: 'g3.iviw32.bc.0.2.0.m2', kind: 'shared', gates: 11, gate1M: 41.51 }
+    ],
+    eb5f51dc: [
+        { id: 'g4.udjcdv.bc.-9.6.-21.m2', kind: 'here' }, { id: 'g4.dolkku.bc.-9.6.-21.m2', kind: 'here' },
+        { id: 'g4.1v0y1s.pc.-11.7.-21.m2', kind: 'here' }, { id: 'g4.xfl9sc.pc.-11.7.-21.m2', kind: 'here' }
+    ]
+}[scene] ?? [];
+const LEVEL_OF = { b: 'beginner', m: 'medium', p: 'pro' };
 /** packages/tracks/src/route.ts LEVEL_TABLE at the 5 inch scale: the straight before gate 1, the largest turn a level may fly */
 const LEVEL = { beginner: { straightM: 6, turnDeg: 50 }, pro: { straightM: 1.5, turnDeg: 180 } };
 /** eb5f51dc's dark field (w1-forbid-accept.mjs FIELD) */
@@ -200,7 +222,7 @@ function levelChecks(b, lv, anchor) {
         track: s.track, path: p, start: st, gate1ToAnchorM: flat(gate1, anchor), anchor,
         offMap: maps ? s.poses.filter((q) => !bothOk(q.pos)).length : null
     };
-    const ok = b.opened && b.pressed.every(Boolean) && courseUp(s) && !!req && req.level === lv && req.generation === 3 &&
+    const ok = b.opened && b.pressed.every(Boolean) && courseUp(s) && !!req && req.level === lv && req.generation === ROUTE_GEN &&
         d.gate1ToAnchorM !== null && d.gate1ToAnchorM <= ANCHOR_M &&
         !!st && st.distM <= lim.straightM + 2 && st.approachCos > 0.9 && st.offDeg <= 15 && st.droneToStartM !== null && st.droneToStartM <= 1.5 &&
         !!p && p.drawn && p.level === lv && p.feasible === true && p.walls === true && p.maxTurnDeg !== null && p.maxTurnDeg <= lim.turnDeg + 0.01 &&
@@ -279,8 +301,8 @@ try {
     const s4 = fresh ? await poll(fresh, COURSE_MS, (q) => courseUp(q) && q.gates >= b3.s.gates) : null;
     if (s4) await sleep(1500);
     const s4b = fresh ? await fresh.evaluate(READ) : null;
-    check(4, 'link: a g3 address; a fresh context lays the same gates and draws the same route',
-        !!course && /^g3\./.test(course) && !!s4b && digest(s4b) === d3 && !!s4b.path && s4b.path.level === 'pro' && s4b.path.maxTurnDeg === (b3.s.path && b3.s.path.maxTurnDeg),
+    check(4, 'link: a g4 address; a fresh context lays the same gates and draws the same route',
+        !!course && course.startsWith(`g${ROUTE_GEN}.`) && !!s4b && digest(s4b) === d3 && !!s4b.path && s4b.path.level === 'pro' && s4b.path.maxTurnDeg === (b3.s.path && b3.s.path.maxTurnDeg),
         { share: hasShare, course, gates: s4b ? s4b.gates : 0, same: !!s4b && digest(s4b) === d3, path: s4b && s4b.path, ms: s4 ? s4.ms : null });
     await ctx2.close();
 
@@ -300,9 +322,31 @@ try {
             !!drone && flat(drone, FIELD) <= 1 && !bothOk(drone) && b5.pressed.every(Boolean) && courseUp(s5) && digest(s5) !== d3 && s5.poses.every((q) => bothOk(q.pos)),
             { drone, droneRank: drone && rankAt(drone), gates: s5.gates, ms: s5.ms, offMap: s5.poses.filter((q) => !bothOk(q.pos)).length, minRank: s5.poses.length ? Math.min(...s5.poses.map((q) => rankAt(q.pos))) : null, gate1ToDroneM: flat(s5.poses[0] && s5.poses[0].pos, drone), request: s5.request && { level: s5.request.level, generation: s5.request.generation ?? null, forbid: s5.request.forbid ?? null }, path: s5.path });
     }
+
+    // 6 the fixed courses: each address in a fresh context (the same courses at every run; nothing stored)
+    for (const [i, f] of FIXED.entries()) {
+        const cx = await newContext();
+        const pg = await openPage(cx, `${base}/fly/?scene=${scene}&course=${f.id}&${PARAMS}`);
+        const q = await poll(pg, FIXED_MS, (r) => (courseUp(r) && !!r.track && r.track.id === f.id) || (!!r.problem && r.problem !== 'cancelled'));
+        if (courseUp(q)) await sleep(1500);
+        const s6 = { ...(await pg.evaluate(READ)), ms: q.ms };
+        const lv = LEVEL_OF[f.id.split('.')[2]?.[0]];
+        const id = s6.track ? s6.track.id : null;
+        if (f.kind === 'shared') {
+            const at = s6.request && s6.request.anchor ? s6.request.anchor : null;
+            const g1 = flat(s6.poses[0] && s6.poses[0].pos, at);
+            check(`6.${i + 1}`, `fixed ${f.id}: a shared address lays the course it laid (${f.gates} gates, gate 1 ${f.gate1M} m)`,
+                id === f.id && s6.gates === f.gates && g1 !== null && Math.abs(g1 - f.gate1M) <= 0.01, { course: f.id, id, gates: s6.gates, gate1ToAnchorM: g1, anchor: at, problem: s6.problem, ms: s6.ms });
+        } else {
+            const c6 = levelChecks({ opened: true, pressed: [true], s: s6 }, lv, s6.request && s6.request.anchor ? s6.request.anchor : null);
+            check(`6.${i + 1}`, `fixed ${f.id}: the course of the address, gate 1 by the pilot, the craft on the straight before it, the light path of its level`,
+                id === f.id && c6.ok, { course: f.id, id, level: lv, ...c6.d });
+        }
+        await cx.close();
+    }
     await ctx.close();
 } catch (e) { out.fail = String(e).slice(0, 300); console.log('FAIL', out.fail); failed = true; }
-const want = FIELD && maps ? 5 : 4;
+const want = (FIELD && maps ? 5 : 4) + FIXED.length;
 const bad = out.steps.filter((q) => !q.pass).map((q) => q.step);
 out.verdict = { pass: !failed && bad.length === 0 && out.steps.length === want, failed: bad };
 save();

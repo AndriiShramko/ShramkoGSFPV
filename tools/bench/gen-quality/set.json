@@ -1,5 +1,5 @@
 {
- "what": "gen-quality sets. 'scans' holds per scan the spawn (session findSpawn: placeStart of the author's camera, craft pavo20pro-3s) and the two flown anchors (flown.add: the dialog's Add here at the good anchor over the spawn's course, lane w1-forbid), found once by gen-quality from the splat ranks (pickAnchors) and then fixed: a scan without them gets them on its first run and the file is rewritten; commit it.",
+ "what": "gen-quality sets. 'expect' (lane fix-gen3): a refusal proved right for one place (scan, anchor kind, place, reason), with its why and proof; that refusal alone is then no break (gen-quality-core expectedRefusal). 'scans' holds per scan the spawn (session findSpawn: placeStart of the author's camera, craft pavo20pro-3s) and the two flown anchors (flown.add: the dialog's Add here at the good anchor over the spawn's course, lane w1-forbid), found once by gen-quality from the splat ranks (pickAnchors) and then fixed: a scan without them gets them on its first run and the file is rewritten; commit it.",
  "sets": {
   "quick": {
    "scans": ["eb5f51dc", "887f27aa"],
@@ -182,5 +182,15 @@
    },
    "found": "2026-12-03"
   }
- }
+ },
+ "expect": [
+  {
+   "scan": "887f27aa",
+   "anchor": "add",
+   "at": [35.47, 2, 30.4],
+   "refusal": "no-join",
+   "why": "Add here at the good anchor of Tunis, 46.7 m from the course laid Here at the spawn and behind houses: the generator joins a part only by one straight free leg each way (extend.ts joinCourses), and the nearest point to the pilot such a leg from a kept gate reaches is 24-28 m away (every level and spread), so a join would lay the new part far from him, not here. The refusal is right for this place and the page gives its way on (course.addNone: fly nearer to the course, or choose Here for a new course). Lane fix-gen3 S3; before it the case broke refusal at every run (n-route2 claim 9, n-level2 S5).",
+   "proof": "docs/wip/fix-gen3.md S3 findings (tools/bench/src/fix-gen3-join.ts 887f27aa 35.47,2,30.4)"
+  }
+ ]
 }

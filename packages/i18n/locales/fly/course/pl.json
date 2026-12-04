@@ -245,6 +245,8 @@
   "course.gen.noRoom": "Przy rozmiarze sceny x{s} nie mieści się żadna bramka, przez którą przeleci twój dron.",
   "course.gen.noRoomGrow": "Ustaw scenę x{to} i zbuduj",
   "course.gen.noRoomAgain": "Spróbuj innego układu",
+  "course.gen.notHere": "Tutaj żaden tor tego poziomu nie mieści się wokół drona. Podleć w bardziej otwarte miejsce, naciśnij klawisz Esc, potem klawisz Shift+G. Albo zbuduj go na całym skanie",
+  "course.gen.notHereWide": "Zbuduj na całym skanie",
   "course.gen.close": "Zamknij",
   "course.gen.startHere": "Bramki: {n}. Jesteś przy bramce startowej: przeleć przez START, aby włączyć zegar",
   "course.gen.startAhead": "Bramki: {n}. Bramka startowa jest {m} m dalej: leć za strzałką. Klawisz Shift+T ukrywa tor",
