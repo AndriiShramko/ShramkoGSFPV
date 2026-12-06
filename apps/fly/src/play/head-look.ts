@@ -7,8 +7,10 @@
 // Goggles Link owns it): the program dispatches on the page's window
 //   new CustomEvent('shramko-headpose', { detail: { yaw, pitch, roll, t } })
 // about 100 times a second. Degrees; yaw > 0 the head turns right, pitch > 0 the head tips up, roll > 0 the head leans
-// to the right shoulder; zero is the head at the start of the session (the program centres it, its key R); t is the
-// page's performance.now() in ms. No event for longer than 0.5 s means no tracking.
+// to the right shoulder; yaw is zeroed at the start of the session and on the program's R (plain R also reaches the
+// page: back to the start) or Shift+R (yaw only); pitch and roll are measured from level (gravity), so pitch 0 is a level
+// head and the camera at its uptilt (the amendment of 2026-12-06); t is the page's performance.now() in ms. No event for
+// longer than 0.5 s means no tracking.
 
 /** The pilot's head relative to straight ahead, degrees (the contract's signs). */
 export interface HeadAngles {

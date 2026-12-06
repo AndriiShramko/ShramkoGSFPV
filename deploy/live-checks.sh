@@ -564,6 +564,15 @@ run p-save-msg-accept node scripts/p-save-msg-accept.mjs "$SITE/en" eb5f51dc "$O
 run fix-gen4-here node scripts/fix-gen4-here.mjs "$SITE/en" "$OUT/fix-gen4-here.json"
 run fix-gen4-here-switch env VIA=switch node scripts/fix-gen4-here.mjs "$SITE/en" "$OUT/fix-gen4-here-switch.json"
 run fix-gen4-here-editor env VIA=editor node scripts/fix-gen4-here.mjs "$SITE/en" "$OUT/fix-gen4-here-editor.json"
+# Lane head-look (the owner's message 86 of 2026-12-06: the goggles' gyro turns the view, a switch, on by default).
+# head-look-probe.mjs (about 1 min each), scan 2f1ddf5f, 1536x730 x1.25, render off, no GPU lock, a new throwaway browser
+# context; read-only (every request but GET, HEAD and OPTIONS, and analytics, is aborted and listed). It plays Shramko
+# Goggles Link: 'shramko-headpose' events at 100 Hz inside the page; the camera turns 40 degrees right and left, 20 up and
+# down, leans 20, holds 0.3 s after the events stop and is back 1.4 s after; broken events are refused; F3 shows the pose;
+# the mouse turns the switch (Settings, Camera, Goggles gyro) off, a reload keeps it off, the mouse turns it on again.
+# pilot: the drone's camera with its uptilt (a radio); easy: the game scheme's gimbal. Before the lane: 'ready' FAILs.
+run head-look-pilot env PLAY=pilot node scripts/head-look-probe.mjs "$SITE/en" "$OUT/head-look-pilot.json"
+run head-look-easy env PLAY=easy node scripts/head-look-probe.mjs "$SITE/en" "$OUT/head-look-easy.json"
 
 if [ "$FAILED" = 0 ]; then echo "LIVE CHECKS: PASS"; exit 0; fi
 echo "LIVE CHECKS: FAIL"
