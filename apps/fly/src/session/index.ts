@@ -20,6 +20,8 @@ import type { DrawingChoice, GpuInfo, StochasticImpl } from '@gsfpv/render-pc';
 import { PRESETS, DEFAULT_PRESET } from '../presets';
 import { gimbalQuat } from '../play/gimbal';
 import type { CameraAim } from '../play/gimbal';
+import { headLookQuat, withHeadRoll } from '../play/head-look';
+import type { HeadAngles, Quat4 } from '../play/head-look';
 import { SimClock } from '../simclock';
 import { assertWalls } from '../bake';
 import { wallsState } from '../flightwalls';
@@ -298,6 +300,11 @@ export class FlightSession {
      * the flight model never sees it, and a replay of the log shows the drone's own camera.
      */
     cameraAim: (() => CameraAim | null) | null = null;
+    /**
+     * The pilot's head, tracked by the goggles (play/head-look.ts, app/builtin/head-look.ts): it turns the view relative to
+     * the drone (or to the gimbal's aim). Asked once per frame; null is straight ahead. Render only, like cameraAim.
+     */
+    headLook: (() => HeadAngles | null) | null = null;
     private replay: ReplayState | null = null;
     frameTimes: number[] = [];
     private loader: SessionLoader | null = null;
@@ -934,24 +941,12 @@ export class FlightSession {
         if (late) {
             // video latency: the world as the camera saw it videoMs ago (the gimbal of the game scheme turns at once)
             const p = late.pos, q = late.quat;
-            const aim = this.cameraAim?.() ?? null;
-            if (aim) {
-                const g = gimbalQuat(aim);
-                this.renderer.setPose(p[0], p[1], p[2], g[0], g[1], g[2], g[3], 0);
-            } else {
-                this.renderer.setPose(p[0], p[1], p[2], q[0], q[1], q[2], q[3], this.cameraUptiltDeg);
-            }
+            this.drawView(p[0], p[1], p[2], q);
             this.lastDrawn = late;
         } else if (!this.cameraOverride) {
             const s = this.sim.s;
             const frac = this.paused ? 0 : Math.max(0, Math.min(0.001, (this.toSimUs(now) - this.sim.tick * 1000) / 1e6));
-            const aim = this.cameraAim?.() ?? null;
-            if (aim) {
-                const q = gimbalQuat(aim);
-                this.renderer.setPose(s[S.px] + s[S.vx] * frac, s[S.py] + s[S.vy] * frac, s[S.pz] + s[S.vz] * frac, q[0], q[1], q[2], q[3], 0);
-            } else {
-                this.renderer.setPose(s[S.px] + s[S.vx] * frac, s[S.py] + s[S.vy] * frac, s[S.pz] + s[S.vz] * frac, s[S.qw], s[S.qx], s[S.qy], s[S.qz], this.cameraUptiltDeg);
-            }
+            this.drawView(s[S.px] + s[S.vx] * frac, s[S.py] + s[S.vy] * frac, s[S.pz] + s[S.vz] * frac, [s[S.qw], s[S.qx], s[S.qy], s[S.qz]]);
             this.lastDrawn = { tUs: this.sim.tick * 1000 + frac * 1e6, pos: [s[S.px] + s[S.vx] * frac, s[S.py] + s[S.vy] * frac, s[S.pz] + s[S.vz] * frac], quat: [s[S.qw], s[S.qx], s[S.qy], s[S.qz]] };
         }
         if (this.lagFrames > 0) {
@@ -1214,6 +1209,27 @@ export class FlightSession {
         player.stepTo(startTick);
         this.replay = { player, t0: performance.now(), startTick };
         return true;
+    }
+
+    /**
+     * The view from (px, py, pz) for a body at `body` (w, x, y, z): the game scheme's gimbal when it aims (the gimbal
+     * turns at once, also under a video delay), else the drone's camera with its uptilt; the pilot's head (headLook) turns
+     * either on top. Each source is asked once per frame. With no head and no aim the call is the one before head look,
+     * argument for argument.
+     */
+    private drawView(px: number, py: number, pz: number, body: Quat4): void {
+        const aim = this.cameraAim?.() ?? null;
+        const head = this.headLook?.() ?? null;
+        if (aim) {
+            const g = gimbalQuat(head ? { yawDeg: aim.yawDeg + head.yawDeg, pitchDeg: Math.max(-89, Math.min(89, aim.pitchDeg + head.pitchDeg)) } : aim);
+            const q = head ? withHeadRoll(g, head.rollDeg) : g;
+            this.renderer.setPose(px, py, pz, q[0], q[1], q[2], q[3], 0);
+        } else if (head) {
+            const q = headLookQuat(body, this.cameraUptiltDeg, head);
+            this.renderer.setPose(px, py, pz, q[0], q[1], q[2], q[3], 0);
+        } else {
+            this.renderer.setPose(px, py, pz, body[0], body[1], body[2], body[3], this.cameraUptiltDeg);
+        }
     }
 
     private replayFrame(now: number): void {

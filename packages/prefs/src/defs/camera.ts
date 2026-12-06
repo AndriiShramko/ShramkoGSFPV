@@ -15,5 +15,8 @@ export const CAMERA_DEFS: readonly SettingDef[] = [
     { id: 'camera.fpvLink', group: 'camera', scope: 'global', type: 'enum', options: FPV_LINKS, default: 'off', apply: 'live', shown: ['settings'], status: 'shipped', since: 2 },
     // the two numbers show what the link adds; a pilot who changes one gets 'custom' (app/prefs.ts syncLinkLatency)
     { id: 'camera.linkVideoMs', group: 'camera', scope: 'global', type: 'number', min: 0, max: 250, step: 1, unit: 'ms', default: 0, apply: 'live', shown: ['settings'], status: 'shipped', since: 2 },
-    { id: 'camera.linkControlMs', group: 'camera', scope: 'global', type: 'number', min: 0, max: 250, step: 1, unit: 'ms', default: 0, apply: 'live', shown: ['settings'], status: 'shipped', since: 2 }
+    { id: 'camera.linkControlMs', group: 'camera', scope: 'global', type: 'number', min: 0, max: 250, step: 1, unit: 'ms', default: 0, apply: 'live', shown: ['settings'], status: 'shipped', since: 2 },
+    // the owner's message 86 (2026-12-06): the goggles' head tracking turns the view (Shramko Goggles Link sends the head
+    // pose, app/builtin/head-look.ts). On by default; without the goggles nothing sends it and nothing changes.
+    { id: 'camera.headLook', group: 'camera', scope: 'global', type: 'bool', default: true, apply: 'live', shown: ['settings'], status: 'shipped', since: 2 }
 ];

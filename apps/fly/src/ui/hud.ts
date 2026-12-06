@@ -268,9 +268,11 @@ export class Hud {
     // bunched link, the note about a cable (v0.9 lane E, @gsfpv/input link.ts)
     private statsInput = h('div', { 'data-testid': 'input-line', 'aria-hidden': 'true', class: 'detail', hidden: true });
     private statsLink = h('div', { 'data-testid': 'link-hint', 'aria-hidden': 'true', class: 'detail', hidden: true });
+    // F3: the goggles' head pose as it arrives (app/builtin/head-look.ts headLine), for a live check in the goggles
+    private statsHead = h('div', { 'data-testid': 'head-line', 'aria-hidden': 'true', class: 'detail', hidden: true });
     /** U1: the F3 line has a cross too (the key stays) */
     private statsX = h('button', { type: 'button', class: 'panel-x osd-x interactive', 'data-action': 'frame-stats-close', 'aria-label': t('hud.frameHide'), title: `${t('hud.frameHide')} (F3)`, 'aria-keyshortcuts': 'F3', onclick: () => this.toggleFrameStats() }, '\u00d7');
-    private frameStats = h('div', { class: 'osd frame hidden' }, this.statsX, this.statsMain, this.statsInput, this.statsLink, this.statsDetail, this.statsDrawing, this.statsHint);
+    private frameStats = h('div', { class: 'osd frame hidden' }, this.statsX, this.statsMain, this.statsInput, this.statsLink, this.statsDetail, this.statsDrawing, this.statsHead, this.statsHint);
     private inputAt = -1e9;
     private card = new ArmCard(() => this.onArm?.(), () => this.throttle?.centred());
     private offer = new ArmOffer();
@@ -374,6 +376,12 @@ export class Hud {
     setDetailLine(text: string | null): void {
         this.statsDetail.hidden = text === null;
         if (text !== null && this.statsDetail.textContent !== text) this.statsDetail.textContent = text;
+    }
+
+    /** The F3 line about the goggles' head pose (app/builtin/head-look.ts); null hides it. */
+    setHeadLine(text: string | null): void {
+        this.statsHead.hidden = text === null;
+        if (text !== null && this.statsHead.textContent !== text) this.statsHead.textContent = text;
     }
 
     /** The F3 line about the drawing (app/drawing.ts drawingLine); null hides it. */

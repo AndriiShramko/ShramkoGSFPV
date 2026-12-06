@@ -36,6 +36,7 @@ import { ceiling } from './builtin/ceiling';
 import { sceneDefault } from './builtin/scene-default';
 import { switches } from './builtin/switches';
 import { crosshair } from './builtin/crosshair';
+import { headLook } from './builtin/head-look';
 import { sound } from './builtin/sound';
 import { play } from './builtin/play';
 import { throttleStyle } from './builtin/throttle-style';
@@ -83,6 +84,7 @@ export const FEATURES: readonly Feature[] = [
     sceneDefault,
     switches,
     crosshair,
+    headLook,
     sound,
     play,
     throttleStyle,

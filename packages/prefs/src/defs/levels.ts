@@ -29,6 +29,8 @@ export const LEVEL_TABLE: Readonly<Record<string, MenuLevel>> = {
     'camera.fovDeg': 'sim',
     // lane w6-latency: the FPV link's delays, a pilot of real goggles looks for them with the camera
     'camera.fpvLink': 'sim',
+    // the goggles' head look (message 86): a pilot in goggles finds the switch at every menu level
+    'camera.headLook': 'first',
     'camera.linkVideoMs': 'sim',
     'camera.linkControlMs': 'sim',
     'input.stickMode': 'sim',

@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-03",
+ "generated": "2026-12-06",
  "schemaVersion": 2,
  "defaultDrone": "pavo20pro-3s",
  "counts": {
-  "settings": 84,
+  "settings": 85,
   "groups": 11,
   "drones": 11,
   "modes": 3,
@@ -386,6 +386,23 @@
        "type": "number",
        "default": "0 ms",
        "range": "0\u2013250 ms",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "camera.headLook",
+       "label": "Goggles gyro (look around with your head)",
+       "help": "In DJI Goggles 3 with Shramko Goggles Link, turning your head turns the drone's camera, so you can look around while you fly. Straight ahead is where your head was when tracking started; Goggles Link recentres it. Without the goggles nothing changes.",
+       "type": "bool",
+       "default": "On",
+       "range": "",
        "scope": "global",
        "apply": "live",
        "keys": [],
@@ -2795,6 +2812,23 @@
        "shown": [
         "settings"
        ]
+      },
+      {
+       "id": "camera.headLook",
+       "label": "Giroscopio de las gafas (mirar con la cabeza)",
+       "help": "Con unas DJI Goggles 3 y Shramko Goggles Link, al girar la cabeza gira la c\u00e1mara del dron, as\u00ed puedes mirar alrededor mientras vuelas. El frente es donde estaba tu cabeza al empezar el seguimiento; Goggles Link lo vuelve a centrar. Sin las gafas no cambia nada.",
+       "type": "bool",
+       "default": "Activado",
+       "range": "",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
       }
      ]
     },
@@ -5195,6 +5229,23 @@
        "shown": [
         "settings"
        ]
+      },
+      {
+       "id": "camera.headLook",
+       "label": "\u017byroskop gogli (rozgl\u0105danie si\u0119 g\u0142ow\u0105)",
+       "help": "W goglach DJI Goggles 3 z Shramko Goggles Link obr\u00f3t g\u0142owy obraca kamer\u0119 drona, wi\u0119c w locie mo\u017cesz si\u0119 rozgl\u0105da\u0107. Na wprost to pozycja g\u0142owy w chwili startu \u015bledzenia; Goggles Link j\u0105 wy\u015brodkowuje. Bez gogli nic si\u0119 nie zmienia.",
+       "type": "bool",
+       "default": "W\u0142\u0105czone",
+       "range": "",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
       }
      ]
     },
@@ -7586,6 +7637,23 @@
        "type": "number",
        "default": "0 \u043c\u0441",
        "range": "0\u2013250 \u043c\u0441",
+       "scope": "global",
+       "apply": "live",
+       "keys": [],
+       "advanced": false,
+       "preset": false,
+       "options": [],
+       "shown": [
+        "settings"
+       ]
+      },
+      {
+       "id": "camera.headLook",
+       "label": "\u0413\u0438\u0440\u043e\u0441\u043a\u043e\u043f \u043e\u0447\u043a\u043e\u0432 (\u043e\u0431\u0437\u043e\u0440 \u0433\u043e\u043b\u043e\u0432\u043e\u0439)",
+       "help": "\u0412 \u043e\u0447\u043a\u0430\u0445 DJI Goggles 3 \u0441 Shramko Goggles Link \u043f\u043e\u0432\u043e\u0440\u043e\u0442 \u0433\u043e\u043b\u043e\u0432\u044b \u043f\u043e\u0432\u043e\u0440\u0430\u0447\u0438\u0432\u0430\u0435\u0442 \u043a\u0430\u043c\u0435\u0440\u0443 \u0434\u0440\u043e\u043d\u0430: \u0432 \u043f\u043e\u043b\u0451\u0442\u0435 \u043c\u043e\u0436\u043d\u043e \u043e\u0441\u043c\u0430\u0442\u0440\u0438\u0432\u0430\u0442\u044c\u0441\u044f. \u041f\u0440\u044f\u043c\u043e \u0432\u043f\u0435\u0440\u0451\u0434 \u2014 \u043f\u043e\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u0433\u043e\u043b\u043e\u0432\u044b \u0432 \u043d\u0430\u0447\u0430\u043b\u0435 \u0442\u0440\u0435\u043a\u0438\u043d\u0433\u0430, \u0446\u0435\u043d\u0442\u0440\u0443\u0435\u0442 \u0435\u0433\u043e Goggles Link. \u0411\u0435\u0437 \u043e\u0447\u043a\u043e\u0432 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043c\u0435\u043d\u044f\u0435\u0442\u0441\u044f.",
+       "type": "bool",
+       "default": "\u0412\u043a\u043b.",
+       "range": "",
        "scope": "global",
        "apply": "live",
        "keys": [],

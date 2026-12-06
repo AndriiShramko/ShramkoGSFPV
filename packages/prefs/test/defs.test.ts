@@ -51,7 +51,9 @@ const V03_SHIPPED = [
     // lane w6-latency (a pilot's ask, 2026-11-28): the FPV link's video and control delay, Settings -> Camera
     'camera.fpvLink', 'camera.linkVideoMs', 'camera.linkControlMs',
     // lane n-route (t7 plan Part C 2): the light path of the route and the arrows, Settings -> Display
-    'course.lightPath', 'course.arrows'
+    'course.lightPath', 'course.arrows',
+    // lane head-look (the owner's message 86): the goggles' head tracking turns the view, Settings -> Camera
+    'camera.headLook'
 ];
 
 /**
@@ -82,6 +84,7 @@ const A8: [string, string, string, string, unknown, string][] = [
     ['camera.fpvLink', 'camera', 'global', 'enum', 'off', 'live'],
     ['camera.linkVideoMs', 'camera', 'global', 'number', 0, 'live'],
     ['camera.linkControlMs', 'camera', 'global', 'number', 0, 'live'],
+    ['camera.headLook', 'camera', 'global', 'bool', true, 'live'],
     ['display.hud', 'display', 'global', 'bool', true, 'live'],
     ['display.units', 'display', 'global', 'enum', 'metric', 'live'],
     ['display.quality', 'display', 'global', 'number', 1, 'live'],
@@ -199,8 +202,8 @@ const WAVE2_SETTINGS = [
 ];
 
 describe('SCHEMA is the A.8 table', () => {
-    it('has the 93 settings (with the light path and arrows of lane n-route; the FPV link latency three of lane w6-latency; the ground-touch threshold of lane w2-pilot; the menu level of lane menu4; the course level and spread of lane gen4b; the lap time on screen of lane course4; the throttle style of lane center-throttle; train 3 lane loadq more detail at rest;the A.8 table of 53, the voxel opacity with the scan hidden, the walls switch, the latency guard, the v0.7 drawing, wind and ceiling, the v0.7 D1 seven, the v0.8 prop wash and lane A three, the v0.9 lane R splat budget, lane B three and lane D camera load, the v0.10 lane R device class and lane K How to fly card), each with its group, scope, type, default and apply', () => {
-        expect(SCHEMA.defs).toHaveLength(93);
+    it('has the 94 settings (with the goggles head look of lane head-look; the light path and arrows of lane n-route; the FPV link latency three of lane w6-latency; the ground-touch threshold of lane w2-pilot; the menu level of lane menu4; the course level and spread of lane gen4b; the lap time on screen of lane course4; the throttle style of lane center-throttle; train 3 lane loadq more detail at rest;the A.8 table of 53, the voxel opacity with the scan hidden, the walls switch, the latency guard, the v0.7 drawing, wind and ceiling, the v0.7 D1 seven, the v0.8 prop wash and lane A three, the v0.9 lane R splat budget, lane B three and lane D camera load, the v0.10 lane R device class and lane K How to fly card), each with its group, scope, type, default and apply', () => {
+        expect(SCHEMA.defs).toHaveLength(94);
         const got = SCHEMA.defs.map((d) => [d.id, d.group, d.scope, d.type, isPresetRef(d.default) ? `preset:${d.default.preset}` : isCuratedRef(d.default) ? `curated:${d.default.curated}|${String(d.default.fallback)}` : d.default, d.apply]);
         // order inside a group follows the def files, not the table's rows
         const byId = (a: unknown[], b: unknown[]) => String(a[0]).localeCompare(String(b[0]));
