@@ -29,6 +29,7 @@ declare module '../test-hook' {
             share: number;
             view: HeadAngles | null;
             forward: [number, number, number];
+            up: [number, number, number];
             told: boolean;
         };
     }
@@ -85,11 +86,11 @@ export const headLook: Feature = {
         ctx.hook.headLook = () => {
             const now = performance.now();
             const l = filter.latest(now);
-            const fw = ctx.renderer.camera.forward;
+            const fw = ctx.renderer.camera.forward, cu = ctx.renderer.camera.up;
             return {
                 on, tracking: filter.tracking(now), events: filter.count, rate: filter.rate(now),
                 last: l ? { ...l.pose, t: lastT, ageMs: l.ageMs } : null,
-                share: filter.share, view, forward: [fw.x, fw.y, fw.z], told
+                share: filter.share, view, forward: [fw.x, fw.y, fw.z], up: [cu.x, cu.y, cu.z], told
             };
         };
 
