@@ -618,3 +618,8 @@ physics on splats; an MCP design) and bring the owner a staged plan with a small
   3. `for j in p-start r-p-start p-drone r-p-drone car13 ship-car13; do python -X utf8 .claude/tools/gsfpv/train4.py set --name $j --state wait; done` (car 13); after ship-car13 is live the same for p-start-server r-p-start-server car14 ship-car14 (car 14).
   4. The watcher: `LEAD_WATCH_QUIET=1 bash .claude/tools/gsfpv/lead_watch.sh 0 5` in the background of the lead chat.
   5. Then the remaining items of '2026-12-03 21:20 UTC' (Unreal stage 1 after car 14, the Facebook item RR-2026-11-28-01).
+
+### 2026-12-06 03:30 UTC: lane head-look is live (ac84c462), outside the train
+
+- The owner's message 86 (the goggles' gyro in the simulator) came through the lead of Shramko Goggles Link; a separate session did it as one lane (branch head-look, docs/wip/head-look.md) while the train pauses. Live: ac84c462 (STATE.md first item). The train's hold is unchanged: car 13's base is now ac84c462, not a8a2739d (p-start and p-drone start from origin/main; edit t12-car13-header.txt point 1 to name ac84c462).
+- The full live suite on ac84c462: 60 PASS, 7 FAIL, none in head-look's files: lod-view-on x2 and gap-gen-asked-course (since 2026-11-27), gen4-generate-dialog, edit4b-course-life, edit4s-drafts, tutor-say-start (probes not run since earlier cars; the generator g4, the editor's save with warnings and the K help of Fly by Sound changed under them). Logs: U:/Temp/gsfpv-headlook/ship/live. For the next lead: judge each against the page's rule (references/traps.md) and repair the probe or the page.
