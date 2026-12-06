@@ -100,6 +100,7 @@ export const headLook: Feature = {
             offSession();
             offPrefs();
             if (ctx.session.headLook === sample) ctx.session.headLook = null;
+            ctx.hook.headLook = undefined;
         };
     }
 };

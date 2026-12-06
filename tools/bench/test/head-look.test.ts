@@ -66,6 +66,13 @@ describe('the camera orientation', () => {
         // head 90 left of a drone facing +x looks along -z, raised by uptilt + pitch = 30 degrees
         close(f, [0, 0.5, -Math.sqrt(3) / 2], 1e-12);
     });
+    it('the whole tilt stays inside 89 degrees: a 50 degree uptilt and a head 60 up never look past the vertical', () => {
+        const f = rotate(headLookQuat(ID, 50, { yawDeg: 0, pitchDeg: 60, rollDeg: 0 }), FWD);
+        expect(f[2]).toBeLessThan(0); // still forward of the vertical
+        expect(Math.asin(f[1]) * 180 / Math.PI).toBeCloseTo(89, 9);
+        const g = rotate(headLookQuat(ID, 0, { yawDeg: 0, pitchDeg: -60, rollDeg: 0 }), FWD);
+        expect(Math.asin(g[1]) * 180 / Math.PI).toBeCloseTo(-60, 9);
+    });
     it('the game scheme gimbal: the head adds to the aim; the roll is about the view axis', () => {
         const g = gimbalQuat({ yawDeg: 10 + 30, pitchDeg: -5 + 15 });
         const f = rotate(withHeadRoll(g, 12), FWD);

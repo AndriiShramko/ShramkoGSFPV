@@ -31,7 +31,7 @@ the page's performance.now() in ms. No event for longer than 0.5 s means no trac
 
 ## Checks
 
-- vitest `tools/bench/test/head-look.test.ts` (16 tests): the contract's signs, the limits, fade in, hold, fade out,
+- vitest `tools/bench/test/head-look.test.ts` (13 tests): the contract's signs, the limits, fade in, hold, fade out,
   the switch, the rate; the camera orientation equals the renderer's own body x uptilt at a head of zero.
 - `tools/bench/scripts/head-look-probe.mjs` (in `deploy/live-checks.sh` as head-look-pilot and head-look-easy): 16 steps,
   synthetic events at 100 Hz, the switch by the mouse. Local release build 861a71d1: PASS for pilot and easy, render off and
@@ -42,4 +42,6 @@ the page's performance.now() in ms. No event for longer than 0.5 s means no trac
 - S1 done: the code, the setting, the texts in four languages, the catalogue regenerated (85 settings), unit tests.
 - S2 done: the probe, local PASS, negative control.
 - S3 done: all gates PASS on 313f5a46 (typecheck, vitest, api-unittest, architecture, i18n, catalog, b18, leaks).
+- S4 done: the independent review SHIP (U:/Temp/gsfpv-headlook/review.md); taken from it: the whole tilt held inside
+  +-89 degrees, the hook cleared on uninstall.
 - Not checked here: real goggles (the program's side is the other lead's lane).

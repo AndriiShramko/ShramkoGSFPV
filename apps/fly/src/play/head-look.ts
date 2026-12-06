@@ -26,9 +26,9 @@ export type Quat4 = readonly [number, number, number, number];
 export const HEAD_STALE_MS = 500;
 
 /**
- * How far the camera follows the head, degrees. Yaw to 90: the pilot can look straight to the side; pitch to 60:
- * the view never folds over the top with a 50 degree uptilt; roll to 45: a lean of the head keeps the horizon
- * where the eyes expect it, a larger roll reading is a tracker glitch.
+ * How far the camera follows the head, degrees. Yaw to 90: the pilot can look straight to the side; pitch to 60 (and
+ * the camera's whole tilt, uptilt plus pitch, held inside +-89 by headLookQuat, so the view never folds over the top);
+ * roll to 45: a lean of the head keeps the horizon where the eyes expect it, a larger roll reading is a tracker glitch.
  */
 export const HEAD_LIMIT_DEG: HeadAngles = { yawDeg: 90, pitchDeg: 60, rollDeg: 45 };
 
@@ -156,11 +156,12 @@ function axisQuat(ax: 0 | 1 | 2, deg: number): Quat4 {
  * the body's up axis, then the tilt (uptilt plus the head's pitch) about the panned camera's right axis, then the roll
  * about the view axis. The camera looks along its -z with +y up, so a head turned right is a rotation about +y by -yaw,
  * a head tipped up a rotation about +x by +pitch, a lean to the right shoulder a rotation about +z by -roll. Give the
- * result to setPose with an uptilt of 0. With a head of 0, 0, 0 it is the body turned by the uptilt alone.
+ * result to setPose with an uptilt of 0. With a head of 0, 0, 0 it is the body turned by the uptilt alone. The whole tilt
+ * stays inside +-89 degrees (a 50 degree uptilt and a head 60 up would look past the vertical).
  */
 export function headLookQuat(body: Quat4, uptiltDeg: number, head: HeadAngles): [number, number, number, number] {
     let q = qmul(body, axisQuat(1, -head.yawDeg));
-    q = qmul(q, axisQuat(0, uptiltDeg + head.pitchDeg));
+    q = qmul(q, axisQuat(0, Math.max(-89, Math.min(89, uptiltDeg + head.pitchDeg))));
     return qmul(q, axisQuat(2, -head.rollDeg));
 }
 
