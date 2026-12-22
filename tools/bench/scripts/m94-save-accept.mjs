@@ -129,7 +129,7 @@ class Pilot {
             if (!e) return null;
             e.scrollIntoView({ block: 'nearest' });
             const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, hit = document.elementFromPoint(x, y);
-            return { x, y, over: !hit || e.contains(hit) || hit.contains(e) ? null : hit.closest('.scene-notes') ? 'notes' : `${hit.tagName}.${hit.className}`.slice(0, 80) };
+            return { x, y, over: document.pointerLockElement ? 'the mouse look (locked)' : !hit ? 'nothing (outside the view)' : e.contains(hit) ? null : hit.closest('.scene-notes') ? 'notes' : `${hit.tagName}.${hit.className}`.slice(0, 80) };
         }, sel), (v) => !!v, wait);
         let at = await find();
         if (at?.over === 'notes') {
@@ -234,7 +234,12 @@ class Pilot {
     }
     /** the plain flight address of the Share panel, and what the panel says beside it */
     async share() {
-        if (!(await this.click('[data-action="share-top"]'))) throw new Error('no Share in the top bar');
+        // key L: after a build the mouse flies the view (pointer lock), a click would not reach the top row
+        await this.key('KeyL');
+        if (!(await until(() => this.page.evaluate(() => !!document.querySelector('.panel.share')), (v) => v, 5000))) {
+            const at = await this.page.evaluate(() => ({ lock: !!document.pointerLockElement, focus: document.activeElement?.className ?? null, windows: [...document.querySelectorAll('.panel, .screen, [role=dialog]')].map((e) => `${e.className}${e.getClientRects().length ? '' : ' (not seen)'}`.slice(0, 60)) }));
+            throw new Error(`key L opened no Share: ${JSON.stringify(at)}`);
+        }
         const r = await until(() => this.page.evaluate(() => ({ fly: document.querySelector('[data-testid="share-fly-url"]')?.value ?? null, url: document.querySelector('[data-testid="share-url"]:not([hidden])')?.value || null, note: document.querySelector('[data-testid="share-note"]')?.textContent ?? null })), (v) => !!v.fly || !!v.url, 60000, 300);
         const link = r.fly ?? r.url;
         this.res.share = { course: link ? new URL(link).searchParams.get('course') : null, note: r.note, made: !!link };
@@ -315,7 +320,7 @@ const CASES = {
             res.room = { chars: String(was.id).length, board: s.rooms.board, race: proposed(s) };
             if (res.room.race !== null && res.room.race !== was.id) why.push(`a race would fly ${res.room.race}`);
             if (res.room.race === null) {
-                if (s.rooms.said !== 'rooms.say.courseUnsaved') why.push('no line says to save the course for the room');
+                if (![s.rooms.said].flat().includes('rooms.say.courseUnsaved')) why.push('no line says to save the course for the room');
                 const p = await a.save('menu');
                 if (!p || p.status !== 201) return why.push(`not saved: ${JSON.stringify(res.save)}`);
                 s = await a.until((x) => x.rooms?.board === `${p.id}.v${p.version}`, 15000);
