@@ -171,6 +171,13 @@ async function openBrowser(w: Worker, scene: string): Promise<{ ctx: BrowserCont
     const ctx = await launch(w, dir);
     await ctx.addInitScript('globalThis.__name = (f) => f;'); // tsx names the functions it sends into the page
     await ctx.addInitScript(install, READ_ONLY);
+    // second review: what the pointer really met, and every change of the speaker
+    await ctx.addInitScript(() => {
+        const ev: string[] = ((window as any).__ev = []);
+        const nm = (t: EventTarget | null): string => { const e = t as HTMLElement | null; const b = e?.closest?.('button') as HTMLElement | null; return b ? `button ${b.dataset.action ?? b.className}` : `${e?.tagName}.${String(e?.className ?? '')}`; };
+        for (const k of ['pointerdown', 'pointerup', 'click']) addEventListener(k, (e) => { const p = e as PointerEvent; ev.push(`${Math.round(performance.now())} ${k} ${Math.round(p.clientX)},${Math.round(p.clientY)} ${nm(p.target)}`); }, true);
+        addEventListener('DOMContentLoaded', () => new MutationObserver((l) => { for (const m of l) if ((m.target as HTMLElement).matches?.('.speaker')) ev.push(`${Math.round(performance.now())} speaker pressed=${(m.target as HTMLElement).getAttribute('aria-pressed')}`); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] }));
+    });
     // a WebSocket does not pass `route`: a room's hello carries a pilot's name into a real pilot's room. A socket routed and not connected
     // never leaves the browser. 47310 is the owner's radio bridge on his own computer: no walk speaks to it
     await ctx.routeWebSocket((u) => READ_ONLY || u.port === '47310', (ws) => { void ws.close({ code: 1008, reason: 'the walker only reads' }); });
@@ -365,7 +372,11 @@ async function home(w: Walk): Promise<void> {
         }
         else {
             const seen = await looks(w);
+            const warn = (): Promise<string> => w.page.evaluate(() => { const e = document.querySelector<HTMLElement>('[data-testid=ce-warn]'); return e && e.checkVisibility() ? e.innerText.replace(/\s+/g, ' ').slice(0, 160) : 'no warning bar'; });
+            const bar = await warn();
             await w.page.keyboard.press('Escape');
+            await sleep(300);
+            log(`R2 Escape at home in ${s.kind}: before '${bar}', after '${await warn()}'`);
             const e = await until(w.page, 900, (x) => x.kind !== s.kind || x.windows.join() !== s.windows.join());
             if (e.kind === s.kind && e.windows.join() === s.windows.join()) {
                 if ((await looks(w)) === seen) w.fault('I7', `escape-does-nothing:${s.windows[s.windows.length - 1] ?? s.kind}`, { kind: s.kind, windows: s.windows, focusInField: s.text });
