@@ -121,3 +121,35 @@ docs/wip/m93-findings.md, one line a fault with its shortest steps.
   first, then explain it. Shrinking a random walk costs about 10 minutes a fault and leaves 11 to 19 steps.
 - S4: most went on what GitHub's Chrome does differently (WebGPU, the mouse lock): two of the five runs were spent before both were known.
   Cheaper: one job of three paths with known answers on the old build first, then the twelve jobs.
+- Review: most went on 15 minutes of unit tests and on waiting for machines. Cheaper: the broken build in the first run, with one direct path for
+  each thing broken, beside the seeds.
+
+## Fix after review
+
+Head reviewed: 485c15ea, HOLD for two majors (`## Review`). Only the walker, its data, its tests and its documents change here.
+
+- [x] 1 (major) the judge 'a press does something': `explore/answers.ts` (a table of known effects; for the rest only what comes, against
+  an equal wait without a press), `notJudged` in every result; `test/explore-answers.test.ts`
+- [x] 2 (major) read-only mode: `ctx.routeWebSocket`, no service worker, no beacon, the rooms buttons out; `scripts/explore-readonly.sh`
+- [x] 3 a gate cut short: `cut`, `walks` made of asked, `blind: true`, exit 2 (1 when it met faults)
+- [ ] controls of 1 and 2 judged, both sides
+- [ ] 4 findings 3, 4, 6: N5, N6, B6, B4 (`m93-findings.md`, `explore/paths.json`)
+- [ ] 5 `--focus start`: its rate on the old code against the ordinary walk (12 of 199); 20 walks are in `explore-jobs.json`
+- [ ] the quick gate in full on a build served as a site; the gates; Claims, Not verified, For the lead of this section
+
+## Review
+
+Independent check, 2026-12-22, of 485c15ea: HOLD. In full: U:/Temp/gsfpv-train4/reviews/m93-paths.md. Runs 51081694273, 51081750536, 51084351898,
+51085508686, 51087707366.
+
+- [ ] MAJOR 1: the judge of I3 passes a dead key. `src/explore/steps.ts` `answers` takes any change of the page within 5 s (15 s on GitHub) for the answer. On a
+  build where Shift+T does nothing 0 of 9 direct presses were named, nor those of seeds 4017, 4021, 4024: a hint that faded, the store and an input
+  note stood for the answer. Repair: judge the known effect of a key; do not count what only goes away, `@store`, or what changes in an equal
+  wait without a press. Control: branch ctl-m93-paths-break must be red for Shift+T.
+- [ ] MAJOR 2: read-only mode lets a room's WebSocket out (`src/explore-paths.ts`, `ctx.route` sees none): key 9 and Join reached the site 2 of 2. Repair:
+  `ctx.routeWebSocket` in read-only mode and the rooms buttons in `NO` of `explore/page.ts`. Control: R1 of review-paths.json on ctl-m93-paths-review.
+- Minor: N5 and N6 come again 0 of 3 on both builds; B6 0 of 3 on 79a57eff and 6 of 6 on the repairs; a gate cut short by `--max-loads` is not
+  blind; B4 2 of 3 (B5 came first once).
+- Holds: the map on 6 points; seeds 4017 to 4076 found the circle, the typing leak and the far start by themselves; M1, M4, M8, M6, M6b, N3, N7, B2, B3 3 of 3;
+  a start moved 12 m was named at six steps; no POST left on the live site; the five gates pass; no product code changed.
+- For the lead: seed 4062 (70b50d42 at size 2: edit, Generate in the editor, Save, Fly) started 416.67 m from gate 1. Not walked on the repairs.

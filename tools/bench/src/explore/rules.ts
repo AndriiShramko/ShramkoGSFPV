@@ -169,15 +169,21 @@ export async function shrink<T>(steps: readonly T[], fails: (s: T[]) => Promise<
 
 /** A fault a gate met: `again` is true when a replay of its steps showed it once more, null when no replay was left for it. */
 export interface Met { name: string; again: boolean | null }
-export interface Verdict { pass: boolean; blind: boolean; faults: string[]; known: string[]; once: string[] }
+/** `cut`: fewer walks were made than asked (--max-loads, --minutes, a crash): such a gate has not seen what it should and is blind. */
+export interface Verdict { pass: boolean; blind: boolean; cut: boolean; walks: string; faults: string[]; known: string[]; once: string[] }
 
 /**
  * What a gate says after its walks. Red: a fault that came again, or that nobody could replay, and is not in the list of known ones.
- * Told but not red: one that did not come again (`once`). Walks that did under half of the steps they should have done saw too little to pass (`blind`).
+ * Told but not red: one that did not come again (`once`). Walks that did under half of the steps they should have done saw too little to
+ * pass (`blind`), and so did a gate that made fewer walks than asked (`cut`): `walks` says how many of how many.
  */
-export function verdict(met: readonly Met[], known: readonly string[], done: number, wanted: number): Verdict {
-    const v: Verdict = { pass: false, blind: wanted <= 0 || done < wanted / 2, faults: [], known: [], once: [] };
+export function verdict(met: readonly Met[], known: readonly string[], done: number, wanted: number, walks: { made: number; asked: number }): Verdict {
+    const cut = walks.made < walks.asked;
+    const v: Verdict = { pass: false, blind: cut || wanted <= 0 || done < wanted / 2, cut, walks: `${walks.made} of ${walks.asked}`, faults: [], known: [], once: [] };
     for (const m of met) (known.includes(m.name) ? v.known : m.again === false ? v.once : v.faults).push(m.name);
     v.pass = !v.blind && v.faults.length === 0;
     return v;
 }
+
+/** A gate's exit code: 0 green; 1 faults (cut short or not); 2 no fault, but it saw too little to say so. */
+export const exitCode = (v: Verdict): 0 | 1 | 2 => (v.pass ? 0 : v.faults.length ? 1 : 2);
