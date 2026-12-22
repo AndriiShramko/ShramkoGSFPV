@@ -110,6 +110,17 @@ export function judgeStart(drone: Pose, gate: Pose, box: { min: number[]; max: n
     return { ok: code === null, code, farM: round(far), sideM: round(side), behind: along < -0.5, turnDeg: round(turn, 0), outsideM: round(outside) };
 }
 
+/**
+ * I5 half a second after the start: a wrong place, or a right start the drone left by itself (its motors ran on from the flight before).
+ * `spawn`: the start the page set; `first`: the drone on the first frame that flies.
+ */
+export function judgeFlown(now: Pose, first: Pose, spawn: Pose | null, gate: Pose, box: { min: number[]; max: number[] } | null): StartJudge {
+    const j = judgeStart(now, gate, box);
+    if (j.ok || !spawn || !judgeStart(spawn, gate, box).ok) return j;
+    const apart = (a: Pose, b: Pose): number => Math.hypot(...[0, 1, 2].map((i) => a.pos[i]! - b.pos[i]!));
+    return apart(first, spawn) < 1 && apart(now, spawn) > 0.5 ? { ...j, code: 'leaves-start' } : j;
+}
+
 /** I8: the same gates at the same places (scan frame); the reason with numbers, or null. */
 export function courseDiff(a: readonly Pose[] | null, b: readonly Pose[] | null): { code: 'missing' | 'count' | 'moved'; detail: Record<string, unknown> } | null {
     if (!a || !b) return a === b ? null : { code: 'missing', detail: { before: a?.length ?? null, after: b?.length ?? null } };

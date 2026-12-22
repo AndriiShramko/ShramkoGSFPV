@@ -92,14 +92,14 @@ docs/wip/m93-findings.md, one line a fault with its shortest steps.
 - **Nobody repairs these yet**, each a candidate lane with its shortest steps:
   - B6 (blocker, live today too): Shift+G; Add here with gaps 12 to 13, twice; Save: 'The site did not take the course (invalid: id ...)'.
     After a size change between the parts the share link is empty too and nothing says so: the pilot can neither save nor share it.
-  - N5 and N6 (minor): Share, Settings, Feedback, Messages pressed while its window is open, and Pause beside the open report form (key B,
+  - N5 and N6 (minor; repaired since by m93-fix, see "Fix after review"): Share, Settings, Feedback, Messages pressed while its window is open, and Pause beside the open report form (key B,
     then Pause), do nothing and say nothing. One rule for the top row would end both.
   - N7 (minor): a saved course, P, another level: nothing is made and nothing is said.
 - Quick gate for deploy/live-checks.sh, after its other `run` lines (it runs from tools/bench; about 12 minutes on GitHub's machine):
   `run paths-explore-quick npx tsx src/explore-paths.ts --site "$SITE" --gate quick --pages 1 --max-loads 20 --out "$OUT/paths-explore-quick"`
   It opens 10 to 20 pages of the site and stores nothing. It is red on today's live site, as it should be.
 - Full gate for the cars: `cloud_pages.py run --repo <car copy> --jobs <car copy>/tools/bench/explore-jobs.json --out <folder>`: 9 jobs, the
-  longest took 17 minutes. It stays red until B6, N5, N6 and N7 are repaired, or listed with a reason in `src/explore/known.json`; their
+  longest took 17 minutes (12 jobs now, see "Fix after review"). It stays red until B6, N5, N6 and N7 are repaired, or listed with a reason in `src/explore/known.json`; their
   names there: `I3:nothing:pause.course.save@save`, `I8:link-missing@share`, `I3:nothing:action=pause@press`, `I4:no-course@level`. The two
   jobs of short paths do not read that list: B6, N6 and N7 stay red there until repaired.
 - Merging the lanes: m93-fix with m92-start conflicts in `app/builtin/course.ts` and `packages/tracks/src/route.ts` (both repaired the
@@ -125,6 +125,9 @@ docs/wip/m93-findings.md, one line a fault with its shortest steps.
   each thing broken, beside the seeds.
 - Repair S1: most went on reading how each button of the page shows its state for the table of known effects. Cheaper: the past walks'
   own list of pressed buttons first (about 100 names, 20 of them make most presses).
+- Repair S2: most went on finding out which 'dead' button was the walker's own mistake, eight in all. Cheaper: the log line that says what a
+  press was answered with (`--verbose`, since 92e0ab5d) from the first run on, and the pattern of the known far starts read before the weights.
+- Repair, last check: most went on a shell that finds Node 20 and no Python. Cheaper: put C:/Users/andri/node-v22 and C:/Python312 first in PATH.
 
 ## Fix after review
 
@@ -134,31 +137,84 @@ Head reviewed: 485c15ea, HOLD for two majors (`## Review`). Only the walker, its
   an equal wait without a press), `notJudged` in every result; `test/explore-answers.test.ts`
 - [x] 2 (major) read-only mode: `ctx.routeWebSocket`, no service worker, no beacon, the rooms buttons out; `scripts/explore-readonly.sh`
 - [x] 3 a gate cut short: `cut`, `walks` made of asked, `blind: true`, exit 2 (1 when it met faults)
-- [ ] controls of 1 and 2 judged, both sides. Started, 2 of the 6 runs of this lane, jobs and results under
-  U:/Temp/gsfpv-train7/fix-m93-paths (`jobs-a.json`, `jobs-b.json`; `cloud_pages.py wait --run <ID> --out <folder>/a` or `/b`):
-  - run 51123871111, the broken build (branch ctl-m93-paths-dead ac430b96, work copy `break` there: Shift+T, key K and the speaker dead,
-    the start 12 m aside). Wanted: `dead-t1`, `dead-t2`, `dead-t3`, `dead-k1-s1`, `dead-c1` name the fault 3 of 3 each (exit 1); one of
-    `dead-seed-4017`, `-4021`, `-4024` names Shift+T; `ro-now` 0 came through; `ro-socket-only` (rooms buttons allowed again) 0;
-    `ro-before` (both repairs taken out in the job) 2 sockets; `ro-save-allowed` 1 POST. All four ro jobs exit 0 when that is so
-  - run 51123914864, the unbroken build (1b5adcdd, product code of 79a57eff). Wanted: `good-t1-t2`, `good-t3-c1`, `good-k1-s1-n` exit 0 (N5
-    and N6 on the old code are in the last one's log), no I3 in `good-seeds-*` (4017-4024) that is not a real fault: look at each
-    one that comes, repair the table of `answers.ts` where the walker is wrong; `quick-site` in full (`walks` 8 of 8, `cut` false);
-    `focus-*` 40 walks: count those with an I5 against 12 of 199
-- [ ] 4 (needs a run on the repairs: bring ctl-m93-paths to m92-gen c20c2d35, m92-log 52b3f8c9, m93-fix d3522d5f; m92-start and
-  m92-type are in it) findings 3, 4, 6: N5, N6, B6, B4 (`m93-findings.md`, `explore/paths.json`)
-- [ ] 5 `--focus start`: its rate on the old code against the ordinary walk (12 of 199); 20 walks are in `explore-jobs.json`
-- [ ] the quick gate in full on a build served as a site; the gates; Claims, Not verified, For the lead of this section
+- [x] controls of 1 and 2, both sides (Claims below). The first two runs showed four mistakes of the walker itself, the next three four more;
+  each is repaired and listed under 'Taken back' in m93-findings.md
+- [x] 4 findings 3, 4, 6: N5 real for Settings, Feedback, Messages, the walker's mistake for Share; N6 real; both gone with the repairs; B6 names
+  its builds, B4 says that B5 can come before it
+- [x] 5 `--focus start` goes in rounds: 20 walks in `explore-jobs.json` (paths-explore-full-8 and -9)
+- [x] the quick gate in full on a build served as a site; the gates
+
+### Claims
+
+All 6 runs of this lane are used: 51123871111, 51123914864 (walker 1b5adcdd), 51127824249, 51127825612, 51127827861 (walker 92e0ab5d),
+51131098834 (walker 94afebc0). Jobs and logs: U:/Temp/gsfpv-train7/fix-m93-paths (`jobs-a.json` to `-f.json`, folders `a` to `f`).
+
+1. A dead key or button is named. Broken build (Shift+T, key K and the speaker dead), run 51127825612: Shift+T 9 of 9 direct presses, K 3 of 3, the
+   speaker 3 of 3, and Shift+T by all three walks of seeds 4017, 4021, 4024. The same in run 51123871111. Before the repair: 0 of 9.
+   Command in a job: `bash tools/bench/scripts/explore-cloud.sh --paths T1,T2,T3,K1,S1 --list src/explore/presses.json --times 3 --verbose`.
+2. The same presses on the unbroken build: 0 of 15 (run 51127824249), on the repairs 0 of 15 (run 51127827861). Each I3 of seeds 4017-4024 there was
+   looked at: Share beside the open report form (4020; N6's fault), the editor that opened dead and all that follows from it (4022; B5), the
+   page that stands while a course is made (4024; B1). All three are real, and none comes on the repairs.
+3. Read-only mode lets nothing out: the reviewer's R1 (key 9, Join) and a Save, 0 sockets and 0 writes reached the server in front of the site
+   (runs 51123871111, 51127825612, 51131098834). Without both repairs 2 of 2 sockets; with the rooms buttons allowed and only the sockets closed 0.
+   The control that may save shows its POST /api/tracks, so the log can see one. Other ways out: no service worker, `sendBeacon` answers
+   and sends nothing, EventSource, WebRTC and WebTransport are taken from the page (it uses none of them today).
+   Command in a job: `bash tools/bench/scripts/explore-readonly.sh`.
+4. A gate cut short is never green: `cut: true`, `walks: "3 of 8"`, `blind: true`, exit 2 (1 when it met faults). Unit tests only.
+5. The quick gate on a build served as a site, in full (`walks` 8 of 8, `cut` false): on the repairs exit 0, 96 steps, 8 page loads, 4.6 minutes
+   (run 51127827861); on the old code exit 1, 15 faults by name, 16 page loads (run 51131098834).
+6. N5 and N6 by direct presses, 3 times each: `m93-findings.md`. Runs 51127824249 (old code) and 51127827861 (repairs).
+7. The far start (I5) by `--focus start`, on the old code: a far start in 33 of 40 walks, 83 s a walk (median). The first weighting: 1 of 40 far, 5 of 40 any
+   wrong start, 239 s. The ordinary walk: 12 of 199. The farthest: 518 m. Of the seven without one four are scene 287fe02f, which has no walls without
+   a card, one ran out of memory, two (5016, 5026) were clean. On the repairs the same ten seeds: 0 of 10, where the old code has 9 of 10. Run 51131098834.
+   Nearly all are ONE fault (M1: the pilot flies away, edits, Fly; m92-start repairs it). So these 20 walks guard that repair; they say nothing
+   about a start nobody has met yet, nor about the owner's 1.5 km, which needs a controller.
+8. On the repairs also: B2, B3, B4, B5, M1, M4, M8 0 of 3 each, all walked to their end. Seeds 4017-4024 there: N7 (4017, 4021);
+   two mistakes of the walker (4019, 4024) and the start of Not verified 4 (4022), all three clean in run 51131098834; the others clean.
+9. The five gates by gates.py on 820fa6cf: exit 0, all PASS (vitest 993 s). After it only a comment and this file changed; on 7afaf4c9 typecheck,
+   architecture, i18n, b18 and the walker's 34 unit tests passed again.
+
+### Not verified
+
+1. The last edits after run 51131098834 ran on no page, types and unit tests only: `unfinished` on the last line of `--paths`, a focus walk ends
+   at once where there are no walls, the settings are read 1.2 s (3.6 s on GitHub) later before a reload. That last one answers the only fault of the ten focus walks on the repairs, `I10:settings@reload` (seed
+   5005, once in 10): taken for the walker's haste, not walked again. If it comes in paths-explore-full-8, look at it as a real one.
+2. A gate really cut on a page (`--max-loads`, a stop from outside): the unit tests judge the verdict and the exit code only.
+3. The cube of the gate bar by its direct path (Q1): the press was made in 1 of 3 only (the bar was not in sight). It was pressed and answered in seed
+   4020 on both builds.
+4. Seen once, not again: on the repairs a test flight began with the motors still on from the flight before, and the drone left the right start by
+   itself through gate 1 (seed 4022). 0 of 3 by its short path, clean when walked again. It is `L1` in `suspects.json`, fault `leaves-start`.
+5. No person, phone, radio or gamepad; no graphics card, so nothing of the drawn scan, WebGPU, long frames; no run on the live site.
+
+### For the lead
+
+- **Quick gate**, for deploy/live-checks.sh after its other `run` lines (from tools/bench; 5 to 15 minutes on GitHub's machine; reads only):
+  `run paths-explore-quick npx tsx src/explore-paths.ts --site "$SITE" --gate quick --pages 1 --max-loads 20 --out "$OUT/paths-explore-quick"`
+  Exit 0: all 8 walks made, no fault. 1: a fault that came again, named on the last line. 2: could not run, saw too little, or was cut short.
+  live-checks.sh takes anything but 0 for FAIL. A clean site needs 8 page loads, today's code 14 to 19.
+- **Full gate**, for the cars: `python -X utf8 <vault>/.claude/tools/gsfpv/cloud_pages.py run --repo <car copy> --jobs <car copy>/tools/bench/explore-jobs.json
+  --out <folder> --no-wait`, then `... wait --run <ID> --out <folder> --minutes 9`. `wait` ends with 0: all 12 jobs passed; 1: some failed; 3:
+  still running, call it again. A job itself ends with the walker's 0, 1 or 2 as above.
+- **What stays red** on the repairs until somebody repairs it, or lists it in `src/explore/known.json`: B6 `I3:nothing:pause.course.save@save` (a blocker:
+  a course of three parts cannot be saved) and N7 `I4:no-course@level`. The jobs of short paths do not read that list.
+- N5 and N6 need no lane of their own: m93-fix d3522d5f has them.
+- An answer of the walker to 'does it do something' is as good as its table (`explore/answers.ts`): a car that adds a key, a window or
+  a line that says why not should add it there. `notJudged` on the last line names what was not judged.
+- ctl-m93-paths (3002c16d) is now origin/main with m92-gen c20c2d35, m93-fix d3522d5f and this walker. The conflicts were all of the kind 'both sides
+  added': `diagnostics.ts`, `key-owner.ts`, `keys.ts`, `course/hook.ts`, the imports of `builtin/course.ts` and the four feedback texts. A control
+  branch, not to be merged; ctl-m93-paths-dead is broken on purpose.
+- Product code: none changed. Branches pushed: lane/m93-paths and the two control branches, by `cloud_pages.py run` only.
 
 ## Review
 
 Independent check, 2026-12-22, of 485c15ea: HOLD. In full: U:/Temp/gsfpv-train4/reviews/m93-paths.md. Runs 51081694273, 51081750536, 51084351898,
 51085508686, 51087707366.
 
-- [ ] MAJOR 1: the judge of I3 passes a dead key. `src/explore/steps.ts` `answers` takes any change of the page within 5 s (15 s on GitHub) for the answer. On a
+- [x] (repaired, "Fix after review") MAJOR 1: the judge of I3 passes a dead key. `src/explore/steps.ts` `answers` takes any change of the page within 5 s (15 s on GitHub) for the answer. On a
   build where Shift+T does nothing 0 of 9 direct presses were named, nor those of seeds 4017, 4021, 4024: a hint that faded, the store and an input
   note stood for the answer. Repair: judge the known effect of a key; do not count what only goes away, `@store`, or what changes in an equal
   wait without a press. Control: branch ctl-m93-paths-break must be red for Shift+T.
-- [ ] MAJOR 2: read-only mode lets a room's WebSocket out (`src/explore-paths.ts`, `ctx.route` sees none): key 9 and Join reached the site 2 of 2. Repair:
+- [x] (repaired, "Fix after review") MAJOR 2: read-only mode lets a room's WebSocket out (`src/explore-paths.ts`, `ctx.route` sees none): key 9 and Join reached the site 2 of 2. Repair:
   `ctx.routeWebSocket` in read-only mode and the rooms buttons in `NO` of `explore/page.ts`. Control: R1 of review-paths.json on ctl-m93-paths-review.
 - Minor: N5 and N6 come again 0 of 3 on both builds; B6 0 of 3 on 79a57eff and 6 of 6 on the repairs; a gate cut short by `--max-loads` is not
   blind; B4 2 of 3 (B5 came first once).

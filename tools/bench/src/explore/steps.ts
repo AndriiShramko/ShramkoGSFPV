@@ -5,7 +5,7 @@ import type { Page } from 'playwright';
 import { blindTo, came, effectOf, restless } from './answers';
 import type { Own, Seen } from './answers';
 import type { PageState, Probe } from './page';
-import { courseDiff, judgeStart, LIMITS, moved, judgeProgress, leadsOn, weighted } from './rules';
+import { courseDiff, judgeFlown, judgeStart, LIMITS, moved, judgeProgress, leadsOn, weighted } from './rules';
 import type { Fault, Pose, Step } from './rules';
 
 export interface Walk {
@@ -223,17 +223,23 @@ async function startCheck(w: Walk, go: () => Promise<unknown>): Promise<void> {
     await sleep(500);
     const now = await read(w.page);
     if (now.kind === 'crash' || !now.drone) return;
-    const j = judgeStart(now.drone, s.flown[0], s.bounds);
+    const j = judgeFlown(now.drone, p.flown.pose, spawnPose(s), s.flown[0], s.bounds);
     if (!j.ok) w.fault('I5', j.code!, { ...j, drone: now.drone.pos.map((v) => Math.round(v * 10) / 10), firstFrame: p.flown.pose.pos.map((v) => Math.round(v * 10) / 10), gate1: s.flown[0].pos.map((v) => Math.round(v * 10) / 10), spawn: s.spawn?.map((v) => Math.round(v * 10) / 10), size: s.size });
+}
+
+/** The start the page keeps (key R goes there). Its yaw: 0 looks at -z and grows to +x (a turn about -y). */
+function spawnPose(s: PageState): Pose | null {
+    if (!s.spawn) return null;
+    const half = ((s.spawn[3] ?? 0) * Math.PI) / 360;
+    return { pos: s.spawn.slice(0, 3), quat: [Math.cos(half), 0, -Math.sin(half), 0] };
 }
 
 /** I5 while flying: a course laid under the drone sets the start (key R goes there) and leaves the drone where it is. */
 async function spawnCheck(w: Walk): Promise<void> {
     const s = await read(w.page);
-    if (!s.on || !s.flown[0] || !s.spawn || s.editor?.open) return;
-    const half = ((s.spawn[3] ?? 0) * Math.PI) / 360;
-    // the page's yaw: 0 looks at -z and grows to +x (a turn about -y)
-    const j = judgeStart({ pos: s.spawn.slice(0, 3), quat: [Math.cos(half), 0, -Math.sin(half), 0] }, s.flown[0], s.bounds);
+    const start = spawnPose(s);
+    if (!s.on || !s.flown[0] || !s.spawn || !start || s.editor?.open) return;
+    const j = judgeStart(start, s.flown[0], s.bounds);
     if (!j.ok) w.fault('I5', `spawn-${j.code}`, { ...j, spawn: s.spawn.map((v) => Math.round(v * 10) / 10), gate1: s.flown[0].pos.map((v) => Math.round(v * 10) / 10), size: s.size, source: s.source });
 }
 
@@ -433,8 +439,14 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
             if (!e.editor?.flying && e.kind !== 'question') w.fault('I3', 'nothing:editor-fly', { said: e.editor?.said, kind: e.kind });
         });
     },
-    edBack: async (w, _st, s) => {
+    edBack: async (w, st, s) => {
         if (s.kind !== 'edfly') return false;
+        if (st.by === 'top') {
+            await click(w, 'top=fly');
+            const x = await until(w.page, LIMITS.closeMs + 500, (q) => q.kind === 'editor' || q.kind === 'question');
+            if (x.kind === 'edfly') w.fault('I7', 'editor-flight-not-left-by-its-button', { kind: x.kind });
+            return;
+        }
         const seen = await looks(w);
         await w.page.keyboard.press('Escape');
         const back = (x: PageState): boolean => x.kind === 'editor' || x.kind === 'question';
@@ -618,8 +630,11 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
         if (s.kind === 'loading') return false;
         await w.openScene(st.scene as string);
     },
-    reload: async (w, _st, s) => {
-        if (s.kind !== 'flying') return false;
+    reload: async (w, _st, now) => {
+        if (now.kind !== 'flying') return false;
+        // a size just changed is stored a moment later: what the reload must keep is read when the page has written it
+        await sleep(1200 * SLOW);
+        const s = await read(w.page);
         await w.page.reload({ waitUntil: 'load', timeout: 60_000 });
         await w.settle();
         if (s.link && s.on && s.gates) {
@@ -673,21 +688,25 @@ export function draw(r: () => number, s: PageState, w: Pick<Walk, 'readOnly' | '
         noroom: [[() => ({ op: 'press', n: 0, button: 'action=gen-noroom-close' }), 4], [() => ({ op: 'grow' }), 4], [escape[0], 2], button, hot],
         form: [[() => ({ op: 'typeMore', field: one(FIELDS) }), 2], [() => ({ op: 'send' }), 3], [escape[0], 5], button, [hot[0], 3]]
     };
-    // --focus start: only what can put the drone somewhere else than before gate 1. `place` is the pilot's flight away: without it the drone
-    // stands at the start already, and a start that is never set cannot be seen (path M1: 0 of 3 without it)
-    const away = table.flying![0]!;
+    // --focus start: rounds of what nearly every walk with a far start did (15 of them, runs of 2026-12-22): a course stands, the pilot flies
+    // AWAY from its start, opens the editor (often with the course switched off), changes something, Fly. Then out of the editor and again.
+    // The first weighting drew these steps without their order: 0 far starts in its first 10 walks.
+    const away = !!s.drone && !!s.spawn && Math.hypot(...[0, 1, 2].map((i) => s.drone!.pos[i]! - s.spawn![i]!)) > 8;
+    const place = table.flying![0]![0];
+    const plain = (by: string): Step => ({ op: 'generate', by, level: one(['beginner', 'medium']), where: 'here', gaps: null, count: null });
     const start: typeof table = {
-        flying: [
-            [away[0], 4], [() => gen(one(['Shift+KeyG', 'Control+Shift+KeyG'])), has ? 0.5 : 6], [() => ({ op: 'load', n: r() }), s.serverTracks > 0 ? (has ? 1 : 5) : 0],
-            [() => ({ op: 'edit', by: 'key' }), has ? 8 : 1], [() => ({ op: 'reset' }), has && s.on ? 3 : 0], [() => ({ op: 'reload' }), has ? 1.5 : 0],
-            [() => ({ op: 'resize', key: one(['Shift+BracketRight', 'Shift+BracketLeft']), n: 1 + Math.floor(r() * 2) }), 1.5]
-        ],
+        flying: !has ? [[() => ({ op: 'load', n: r() }), s.serverTracks > 0 ? 6 : 0], [() => plain('Shift+KeyG'), 3]]
+            : !away ? [[place, 9], [() => ({ op: 'reload' }), 0.7], [() => ({ op: 'load', n: r() }), s.serverTracks > 0 ? 0.7 : 0]]
+                : [[() => ({ op: 'edit', by: 'key' }), 7], [() => ({ op: 'toggle' }), s.on ? 2.5 : 0], [() => ({ op: 'reset' }), s.on ? 1.5 : 0], [() => ({ op: 'resize', key: one(['Shift+BracketRight', 'Shift+BracketLeft']), n: 1 }), 0.7]],
         editor: [
-            [() => ({ op: 'pick', gate: 0 }), 2], [() => ({ op: 'nudge', key: one(['ArrowLeft', 'ArrowUp', 'Shift+ArrowUp', 'Shift+ArrowRight', 'BracketLeft']), n: 1 + Math.floor(r() * 5) }), 4],
-            [() => gen('editor'), 3], [() => ({ op: 'edSave' }), 3], [() => ({ op: 'edFly', by: one(['top', 'key']) }), 7], [() => ({ op: 'edExit', by: 'top' }), 1.5]
+            [() => ({ op: 'nudge', key: one(['ArrowLeft', 'ArrowUp', 'Shift+ArrowUp', 'Shift+ArrowRight', 'BracketLeft']), n: 1 + Math.floor(r() * 5) }), !away ? 0 : s.editor?.changed ? 1 : 6],
+            [() => plain('editor'), away && !s.editor?.changed ? 1.5 : 0], [() => ({ op: 'edSave' }), away && s.editor?.changed ? 1 : 0],
+            // at the start already Fly shows nothing: out, and away again
+            [() => ({ op: 'edFly', by: one(['top', 'key']) }), away ? (s.editor?.changed ? 8 : 2) : 0], [() => ({ op: 'edExit', by: 'top' }), away ? 0.3 : 8]
         ],
-        edfly: [[() => ({ op: 'edBack' }), 5]],
-        noroom: [[() => ({ op: 'press', n: 0, button: 'action=gen-noroom-close' }), 4], [() => ({ op: 'grow' }), 4]]
+        // by the editor's own button: Escape does not lead back on the code of 79a57eff (N3), and a walk would end here
+        edfly: [[() => ({ op: 'edBack', by: 'top' }), 5]],
+        noroom: [[() => ({ op: 'press', n: 0, button: 'action=gen-noroom-close' }), 4], [() => ({ op: 'grow' }), 1]]
     };
     const list = ((focus === 'start' ? start : table)[s.kind] ?? [[escape[0], 5], button, hot]).filter(([, n]) => n > 0);
     for (;;) {

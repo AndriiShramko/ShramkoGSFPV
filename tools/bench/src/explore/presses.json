@@ -8,6 +8,6 @@
   {"id": "S1", "name": "I3:nothing:action=sound-toggle@press", "scene": "eb5f51dc", "note": "the speaker in the top row", "steps": [{"op": "press", "button": "action=sound-toggle"}]},
   {"id": "C1", "name": "I3:nothing:action=course-switch@press", "scene": "eb5f51dc", "note": "a course, its button in the top row", "steps": [{"op": "load", "n": 0}, {"op": "press", "button": "action=course-switch"}]},
   {"id": "KM", "name": "I3:nothing:KeyM@hotkey", "scene": "eb5f51dc", "note": "key M with the game keys: a line says why not", "steps": [{"op": "hotkey", "key": "KeyM"}]},
-  {"id": "Q1", "name": "I3:nothing:bar=cube@press", "scene": "eb5f51dc", "note": "the editor, the cube of the gate bar", "steps": [{"op": "load", "n": 0}, {"op": "edit", "by": "key"}, {"op": "press", "button": "bar=cube"}]}
+  {"id": "Q1", "name": "I3:nothing:bar=cube@press", "scene": "eb5f51dc", "note": "a course made here, the editor, the cube of the gate bar", "steps": [{"op": "generate", "by": "Shift+KeyG", "level": "beginner", "where": "here", "gaps": null, "count": null}, {"op": "edit", "by": "key"}, {"op": "press", "button": "bar=cube"}]}
  ]
 }

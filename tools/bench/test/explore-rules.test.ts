@@ -1,9 +1,33 @@
 // Lane m93-paths: the path walker's judges and its shrinker. Each judge must pass a right case and fail a wrong one, or the
 // walker is blind there.
 import { describe, expect, it } from 'vitest';
-import { courseDiff, errorName, exitCode, faultName, forward, judgeProgress, judgeStart, leadsOn, progressStep, rng, shrink, verdict, weighted } from '../src/explore/rules';
+import { courseDiff, errorName, exitCode, faultName, forward, judgeFlown, judgeProgress, judgeStart, leadsOn, progressStep, rng, shrink, verdict, weighted } from '../src/explore/rules';
+import { draw } from '../src/explore/steps';
+import type { PageState } from '../src/explore/page';
 
 const line = (step: string, s: number): string => `Course: ${step}, 0:0${s % 10} on this step. Step 2 of 4, ${s} %. 0:14 so far, about 0:15 left.`;
+
+/** the ops the focus walk may draw in a state, from many draws */
+function focusOps(more: Record<string, unknown>): string[] {
+    const s = { kind: 'flying', gates: 12, on: true, serverTracks: 1, source: 'server', drone: { pos: [0, 0, 0], quat: [1, 0, 0, 0] }, spawn: [0, 0, 0, 0], editor: null, ...more } as unknown as PageState;
+    const r = rng(1);
+    return [...new Set(Array.from({ length: 400 }, () => draw(r, s, { readOnly: false, scenes: ['a'] }, 'start').op))].sort();
+}
+
+describe('--focus start', () => {
+    const far = { drone: { pos: [30, 0, 0], quat: [1, 0, 0, 0] } };
+    it('goes round: a course, away, the editor, a change, Fly, back, out', () => {
+        expect(focusOps({ gates: 0, on: false })).toEqual(['generate', 'load']);
+        expect(focusOps({})).toEqual(['load', 'place', 'reload']);
+        expect(focusOps(far)).toEqual(['edit', 'reset', 'resize', 'toggle']);
+        expect(focusOps({ ...far, on: false })).toEqual(['edit', 'resize']);
+        expect(focusOps({ ...far, kind: 'editor', editor: { changed: false } })).toEqual(['edExit', 'edFly', 'generate', 'nudge']);
+        expect(focusOps({ ...far, kind: 'editor', editor: { changed: true } })).toEqual(['edExit', 'edFly', 'edSave', 'nudge']);
+        expect(focusOps({ ...far, kind: 'edfly', editor: { changed: true } })).toEqual(['edBack']);
+        // back at the start: Fly again would show nothing
+        expect(focusOps({ kind: 'editor', editor: { changed: true } })).toEqual(['edExit']);
+    });
+});
 
 describe('the draw', () => {
     it('is the same for the same seed and differs for another', () => {
@@ -60,6 +84,16 @@ describe('I5, the start', () => {
         expect(judgeStart({ ...right, quat: [1, 0, 0, 0] }, gate, box).code).toBe('turned');
         expect(judgeStart({ ...right, pos: [-8.8, 7.2, -18] }, gate, box).code).toBe('beside');
         expect(judgeStart({ ...right, pos: [-6.9, 7.2, -21.97] }, gate, box).code).toBe('behind');
+    });
+    it('a right start the drone left by itself has a name of its own; a wrong start keeps its name', () => {
+        const past = { ...right, pos: [-6.9, 7.2, -21.97] };
+        const far = { ...right, pos: [-30, 7.2, -17.3] };
+        expect(judgeFlown(right, right, right, gate, box).ok).toBe(true);
+        expect(judgeFlown(past, right, right, gate, box)).toMatchObject({ ok: false, code: 'leaves-start' });
+        // the start the page keeps is wrong, or the drone never stood there: the place is the fault
+        expect(judgeFlown(far, far, far, gate, box).code).toBe('far');
+        expect(judgeFlown(far, far, right, gate, box).code).toBe('far');
+        expect(judgeFlown(past, right, null, gate, box).code).toBe('behind');
     });
 });
 

@@ -190,6 +190,8 @@ export function install(readOnly = false): void {
             const e = all('button, summary, [role=button], input, textarea, select').find((x) => nameOf(x) === name && !(x as HTMLButtonElement).disabled);
             if (!e) return null;
             e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            // 'nearest' can leave it under the window's own head, which stays while the rest scrolls: a pilot scrolls on
+            if (spot(e).top && !e.contains(spot(e).top) && !under(e, spot(e).top)) e.scrollIntoView({ block: 'center', inline: 'nearest' });
             const { x, y, top } = spot(e);
             return { x, y, window: under(e, top), hit: top ? nameOf((top.closest('button, summary, input, textarea, label') as HTMLElement) ?? top) : null, covered: !!top && !e.contains(top) && !top.contains(e) };
         },
