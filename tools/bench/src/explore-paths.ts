@@ -132,7 +132,7 @@ let copies = 0;
 /** A computer that stands for some minutes (other lanes' work) starts no browser: one failed start must not end a hunt of hours. */
 async function launch(w: Worker, dir: string): Promise<BrowserContext> {
     for (let i = 1; ; i++) {
-        try { return await chromium.launchPersistentContext(dir, { ...launchFor(w), ...VIEW }); } catch (e) {
+        try { return await chromium.launchPersistentContext(dir, { headless: true, ...launchFor(w), ...VIEW }); } catch (e) {
             if (i === 4) throw e;
             log(`  the browser did not start (${i} of 4): ${String((e as Error).message).slice(0, 80)}`);
             await sleep(30_000 * i);
@@ -164,7 +164,12 @@ async function openBrowser(w: Worker, scene: string): Promise<{ ctx: BrowserCont
     await ctx.addInitScript('globalThis.__name = (f) => f;'); // tsx names the functions it sends into the page
     await ctx.addInitScript(install);
     // the processor's WebGPU copies no canvas: a course was half laid and the editor never opened. The page's own WebGL2 way has no such gap
-    if (SOFTWARE) await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined, configurable: true }); });
+    // and no mouse lock: Chrome grants it on GitHub's machines and never did in the 200 walks on the owner's card. A locked mouse has no
+    // pointer, a driver's Escape does not let it go as the browser's own does, and every press on a button then fell into the scene
+    if (SOFTWARE) await ctx.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined, configurable: true });
+        Element.prototype.requestPointerLock = () => Promise.reject(new DOMException('no lock for the walker', 'NotAllowedError'));
+    });
     await ctx.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname) || READ_ONLY, (route) => {
         const r = route.request();
         if (!['GET', 'HEAD', 'OPTIONS'].includes(r.method()) || /google-analytics|googletagmanager|doubleclick/.test(r.url())) return route.abort();
@@ -332,8 +337,8 @@ async function home(w: Walk): Promise<void> {
             const p = b ? await w.page.evaluate((n) => window.__walk.at(n), b) : null;
             if (p) await w.page.mouse.click(p.x, p.y); else await w.page.keyboard.press('Escape');
         } else if (s.kind === 'crash') await w.page.keyboard.press('KeyR');
-        else if (s.kind === 'edfly' && trail.filter((x) => x === 'edfly').length > 1) {
-            // Escape brought the pause menu and took it away again: the editor's own button leads back
+        else if (s.kind === 'edfly' && trail.filter((x) => x === 'edfly').length > 2) {
+            // one Escape may close an opened list of the flight; after two it is still the flight: the editor's own button leads back
             w.fault('I7', 'escape-leaves-editor-flight', { trail: [...trail] });
             const p = await w.page.evaluate(() => window.__walk.at('top=fly'));
             if (p) await w.page.mouse.click(p.x, p.y);
@@ -347,7 +352,7 @@ async function home(w: Walk): Promise<void> {
             await w.page.keyboard.press('Escape');
             const e = await until(w.page, 900, (x) => x.kind !== s.kind || x.windows.join() !== s.windows.join());
             if (e.kind === s.kind && e.windows.join() === s.windows.join()) {
-                if (s.windows.length || (await looks(w)) === seen) w.fault('I7', `escape-does-nothing:${s.windows[s.windows.length - 1] ?? s.kind}`, { kind: s.kind, windows: s.windows, focusInField: s.text });
+                if ((await looks(w)) === seen) w.fault('I7', `escape-does-nothing:${s.windows[s.windows.length - 1] ?? s.kind}`, { kind: s.kind, windows: s.windows, focusInField: s.text });
                 await byCross(w, s);
             }
         }
@@ -445,7 +450,7 @@ async function prepare(workers: Worker[]): Promise<void> {
         for (let scene = queue.shift(); scene; scene = queue.shift()) {
             const t0 = Date.now();
             const dir = join(OUT, 'run', `prepare-${scene}`);
-            const ctx = await chromium.launchPersistentContext(dir, { ...launchFor(w), ...VIEW });
+            const ctx = await chromium.launchPersistentContext(dir, { headless: true, ...launchFor(w), ...VIEW });
             const page = ctx.pages()[0] ?? await ctx.newPage();
             let note = '';
             try {
