@@ -53,6 +53,26 @@ for (const at of ['r1', 'r2', 'r3', 'r4', 'r5', 'r6']) {
 }
 for (const n of ['r1-key', 'r2-10-17', 'r3-20g', 'r4-7-17']) Object.assign(CASES[n], { room: true, link: true });
 for (const l of ['beginner', 'medium', 'pro']) CASES[`home-${l}`] = { at: 'home', scene: '39e63ce9', enter: true, level: l, home: true };
+// third check: new places (ctl-press3.ts drew them), two scans at their own start by the mouse, Escape, one core, a late map
+Object.assign(LANG, { s1: 'en', s2: 'pl', s3: 'ru', s4: 'es', s5: 'ru', s6: 'pl' });
+for (const at of ['s1', 's2', 's3', 's4', 's5', 's6']) {
+    CASES[`${at}-key`] = { at, enter: true, room: true, link: true };
+    CASES[`${at}-10-17`] = { at, level: 'pro', gaps: [10, 17], room: true, link: true };
+    CASES[`${at}-7-17`] = { at, level: 'medium', gaps: [7, 17] };
+    CASES[`${at}-15-30`] = { at, level: 'medium', gaps: [15, 30] };
+    CASES[`${at}-20g`] = { at, level: 'medium', count: 20 };
+    CASES[`${at}-add`] = { at, first: 'd', level: 'medium', add: true };
+    CASES[`${at}-edadd`] = { at, first: 'd', level: 'medium', add: true, editor: true };
+}
+for (const [n, scene] of [['m39', '39e63ce9'], ['m7a', '7a475d38'], ['md1', 'd10c5638']]) for (const level of ['beginner', 'medium', 'pro']) {
+    CASES[`${n}-${level}`] = { at: 'home', scene, level, home: true, room: true, link: true };
+    CASES[`${n}-${level}-late`] = { at: 'home', scene, level, home: true, lateMs: 9000 };
+    CASES[`${n}-${level}-one`] = { at: 'home', scene, level, home: true, cores: 1 };
+    CASES[`${n}-${level}-esc`] = { at: 'home', scene, level, home: true, esc: 2500 };
+    CASES[`${n}-${level}-esc0`] = { at: 'home', scene, level, home: true, esc: 700, lateMs: 9000 };
+}
+// a course by its link: old:<scene>:<link>
+for (const n of only.split(',')) if (n.startsWith('old:')) CASES[n] = { at: 'home', scene: n.split(':')[1], old: n.split(':')[2] };
 const names = only === 'all' ? Object.keys(CASES) : only.split(',');
 const out = { site, date: new Date().toISOString(), cases: [] };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -77,7 +97,7 @@ const SEEN = (text) => {
     const r = best.getBoundingClientRect(), s = getComputedStyle(best);
     return { on: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && s.visibility !== 'hidden', px: s.fontSize, w: Math.round(r.width), h: Math.round(r.height), text: best.textContent.slice(0, 330) };
 };
-async function open(browser, lang, query, posts, scene = SCENE) {
+async function open(browser, lang, query, posts, scene = SCENE, C = {}) {
     const ctx = await browser.newContext({ viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25 });
     await ctx.route('**/*', (route) => {
         const r = route.request(), u = new URL(r.url());
@@ -87,9 +107,12 @@ async function open(browser, lang, query, posts, scene = SCENE) {
         if (u.pathname === '/api/catalog' && existsSync(`${FIX}/catalog.json`)) return route.fulfill({ contentType: 'application/json', body: readFileSync(`${FIX}/catalog.json`, 'utf8') });
         const m = /^\/api\/tracks\/([0-9a-z-]+)\/v\d+$/.exec(u.pathname);
         if (m && fixOf(m[1])) return route.fulfill({ json: JSON.parse(readFileSync(fixOf(m[1]), 'utf8')) });
+        if (C.held !== undefined && /\.(webp|json)$/.test(u.pathname) && !/localhost/.test(u.host)) { C.lateFiles = (C.lateFiles ?? 0) + 1; const left = C.held + C.lateMs - Date.now(); if (left > 0) return void setTimeout(() => route.continue().catch(() => undefined), left); }
         return route.continue();
     });
+    if (C.cores) await ctx.addInitScript((n) => Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => n }), C.cores);
     const page = await ctx.newPage();
+    page.on('worker', (w) => { const u = w.url(); C.started = (C.started ?? 0) + 1; C.live = (C.live ?? 0) + 1; C.most = Math.max(C.most ?? 0, C.live); (C.urls ??= new Set()).add(u.replace(/^.*\//, '')); w.on('close', () => { C.live--; }); });
     await page.goto(`${site}/${lang}/fly/?scene=${scene}&nowarn=1&set.input.howToFly=false&set.input.play=easy${scene === SCENE ? '&sz=2.297' : ''}&render=off${query}`, { waitUntil: 'load', timeout: 200000 });
     await page.waitForFunction(() => ['ready', 'error'].includes(window.__gsfpv && window.__gsfpv.status), null, { timeout: 200000, polling: 250 });
     if (await page.waitForSelector('.screen.radio [data-action=radio-keyboard]', { timeout: 3000 }).then(() => true, () => false)) await page.locator('[data-action=radio-keyboard]').click();
@@ -109,13 +132,27 @@ async function press(page, C, res) {
     if (C.editor) {
         await page.keyboard.press('Shift+KeyB'); await sleep(1500);
         for (const q of ['[data-top="course"]', '.ce-menu [data-item="generate"]', '.life-ask [data-ask="yes"]']) await page.locator(q).first().click({ timeout: 3000 }).catch(() => res.notes.push(`no ${q}`));
-    } else await page.keyboard.press('Shift+KeyG');
+    } else { if (C.lateMs) C.held = Date.now(); await page.keyboard.press('Shift+KeyG'); }
     if (!(await until(page, 4000, (s) => s.dialog)).dialog) res.why.push('no dialog');
     if (C.level && !C.enter && !(await act(page, `gen-level-${C.level}`))) res.notes.push('no level button');
     if (C.add && !(await act(page, 'gen-where-add'))) res.why.push('no Add here');
     if (C.gaps) { await type(page, 'gen-gap-min', C.gaps[0]); await type(page, 'gen-gap-max', C.gaps[1]); }
     if (C.count && !(await type(page, 'gen-count', C.count))) res.why.push('no field for the number of gates');
+    if (C.live) C.liveBefore = C.live;
     if (C.enter) await page.keyboard.press('Enter'); else await act(page, 'gen-build');
+    if (C.esc) {
+        await sleep(C.esc);
+        const mid = await page.evaluate(READ), live = C.live ?? 0;
+        await page.keyboard.press('Escape'); await sleep(500);
+        const after = await page.evaluate(READ), liveAfter = C.live ?? 0; let late = 0;
+        for (let i = 0; i < 40; i++) { const x = await page.evaluate(READ); if (x.gates > 0 && x.gates !== before.gates) late = x.gates; if (x.progress) late = late || -1; await sleep(500); }
+        res.esc = { running: mid.progress, live, liveAfter, liveBefore: C.liveBefore ?? 0, progressAfter: after.progress, problem: after.problem, late };
+        if (!mid.progress) res.why.push('no press was running at Escape');
+        if (after.progress || late) res.why.push('the press went on after Escape');
+        if (liveAfter > (C.liveBefore ?? 0)) res.why.push('a worker stayed after Escape');
+        delete C.esc; delete C.held; C.lateMs = 0;
+        return press(page, C, res);
+    }
     const t0 = Date.now(), steps = []; let s;
     for (;;) {
         s = await page.evaluate(READ);
@@ -127,21 +164,28 @@ async function press(page, C, res) {
     }
 }
 async function run(name) {
-    const C = CASES[name.split('#')[0]], res = { name, ...C, pass: false, why: [], notes: [] }, posts = [];
+    const C = { ...(CASES[name] ?? CASES[name.split('#')[0]]) }, res = { name, ...C, pass: false, why: [], notes: [] }, posts = [];
     const browser = await chromium.launch({ ...pickBrowser({ expected: chromium.executablePath() }).launch, headless: true });
     let timer;
     try {
         await Promise.race([new Promise((_, no) => { timer = setTimeout(() => no(new Error('the page stopped answering')), (700 + WATCH) * 1000); }), (async () => {
-            const page = await open(browser, LANG[C.at] ?? 'en', C.level && C.enter ? `&set.course.level=${C.level}` : C.saved ? `&course=${SAVED}` : C.course ? `&course=${C.course}` : '', posts, C.scene);
+            const page = await open(browser, LANG[C.at] ?? 'en', C.level && C.enter ? `&set.course.level=${C.level}` : C.saved ? `&course=${SAVED}` : C.old || C.course ? `&course=${C.old ?? C.course}` : '', posts, C.scene, C);
             page.on('pageerror', (e) => res.notes.push(`pageerror ${String(e.message).slice(0, 140)}`));
             await until(page, C.saved || C.course ? 40000 : 1500, (s) => s.gates > 0 && !s.progress);
+            if (C.old) {
+                const t0 = Date.now(), first = await until(page, 1, () => true);
+                const g = await until(page, 150000, (x) => (x.gates > 0 && !x.progress) || x.problem || x.box);
+                Object.assign(res, { seconds: (Date.now() - t0) / 1000, readyAlready: first.gates > 0, gates: g.gates, poses: g.poses, problem: g.problem, box: g.box, plan: g.plan && { ok: g.plan.ok, ms: g.plan.ms } });
+                if (!g.gates) res.why.push('no course by the link');
+                return;
+            }
             await page.mouse.click(768, 440);
             if (C.first) { await place(page, P[C.first]); const f = await press(page, { enter: true }, res); res.firstGates = f.s.gates; res.firstSeconds = f.seconds; if (!f.fresh) res.why.push('no first course'); await sleep(1500); }
             const at = C.scene ? await page.evaluate(() => { const st = (window.__gsfpv.session.sim || window.__gsfpv.session.runner.sim || {}).s || null; return st ? [st[0], st[1], st[2]] : [0, 0, 0]; }) : await place(page, P[C.at]);
             const r = await press(page, C, res), s = r.s;
             Object.assign(res, { seconds: r.seconds, steps: r.steps, gates: s.gates, before: r.before.gates, adapted: s.adapted, box: s.box, problem: s.problem, url: s.url, changed: s.plan && s.plan.changed, tries: s.plan && s.plan.tries ? s.plan.tries.length : null });
             res.triesFull = s.plan && s.plan.tries ? s.plan.tries.map((x) => `${x.how} ${x.at} ${x.gaps ? x.gaps.minM + "-" + x.gaps.maxM : ""} c${x.count} -> ${x.got} ${x.ms}ms`) : null; res.stats = s.plan && s.plan.stats; res.version = await page.evaluate(() => { const t = window.__gsfpv.course.trackFile ? window.__gsfpv.course.trackFile() : null; return t && t.generator ? t.generator.version : null; }).catch(() => null); res.link0 = s.link ?? null; res.idLen = (s.link ?? '').length; res.poses = s.poses; const returns = r.steps.length - new Set(r.steps).size;
-            res.returns = returns;
+            res.returns = returns; res.poses = s.poses; res.request = s.request; res.workers = { most: C.most, started: C.started, live: C.live, urls: [...(C.urls ?? [])], lateFiles: C.lateFiles };
             if (!r.fresh) res.why.push('no course on the screen');
             if (r.seconds > 20) res.why.push('over 20 s');
             if (returns) res.why.push(`progress went back ${returns} times`);
@@ -166,13 +210,13 @@ async function run(name) {
             }
             const same = (x) => JSON.stringify(x) === JSON.stringify(s.poses);
             if (C.link && s.url) {
-                const p2 = await open(browser, 'en', `&course=${encodeURIComponent(s.url)}`, posts), g = await until(p2, 60000, (x) => (x.gates > 0 && !x.progress) || x.problem || x.box);
+                const p2 = await open(browser, 'en', `&course=${encodeURIComponent(s.url)}`, posts, C.scene), g = await until(p2, 60000, (x) => (x.gates > 0 && !x.progress) || x.problem || x.box);
                 res.link = { id: s.url, gates: g.gates, same: same(g.poses), problem: g.problem }; await p2.context().close();
             }
             if (C.room && r.fresh) {
                 // what rooms/board.ts names the host's course and what a guest's page then builds (hook.adopt), no service needed
                 const id = race.courseFor({ on: true, source: s.source, track: s.track, seed: s.seed, request: s.request ?? undefined, ...(s.link !== undefined ? { link: s.link } : {}) }, [], 0), ref = race.parseCourse(id);
-                const p3 = await open(browser, 'en', '', posts); await until(p3, 1500, () => false);
+                const p3 = await open(browser, 'en', '', posts, C.scene); await until(p3, 1500, () => false);
                 if (ref) await p3.evaluate((c) => window.__gsfpv.course.adopt(c), race.adoptOf(ref));
                 const g = await until(p3, 90000, (x) => (x.gates > 0 && !x.progress) || x.problem || x.box);
                 res.room = { hostUrl: s.url, roomId: id, guestGates: g.gates, hostGates: s.gates, same: same(g.poses), guestProblem: g.problem ?? g.box, urlIdKnownToRooms: s.url ? !!race.parseCourse(s.url) : null }; await p3.context().close();
@@ -181,7 +225,7 @@ async function run(name) {
                 const has = await page.evaluate(() => Object.keys(window.__gsfpv).filter((k) => /feed|report/i.test(k)));
                 await page.keyboard.press('Escape'); await sleep(800);
                 const b = page.locator('[data-action="open-feedback"], [data-action="feedback.open"]').first();
-                const opened = await b.click({ timeout: 3000 }).then(() => true, () => false);
+                let opened = await b.click({ timeout: 3000 }).then(() => true, () => false); if (!opened) { await page.keyboard.press('Escape'); await sleep(500); await page.keyboard.press('KeyB'); opened = await page.waitForSelector('#fb-message', { timeout: 5000 }).then(() => true, () => false); } if (!opened) res.notes.push('actions: ' + (await page.evaluate(() => [...document.querySelectorAll('[data-action]')].filter((e) => e.offsetParent).map((e) => e.dataset.action).join(' '))).slice(0, 600));
                 res.report = { opened, has };
                 if (opened) {
                     await page.locator('#fb-message').fill('review run, blocked'); await page.locator('#fb-consent').check().catch(() => undefined);
