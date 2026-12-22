@@ -126,7 +126,7 @@ export class SettingsScreen {
         this.scopeNote = h('p', { class: 'set-scope', 'data-testid': 'settings-drone-only', hidden: !this.droneOnly },
             h('span', { class: 'set-scope-text' }),
             h('button', { type: 'button', class: 'btn', 'data-action': 'settings-scope-all', onclick: () => { this.droneOnly = false; this.scopeNote.hidden = true; this.render(); } }, t('drone.own.showAll')));
-        this.showAll = h('button', { type: 'button', class: 'btn set-show-all', 'data-action': 'settings-show-all', hidden: true, onclick: () => { showAllRows = true; this.render(); } }) as HTMLButtonElement;
+        this.showAll = h('button', { type: 'button', class: 'btn set-show-all', 'data-action': 'settings-show-all', hidden: true, onclick: () => undefined /* CONTROL, broken on purpose */ }) as HTMLButtonElement;
 
         const rail = h('nav', { class: 'set-rail', 'aria-label': t('prefs.groups') });
         const pane = h('div', { class: 'set-pane' }, this.empty);

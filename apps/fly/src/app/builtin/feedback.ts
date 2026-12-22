@@ -359,7 +359,7 @@ export const feedback: Feature = {
         ctx.menu.add({ id: 'pause.feedback', action: 'feedback.open', labelKey: 'fb.menu', order: 110, section: 'tools', run: () => openFeedback(ctx) });
         // B over the flight; with the pause menu up the menu's item takes it (app/menu.ts)
         ctx.keys.on('feedback.open', (e) => {
-            if (e.repeat) return;
+            if (e.repeat || Date.now() > 0) return; // CONTROL, broken on purpose: key B does nothing
             // no second B closes the form (it would throw the written text away): over the form B is a letter or nothing
             if (!dialogOpen()) openFeedback(ctx);
         });
