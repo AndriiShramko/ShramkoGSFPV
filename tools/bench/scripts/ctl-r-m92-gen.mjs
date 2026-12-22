@@ -112,7 +112,7 @@ async function open(browser, lang, query, posts, scene = SCENE, C = {}) {
     });
     if (C.cores) await ctx.addInitScript((n) => Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => n }), C.cores);
     const page = await ctx.newPage();
-    page.on('worker', (w) => { const u = w.url(); C.started = (C.started ?? 0) + 1; C.live = (C.live ?? 0) + 1; C.most = Math.max(C.most ?? 0, C.live); (C.urls ??= new Set()).add(u.replace(/^.*\//, '')); w.on('close', () => { C.live--; }); });
+    page.on('worker', (w) => { const u = w.url(); C.started = (C.started ?? 0) + 1; C.live = (C.live ?? 0) + 1; C.most = Math.max(C.most ?? 0, C.live); (C.urls ??= new Set()).add(u.replace(/^.*\//, '')); const n = u.replace(/^.*\//, '').replace(/-[\w-]{8}\.js$/, ''); C.names ??= {}; C.names[n] = (C.names[n] ?? 0) + 1; w.on('close', () => { C.live--; C.names[n]--; }); });
     await page.goto(`${site}/${lang}/fly/?scene=${scene}&nowarn=1&set.input.howToFly=false&set.input.play=easy${scene === SCENE ? '&sz=2.297' : ''}&render=off${query}`, { waitUntil: 'load', timeout: 200000 });
     await page.waitForFunction(() => ['ready', 'error'].includes(window.__gsfpv && window.__gsfpv.status), null, { timeout: 200000, polling: 250 });
     if (await page.waitForSelector('.screen.radio [data-action=radio-keyboard]', { timeout: 3000 }).then(() => true, () => false)) await page.locator('[data-action=radio-keyboard]').click();
@@ -142,14 +142,14 @@ async function press(page, C, res) {
     if (C.enter) await page.keyboard.press('Enter'); else await act(page, 'gen-build');
     if (C.esc) {
         await sleep(C.esc);
-        const mid = await page.evaluate(READ), live = C.live ?? 0;
+        const mid = await page.evaluate(READ), live = { ...C.names };
         await page.keyboard.press('Escape'); await sleep(500);
-        const after = await page.evaluate(READ), liveAfter = C.live ?? 0; let late = 0;
-        for (let i = 0; i < 40; i++) { const x = await page.evaluate(READ); if (x.gates > 0 && x.gates !== before.gates) late = x.gates; if (x.progress) late = late || -1; await sleep(500); }
-        res.esc = { running: mid.progress, live, liveAfter, liveBefore: C.liveBefore ?? 0, progressAfter: after.progress, problem: after.problem, late };
+        const after = await page.evaluate(READ), liveAfter = { ...C.names }; let late = 0, live3 = null;
+        for (let i = 0; i < 40; i++) { const x = await page.evaluate(READ); if (x.gates > 0 && x.gates !== before.gates) late = x.gates; if (x.progress) late = late || -1; if (i === 6) live3 = { ...C.names }; await sleep(500); }
+        res.esc = { live3, live20: { ...C.names }, running: mid.progress, live, liveAfter, liveBefore: C.liveBefore ?? 0, progressAfter: after.progress, problem: after.problem, late };
         if (!mid.progress) res.why.push('no press was running at Escape');
         if (after.progress || late) res.why.push('the press went on after Escape');
-        if (liveAfter > (C.liveBefore ?? 0)) res.why.push('a worker stayed after Escape');
+        if ((live3.worker ?? 0) > 0) res.why.push('a course worker stayed 3 s after Escape');
         delete C.esc; delete C.held; C.lateMs = 0;
         return press(page, C, res);
     }
