@@ -10,15 +10,18 @@
 // Course sources: gen (Shift+G, Build), hand (Course > New empty course, three gates by clicks), loaded (opened from the
 // list), link (course=<id>), pad (the DJI pad: armed in flight, the editor opened in that flight, the drone's throttle left
 // where it is for EDIT_MS while the start is edited, then the arm button), menu (the editor opened over the pause menu and its
-// drone card, the 'layers' errors of the reports). Local runs: `hand` is saved to the local API, the
+// drone card, the 'layers' errors of the reports), crash (the second review's finding 1: the same pad flies off START, Fly by
+// Sound by its key Backslash, a crash, key R: the drone stands at the place sound mode chose, not at START; then sound mode off
+// and key R: START again). A drag that moved nothing is tried again, at most twice (`again` in the step). Local runs: `hand` is saved to the local API, the
 // page loaded again on it and flown: the same check (step 'saved'). A console error or a page error fails the case.
 //   node tools/bench/scripts/m92-start-accept.mjs <dist folder|https://site/en> <out.json>
 // With a dist folder the probe serves it (serve-csp.mjs, PORT, default 8800) with the local API (apps/api/server.py, API_PORT,
 // default 8801, a fresh DATA_DIR in TEMP_DIR) that holds the courses of CACHE (<id>.v1.json, read from live by GET). With an
-// address every request but GET and HEAD is aborted, nothing is saved.
+// address every request but GET and HEAD is aborted, nothing is saved. A case that could not be carried out (no judged step
+// failed) is run once more, named under `repeated`.
 // env: SCENES (';' between, <scan>@<s,x,y,z>, default the owner's scene at his size), SOURCES (comma list), WAYS (comma list),
 // SAVED (the course id of loaded and link; default the first one of CACHE for the scan, else the one `hand` saved), RUNS=1,
-// EDIT_MS=12000, RENDER=1 (draw; hold the GPU lock), SHOT=<png> (RENDER=1: the view after the first way of the first case).
+// EDIT_MS=12000, PAGES=2 (pages open at once), RENDER=1 (draw; hold the GPU lock), SHOT=<png> (RENDER=1: the view after the first way of the first case).
 // Prints one JSON verdict line; exit 1 when a step fails.
 import { createRequire } from 'node:module';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -42,10 +45,10 @@ const API = `http://127.0.0.1:${API_PORT}`;
 const SCENES = (env.SCENES || 'd752c7bd@2.297,-36.425,-3.163,-3.751').split(';').map((x) => { const [scan, tf] = x.split('@'); return { scan, tf: tf || null }; });
 const ALL_WAYS = ['drag', 'height', 'turn', 'far', 'near', 'undo'];
 const WAYS = env.WAYS ? env.WAYS.split(',') : ALL_WAYS;
-const SOURCES = (env.SOURCES || (LIVE ? 'gen,link,pad,menu' : 'gen,hand,loaded,link,pad,menu')).split(',');
+const SOURCES = (env.SOURCES || (LIVE ? 'gen,link,pad,menu,crash' : 'gen,hand,loaded,link,pad,menu,crash')).split(',');
 const RUNS = Number(env.RUNS || 1), EDIT_MS = Number(env.EDIT_MS || 12000), RENDER = env.RENDER === '1';
 const W = 1536, H = 730, DSF = 1.25;
-const CASE_MS = Number(env.CASE_MS || 120000);
+const CASE_MS = Number(env.CASE_MS || 240000);
 const BESIDE_M = 1, BEFORE_M = 2.5, FACING_DEG = 15;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const r2 = (v) => (v === null || v === undefined ? null : Math.round(v * 100) / 100);
@@ -110,6 +113,10 @@ const kids = [];
 const DATA = join(TEMP, `api-data-${PORT}-${Date.now()}`);
 const savedIds = new Map();
 let shotDone = false;
+/** the browser's own words for a graphics card or a sound device that went away: the computer's, not the page's */
+const DEVICE = /external Instance reference no longer exists|AudioContext encountered an error from the audio device/;
+/** a case that is done before the editor's part */
+const END = new Error('done');
 
 async function runCase({ scan, tf }, source, run, box) {
     const res = { scan, source, run, steps: {}, errors: [], posts: [] };
@@ -141,7 +148,8 @@ async function runCase({ scan, tf }, source, run, box) {
         await cdp.send('Debugger.enable'); await cdp.send('Debugger.pause');
         return Promise.race([got, sleep(3000).then(() => ['the page is idle'])]);
     };
-    if (source === 'pad') await page.addInitScript(installPad);
+    const padded = source === 'pad' || source === 'crash';
+    if (padded) await page.addInitScript(installPad);
     page.on('pageerror', (e) => res.errors.push(`pageerror: ${e.message}`.slice(0, 240)));
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|Content Security Policy|Content-Security-Policy/.test(m.text())) res.errors.push(`console: ${m.text()}`.slice(0, 240)); });
     page.on('response', (r) => { if (r.request().method() === 'POST' && new URL(r.url()).pathname.startsWith('/api/tracks')) res.posts.push(r.status()); });
@@ -172,7 +180,7 @@ async function runCase({ scan, tf }, source, run, box) {
         mark('ready');
         const lt = await until(state, (s) => s.serverTracks !== null && s.serverTracks >= 0, 20000);
         mark(`list ${lt.v.serverTracks}`);
-        if (source === 'pad') {
+        if (padded) {
             await page.waitForSelector('.screen.radio', { timeout: 15000 });
             await page.evaluate(() => window.__pad.set([0, 0, 0.3, 0, 0], 0x90));
             await page.waitForFunction(() => window.__gsfpv?.radio?.wizard?.state?.id === 'check', null, { timeout: 15000 });
@@ -215,7 +223,13 @@ async function runCase({ scan, tf }, source, run, box) {
         await clickSel('.ce-menu [data-item="new"]', 500);
         await yes();
         await until(state, (s) => s.n === 0, 8000);
-        for (const [x, y] of [[0.5, 0.55], [0.32, 0.62], [0.68, 0.62], [0.5, 0.75], [0.4, 0.45]]) { if (((await state()).n ?? 0) >= 3) break; await addAt(W * x, H * y); }
+        for (const [x, y] of [[0.5, 0.55], [0.32, 0.62], [0.68, 0.62], [0.5, 0.75], [0.4, 0.45], [0.42, 0.68], [0.58, 0.68], [0.5, 0.65]]) {
+            if (((await state()).n ?? 0) >= 3) break;
+            await addAt(W * x, H * y);
+            // the page stores no way over 60 m between two gates: one laid farther than 55 m is taken back
+            const leg = await page.evaluate(`(() => { const v = window.__gsfpvEditView(), g = v.course.gates, k = window.__gsfpv.session.transform.s; if (g.length < 2) return 0; const [a, b] = g.slice(-2).map((q) => q.pos); return k * Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); })()`);
+            if (leg > 55) { mark(`a gate ${r2(leg)} m from the last one taken back`); await clickSel('.ce-topbar [data-top="undo"]', 400); }
+        }
         if (await page.evaluate(() => document.querySelector('.ce-topbar [data-top="add"]')?.getAttribute('aria-pressed') === 'true')) await clickSel('.ce-topbar [data-top="add"]', 250);
         const n = (await state()).n;
         if (!(n >= 2)) throw new Error(`by hand only ${n} gates`);
@@ -326,10 +340,23 @@ async function runCase({ scan, tf }, source, run, box) {
             }
         }
     }
+    /** a drag that did not take hold of its handle (the gate as it was) is made again from a fresh view, at most twice */
+    let again = 0;
+    const holding = async (grab) => {
+        for (let i = 0; ; i++) {
+            const g0 = (await state()).gate;
+            await grab();
+            const g1 = (await state()).gate;
+            if (i === 2 || len(g0.pos, g1.pos) > 0.01 || len(g0.way, g1.way) > 0.01) return;
+            again++;
+            mark(`the drag moved nothing, again ${again}`);
+            await takeStart();
+        }
+    };
     const edits = {
-        drag: async () => { if (!(await dragArrow('x', 2)) ) await dragArrow('z', 2); },
-        height: async () => { await dragArrow('y', 1); },
-        turn: async () => {
+        drag: () => holding(async () => { if (!(await dragArrow('x', 2))) await dragArrow('z', 2); }),
+        height: () => holding(() => dragArrow('y', 1)),
+        turn: () => holding(async () => {
             const p = await handleAt('turn', null);
             if (!p) return;
             await page.mouse.move(p.x, p.y, { steps: 2 });
@@ -337,7 +364,7 @@ async function runCase({ scan, tf }, source, run, box) {
             for (let i = 1; i <= 12; i++) { await page.mouse.move(p.x + i * 5 * Math.sign(p.x - p.stand[0] || 1), p.y + i * 5); await sleep(20); }
             await page.mouse.up();
             await sleep(250);
-        },
+        }),
         far: async () => {
             const from = (await state()).gate.pos;
             await frameWide();
@@ -363,7 +390,7 @@ async function runCase({ scan, tf }, source, run, box) {
         },
         undo: async () => {
             const was = (await state()).gate.pos;
-            if (!(await dragArrow('x', 3))) await dragArrow('z', 3);
+            await holding(async () => { if (!(await dragArrow('x', 3))) await dragArrow('z', 3); });
             const mid = (await state()).gate.pos;
             await clickSel('.ce-topbar [data-top="undo"]', 500);
             return { undone: len(was, (await state()).gate.pos) < 0.01 && len(was, mid) > 0.3 };
@@ -389,6 +416,66 @@ async function runCase({ scan, tf }, source, run, box) {
         await sleep(300);
         mark(`flown ${way}`);
         return f.v.record;
+    }
+    /** the editor opened in a flight with the motors on: how far from its start the drone still goes, and where it rests after 3 s */
+    async function hopWatch() {
+        await until(state, (s) => s.open, 120000, 30);
+        const t0 = Date.now(), seen = [];
+        while (Date.now() - t0 < 3000) { const s = await state(); seen.push([Date.now() - t0, r2(len(s.drone, s.spawn))]); await sleep(40); }
+        return { restM: seen.at(-1)[1], hopM: Math.max(...seen.map((x) => x[1])), offUntilMs: seen.filter((x) => x[1] > 0.05).at(-1)?.[0] ?? 0, seen: seen.filter((_, i) => i % 4 === 0).map((x) => x.join(':')).join(' ') };
+    }
+    /** finding 1 of the second review: key R after a crash in sound mode, and key R once sound mode is off */
+    async function crashInSound() {
+        const now = () => page.evaluate(`(() => { const g = window.__gsfpv, s = g.session, q = s.runner.sim.s; let l = null; try { l = g.sonic ? g.sonic(false)?.lesson ?? null : null; } catch (x) { l = null; }
+            return { drone: [q[0], q[1], q[2]], spawn: s.spawn.slice(0, 3), from: s.spawnFrom, crashed: !!s.sim.crashed, armed: !!s.sim.armed, on: !!g.course.on, sound: l, replaced: g.course.starts ? g.course.starts().count.replaced : null, set: window.__spawnSet ?? [] }; })()`);
+        const START = (await now()).spawn;
+        const stick = (a, level = false) => page.evaluate(([x, b]) => window.__pad.set(x, b), [a, level ? 0x50 : 0x90]);
+        // straight up in acro; under a roof there, sideways in the controller's level mode (`offs` in the step)
+        const OFFS = [[0, 0, 0.6], [0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, -1, 0]], offs = [];
+        let away = false;
+        for (const [i, way] of OFFS.entries()) {
+            if (i) { await stick([0, 0, 0, 0, 0], true); await sleep(200); await page.keyboard.press('KeyR'); await sleep(700); }
+            else if (!(await padArm())) throw new Error('the motors did not start');
+            await stick([...way, 0, 0], i > 0);
+            const off = await until(now, (s) => len(s.drone, START) > (i ? 7 : 12) || s.crashed, i ? 6000 : 8000, 40);
+            await stick([0, 0, -0.35, 0, 0]);
+            away = off.ok && !off.v.crashed;
+            offs.push([r2(len(off.v.drone, START)), away ? 'away' : off.v.crashed ? 'crash' : 'held']);
+            if (away) break;
+        }
+        if (!away) throw new Error(`the drone did not fly off START: ${JSON.stringify(offs)}`);
+        await page.keyboard.press('Backslash');
+        const son = await until(now, (s) => s.sound !== null, 30000, 100);
+        if (!son.ok) throw new Error('Fly by Sound did not start');
+        await sleep(1000);
+        const before = await now();
+        // sound mode's pilot help sinks slowly and lands softly: a dive that met nothing on its way is no crash, nor one
+        // past the edge of the scan. Then key R and down another way, at most three times more (`dives` in the step)
+        const DIVES = [[1, 1], [-1, 1], [-1, -1], [1, -1]], ends = [];
+        let hit = false;
+        for (const [x, y] of DIVES) {
+            if (ends.length) { await stick([0, 0, 0, 0, 0]); await page.keyboard.press('KeyR'); await sleep(700); }
+            await stick([x, y, -1, 0, 0]);
+            const e = await until(now, (s) => s.crashed || !s.armed, 12000, 30);
+            hit = e.v.crashed;
+            ends.push([...e.v.drone.map(r2), hit ? 'crash' : e.v.armed ? 'flying' : 'landed']);
+            if (hit) break;
+        }
+        if (!hit) throw new Error(`no crash in ${ends.length} dives: ${JSON.stringify(ends)}`);
+        await stick([0, 0, -1, 0, 0]);
+        // every start the page sets from here on; the first one after key R is the place sound mode chose
+        await page.evaluate(() => { const s = window.__gsfpv.session; let v = s.spawn; window.__spawnSet = []; Object.defineProperty(s, 'spawn', { configurable: true, enumerable: true, get: () => v, set: (x) => { v = x; window.__spawnSet.push([...x].slice(0, 3)); } }); });
+        await page.keyboard.press('KeyR');
+        await sleep(900);
+        const e = await now(), own = e.set[0] ?? null;
+        judge('crash', own !== null && len(own, START) > 5 && len(e.spawn, own) < 0.05 && len(e.drone, own) < 3 && len(e.drone, START) > 3 && e.replaced === before.replaced && e.on,
+            { sound: before.sound, offs: offs.length, dives: ends.length, ownOffStartM: r2(len(own, START)), droneOffOwnM: r2(len(e.drone, own)), droneOffStartM: r2(len(e.drone, START)), spawnOffStartM: r2(len(e.spawn, START)), from: e.from, sets: e.set.length, replaced: [before.replaced, e.replaced], armed: e.armed });
+        await page.keyboard.press('Backslash');
+        const quiet = await until(now, (s) => s.sound === null, 10000, 100);
+        await page.keyboard.press('KeyR');
+        await sleep(300);
+        const h = await now();
+        judge('soundoff', quiet.ok && h.on && len(h.spawn, START) < 0.05 && len(h.drone, START) < 1.5, { off: quiet.ok, from: h.from, spawnOffStartM: r2(len(h.spawn, START)), droneOffStartM: r2(len(h.drone, START)) });
     }
     const SHOT_NOW = () => RENDER && env.SHOT && !shotDone;
 
@@ -421,7 +508,10 @@ async function runCase({ scan, tf }, source, run, box) {
             }
             judge('cards', cards === 5, { cards });
         }
+        if (source === 'crash') { await crashInSound(); throw END; }
+        const rest = source === 'pad' ? hopWatch() : null;
         await openEditor();
+        if (rest) judge('stopped', (await rest).restM <= 0.05, await rest);
         if (source === 'pad') mark(`in the editor ${JSON.stringify(await state().then((s) => ({ armed: s.armed, block: s.block, mode: s.mode, drone: s.drone })))}`);
         if (source === 'hand') await handMade();
         if (source === 'loaded') await openRow(link);
@@ -430,6 +520,7 @@ async function runCase({ scan, tf }, source, run, box) {
             await takeStart();
             const b = await state();
             mark(`start selected for ${way}`);
+            again = 0;
             const more = (await edits[way]()) ?? {};
             mark(`edited ${way}`);
             const a = await state();
@@ -437,7 +528,7 @@ async function runCase({ scan, tf }, source, run, box) {
             const turned = b.gate && a.gate ? r2((Math.acos(Math.max(-1, Math.min(1, b.gate.way.reduce((s, v, i) => s + v * a.gate.way[i], 0)))) * 180) / Math.PI) : null;
             const moved = r2(len(b.gate?.pos, a.gate?.pos));
             const changed = way === 'undo' ? more.undone : way === 'turn' ? turned > 2 : way === 'far' ? moved >= 25 : way === 'near' ? moved > 0.2 && more.toGate2 <= 4 : moved > 0.2;
-            last = await flyAndMeasure(way, { changed, moved, more: { ...more, turnedDeg: turned }, driftM: r2(drift) });
+            last = await flyAndMeasure(way, { changed, moved, more: { ...more, turnedDeg: turned, again }, driftM: r2(drift) });
         }
         if (last) res.record = JSON.stringify(last).slice(0, 700);
         if (source === 'hand' && !LIVE) {
@@ -468,19 +559,32 @@ async function runCase({ scan, tf }, source, run, box) {
             judge('saved', res.posts.includes(201) && s.track === id && p.ok, { id, posts: res.posts.slice(0, 4), said, track: s.track, ...p });
         }
     } catch (e) {
-        judge('run', false, { error: String(e?.message ?? e).slice(0, 300), state: await state().then((s) => ({ status: s.status, open: s.open, mode: s.mode, n: s.n, said: s.said, track: s.track, source: s.source })).catch(() => null) });
+        if (e !== END) judge('run', false, { error: String(e?.message ?? e).slice(0, 300), state: await state().then((s) => ({ status: s.status, open: s.open, mode: s.mode, n: s.n, said: s.said, track: s.track, source: s.source })).catch(() => null) });
     }
     judge('errors', res.errors.length === 0, { first: res.errors[0] ?? null, n: res.errors.length });
     delete res.stack;
     await Promise.race([ctx.close(), sleep(5000)]);
     return res;
 }
-/** one case, ended after CASE_MS (default 120 s): its browser context closes with the browser */
+/** one case, ended after CASE_MS (default 240 s: `hand` takes 107 s alone on the big scan): its browser context closes with the browser */
 async function limited(s, source, run) {
     let timer;
     const box = {};
     const end = new Promise((r) => { timer = setTimeout(async () => { const stack = await Promise.race([box.res?.stack?.() ?? null, sleep(env.PROFILE ? 60000 : 5000)]).catch((e) => String(e)); r({ scan: s.scan, source, run, steps: { ...(box.res?.steps ?? {}), run: { ok: false, error: 'the case took longer than CASE_MS', stack } }, errors: box.res?.errors ?? [], totals: box.res?.profileTotals }); }, CASE_MS); });
     try { return await Promise.race([runCase(s, source, run, box), end]); } finally { clearTimeout(timer); }
+}
+/**
+ * A case that ended before its end (step 'run': no course, no crash to make, the browser's page or graphics card gone, the
+ * time) with every judged step right is run once more; the first try stays in the result (`first`) and in the verdict line
+ * (`repeated`). A judged step that failed and an error of the page itself are never tried again.
+ */
+async function steady(s, source, run) {
+    const a = await limited(s, source, run);
+    const wrong = Object.entries(a.steps).filter(([k, v]) => !v.ok && k !== 'run' && k !== 'errors');
+    if (LIVE || !a.steps.run || wrong.length || a.errors.some((e) => !DEVICE.test(e))) return a;
+    const first = { why: a.steps.run.error, errors: a.errors };
+    console.log(`${run} ${s.scan} ${source} is run once more: ${JSON.stringify(first).slice(0, 400)}`);
+    return { ...(await limited(s, source, run)), first };
 }
 
 const out = { what: 'the drone starts at the START gate as edited (m92-start-accept.mjs)', address: base, live: LIVE, size: [W, H], dsf: DSF, date: new Date().toISOString(), cases: [] };
@@ -509,7 +613,7 @@ try {
     // the cases that need a course `hand` saves on a scan without one go after it
     const later = (j) => (j.source === 'loaded' || j.source === 'link') && !env.SAVED && !savedIds.has(j.s.scan);
     for (const queue of [jobs.filter((j) => !later(j)), jobs.filter(later)]) {
-        await Promise.all(Array.from({ length: Number(env.PAGES || 4) }, async () => { for (let j = queue.shift(); j; j = queue.shift()) out.cases.push(await limited(j.s, j.source, j.run)); }));
+        await Promise.all(Array.from({ length: Number(env.PAGES || 2) }, async () => { for (let j = queue.shift(); j; j = queue.shift()) out.cases.push(await steady(j.s, j.source, j.run)); }));
     }
 } catch (e) { out.error = String(e?.message ?? e); }
 finally {
@@ -519,9 +623,10 @@ finally {
 const failed = out.cases.flatMap((c) => Object.entries(c.steps).filter(([, v]) => !v.ok).map(([k]) => `${c.run}:${c.scan}:${c.source}:${k}`));
 out.seconds = Math.round((Date.now() - t0) / 1000);
 out.failed = failed;
+out.repeated = out.cases.filter((c) => c.first).map((c) => `${c.run}:${c.scan}:${c.source}: ${c.first.why}`.slice(0, 200));
 out.pass = !out.error && out.cases.length > 0 && failed.length === 0;
 mkdirSync(dirname(resolve(outPath)), { recursive: true });
 writeFileSync(outPath, JSON.stringify(out, null, 1));
 for (const c of out.cases) for (const [k, v] of Object.entries(c.steps)) console.log(`${c.run} ${c.scan} ${c.source.padEnd(6)} ${k.padEnd(6)} ${v.ok ? 'PASS' : 'FAIL'} ${JSON.stringify({ ...v, ok: undefined }).slice(0, 330)}`);
-console.log(JSON.stringify({ pass: out.pass, cases: out.cases.length, failed, seconds: out.seconds, error: out.error }));
+console.log(JSON.stringify({ pass: out.pass, cases: out.cases.length, failed, repeated: out.repeated, seconds: out.seconds, error: out.error }));
 process.exit(out.pass ? 0 : 1);
