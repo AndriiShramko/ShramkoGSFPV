@@ -55,7 +55,7 @@ const LIST = existsSync(`${FIX}/list.json`) ? JSON.parse(readFileSync(`${FIX}/li
     v: 1, sort: 'top', page: 1, pages: 1,
     tracks: [...TRACKS].map(([id, c]) => ({ id, version: 1, title: c.title ?? id, gates: c.gates.length, lengthM: 250, created: c.created, edited: null, creator: { kind: 'generator', name: null }, editor: null, parent: null, origin: null, up: 0, down: 0, broken: 0 }))
 };
-const LOCAL = /localhost|127\.0\.0\.1/.test(base);
+const LOCAL_HOST = /localhost|127\.0\.0\.1/, LOCAL = LOCAL_HOST.test(base);
 
 /** flown places (scene size 2.297): two by the saved courses' first gates, four in the scan's own open air (m92-gen-fit.ts) */
 const PLACES = {
@@ -103,6 +103,8 @@ if (SCENE !== 'd752c7bd') {
     CASES['start-pro'] = { at: null, level: 'pro', gaps: [10, 17] };
     CASES['start-medium'] = { at: null, level: 'medium', gaps: [7, 17] };
     for (const level of ['beginner', 'medium', 'pro']) CASES[`site-${level}`] = { at: null, level, gaps: null, mouse: true, plain: true };
+    // the scan's mass map comes 9 s late (a slow network; a press waits 7 s for it): the planner has had its time without it
+    for (const level of ['beginner', 'medium', 'pro']) CASES[`late-${level}`] = { ...CASES[`site-${level}`], lateMs: 9000 };
 }
 // default: the S3 matrix; 's1': the S1 cases (the four reports); else a list
 const wanted = !only ? Object.keys(CASES).filter((k) => !S1_CASES.includes(k) && !FIX_CASES.includes(k)) : only === 's1' ? S1_CASES : only === 'fix' ? FIX_CASES : only === 'all' ? Object.keys(CASES) : only === 'site' ? Object.keys(CASES).filter((k) => CASES[k].plain) : only.split(',');
@@ -208,6 +210,12 @@ async function runCase(name) {
             const m = LOCAL ? /^\/api\/tracks\/([0-9a-z-]+)\/v\d+$/.exec(u.pathname) : null;
             if (m && TRACKS.has(m[1])) return route.fulfill({ json: TRACKS.get(m[1]) });
             if (LOCAL && u.pathname === '/api/catalog' && existsSync(`${FIX}/catalog.json`)) return route.fulfill({ contentType: 'application/json', body: readFileSync(`${FIX}/catalog.json`, 'utf8') });
+            // from the dialog's opening on (the map's read starts there), the scan's own files only
+            if (res.held !== undefined && /\.(webp|json)$/.test(u.pathname) && !LOCAL_HOST.test(u.host)) {
+                const left = res.held + C.lateMs - Date.now();
+                res.lateFiles = (res.lateFiles ?? 0) + 1;
+                if (left > 0) return void setTimeout(() => route.continue().catch(() => undefined), left);
+            }
             return route.continue();
         });
         const open = async (query) => {
@@ -247,6 +255,7 @@ async function runCase(name) {
             await sleep(1500);
         }
         const before = await page.evaluate(READ);
+        if (C.lateMs) res.held = Date.now();
         if (C.editor) {
             // the editor's own way: its Course menu, Generate (the question about unsaved changes answered yes)
             for (const q of ['[data-top="course"]', '.ce-menu [data-item="generate"]', '.life-ask [data-ask="yes"]'])
@@ -341,6 +350,8 @@ async function runCase(name) {
             // the site's course for the same request: the planner's link, without a mark of a cut and without this lane's grown course
             const { seed, level, anchor, forbid } = s.request;
             const id = `g4.${(seed >>> 0).toString(36)}.${level[0]}c.${anchor.join('.')}.${forbid === 'mass' ? 'm2' : 'n'}`;
+            if (C.lateMs && forbid !== 'none') res.why.push('the map was not late: the case proves nothing');
+            delete res.held;
             await page.close();
             const t1 = Date.now(), site = await open(`&course=${id}&set.course.level=${level}`);
             const g = await poll(site, 180000, (x) => (x.gates > 0 && !x.progress) || x.problem || x.box);
