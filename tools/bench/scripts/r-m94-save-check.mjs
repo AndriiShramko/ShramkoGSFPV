@@ -431,6 +431,54 @@ const CASES = {
         }
         if (res.lost) res.why.push(`${res.lost.length} Fly presses were lost`);
     },
+    /** press:<frame ms>:<wait ms>: 8 times a crash of the test flight, then Fly after the wait; a pilot's own pace elsewhere (1 s) */
+    async press({ browser, res }, frame, wait) {
+        const id = live.find((x) => x.id.startsWith('eb5f51dc')).id, a = await new Page(res).start(browser);
+        await a.open(`/en/fly/?scene=eb5f51dc&course=${id}.v${newest(id)}`);
+        await a.until((s) => s.source === 'server' && s.gates.length > 0, 90000);
+        await a.editor();
+        await a.p.evaluate((ms) => {
+            const log = window.__log = [], t0 = performance.now(), note = (w) => log.push(`${Math.round(performance.now() - t0)} ${w}`);
+            addEventListener('gsfpv:kb-arm-set', (e) => note(`SET ${e.detail}`), true);
+            addEventListener('gsfpv:kb-arm-stop', () => note('STOP'), true);
+            window.__note = note;
+            let was = '';
+            const slow = () => {
+                const s = window.__gsfpv.session.sim.s, v = window.__gsfpvEditView?.(), now = `${v ? v.mode : '-'} armed${s[34]} crash${s[35]} sw${s[36]}`;
+                if (now !== was) note(was = now);
+                const t = performance.now();
+                while (performance.now() - t < ms);
+                requestAnimationFrame(slow);
+            };
+            requestAnimationFrame(slow);
+        }, Number(frame));
+        const press = async (want, what) => {
+            await a.p.evaluate((w) => window.__note(w), `PRESS ${what}`);
+            await a.click('.ce-topbar [data-top="fly"]');
+            return (await a.until((s) => s.mode === want, 6000)).mode === want;
+        };
+        res.press = { flew: 0, lost: 0, upright: 0, startLost: 0, backLost: 0, traces: [] };
+        const r = res.press, tail = async (what) => { if (r.traces.length < 4) r.traces.push([what, ...(await a.p.evaluate(() => window.__log.slice(-14)))]); };
+        for (let i = 0; i < 8; i++) {
+            await sleep(1000);
+            if (!(await press('fly', 'start'))) { r.startLost++; await tail('start lost'); if (!(await press('fly', 'start again'))) throw new Error('two presses, no flight'); }
+            await sleep(1000);
+            await a.p.keyboard.down('ArrowRight');
+            await sleep(400);
+            await a.p.evaluate(() => { const s = window.__gsfpv.session.sim.s; s[35] = 1; s[34] = 0; window.__note('CRASH'); });
+            await sleep(300);
+            await a.p.keyboard.up('ArrowRight');
+            if ((await a.until((s) => s.mode === 'edit', 8000)).mode !== 'edit') { await tail('no edit view'); throw new Error('the crash did not lead back to the edit view'); }
+            await sleep(Number(wait));
+            const flew = await press('fly', 'after the crash');
+            if (!flew) { r.lost++; await tail('lost after the crash'); if (!(await press('fly', 'after the crash again'))) throw new Error('two presses after the crash, no flight'); } else r.flew++;
+            const up = await a.p.evaluate(() => { const q = window.__gsfpv.session.sim.s; return 1 - 2 * (q[7] * q[7] + q[9] * q[9]); });
+            if (up > 0.9) r.upright++;
+            await sleep(1000);
+            if (!(await press('edit', 'back'))) { r.backLost++; await tail('back lost'); await press('edit', 'back again'); }
+        }
+        if (r.lost || r.upright < 8) res.why.push(`${r.lost} of 8 Fly presses after a crash lost, ${r.upright} of 8 upright`);
+    },
     async notice({ browser, res }, view) {
         const id = live.find((x) => x.id.startsWith('d752c7bd')).id, a = await new Page(res, ORIGIN, view.split('x').map(Number)).start(browser);
         await a.open(`/en/fly/?scene=d752c7bd&course=${id}.v${newest(id)}`);
