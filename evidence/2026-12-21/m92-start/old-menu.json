@@ -1,0 +1,99 @@
+{
+ "what": "the drone starts at the START gate as edited (m92-start-accept.mjs)",
+ "address": "http://localhost:8810/en",
+ "live": false,
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "date": "2026-12-22T05:32:52.862Z",
+ "cases": [
+  {
+   "scan": "d752c7bd",
+   "source": "menu",
+   "run": 1,
+   "steps": {
+    "cards": {
+     "cards": 5,
+     "ok": true
+    },
+    "drag": {
+     "flew": true,
+     "ok": false,
+     "far": 2.58,
+     "before": 1.5,
+     "beside": 2.1,
+     "offDeg": 0.04,
+     "moved": 2.1,
+     "turnedDeg": 0,
+     "gate": [
+      -21.69,
+      3.04,
+      6.13
+     ],
+     "drone": [
+      -23.79,
+      3.04,
+      7.63
+     ],
+     "driftM": null
+    },
+    "errors": {
+     "first": "console: course editor: closing, step 'view' failed TypeError: Cannot read properties of null (reading 'layers')\n    at FO.onDisable (http://localhost:8810/fly/assets/main-DvCKOi2S.js:12296:32158)\n    at e._onHierarchyStateChanged (http://l",
+     "n": 40,
+     "ok": false
+    }
+   },
+   "errors": [
+    "console: course editor: closing, step 'view' failed TypeError: Cannot read properties of null (reading 'layers')\n    at FO.onDisable (http://localhost:8810/fly/assets/main-DvCKOi2S.js:12296:32158)\n    at e._onHierarchyStateChanged (http://l",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "console: course editor: the handles made in another app TypeError: Cannot read properties of null (reading 'layers')\n    at FO.onDisable (http://localhost:8810/fly/assets/main-DvCKOi2S.js:12296:32158)\n    at e._onHierarchyStateChanged (http",
+    "console: course editor: the handles made in another app TypeError: Cannot read properties of null (reading 'layers')\n    at FO.onDisable (http://localhost:8810/fly/assets/main-DvCKOi2S.js:12296:32158)\n    at e._onHierarchyStateChanged (http",
+    "console: course editor: the handles made in another app TypeError: Cannot read properties of null (reading 'layers')\n    at FO.onDisable (http://localhost:8810/fly/assets/main-DvCKOi2S.js:12296:32158)\n    at e._onHierarchyStateChanged (http",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')",
+    "pageerror: Cannot read properties of null (reading 'layers')"
+   ],
+   "posts": []
+  }
+ ],
+ "seconds": 43,
+ "failed": [
+  "1:d752c7bd:menu:drag",
+  "1:d752c7bd:menu:errors"
+ ],
+ "pass": false
+}

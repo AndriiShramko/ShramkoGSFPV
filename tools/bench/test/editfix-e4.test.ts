@@ -58,7 +58,8 @@ describe('editfix E4: the editor opened in the air stops the keyboard pilot', ()
 
     it('course.ts openEdit calls it when the drone was armed (the same condition as the move to the start)', () => {
         const src = readFileSync(join(__dirname, '../../../apps/fly/src/app/builtin/course.ts'), 'utf8');
-        expect(src).toMatch(/if \(os\.respawn\) ctx\.session\.respawnStart\(\);[\s\S]{0,200}if \(os\.respawn\) stopKeyboardArm\(\);/);
+        // lane m92-start: waitAtStart stops the motors (keyboard and controller) and puts the drone at the START gate
+        expect(src).toMatch(/if \(os\.respawn\) waitAtStart\(run\.track\);/);
     });
 });
 

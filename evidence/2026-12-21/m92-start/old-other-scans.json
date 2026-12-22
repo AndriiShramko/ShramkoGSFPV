@@ -1,0 +1,385 @@
+{
+ "what": "the drone starts at the START gate as edited (m92-start-accept.mjs)",
+ "address": "http://localhost:8810/en",
+ "live": false,
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "date": "2026-12-22T05:41:44.584Z",
+ "cases": [
+  {
+   "scan": "ab5efa0e",
+   "source": "pad",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": false,
+     "far": 207.67,
+     "before": 0.38,
+     "beside": 207.67,
+     "offDeg": 0,
+     "moved": 2.1,
+     "turnedDeg": 0,
+     "gate": [
+      -7.2,
+      5.2,
+      -8.3
+     ],
+     "drone": [
+      -6.82,
+      212.86,
+      -6.2
+     ],
+     "driftM": 152.66
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": []
+  },
+  {
+   "scan": "ab5efa0e",
+   "source": "gen",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": false,
+     "far": 2.13,
+     "before": 0.38,
+     "beside": 2.1,
+     "offDeg": 0.04,
+     "moved": 2.1,
+     "turnedDeg": 0,
+     "gate": [
+      -7.2,
+      5.2,
+      -8.3
+     ],
+     "drone": [
+      -6.82,
+      5.2,
+      -6.2
+     ],
+     "driftM": null
+    },
+    "height": {
+     "flew": true,
+     "ok": false,
+     "far": 2.15,
+     "before": 0.38,
+     "beside": 2.12,
+     "offDeg": 0.01,
+     "moved": 0.3,
+     "turnedDeg": 0,
+     "gate": [
+      -7.2,
+      5.5,
+      -8.3
+     ],
+     "drone": [
+      -6.82,
+      5.2,
+      -6.2
+     ],
+     "driftM": null
+    },
+    "turn": {
+     "flew": true,
+     "ok": false,
+     "far": 2.15,
+     "before": 0.38,
+     "beside": 2.12,
+     "offDeg": 0,
+     "moved": 0,
+     "turnedDeg": 0,
+     "gate": [
+      -7.2,
+      5.5,
+      -8.3
+     ],
+     "drone": [
+      -6.82,
+      5.2,
+      -6.2
+     ],
+     "driftM": null
+    },
+    "far": {
+     "flew": true,
+     "ok": false,
+     "far": 38.06,
+     "before": 0.37,
+     "beside": 38.06,
+     "offDeg": 0,
+     "moved": 36.1,
+     "turnedDeg": 0,
+     "gate": [
+      -7.2,
+      -3.84,
+      -43.17
+     ],
+     "drone": [
+      -6.82,
+      5.2,
+      -6.2
+     ],
+     "driftM": null
+    },
+    "near": {
+     "flew": true,
+     "ok": false,
+     "far": 2.15,
+     "before": 0.38,
+     "beside": 2.12,
+     "offDeg": 0,
+     "moved": 36.1,
+     "toGate2": 2.18,
+     "turnedDeg": 0,
+     "gate": [
+      -7.2,
+      5.5,
+      -8.3
+     ],
+     "drone": [
+      -6.82,
+      5.2,
+      -6.2
+     ],
+     "driftM": null
+    },
+    "undo": {
+     "flew": true,
+     "ok": false,
+     "far": 2.15,
+     "before": 0.38,
+     "beside": 2.12,
+     "offDeg": 0,
+     "moved": 0,
+     "undone": false,
+     "turnedDeg": 0,
+     "gate": [
+      -7.2,
+      5.5,
+      -8.3
+     ],
+     "drone": [
+      -6.82,
+      5.2,
+      -6.2
+     ],
+     "driftM": null
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": []
+  },
+  {
+   "scan": "2f1ddf5f",
+   "source": "pad",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": false,
+     "far": 190.93,
+     "before": 1.5,
+     "beside": 190.92,
+     "offDeg": 0,
+     "moved": 2,
+     "turnedDeg": 0.03,
+     "gate": [
+      58.67,
+      12.6,
+      -59.9
+     ],
+     "drone": [
+      57.4,
+      203.51,
+      -57.74
+     ],
+     "driftM": 153.13
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": []
+  },
+  {
+   "scan": "2f1ddf5f",
+   "source": "gen",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": false,
+     "far": 2.66,
+     "before": 1.5,
+     "beside": 2.2,
+     "offDeg": 0.04,
+     "moved": 2.2,
+     "turnedDeg": 0,
+     "gate": [
+      57.3,
+      12.6,
+      -58.79
+     ],
+     "drone": [
+      59.91,
+      12.6,
+      -58.3
+     ],
+     "driftM": null
+    },
+    "height": {
+     "flew": true,
+     "ok": false,
+     "far": 2.69,
+     "before": 1.5,
+     "beside": 2.24,
+     "offDeg": 0.02,
+     "moved": 0.4,
+     "turnedDeg": 0,
+     "gate": [
+      57.3,
+      13,
+      -58.79
+     ],
+     "drone": [
+      59.91,
+      12.6,
+      -58.3
+     ],
+     "driftM": null
+    },
+    "turn": {
+     "flew": true,
+     "ok": false,
+     "far": 2.69,
+     "before": 0.2,
+     "beside": 2.69,
+     "offDeg": 30,
+     "moved": 0,
+     "turnedDeg": 30,
+     "gate": [
+      57.3,
+      13,
+      -58.79
+     ],
+     "drone": [
+      59.91,
+      12.6,
+      -58.3
+     ],
+     "driftM": null
+    },
+    "far": {
+     "flew": true,
+     "ok": false,
+     "far": 42.46,
+     "before": 0.2,
+     "beside": 42.46,
+     "offDeg": 30,
+     "moved": 39.8,
+     "turnedDeg": 0.03,
+     "gate": [
+      18.85,
+      13,
+      -69.09
+     ],
+     "drone": [
+      59.91,
+      12.6,
+      -58.3
+     ],
+     "driftM": null
+    },
+    "near": {
+     "flew": true,
+     "ok": false,
+     "far": 3.67,
+     "before": 2.5,
+     "beside": 2.69,
+     "offDeg": 30,
+     "moved": 39.87,
+     "toGate2": 1.23,
+     "turnedDeg": 0.03,
+     "gate": [
+      56.7,
+      13,
+      -56.57
+     ],
+     "drone": [
+      59.91,
+      12.6,
+      -58.3
+     ],
+     "driftM": null
+    },
+    "undo": {
+     "flew": true,
+     "ok": false,
+     "far": 3.67,
+     "before": 2.5,
+     "beside": 2.69,
+     "offDeg": 30,
+     "moved": 0,
+     "undone": true,
+     "turnedDeg": 0.03,
+     "gate": [
+      56.7,
+      13,
+      -56.57
+     ],
+     "drone": [
+      59.91,
+      12.6,
+      -58.3
+     ],
+     "driftM": null
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": []
+  }
+ ],
+ "seconds": 165,
+ "failed": [
+  "1:ab5efa0e:pad:drag",
+  "1:ab5efa0e:gen:drag",
+  "1:ab5efa0e:gen:height",
+  "1:ab5efa0e:gen:turn",
+  "1:ab5efa0e:gen:far",
+  "1:ab5efa0e:gen:near",
+  "1:ab5efa0e:gen:undo",
+  "1:2f1ddf5f:pad:drag",
+  "1:2f1ddf5f:gen:drag",
+  "1:2f1ddf5f:gen:height",
+  "1:2f1ddf5f:gen:turn",
+  "1:2f1ddf5f:gen:far",
+  "1:2f1ddf5f:gen:near",
+  "1:2f1ddf5f:gen:undo"
+ ],
+ "pass": false
+}

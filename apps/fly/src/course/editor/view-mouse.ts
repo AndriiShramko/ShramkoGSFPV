@@ -133,7 +133,8 @@ export class EditView {
     private fast = false;
     private readonly layer: Layer;
     private readonly stand: Entity;
-    private handles!: HandleGizmo[];
+    /** none until the flight's app is the engine's current one (makeHandles, makeHandlesLate) */
+    private handles: HandleGizmo[] = [];
     private openingAtStart = 0;
     /** the selected gate's opening, flown m (the scale handle's factor multiplies it) */
     private opening = 0;
@@ -154,7 +155,7 @@ export class EditView {
     private suspended = false;
     private standPose: FlownPose | null = null;
     /** lane editor3 E4: the handles in press-owner.ts PRESS_ORDER (size, move, turn); the ones switched off for this press */
-    private byPress!: HandleGizmo[];
+    private byPress: HandleGizmo[] = [];
     private muted: HandleGizmo[] = [];
     /** lane edit4a A2: the part a drag holds now (null: none), the last one dragged (the top bar's words after it), the
      *  gate's pose when the drag began, and the part under the cursor (the hover tag) */
@@ -174,8 +175,6 @@ export class EditView {
     /** I1 (D2): the Move and Turn sets (the tags beside them while dragged) */
     private move!: TranslateGizmo;
     private turn!: RotateGizmo;
-    /** the app the handles' entities belong to (makeHandles); not the flight's: they are made again (remakeHandles) */
-    private handlesApp: AppBase | null = null;
     /** the stand-in's pose when a drag began (the tags say how far from it) */
     private readonly startPos = new PcVec3();
     private readonly startRot = new PcQuat();
@@ -195,7 +194,9 @@ export class EditView {
         cc.layers = cc.layers.concat(this.layer.id);
         this.stand = new Entity('course-edit-stand', host.app);
         host.app.root.addChild(this.stand);
-        this.makeHandles();
+        // lane m92-start: only in the flight's own app; when another app (the drone card's) ticked last, the first update of the
+        // flight makes them (onUpdate), so none is ever made in an app that goes away before it
+        if (AppBase.getApplication() === host.app) this.makeHandles();
         this.tag = document.createElement('div');
         this.tag.className = 'ce-size-tag';
         this.tag.hidden = true;
@@ -224,10 +225,9 @@ export class EditView {
         this.apply();
     }
 
-    /** The three handles (PlayCanvas gizmos), made in the engine's current app; `handlesApp` records which one. */
+    /** The three handles (PlayCanvas gizmos), made in the engine's current app: call it only while that is the flight's. */
     private makeHandles(): void {
         const cc = this.host.camera.camera as CameraComponent;
-        this.handlesApp = AppBase.getApplication() ?? null;
         const move = new TranslateGizmo(cc, this.layer);
         const turn = new RotateGizmo(cc, this.layer);
         const size = new ScaleGizmo(cc, this.layer);
@@ -291,30 +291,21 @@ export class EditView {
      * the current app is the one that ticked last. While the drone card's own app ticks (drones3d/studio.ts, the settings
      * card) a press that opens the editor falls between its tick and the flight's, so the handles were made in the card's
      * app: they were not drawn in the flight, and after the card closed (its app destroyed, scene null) every show or hide
-     * of a handle threw. Here, in the flight app's own update, the handles are made again in the flight's app.
+     * of a handle threw. Lane m92-start (R-20261221-0002 and 0003, three console errors): the ones made there could not be
+     * destroyed after that app was gone either, so none is made there: the constructor leaves them out and this makes them
+     * in the flight app's own update.
      */
-    private remakeHandles(): void {
-        for (const h of this.handles) {
-            try {
-                h.detach();
-                h.destroy();
-            } catch (e) {
-                console.error('course editor: the handles made in another app', e);
-            }
-        }
-        this.muted = [];
-        this.hover = null;
-        const cc = this.host.camera.camera as CameraComponent;
-        cc.layers = cc.layers.filter((id) => id !== this.layer.id).concat(this.layer.id);
+    private makeHandlesLate(): void {
         // the gizmos' own canvas listeners come before ours, as when they were made in the constructor
         this.canvas.removeEventListener('pointerdown', this.onDown);
         this.canvas.removeEventListener('pointermove', this.onHoverMove);
         this.makeHandles();
         this.canvas.addEventListener('pointerdown', this.onDown);
         this.canvas.addEventListener('pointermove', this.onHoverMove);
-        // the selected gate's handles shown again (put() with the pose it holds)
+        // the selected gate's handles shown (put() with the pose it holds), at the canvas's size (fit() ran with none)
         const pose = this.standPose;
         this.standPose = null;
+        this.fitW = 0;
         this.put(pose);
     }
 
@@ -345,6 +336,7 @@ export class EditView {
 
     /** J1 (E2): the Size handle's lines for this gate only (a ring one pair along its width), the others not drawn */
     private sizeShapes(): void {
+        if (this.handles.length === 0) return;
         const on = sizeAxes(this.kind);
         const shapes = (this.size as unknown as { _shapes?: Record<string, { visible: boolean }> })._shapes ?? {};
         for (const a of ['x', 'y', 'z'] as const) {
@@ -681,7 +673,7 @@ export class EditView {
 
     private onUpdate = (dt: number): void => {
         // inside the flight app's own tick the flight app is the engine's current app (AppBase.tick sets it)
-        if (this.handlesApp !== this.host.app && AppBase.getApplication() === this.host.app) this.remakeHandles();
+        if (this.handles.length === 0 && AppBase.getApplication() === this.host.app) this.makeHandlesLate();
         if (this.suspended) return;
         this.fit();
         // lane m92-type: a camera key held when a window opened over the editor is let go
@@ -713,7 +705,7 @@ export class EditView {
      * view's pose (apply()) before.
      */
     private partAt(x: number, y: number, rings = true): { own: number; handle: Handle; axis: HandleAxis; ring: RingPick | null } | null {
-        if (!this.standPose || this.suspended) return null;
+        if (!this.standPose || this.suspended || this.handles.length === 0) return null;
         const cc = this.host.camera.camera as CameraComponent;
         const hits = this.byPress.map((h) => (h.enabled && h.nodes.length > 0 ? shapeHit(h, cc, x, y) : null));
         const own = pressOwner(hits.map((s) => s?.dist ?? null));

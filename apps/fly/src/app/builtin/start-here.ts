@@ -31,7 +31,7 @@ export type KeptStartResult =
     | { did: 'not-used'; why: PilotStartRefusal | 'version' };
 
 /** the session's side of the row (FlightSession; a fake in the tests) */
-export type StartHereSession = Pick<FlightSession, 'pilotStartHere' | 'usePilotStart' | 'useAcceptedStart' | 'respawnStart' | 'rebuildSim' | 'spawnFrom' | 'presetId' | 'overrides'> & { scene: { id: string } };
+export type StartHereSession = Pick<FlightSession, 'pilotStartHere' | 'usePilotStart' | 'useAcceptedStart' | 'respawnStart' | 'rebuildSim' | 'spawnFrom' | 'homeFrom' | 'presetId' | 'overrides'> & { scene: { id: string } };
 
 /** the pilot's own start kept for scan `sceneId`, or null */
 export function keptStart(prefs: Pick<PrefsStore, 'get'>, sceneId: string): PilotStart | null {
@@ -52,7 +52,7 @@ export function startHereLabelKey(prefs: Pick<PrefsStore, 'get'>, sceneId: strin
  */
 export function pressStartHere(s: StartHereSession, prefs: Pick<PrefsStore, 'get' | 'set' | 'reset'>): StartHereResult {
     const id = s.scene.id;
-    const courseOn = s.spawnFrom === 'course';
+    const courseOn = s.homeFrom === 'course';
     if (keptStart(prefs, id)) {
         prefs.reset(START_SETTING, { scene: id });
         if (courseOn) return { did: 'dropped', course: true };
@@ -81,7 +81,7 @@ export function pressStartHere(s: StartHereSession, prefs: Pick<PrefsStore, 'get
 export function useKeptStart(s: StartHereSession, prefs: Pick<PrefsStore, 'get'>): KeptStartResult {
     const kept = keptStart(prefs, s.scene.id);
     if (!kept) return { did: 'none' };
-    if (s.spawnFrom === 'course') return { did: 'course' };
+    if (s.homeFrom === 'course') return { did: 'course' };
     const why = s.usePilotStart(kept);
     if (why) return { did: 'not-used', why };
     s.rebuildSim(s.presetId, s.overrides);
@@ -118,8 +118,8 @@ export function useSceneStarts(s: StartHereSession, prefs: Pick<PrefsStore, 'get
  * course's straight before gate 1; it goes back to the pilot's own start of this scan when he kept one that passes the
  * checks now, else to the scan's own. The craft does not move. Nothing happens when the start is not a course's.
  */
-export function startWithoutCourse(s: Pick<StartHereSession, 'spawnFrom' | 'usePilotStart'> & { scene: { id: string } }, prefs: Pick<PrefsStore, 'get'>): void {
-    if (s.spawnFrom !== 'course') return;
+export function startWithoutCourse(s: Pick<StartHereSession, 'homeFrom' | 'usePilotStart'> & { scene: { id: string } }, prefs: Pick<PrefsStore, 'get'>): void {
+    if (s.homeFrom !== 'course') return;
     const kept = keptStart(prefs, s.scene.id);
     if (kept && s.usePilotStart(kept) === null) return;
     s.usePilotStart(null);

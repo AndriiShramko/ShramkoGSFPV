@@ -1,0 +1,390 @@
+{
+ "what": "the drone starts at the START gate as edited (m92-start-accept.mjs)",
+ "address": "http://localhost:8810/en",
+ "live": false,
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "date": "2026-12-22T05:29:54.577Z",
+ "cases": [
+  {
+   "scan": "d752c7bd",
+   "source": "pad",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": false,
+     "far": 195.72,
+     "before": 1.5,
+     "beside": 195.71,
+     "offDeg": 0,
+     "moved": 2.1,
+     "turnedDeg": 0.03,
+     "gate": [
+      -22.05,
+      3.04,
+      7.29
+     ],
+     "drone": [
+      -24.62,
+      198.74,
+      7.38
+     ],
+     "driftM": 146.31
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": []
+  },
+  {
+   "scan": "d752c7bd",
+   "source": "gen",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": false,
+     "far": 2.58,
+     "before": 1.5,
+     "beside": 2.1,
+     "offDeg": 0,
+     "moved": 2.1,
+     "turnedDeg": 0,
+     "gate": [
+      -25.85,
+      3.04,
+      5.72
+     ],
+     "drone": [
+      -23.5,
+      3.04,
+      4.65
+     ],
+     "driftM": null
+    },
+    "height": {
+     "flew": true,
+     "ok": false,
+     "far": 2.58,
+     "before": 1.5,
+     "beside": 2.1,
+     "offDeg": 0.02,
+     "moved": 0,
+     "turnedDeg": 0,
+     "gate": [
+      -25.85,
+      3.04,
+      5.72
+     ],
+     "drone": [
+      -23.5,
+      3.04,
+      4.65
+     ],
+     "driftM": null
+    },
+    "turn": {
+     "flew": true,
+     "ok": false,
+     "far": 2.58,
+     "before": 0.25,
+     "beside": 2.57,
+     "offDeg": 30,
+     "moved": 0,
+     "turnedDeg": 30,
+     "gate": [
+      -25.85,
+      3.04,
+      5.72
+     ],
+     "drone": [
+      -23.5,
+      3.04,
+      4.65
+     ],
+     "driftM": null
+    },
+    "far": {
+     "flew": true,
+     "ok": false,
+     "far": 34.67,
+     "before": 0.25,
+     "beside": 34.67,
+     "offDeg": 30,
+     "moved": 32.1,
+     "turnedDeg": 0.11,
+     "gate": [
+      -56.25,
+      3.04,
+      16.04
+     ],
+     "drone": [
+      -23.5,
+      3.04,
+      4.65
+     ],
+     "driftM": null
+    },
+    "near": {
+     "flew": true,
+     "ok": false,
+     "far": 9.79,
+     "before": 9.45,
+     "beside": 2.57,
+     "offDeg": 30,
+     "moved": 33.39,
+     "toGate2": 0.94,
+     "turnedDeg": 0.11,
+     "gate": [
+      -22.9,
+      3.04,
+      14.43
+     ],
+     "drone": [
+      -23.5,
+      3.04,
+      4.65
+     ],
+     "driftM": null
+    },
+    "undo": {
+     "flew": true,
+     "ok": false,
+     "far": 9.79,
+     "before": 9.45,
+     "beside": 2.57,
+     "offDeg": 30,
+     "moved": 0,
+     "undone": true,
+     "turnedDeg": 0.11,
+     "gate": [
+      -22.9,
+      3.04,
+      14.43
+     ],
+     "drone": [
+      -23.5,
+      3.04,
+      4.65
+     ],
+     "driftM": null
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": []
+  },
+  {
+   "scan": "d752c7bd",
+   "source": "hand",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": false,
+     "far": 12.16,
+     "before": 11.97,
+     "beside": 2.19,
+     "offDeg": 0.04,
+     "moved": 2,
+     "turnedDeg": 0,
+     "gate": [
+      -27.8,
+      2.15,
+      16
+     ],
+     "drone": [
+      -23.5,
+      3.04,
+      4.65
+     ],
+     "driftM": null
+    },
+    "height": {
+     "flew": true,
+     "ok": false,
+     "far": 12.13,
+     "before": 11.97,
+     "beside": 2,
+     "offDeg": 0.02,
+     "moved": 0.8,
+     "turnedDeg": 0,
+     "gate": [
+      -27.8,
+      2.94,
+      16
+     ],
+     "drone": [
+      -23.5,
+      3.04,
+      4.65
+     ],
+     "driftM": null
+    },
+    "turn": {
+     "flew": true,
+     "ok": false,
+     "far": 12.13,
+     "before": 9.36,
+     "beside": 7.72,
+     "offDeg": 30,
+     "moved": 0,
+     "turnedDeg": 30,
+     "gate": [
+      -27.8,
+      2.94,
+      16
+     ],
+     "drone": [
+      -23.5,
+      3.04,
+      4.65
+     ],
+     "driftM": null
+    },
+    "far": {
+     "flew": true,
+     "ok": false,
+     "far": 41,
+     "before": 9.36,
+     "beside": 39.91,
+     "offDeg": 30,
+     "moved": 32.2,
+     "turnedDeg": 0.11,
+     "gate": [
+      -58.29,
+      2.94,
+      26.35
+     ],
+     "drone": [
+      -23.5,
+      3.04,
+      4.65
+     ],
+     "driftM": null
+    },
+    "near": {
+     "flew": true,
+     "ok": false,
+     "far": 65.63,
+     "before": 32.76,
+     "beside": 56.87,
+     "offDeg": 30,
+     "moved": 29.75,
+     "toGate2": 1.08,
+     "turnedDeg": 0.11,
+     "gate": [
+      -66.2,
+      -5.55,
+      53.75
+     ],
+     "drone": [
+      -23.5,
+      3.04,
+      4.65
+     ],
+     "driftM": null
+    },
+    "undo": {
+     "flew": true,
+     "ok": false,
+     "far": 65.63,
+     "before": 32.76,
+     "beside": 56.87,
+     "offDeg": 30,
+     "moved": 0,
+     "undone": true,
+     "turnedDeg": 0.11,
+     "gate": [
+      -66.2,
+      -5.55,
+      53.75
+     ],
+     "drone": [
+      -23.5,
+      3.04,
+      4.65
+     ],
+     "driftM": null
+    },
+    "saved": {
+     "id": "d752c7bd-64f07f4d",
+     "posts": [
+      201
+     ],
+     "said": "Saved as your course: m92 d752c7bd 1, version 1. It is in Courses on the top bar",
+     "track": "d752c7bd-64f07f4d",
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": [
+    201
+   ]
+  },
+  {
+   "scan": "d752c7bd",
+   "source": "loaded",
+   "run": 1,
+   "steps": {
+    "run": {
+     "ok": false,
+     "error": "the case took longer than CASE_MS"
+    }
+   },
+   "errors": []
+  },
+  {
+   "scan": "d752c7bd",
+   "source": "link",
+   "run": 1,
+   "steps": {
+    "run": {
+     "ok": false,
+     "error": "the case took longer than CASE_MS"
+    }
+   },
+   "errors": []
+  }
+ ],
+ "seconds": 130,
+ "failed": [
+  "1:d752c7bd:pad:drag",
+  "1:d752c7bd:gen:drag",
+  "1:d752c7bd:gen:height",
+  "1:d752c7bd:gen:turn",
+  "1:d752c7bd:gen:far",
+  "1:d752c7bd:gen:near",
+  "1:d752c7bd:gen:undo",
+  "1:d752c7bd:hand:drag",
+  "1:d752c7bd:hand:height",
+  "1:d752c7bd:hand:turn",
+  "1:d752c7bd:hand:far",
+  "1:d752c7bd:hand:near",
+  "1:d752c7bd:hand:undo",
+  "1:d752c7bd:loaded:run",
+  "1:d752c7bd:link:run"
+ ],
+ "pass": false
+}

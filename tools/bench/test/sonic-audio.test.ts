@@ -466,7 +466,7 @@ function modeWith(engine: FakeEngine | null) {
     const mode = new SonicMode({
         events: { emit() { /* no listeners */ }, on() { return () => undefined; } } as never,
         prefs: { setSession: () => ({ ok: true }) as never, clearSession: () => undefined },
-        session: () => ({ paused: false, replaying: false, runner: undefined, shownSim: undefined }) as never,
+        session: () => ({ endSoundStart: () => undefined, paused: false, replaying: false, runner: undefined, shownSim: undefined }) as never,
         setLesson: () => undefined,
         onKey: () => () => undefined,
         note: () => undefined

@@ -1,0 +1,487 @@
+{
+ "what": "the drone starts at the START gate as edited (m92-start-accept.mjs)",
+ "address": "https://gsfpv.flyreelstudio.eu/en",
+ "live": true,
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "date": "2026-12-22T06:15:41.829Z",
+ "cases": [
+  {
+   "scan": "d752c7bd",
+   "source": "pad",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": false,
+     "far": 208.58,
+     "before": 1.5,
+     "beside": 208.58,
+     "offDeg": 0,
+     "moved": 2.1,
+     "turnedDeg": 0.08,
+     "gate": [
+      -24.2,
+      3.04,
+      3.61
+     ],
+     "drone": [
+      -22.32,
+      211.61,
+      5.37
+     ],
+     "driftM": 152.27,
+     "page": null,
+     "spawnNow": [
+      -22.32,
+      3.04,
+      5.37,
+      -101.25
+     ]
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": []
+  },
+  {
+   "scan": "d752c7bd",
+   "source": "gen",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": false,
+     "far": 2.58,
+     "before": 1.5,
+     "beside": 2.1,
+     "offDeg": 0.04,
+     "moved": 2.1,
+     "turnedDeg": 0.03,
+     "gate": [
+      -22.05,
+      3.04,
+      7.29
+     ],
+     "drone": [
+      -24.62,
+      3.04,
+      7.37
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -24.62,
+      3.04,
+      7.37,
+      33.75
+     ]
+    },
+    "height": {
+     "flew": true,
+     "ok": false,
+     "far": 2.6,
+     "before": 1.5,
+     "beside": 2.12,
+     "offDeg": 0,
+     "moved": 0.3,
+     "turnedDeg": 0.03,
+     "gate": [
+      -22.05,
+      3.34,
+      7.29
+     ],
+     "drone": [
+      -24.62,
+      3.04,
+      7.37
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -24.62,
+      3.04,
+      7.37,
+      33.75
+     ]
+    },
+    "turn": {
+     "flew": true,
+     "ok": false,
+     "far": 2.6,
+     "before": 0.25,
+     "beside": 2.59,
+     "offDeg": 30,
+     "moved": 0,
+     "turnedDeg": 30,
+     "gate": [
+      -22.05,
+      3.34,
+      7.29
+     ],
+     "drone": [
+      -24.62,
+      3.04,
+      7.37
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -24.62,
+      3.04,
+      7.37,
+      33.75
+     ]
+    },
+    "far": {
+     "flew": true,
+     "ok": false,
+     "far": 34.67,
+     "before": 0.25,
+     "beside": 34.67,
+     "offDeg": 30,
+     "moved": 32.1,
+     "turnedDeg": 0,
+     "gate": [
+      9.99,
+      3.34,
+      9.39
+     ],
+     "drone": [
+      -24.62,
+      3.04,
+      7.37
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -24.62,
+      3.04,
+      7.37,
+      33.75
+     ]
+    },
+    "near": {
+     "flew": true,
+     "ok": false,
+     "far": 9.8,
+     "before": 9.45,
+     "beside": 2.59,
+     "offDeg": 30,
+     "moved": 33.39,
+     "toGate2": 1.01,
+     "turnedDeg": 0,
+     "gate": [
+      -21.44,
+      3.34,
+      -1.89
+     ],
+     "drone": [
+      -24.62,
+      3.04,
+      7.37
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -24.62,
+      3.04,
+      7.37,
+      33.75
+     ]
+    },
+    "undo": {
+     "flew": true,
+     "ok": false,
+     "far": 9.8,
+     "before": 9.45,
+     "beside": 2.59,
+     "offDeg": 30,
+     "moved": 0,
+     "undone": true,
+     "turnedDeg": 0,
+     "gate": [
+      -21.44,
+      3.34,
+      -1.89
+     ],
+     "drone": [
+      -24.62,
+      3.04,
+      7.37
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -24.62,
+      3.04,
+      7.37,
+      33.75
+     ]
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": []
+  },
+  {
+   "scan": "d752c7bd",
+   "source": "menu",
+   "run": 1,
+   "steps": {
+    "cards": {
+     "cards": 5,
+     "ok": true
+    },
+    "drag": {
+     "flew": true,
+     "ok": false,
+     "far": 2.58,
+     "before": 1.5,
+     "beside": 2.1,
+     "offDeg": 0.04,
+     "moved": 2.1,
+     "turnedDeg": 0,
+     "gate": [
+      -25.28,
+      3.04,
+      4.64
+     ],
+     "drone": [
+      -22.73,
+      3.04,
+      5.07
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -22.73,
+      3.04,
+      5.07,
+      -135
+     ]
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": []
+  },
+  {
+   "scan": "d752c7bd",
+   "source": "link",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": false,
+     "far": 2.58,
+     "before": 1.5,
+     "beside": 2.1,
+     "offDeg": 0.04,
+     "moved": 2.1,
+     "turnedDeg": 0,
+     "gate": [
+      -15.42,
+      6.71,
+      18.42
+     ],
+     "drone": [
+      -15.84,
+      6.71,
+      20.97
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -15.84,
+      6.71,
+      20.97,
+      -45
+     ]
+    },
+    "height": {
+     "flew": true,
+     "ok": false,
+     "far": 2.65,
+     "before": 1.5,
+     "beside": 2.18,
+     "offDeg": 0,
+     "moved": 0.6,
+     "turnedDeg": 0,
+     "gate": [
+      -15.42,
+      7.31,
+      18.42
+     ],
+     "drone": [
+      -15.84,
+      6.71,
+      20.97
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -15.84,
+      6.71,
+      20.97,
+      -45
+     ]
+    },
+    "turn": {
+     "flew": true,
+     "ok": false,
+     "far": 2.65,
+     "before": 0.25,
+     "beside": 2.64,
+     "offDeg": 30,
+     "moved": 0,
+     "turnedDeg": 30,
+     "gate": [
+      -15.42,
+      7.31,
+      18.42
+     ],
+     "drone": [
+      -15.84,
+      6.71,
+      20.97
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -15.84,
+      6.71,
+      20.97,
+      -45
+     ]
+    },
+    "far": {
+     "flew": true,
+     "ok": false,
+     "far": 34.17,
+     "before": 0.25,
+     "beside": 34.17,
+     "offDeg": 30,
+     "moved": 31.6,
+     "turnedDeg": 0,
+     "gate": [
+      -7.24,
+      7.31,
+      -12.1
+     ],
+     "drone": [
+      -15.84,
+      6.71,
+      20.97
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -15.84,
+      6.71,
+      20.97,
+      -45
+     ]
+    },
+    "near": {
+     "flew": true,
+     "ok": false,
+     "far": 9.65,
+     "before": 6.95,
+     "beside": 6.69,
+     "offDeg": 30,
+     "moved": 28.3,
+     "toGate2": 1.27,
+     "turnedDeg": 0,
+     "gate": [
+      -20.83,
+      7.31,
+      12.73
+     ],
+     "drone": [
+      -15.84,
+      6.71,
+      20.97
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -15.84,
+      6.71,
+      20.97,
+      -45
+     ]
+    },
+    "undo": {
+     "flew": true,
+     "ok": false,
+     "far": 9.65,
+     "before": 6.95,
+     "beside": 6.69,
+     "offDeg": 30,
+     "moved": 0,
+     "undone": true,
+     "turnedDeg": 0,
+     "gate": [
+      -20.83,
+      7.31,
+      12.73
+     ],
+     "drone": [
+      -15.84,
+      6.71,
+      20.97
+     ],
+     "driftM": null,
+     "page": null,
+     "spawnNow": [
+      -15.84,
+      6.71,
+      20.97,
+      -45
+     ]
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": []
+  }
+ ],
+ "seconds": 101,
+ "failed": [
+  "1:d752c7bd:pad:drag",
+  "1:d752c7bd:gen:drag",
+  "1:d752c7bd:gen:height",
+  "1:d752c7bd:gen:turn",
+  "1:d752c7bd:gen:far",
+  "1:d752c7bd:gen:near",
+  "1:d752c7bd:gen:undo",
+  "1:d752c7bd:menu:drag",
+  "1:d752c7bd:link:drag",
+  "1:d752c7bd:link:height",
+  "1:d752c7bd:link:turn",
+  "1:d752c7bd:link:far",
+  "1:d752c7bd:link:near",
+  "1:d752c7bd:link:undo"
+ ],
+ "pass": false
+}

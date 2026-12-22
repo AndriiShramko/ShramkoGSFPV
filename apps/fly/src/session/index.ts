@@ -76,9 +76,9 @@ export interface BuiltinWorld {
  * Where the session's start (key R, the automatic respawn 'start') came from (lane p-start): the scan's own (findSpawn),
  * the scan's start for every pilot that the owner accepted (lane p-start-server: the catalogue's defaultStart, useAcceptedStart),
  * the pilot's own ("Start here", app/builtin/start-here.ts), a course's straight before its gate 1 (placeAtStart), a
- * built-in world's lesson.
+ * built-in world's lesson, Fly by Sound's last checkpoint or own start while it runs (placeForSound).
  */
-export type SpawnFrom = 'scan' | 'accepted' | 'pilot' | 'course' | 'world';
+export type SpawnFrom = 'scan' | 'accepted' | 'pilot' | 'course' | 'world' | 'sound';
 
 /** Why a place is not taken as the pilot's own start (FlightSession.pilotStartHere). */
 export type PilotStartRefusal = PilotStartWhy | 'crashed' | 'world' | 'replay';
@@ -260,6 +260,8 @@ export class FlightSession {
     spawn: [number, number, number, number] = [0, 0, 0, 0];
     /** where `spawn` (the start of key R and of the automatic respawn 'start') came from (lane p-start) */
     spawnFrom: SpawnFrom = 'scan';
+    /** the start under sound mode's own one (placeForSound), given back by endSoundStart; it counts only while spawnFrom is 'sound' */
+    private underSound: { spawn: [number, number, number, number]; from: SpawnFrom } | null = null;
     /** the scan's own start (findSpawn: placeStart, then goodStart), the flown world; "Use the scan's own start" goes back to it */
     private scanSpawn: [number, number, number, number] = [0, 0, 0, 0];
     /** the scan's start for every pilot the owner accepted (useAcceptedStart), when it passed the checks; else null */
@@ -583,7 +585,7 @@ export class FlightSession {
         if (this.builtin) return 'world';
         const why = start ? this.startWhy(start) : null;
         this.accepted = start && !why ? start : null;
-        if (this.spawnFrom === 'scan' || this.spawnFrom === 'accepted') this.baseStart();
+        if (this.homeFrom === 'scan' || this.homeFrom === 'accepted') this.baseStart();
         return why;
     }
 
@@ -931,6 +933,34 @@ export class FlightSession {
         this.spawn = out ?? at;
         this.spawnFrom = 'course';
         this.respawnStart();
+    }
+
+    /**
+     * Fix m92-start: Fly by Sound's place for the craft (its last checkpoint, its own start) becomes the start of key R while
+     * sound mode runs, under its own name: a course's guard (course/start-log.ts) leaves it alone. The start it stands over is
+     * kept, and comes back when sound mode ends (endSoundStart).
+     */
+    placeForSound(pose: { readonly pos: ArrayLike<number>; readonly yawDeg: number }): void {
+        if (this.spawnFrom !== 'sound') this.underSound = { spawn: [...this.spawn], from: this.spawnFrom };
+        this.spawn = [pose.pos[0]!, pose.pos[1]!, pose.pos[2]!, pose.yawDeg];
+        this.spawnFrom = 'sound';
+        this.respawnStart();
+    }
+
+    /** Sound mode ended: the start of before it (a course's, the pilot's, the scan's) is key R's again. The craft does not move. */
+    endSoundStart(): void {
+        const home = this.underSound;
+        this.underSound = null;
+        if (this.spawnFrom !== 'sound' || !home) return;
+        // walls that changed meanwhile may hold it: the scan's start then, as setWalls does
+        if (!this.spawnIsFree(home.spawn)) return this.baseStart();
+        this.spawn = home.spawn;
+        this.spawnFrom = home.from;
+    }
+
+    /** whose start key R has outside sound mode: the one under sound mode's own while that is set */
+    get homeFrom(): SpawnFrom {
+        return this.spawnFrom === 'sound' && this.underSound ? this.underSound.from : this.spawnFrom;
     }
 
     /** Y: back rewindS along the path now (or from the crash when crashed), at the next tick. */
@@ -1338,6 +1368,10 @@ export class FlightSession {
         this.spawn = [sp[0], sp[1], sp[2], this.spawn[3]];
         const ss = map(this.scanSpawn[0], this.scanSpawn[1], this.scanSpawn[2]);
         this.scanSpawn = [ss[0], ss[1], ss[2], this.scanSpawn[3]];
+        if (this.underSound) {
+            const u = this.underSound.spawn, h = map(u[0], u[1], u[2]);
+            this.underSound = { ...this.underSound, spawn: [h[0], h[1], h[2], u[3]] };
+        }
         if (!this.runner) return { transform: to, pushed: false };
         this.replay = null;
         this.history.mapPositions(map);

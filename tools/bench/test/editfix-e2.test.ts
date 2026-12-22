@@ -40,7 +40,8 @@ describe('editfix cause 1: Shift+B in the air opens the edit view, not the fligh
         const open = COURSE_TS.slice(COURSE_TS.indexOf('const openEdit = ('), COURSE_TS.indexOf('function closeEdit('));
         expect(open).toMatch(/openStep\(!!ctx\.session\.sim\?\.armed\)/);
         expect(open).toMatch(/crashHold = os\.hold;/);
-        expect(open).toMatch(/if \(os\.respawn\) ctx\.session\.respawnStart\(\);/);
+        // lane m92-start: waitAtStart stops the motors (keyboard and controller) and puts the drone at the START gate
+        expect(open).toMatch(/if \(os\.respawn\) waitAtStart\(run\.track\);/);
         expect(open).not.toMatch(/crashHold = false;/);
     });
 

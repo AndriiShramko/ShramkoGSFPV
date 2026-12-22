@@ -236,6 +236,18 @@ export class InputHost {
         return this.centreFn && this.ctx.controls.assist === this.centreFn ? this.centre : null;
     }
 
+    /**
+     * Lane m92-start: the course editor stops the motors of the controller in use. They stay off until the pilot starts them
+     * again: his arm switch off and on, or the centred stick's own start. Without it a drone left armed under the edit view
+     * flew on: in acro a stick resting in the centre is half the power, 175 m up after 14 s of editing.
+     */
+    stopMotors(): void {
+        const c = this.ctx.controls;
+        if (c.source !== 'hid' && c.source !== 'gamepad') return;
+        this.centre?.reset();
+        c.restartGate();
+    }
+
     /** A style waiting for the motors to stop takes over once they have (called every frame by app/builtin/throttle-style.ts). */
     settleStyle(): void {
         if (this.wantStyle === this.style) return;

@@ -1,0 +1,254 @@
+{
+ "probe": "tools/bench/scripts/m92-start-accept.mjs",
+ "machine": "GitHub runner, 4 cores, no graphics card; the picture of the scan was not judged",
+ "runs": [
+  {
+   "run": 51047665444,
+   "commit": "b5902427",
+   "sources": "crash on both scans: the code of e23cd724 with this probe"
+  }
+ ],
+ "summary": {
+  "cases": 6,
+  "steps": 18,
+  "failed": [
+   "old-big-crash:1:crash:crash",
+   "old-big-crash:2:crash:crash",
+   "old-big-crash:3:crash:crash",
+   "old-small-crash:1:crash:crash",
+   "old-small-crash:2:crash:crash",
+   "old-small-crash:3:crash:crash"
+  ],
+  "repeated": 0
+ },
+ "cases": [
+  {
+   "job": "old-big-crash",
+   "scan": "d752c7bd",
+   "source": "crash",
+   "run": 1,
+   "repeated": false,
+   "steps": {
+    "crash": {
+     "sound": "scan-free",
+     "offs": 1,
+     "dives": 3,
+     "ownOffStartM": 15.28,
+     "droneOffOwnM": 15.29,
+     "droneOffStartM": 0,
+     "spawnOffStartM": 0,
+     "from": "course",
+     "sets": 2,
+     "replaced": [
+      0,
+      2
+     ],
+     "armed": true,
+     "ok": false
+    },
+    "soundoff": {
+     "off": true,
+     "from": "course",
+     "spawnOffStartM": 0,
+     "droneOffStartM": 0,
+     "ok": true
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   }
+  },
+  {
+   "job": "old-big-crash",
+   "scan": "d752c7bd",
+   "source": "crash",
+   "run": 2,
+   "repeated": false,
+   "steps": {
+    "crash": {
+     "sound": "scan-free",
+     "offs": 1,
+     "dives": 1,
+     "ownOffStartM": 14.75,
+     "droneOffOwnM": 14.75,
+     "droneOffStartM": 0,
+     "spawnOffStartM": 0,
+     "from": "course",
+     "sets": 2,
+     "replaced": [
+      0,
+      1
+     ],
+     "armed": true,
+     "ok": false
+    },
+    "soundoff": {
+     "off": true,
+     "from": "course",
+     "spawnOffStartM": 0,
+     "droneOffStartM": 0,
+     "ok": true
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   }
+  },
+  {
+   "job": "old-big-crash",
+   "scan": "d752c7bd",
+   "source": "crash",
+   "run": 3,
+   "repeated": false,
+   "steps": {
+    "crash": {
+     "sound": "scan-free",
+     "offs": 1,
+     "dives": 3,
+     "ownOffStartM": 14.82,
+     "droneOffOwnM": 14.83,
+     "droneOffStartM": 0,
+     "spawnOffStartM": 0,
+     "from": "course",
+     "sets": 2,
+     "replaced": [
+      0,
+      2
+     ],
+     "armed": true,
+     "ok": false
+    },
+    "soundoff": {
+     "off": true,
+     "from": "course",
+     "spawnOffStartM": 0,
+     "droneOffStartM": 0,
+     "ok": true
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   }
+  },
+  {
+   "job": "old-small-crash",
+   "scan": "ab5efa0e",
+   "source": "crash",
+   "run": 1,
+   "repeated": false,
+   "steps": {
+    "crash": {
+     "sound": "scan-free",
+     "offs": 1,
+     "dives": 1,
+     "ownOffStartM": 15.5,
+     "droneOffOwnM": 15.5,
+     "droneOffStartM": 0,
+     "spawnOffStartM": 0,
+     "from": "course",
+     "sets": 2,
+     "replaced": [
+      0,
+      1
+     ],
+     "armed": true,
+     "ok": false
+    },
+    "soundoff": {
+     "off": true,
+     "from": "course",
+     "spawnOffStartM": 0,
+     "droneOffStartM": 0,
+     "ok": true
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   }
+  },
+  {
+   "job": "old-small-crash",
+   "scan": "ab5efa0e",
+   "source": "crash",
+   "run": 2,
+   "repeated": false,
+   "steps": {
+    "crash": {
+     "sound": "scan-free",
+     "offs": 1,
+     "dives": 1,
+     "ownOffStartM": 14.84,
+     "droneOffOwnM": 14.84,
+     "droneOffStartM": 0,
+     "spawnOffStartM": 0,
+     "from": "course",
+     "sets": 2,
+     "replaced": [
+      0,
+      1
+     ],
+     "armed": true,
+     "ok": false
+    },
+    "soundoff": {
+     "off": true,
+     "from": "course",
+     "spawnOffStartM": 0,
+     "droneOffStartM": 0,
+     "ok": true
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   }
+  },
+  {
+   "job": "old-small-crash",
+   "scan": "ab5efa0e",
+   "source": "crash",
+   "run": 3,
+   "repeated": false,
+   "steps": {
+    "crash": {
+     "sound": "scan-free",
+     "offs": 1,
+     "dives": 1,
+     "ownOffStartM": 15.15,
+     "droneOffOwnM": 15.15,
+     "droneOffStartM": 0,
+     "spawnOffStartM": 0,
+     "from": "course",
+     "sets": 2,
+     "replaced": [
+      0,
+      1
+     ],
+     "armed": true,
+     "ok": false
+    },
+    "soundoff": {
+     "off": true,
+     "from": "course",
+     "spawnOffStartM": 0,
+     "droneOffStartM": 0,
+     "ok": true
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   }
+  }
+ ]
+}

@@ -178,6 +178,7 @@ export async function collectDiagnostics(ctx: FlightContext, picture: boolean): 
         // lane m92-gen: the generator's own record (course/gen-record.ts): the last makings, their tries and what was changed
         generator: generatorRecord(),
         settings: store.explicitList(at),
+        start: ctx.hook.course?.starts?.() ?? null,
         errors: recentErrors(),
         frames: { renderHz: Math.round(fs.hz * 10) / 10, p50ms: Math.round(fs.p50 * 10) / 10, p99ms: Math.round(fs.p99 * 10) / 10, held: ctx.renderer.framesHeld },
         // the levels of detail at work (v0.8 item 8): what was loaded, levels, mode, splats, budget, governor

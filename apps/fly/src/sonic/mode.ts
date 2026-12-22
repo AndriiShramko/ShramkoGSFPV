@@ -227,6 +227,8 @@ export class SonicMode {
         this.bridge.stop();
         this.lesson = null;
         this.pressAt = null;
+        const s = h.session();
+        if (!s.disposed) s.endSoundStart();
     }
 
     /**
@@ -376,15 +378,15 @@ export class SonicMode {
     }
 
     /**
-     * The craft goes to `pose` by the respawn path: the session's spawn moves there and R's respawn takes it at the
-     * next tick, a logged 'manual-start' respawn (the flight log replays it exactly).
+     * The craft goes to `pose` by the respawn path: the session's spawn moves there as sound mode's own start (SpawnFrom
+     * 'sound', given back by leave()) and R's respawn takes it at the next tick, a logged 'manual-start' respawn (the
+     * flight log replays it exactly).
      */
     place(pose: Pose): void {
         const s = this.host.session();
         // a scene is being swapped (the session is gone): nobody to place, and a key pressed meanwhile must not throw
         if (s.disposed) return;
-        s.spawn = [pose.pos[0], pose.pos[1], pose.pos[2], pose.yawDeg];
-        s.respawnStart();
+        s.placeForSound(pose);
         this.placedAt = performance.now();
     }
 

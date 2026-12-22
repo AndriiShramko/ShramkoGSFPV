@@ -352,10 +352,18 @@ function joinPts(p: [Vec3, Vec3, Vec3, Vec3], step = ROUTE_STEP_M): { pts: Pt[];
 /** The scan's free-air test of a point at a radius, with the way out when it is not free (flown m). */
 interface AirTest { (p: Vec3, r: number): Vec3 | null }
 
-/** Lane m92-gen: `walls.col` is the walls as they are FLOWN (the session's collision, PlanInput.walls), so it is asked as
- *  it is. Until this lane it was put through `transform` once more: with a Scene size other than 1 (the owner's x2.297 on
- *  d752c7bd) every route was pushed off, and refused by, a copy of the scan that stood somewhere else. */
-function airTestOf(walls: { col: VoxelCollision; transform: SceneTransform }): AirTest {
+/**
+ * The walls a route is laid through. Lane m92-start: `col` is the walls AS FLOWN (session.collision, or flownCollision of the
+ * scan's own under `transform`), the frame the gates are in; it is asked as it is. It was put through `transform` once more
+ * here, so on a scan at another size than 1 a route was pushed off walls that are not there (d752c7bd at 2.297: 12.8 km).
+ */
+export interface RouteWalls {
+    readonly col: VoxelCollision;
+    /** the transform `col` already carries; the route does not read it */
+    readonly transform: SceneTransform;
+}
+
+function airTestOf(walls: RouteWalls): AirTest {
     const col = walls.col;
     const o = { x: 0, y: 0, z: 0 };
     return (p, r) => (col.querySphere(p[0], p[1], p[2], r, o) ? [o.x, o.y, o.z] : null);
@@ -375,6 +383,9 @@ function pushOff(pts: readonly Pt[], end: Vec3, air: AirTest, clearance: number,
         for (let i = 1; i < n; i++) u.push(u[i - 1]! + len(sub(pos[i]!, pos[i - 1]!)));
         return { u, total: u[n - 1]! + len(sub(end, pos[n - 1]!)) };
     };
+    // lane m92-start: no round moves a point farther than the join was long: a touch beside a join's fixed end has almost no
+    // field there, so its gain threw the whole join kilometres off (and the page drew millions of path points)
+    const reach = along().total;
     for (let round = 0; round < PUSH_ROUNDS; round++) {
         const raw: (Vec3 | null)[] = pos.map((p, i) => {
             if (i === 0) return null;
@@ -409,6 +420,8 @@ function pushOff(pts: readonly Pt[], end: Vec3, air: AirTest, clearance: number,
             if (along_ > 1e-12) gain = Math.max(gain, dot(d, d) / along_);
         }
         if (gain === 0) break;
+        const most = Math.max(...field.map((v) => len(v)));
+        if (gain * most > reach) gain = reach / most;
         for (let i = 1; i < n; i++) pos[i] = add(pos[i]!, mul(field[i]!, gain));
         // lane m92-gen: a push that throws the route PUSH_MAX_M away is no route (a wall over a leg's fixed end: the gain has
         // no bound; its points, one every half metre, filled the worker's memory high over d752c7bd)
@@ -458,9 +471,9 @@ function polyPts(pos: readonly Vec3[], end: Vec3, ta: Vec3, tb: Vec3): { pts: Pt
 /**
  * The route through `gates` by `limits`: from gate 0 through every gate in order (back to gate 0 when `limits.closed`),
  * every gate crossed at its centre along its normal; points every ROUTE_STEP_M at most, `s` the length from gate 0. With
- * `walls` (`col`: the walls in the flown frame, the gates' own) the joins are pushed `limits.clearanceM` off it. Pure and deterministic.
+ * `walls` (as flown, RouteWalls) the joins are pushed `limits.clearanceM` off it. Pure and deterministic.
  */
-export function route(gates: readonly RouteGate[], limits: RouteLimits, walls?: { col: VoxelCollision; transform: SceneTransform } | null): Route {
+export function route(gates: readonly RouteGate[], limits: RouteLimits, walls?: RouteWalls | null): Route {
     const n = gates.length;
     if (n === 0) return { points: [], legs: [], lengthM: 0 };
     const legCount = n < 2 ? 0 : limits.closed ? n : n - 1;

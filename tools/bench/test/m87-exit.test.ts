@@ -63,11 +63,14 @@ describe('m87-exit: the editor closes even when a step throws', () => {
 });
 
 describe('m87-exit: the editor handles live in the flight app (R-0002 "reading \'layers\'")', () => {
-    it('the handles record the app they were made in and are made again inside the flight app\'s own update', () => {
-        expect(VIEW).toMatch(/this\.handlesApp = AppBase\.getApplication\(\) \?\? null;\s*\n\s*const move = new TranslateGizmo/);
-        expect(VIEW).toMatch(/private onUpdate = \(dt: number\): void => \{\s*\n\s*\/\/[^\n]*\n\s*if \(this\.handlesApp !== this\.host\.app && AppBase\.getApplication\(\) === this\.host\.app\) this\.remakeHandles\(\);/);
-        // the remade handles show the selected gate again and keep the gizmos' canvas listeners before ours
-        const remake = VIEW.slice(VIEW.indexOf('private remakeHandles(): void {'), VIEW.indexOf('    put(p: FlownPose | null'));
+    it('the handles are made only while the flight app is the current one, else inside its own update (m92-start)', () => {
+        // lane m92-start: made in the drone card's app they could not be destroyed after it either (R-20261221-0002, 0003)
+        expect(VIEW).toMatch(/if \(AppBase\.getApplication\(\) === host\.app\) this\.makeHandles\(\);/);
+        expect(VIEW).toMatch(/private onUpdate = \(dt: number\): void => \{\s*\n\s*\/\/[^\n]*\n\s*if \(this\.handles\.length === 0 && AppBase\.getApplication\(\) === this\.host\.app\) this\.makeHandlesLate\(\);/);
+        expect(VIEW.match(/this\.makeHandles\(\);/g)?.length).toBe(2);
+        expect(VIEW).not.toMatch(/the handles made in another app'/);
+        // the late handles show the selected gate and keep the gizmos' canvas listeners before ours
+        const remake = VIEW.slice(VIEW.indexOf('private makeHandlesLate(): void {'), VIEW.indexOf('    put(p: FlownPose | null'));
         expect(remake).toMatch(/removeEventListener\('pointermove', this\.onHoverMove\);\s*\n\s*this\.makeHandles\(\);\s*\n\s*this\.canvas\.addEventListener\('pointerdown', this\.onDown\);/);
         expect(remake).toMatch(/this\.put\(pose\);/);
         // the gizmos are made in one place only
