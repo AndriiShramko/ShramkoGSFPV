@@ -290,7 +290,7 @@ async function editor() {
     let s = await until(p, MAKE_MS, (x) => x.editor);
     await sleep(1500);
     if (!check(part, 'Shift+B makes a course and opens the editor', s.editor, s)) return void (await p.context().close());
-    for (const [act, want] of [['open-feedback', 'feedback'], ['open-settings', 'settings'], ['messages-open', 'messages'], ['pause', 'pause']]) {
+    for (const [act, want] of [['open-feedback', 'feedback'], ['open-settings', 'settings'], ['messages-open', 'messages']]) { // Pause over the editor says a line now: r2-m93-fix.mjs tope
         const b = p.locator(`.top-actions [data-action="${act}"]`).first();
         const did = await b.click({ timeout: 4000 }).then(() => true, () => false);
         s = await until(p, 5000, (x) => x.layers.length > 1);

@@ -67,7 +67,7 @@ function look() {
     };
 }
 
-class Chrome {
+export class Chrome {
     static async start(executable, url, slow, errors) {
         const c = new Chrome();
         const dir = mkdtempSync(join(process.env.TEMP_DIR ?? tmpdir(), 'k-chrome-'));
