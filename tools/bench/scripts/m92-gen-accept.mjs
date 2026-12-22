@@ -7,6 +7,10 @@
 // Lane fix-m92-gen (the review of 58caa18b): the line is read on the SCREEN (its element has a size, nothing lies over it, none of
 // it is cut, 16 px), in the course editor too; no press ends with fewer gates than it had found; off the scan the box offers to
 // fly to the nearest place and its button lays a course there; a room's guest lays the host's course gate by gate (cases 'fix').
+// Lane fix2-m92-gen (the second review): a plain Shift+G, nothing changed in the dialog, is held to what the site lays for the same
+// request ('plain' cases): the planner's own link of it, opened in a second page with the whole 120 s. Where the site has its course
+// within the press's own time, the press's has no fewer gates but one, and no gates closer together. SCENE=39e63ce9 'site': that
+// scan at its own start, the three levels, by the mouse.
 // Usage: node tools/bench/scripts/m92-gen-accept.mjs <base with /en, or a release folder it serves itself> <out.json> [case,case...]
 // A case may be asked more than once: b-key#2. 's1' the reports' seven, 'fix' the review's, 'all' everything.
 // env: JOBS (pages at a time, default 3); RENDER=on draws (hold the GPU lock C:/dev/.gpu-lock); SHOT=<png> a picture of the first
@@ -36,6 +40,8 @@ const RENDER = process.env.RENDER === 'on';
 const SHOT = process.env.SHOT || '';
 const JOBS = Number(process.env.JOBS ?? 3);
 const LIMIT_S = 20;
+/** the time a press gives its workers (apps/fly progress.ts PRESS_WORK_MS) */
+const WORK_S = 13;
 const WATCH_S = Number(process.env.WATCH_S ?? 45);
 /** a case's hard end: the load, the course that was there, the watch */
 /** the page's load, the walls' (slower on a machine without a graphics card) */
@@ -49,7 +55,7 @@ const LIST = existsSync(`${FIX}/list.json`) ? JSON.parse(readFileSync(`${FIX}/li
     v: 1, sort: 'top', page: 1, pages: 1,
     tracks: [...TRACKS].map(([id, c]) => ({ id, version: 1, title: c.title ?? id, gates: c.gates.length, lengthM: 250, created: c.created, edited: null, creator: { kind: 'generator', name: null }, editor: null, parent: null, origin: null, up: 0, down: 0, broken: 0 }))
 };
-const LOCAL = /localhost|127\.0\.0\.1/.test(base);
+const LOCAL_HOST = /localhost|127\.0\.0\.1/, LOCAL = LOCAL_HOST.test(base);
 
 /** flown places (scene size 2.297): two by the saved courses' first gates, four in the scan's own open air (m92-gen-fit.ts) */
 const PLACES = {
@@ -96,9 +102,12 @@ if (SCENE !== 'd752c7bd') {
     for (const k of Object.keys(CASES)) delete CASES[k];
     CASES['start-pro'] = { at: null, level: 'pro', gaps: [10, 17] };
     CASES['start-medium'] = { at: null, level: 'medium', gaps: [7, 17] };
+    for (const level of ['beginner', 'medium', 'pro']) CASES[`site-${level}`] = { at: null, level, gaps: null, mouse: true, plain: true };
+    // the scan's mass map comes 9 s late (a slow network; a press waits 7 s for it): the planner has had its time without it
+    for (const level of ['beginner', 'medium', 'pro']) CASES[`late-${level}`] = { ...CASES[`site-${level}`], lateMs: 9000 };
 }
 // default: the S3 matrix; 's1': the S1 cases (the four reports); else a list
-const wanted = !only ? Object.keys(CASES).filter((k) => !S1_CASES.includes(k) && !FIX_CASES.includes(k)) : only === 's1' ? S1_CASES : only === 'fix' ? FIX_CASES : only === 'all' ? Object.keys(CASES) : only.split(',');
+const wanted = !only ? Object.keys(CASES).filter((k) => !S1_CASES.includes(k) && !FIX_CASES.includes(k)) : only === 's1' ? S1_CASES : only === 'fix' ? FIX_CASES : only === 'all' ? Object.keys(CASES) : only === 'site' ? Object.keys(CASES).filter((k) => CASES[k].plain) : only.split(',');
 const strange = wanted.filter((n) => !CASES[n.split('#')[0]]);
 if (strange.length) { console.error(`no such case: ${strange.join(', ')}`); process.exit(2); }
 // the room's own words for a course (rooms/race.ts), read from the sources: the race itself is off in the page
@@ -201,6 +210,12 @@ async function runCase(name) {
             const m = LOCAL ? /^\/api\/tracks\/([0-9a-z-]+)\/v\d+$/.exec(u.pathname) : null;
             if (m && TRACKS.has(m[1])) return route.fulfill({ json: TRACKS.get(m[1]) });
             if (LOCAL && u.pathname === '/api/catalog' && existsSync(`${FIX}/catalog.json`)) return route.fulfill({ contentType: 'application/json', body: readFileSync(`${FIX}/catalog.json`, 'utf8') });
+            // from the dialog's opening on (the map's read starts there), the scan's own files only
+            if (res.held !== undefined && /\.(webp|json)$/.test(u.pathname) && !LOCAL_HOST.test(u.host)) {
+                const left = res.held + C.lateMs - Date.now();
+                res.lateFiles = (res.lateFiles ?? 0) + 1;
+                if (left > 0) return void setTimeout(() => route.continue().catch(() => undefined), left);
+            }
             return route.continue();
         });
         const open = async (query) => {
@@ -240,6 +255,7 @@ async function runCase(name) {
             await sleep(1500);
         }
         const before = await page.evaluate(READ);
+        if (C.lateMs) res.held = Date.now();
         if (C.editor) {
             // the editor's own way: its Course menu, Generate (the question about unsaved changes answered yes)
             for (const q of ['[data-top="course"]', '.ce-menu [data-item="generate"]', '.life-ask [data-ask="yes"]'])
@@ -250,7 +266,7 @@ async function runCase(name) {
         const d = await poll(page, 4000, (s) => s.dialog);
         if (!d.dialog) res.why.push('no dialog');
         // the key's case leaves the dialog as it opens (Here; Enter on a focused button presses that button, by design)
-        res.where = C.enter ? true : await click(page, C.add ? 'gen-where-add' : 'gen-where-here');
+        res.where = C.enter || C.mouse ? true : await click(page, C.add ? 'gen-where-add' : 'gen-where-here');
         if (C.gaps) { await type(page, 'gen-gap-min', C.gaps[0]); await type(page, 'gen-gap-max', C.gaps[1]); }
         if (C.count) res.countField = await type(page, 'gen-count', C.count);
         // the key's case builds with Enter (the dialog's own key), every other with the mouse on the main button
@@ -304,7 +320,9 @@ async function runCase(name) {
         } else if (!res.course) res.why.push('no course on the screen');
         // no press ends with fewer gates than it had found, nor under the least of a course
         const found = Math.max(0, ...((s.plan && s.plan.tries) || []).map((x) => (x.how === 'grow' && Number(x.got)) || 0));
-        if (res.course && !C.add && s.gates < Math.max(4, found)) res.why.push(`${s.gates} gates where ${found} were found`);
+        // (a plain ask: the planner's course of the level's least gates or more is the one the site lays, whatever was grown)
+        const planned = C.gaps || C.count || (s.request && s.request.generation) !== 4 ? 0 : s.gates;
+        if (res.course && !C.add && s.gates < Math.max(4, planned >= 5 ? 0 : found)) res.why.push(`${s.gates} gates where ${found} were found`);
         if (s.plan && s.plan.tries) res.tries = s.plan.tries.map((x) => `${x.how} ${x.gaps ? `${x.gaps.minM}-${x.gaps.maxM}` : ''} ${x.got} ${x.ms}ms`);
         if (res.seconds > LIMIT_S) res.why.push(`took over ${LIMIT_S} s`);
         if (res.returns > 0) res.why.push(`the progress line went back ${res.returns} times`);
@@ -328,6 +346,23 @@ async function runCase(name) {
         const has = new Set(s.poses.map((q) => q.join()));
         if (res.course && C.add && !before.poses.every((q) => has.has(q.join()))) res.why.push('a kept gate moved');
         if (SHOT && name === wanted[0] && !res.line) await page.screenshot({ path: SHOT });
+        if (C.plain && res.course && s.request) {
+            // the site's course for the same request: the planner's link, without a mark of a cut and without this lane's grown course
+            const { seed, level, anchor, forbid } = s.request;
+            const id = `g4.${(seed >>> 0).toString(36)}.${level[0]}c.${anchor.join('.')}.${forbid === 'mass' ? 'm2' : 'n'}`;
+            if (C.lateMs && forbid !== 'none') res.why.push('the map was not late: the case proves nothing');
+            delete res.held;
+            await page.close();
+            const t1 = Date.now(), site = await open(`&course=${id}&set.course.level=${level}`);
+            const g = await poll(site, 180000, (x) => (x.gates > 0 && !x.progress) || x.problem || x.box);
+            const far = g.poses.slice(1).map((q, i) => Math.hypot(...q.map((v, k) => v - g.poses[i][k])));
+            // how long its planner took: from the page's own first progress line of the making to its course (the page's load is not counted)
+            res.site = { id, gates: g.gates, seconds: Math.round(g.ms / 100) / 10, openS: Math.round((Date.now() - t1) / 100) / 10, legs: far.length ? [Math.min(...far), Math.max(...far)].map((v) => Math.round(v * 100) / 100) : null, same: JSON.stringify(g.poses) === JSON.stringify(s.poses) };
+            const judged = g.gates > 0 && res.site.seconds <= WORK_S;
+            if (!(g.gates > 0)) res.why.push(`the site's course did not come: ${g.problem ?? g.box ?? 'no end'}`);
+            if (judged && s.gates < g.gates - 1) res.why.push(`${s.gates} gates where the site lays ${g.gates}`);
+            if (judged && res.legs && res.legs[0] < 0.8 * res.site.legs[0]) res.why.push(`gates ${res.legs[0]} m apart where the site's are ${res.site.legs[0]}`);
+        }
         if (C.room && res.course) {
             // what the room is told of the host's course (rooms/race.ts on the page's own hook) and what a guest's page builds of it
             const id = race.courseFor({ on: s.on, source: s.source, track: s.track, seed: s.seed, request: s.request ?? undefined, ...(s.link !== undefined ? { link: s.link } : {}) }, [], 0);
@@ -357,7 +392,7 @@ async function runCase(name) {
     res.pass = res.why.length === 0;
     out.cases.push(res);
     writeFileSync(outFile, JSON.stringify(out, null, 1));
-    console.log(`${name} ${res.pass ? 'PASS' : 'FAIL'} ${res.seconds ?? '-'} s gates ${res.gates ?? '-'} returns ${res.returns ?? '-'} ${JSON.stringify({ why: res.why, box: res.box, problem: res.problem, adapted: res.adapted, far: res.far, room: res.room, line: res.line && res.line.where, errors: res.errors }).slice(0, 620)}`);
+    console.log(`${name} ${res.pass ? 'PASS' : 'FAIL'} ${res.seconds ?? '-'} s gates ${res.gates ?? '-'} returns ${res.returns ?? '-'} ${JSON.stringify({ why: res.why, box: res.box, problem: res.problem, adapted: res.adapted, far: res.far, room: res.room, site: res.site, legs: C.plain ? res.legs : undefined, line: res.line && res.line.where, errors: res.errors }).slice(0, 620)}`);
 }
 
 const queue = [...wanted];

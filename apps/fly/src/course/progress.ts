@@ -104,6 +104,9 @@ export const PRESS_LIMIT_MS = 16_000;
 /** lane fix-m92-gen: a press waits this long for the scan's mass map, then its course is laid without it (the read goes on for
  *  the next one): on a machine of 4 cores the read took up to 17 s of the press's 20 */
 export const PRESS_MAP_MS = 7_000;
+/** lane fix2-m92-gen: a plain press whose map is not there after this long is planned without it beside the wait (press-parts.ts
+ *  SparePlan): without the map the planner needs up to 9 s (39e63ce9, beginner), and 6 of the 13 were left after PRESS_MAP_MS */
+export const PRESS_SPARE_MS = 500;
 
 /** Lane gen4b B2: the steps of a course the pilot asked for in the dialog (planCourse): the analysis first. */
 export function planSteps(tryMs: number | null): Step[] {

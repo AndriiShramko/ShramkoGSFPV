@@ -223,7 +223,15 @@ describe('planCourse with the splat mass map: no gate on a forbidden tile', () =
             process.stderr.write(`
 `);
             expect(r.track.gates.some((g) => lowest[scanTile(scan, g.pos as Vec3)] !== 1)).toBe(true);
-            expect(r.track.id.endsWith('.m2')).toBe(true);
+            // the clock ended parts of this plan, so its link says where (lane m92-gen, '.t'), and lays the same gates without a clock
+            expect(r.track.id).toMatch(/\.m2\.t[0-9a-z-]+$/);
+            const link = parseCourseLink(r.track.id);
+            expect(link?.kind).toBe('request');
+            if (link?.kind === 'request') {
+                const again = planCourse({ ...ask, request: link.request });
+                expect(again.ok && gatesHash(again.track.gates)).toBe(gatesHash(r.track.gates));
+                expect(again.ok && again.track.id).toBe(r.track.id);
+            }
         }
         expect(t).toBeLessThanOrEqual(clock.at + 40_000);
     });

@@ -9,6 +9,7 @@ says in one line what it changed and why. Base 79a57eff.
       what really fits at six places measured
 - [x] S2 repair (what was done and measured: "S2, what was done")
 - [x] S3 proof (what was run and what it found: "S3, what was proven and repaired")
+- [x] The repairs of the review of 58caa18b ("Fix after review")
 
 ### S1: the four cases on 79a57eff
 
@@ -164,8 +165,207 @@ The error at 16:52:44 in the reports ('layers' at onDisable) is lane m92-start's
 To know: a course a press fitted is named by a "g5." link; the code of 79a57eff does not read that form (its REQUEST_RE takes g2 to
 g4), so such links need this page. What a page before it shows for one was not run.
 
+## Fix after review
+
+The review held 58caa18b with four findings and one seen once. Where this section and the parts above differ, this one is right.
+
+- [x] 1. No press ends with fewer gates than it had found (`packages/tracks/src/adapt.ts` lapBeats): the planner's lap takes the
+      grown course's place only when it has the level's least gates and no fewer than the grown one.
+      A search that finds nothing at the drone's place gives way after a share of the time (`grow.ts` `late`): one took 9 of 12 s.
+- [x] 2. The course editor says what was changed on its own line, whole, in as many rows as it needs, on small views too; it stays 8 s
+      at least, then to the next action (`top-bar.ts` tellWhole, `line-hold.ts`). Why nothing came is said there as well.
+- [x] 3. The look further off comes before the planner and has 30 % of the time for itself; off the scan the planner is not asked at
+      all. The page has the offer before the planner begins, for its watchdog (`onFar`).
+- [x] 4. A room names the course that was laid: `hook.request` is the fitted request once the course is shown, `hook.link` its link with
+      the Add here parts. A lap whose search the clock ended carries where it ended (`plan.ts` nextPart, `CourseRequest.cut`, the
+      link's last mark `.t<n>-<n>`), so its link and a guest lay that very lap without a clock; `rooms/race.ts` reads `g5.` and the parts, `hook.adopt` lays the parts in turn.
+- [x] 5. Add here: when no part of the asked size joins, a part of 4 gates by the kept course's last or first gate; when none joins
+      either, the line that says that (`course.addNone`), never "no gate fits" and never an offer that would replace the kept course.
+- [x] Found by the first cloud run: a press waited for the scan's mass map without a bound and took 21.1 s on a machine of 4 cores.
+      It now waits 7 s (`PRESS_MAP_MS`), then lays without the map (its link says `.n`); the watchdog ends at 16 s, not 17.
+
+### Claims after the review
+
+1. `m92-gen-accept.mjs`, three runs of all 51 cases on GitHub's machines (run 51068641163, commit bcaa1c44): 153 of 153 PASS, the
+   slowest press 15.5 s. The same probe on 58caa18b (run 51051897710): 1 of 12, the one being a plain Shift+G in a room whose lap was
+   not cut that time. evidence/2026-12-22/m92-gen/fix-accept.json. By finding, head against 58caa18b:
+   - place b, beginner, 6 presses: 10, 9, 11, 11, 11, 7 gates (1, 1, 4 and 1);
+   - the editor's line, 844x390 too: read on the screen by its size, nothing over it, nothing cut, still there 4.5 s and a click later
+     (0 x 0 in 3 of 3);
+   - [220, 40, 20] and [420, 40, 20]: the offer after 3.1 to 4.1 s, its button lays 8 to 11 gates in 13.9 to 15.4 s, 6 of 6 (no offer
+     at one, a course of 2 gates from the button at the other);
+   - the guest's course is the host's gate by gate, 15 of 15, a course with an Add here part included (3 of 4 differ).
+2. `npx vitest run packages/tracks/test/m92-fix.test.ts tools/bench/test/m92-gen-room.test.ts tools/bench/test/m92-gen-press.test.ts`:
+   all PASS. neg_control against 58caa18b: NEG OK, 14 of the 19 tests the first two files had then failed there; place b with the
+   planner's time pinned: 7 gates where 11 were found. A lap the clock ended is laid again gate by gate from its link, on the test
+   field and at place b; without the marks the same ask lays another (12 gates for 9).
+   One older test changed: `forbid.test.ts` asked a plan cut by its clock for a link ending in `.m2`; it now asks for `.m2.t...` and
+   that the link lays the same gates without a clock.
+3. The planner alone lays what 79a57eff lays: gen-quality quick on bcaa1c44, 36 of 36 courses equal, 0 breaks, PASS. The full set was
+   run before the `.t` marks were added: 33 breaks (79a57eff 34), the same kind by kind but one over-long plan that only 79a57eff had.
+4. gen-quality now asks a press too: `--versions press,press:58caa18b`, full set, 216 courses each: all 216 laid, none under 4 gates or
+   under what was found (58caa18b: 30 such presses, 2 without a course). No level worse than on 58caa18b by breaks: beginner 85
+   (87), medium 36 (38), pro 24 (32). evidence/2026-12-22/m92-gen/fix-gen-quality.json.
+5. Gates typecheck, vitest, api-unittest, architecture, i18n, b18: all PASS on the commit that holds this text. The flight's reference
+   hashes stand (`a6-reference.test.ts`); no flight, input or collision file changed.
+
+### Not verified after the review
+
+- No person, phone, real controller or graphics card took part: pictures of the drawn scan cannot be judged on those machines.
+  Two pictures of the editor's line were looked at (1536x730 and 844x390): the bar grows, the page's top row stands under it.
+- The room cases ask rooms/race.ts and `hook.adopt` with the page's own hook; no room service and no second pilot took part.
+- A press is not as good as the planner with its 120 s: 145 breaks on the full set where the planner alone has 33. Most are lengths and
+  numbers of gates outside the level's rules for a lap. On 39e63ce9 14 % of a press's gates stand on badly scanned ground (the planner:
+  none; 58caa18b: 15 %), because `grow.ts` MAP_STEPS goes from the full map straight to no map. Older than this repair, not repaired here.
+- No case in the cloud ended with a lap the clock had cut, so its `.t` link was proven in Node only, not on the page.
+- With little time a press may lay fewer gates than a longer search would (place b: 7 to 11; 20 gates asked at open1: 13 to 15). The
+  line names what this press found.
+- `fix-editor-bar-overlap.mjs` and the editor's other probes were not run again.
+
+### For the lead after the review
+
+- To decide: whether a press may stand on badly scanned ground when the well scanned part has no room (the first point above). The
+  planner's own steps (1, 0.5, 0.25, none) in `grow.ts` would keep more gates off it and cost search time; not tried.
+- Page only, as before: no API file, no rooms, no nginx, no sound package. No new text. The gitlink of packages/sonic-fpv is 9ac7876d.
+- The room service takes ids of up to 64 characters (`apps/rooms/protocol.py` COURSE_RE). A course with an Add here part laid with the
+  mass map has about 66: the room then keeps the course it had, and no guest is given another one under a wrong name (before, guests
+  got the added part alone). To carry such courses, raise the limit there and in `rooms/race.ts` together: a deploy of rooms.
+- Live check: the `s1` line above stands; the review's cases as a second line (11 cases, about 8 min, read only):
+
+      run m92-gen-fix locked env JOBS=1 node scripts/m92-gen-accept.mjs "$SITE/en" "$OUT/m92-gen-fix.json" fix
+
+- gen-quality has the versions `press` and `press:<sha>` (`tools/bench/src/gen-quality-press.ts`): what a press lays, under the same thresholds; a press
+  that ends with fewer gates than it had found counts as a crash.
+- The branch `lane/ctl-fix-m92-gen` on GitHub and the worktree U:/Temp/gsfpv-train7/fix-m92-gen/ctl are the negative control's.
+
+## Review
+
+Second independent check, head f89701dd: HOLD. The review's own runs: 51091982927 (its probe, 38 cases), 51092739608 (the acceptance,
+51 cases three times: 152 of 153), 51092030518 (both on 79a57eff: the acceptance fails 10 of 10 cases asked).
+
+- [x] 1. (Second fix, S1.1 to S1.3) Blocker: a plain Shift+G lays a worse course than 79a57eff. Scan 39e63ce9 at its start, beginner, on the page: 5, 5, 5 gates in
+      13.4 s against 12, 11, 12. In Node: 5 gates in 13 s against 12 to 13 in 4.3 to 6.1 s, 4 of 4. In this lane's own tables, of the 144
+      asks 79a57eff ends within 13 s a press lays fewer gates in 55 and puts more on badly scanned ground in 12. So it is not the
+      price of the 20 s, as "Not verified after the review" says. `packages/tracks/src/adapt.ts:383` gives the planner what the
+      grown searches left, `plan.ts:786` lets its laps use 0.4 of that. A gate for it: gen-quality `press` against `ref:79a57eff`.
+- [x] 2. (Second fix, S1.4) Major: place b was refused once more ("Not even a course of 4 gates fits within 60 m", b-key#3): one search took 7.9 s and no
+      near place was tried. `packages/tracks/src/grow.ts:306` asks the clock between restarts only.
+- [ ] 3. (Lane m94-save's work) Minor: `rooms/race.ts` courseFor names another course in a proposal when the course's id is over 64 characters.
+- [x] 4. (Second fix, S1.5) Minor: r2 [-16.4, -32.8, 19.4], 10 to 17 m, pro: "room here for 1 to 5 m" where 4 to 17 m was laid for medium.
+
+Repaired and seen by the review: the editor's line, the offer off the scan, the guest's course (7 of 7), Add here (8 of 8).
+
+## Second fix
+
+The second review held f89701dd with a blocker, a major and a minor for this lane (its finding 3 is lane m94-save's work). Where this section
+and the parts above differ, this one is right.
+
+- [x] S1.1 Blocker: a plain Shift+G gets the course the site lays whenever that is ready in the press's time. Two workers lay it at
+      once (`apps/fly/src/course/press-parts.ts`): the site's planner with the whole time and the shares of its own 120 s
+      (`adapt.ts` layPlan, `FitDeadline.sharesOf`), and the grown course beside it (layGrowing), taken only when the planner ends without
+      one or under the level's least (pickLaid). One progress line, the planner's. A page with one core has one worker (layCourse): a grown
+      course for at most 30 % of the time, then the planner; the planner first was measured there and left nothing (it ran 8 s past its share).
+- [x] S1.2 A course grown without the map is taken only while no course by the map exists, near places included, and never before a
+      planner's of 4 gates or more. Its link says so (`.n`); before, one request tried both.
+- [x] S1.3 Add here asks as many gates as the site's own walk adds (medium 14, it was 8). Found by the new gate: 17 of 27 were short by 2 or more.
+- [x] S1.4 Major: a search looks at the clock at every gate place, not between restarts only; every near place still to be tried has its
+      part of the time, 0.4 s at least. The scan is read while the press waits for the mass map (it took 5 s of a slow machine's 13).
+- [x] S1.5 Minor: a step between the distances asked and the smallest (10 to 17 m: 6, then 3, then 1). The line says how many gates fit
+      at the distances built, no more that only those have room.
+- [x] S1.6 The gate: `gen-quality --against ref:<site>[,press:<sha>]`, exit 1 when a press is worse than the site.
+- [x] S2.1 Found by the first page run and repaired: a press whose mass map comes late (over 7 s) began its planner after the wait, with 6 s,
+      and without the map the planner needs up to 9: 39e63ce9, beginner, 6 gates 2 to 3 m apart where the site lays 11. Now a third worker plans
+      without the map from 0.5 s after the press on (`press-parts.ts` SparePlan, `progress.ts` PRESS_SPARE_MS). A map in time ends it unheard;
+      when the map is given up its course is the planner's part, mostly ready by then (the press ends at 7 to 8 s).
+- [x] S2.2 Page runs on GitHub's machines (5 of 5 used): 9ad47762 (79 of 80), the head, the late map on 9ad47762, the site 79a57eff, the time of the map's read.
+- [x] S2.3 The six gates, each PASS on c8b72411 (after it only this file and evidence changed; b18 on the final tree).
+- [x] S2.4 Claims, numbers, "For the lead", the cost line.
+
+### Claims of the second fix
+
+1. `cd tools/bench && npx tsx src/gen-quality.ts --set full --scans 70b50d42,39e63ce9,eb5f51dc,887f27aa,2f1ddf5f,ba7aa29d --against
+   ref:79a57eff,press:f89701dd --no-ledger`: PASS on c644b35f (after it only the line's text and tests changed), 0 breaks, 144 asks 79a57eff ended within 13 s. The same for the quick set (22 asks).
+   The same with `--versions press:f89701dd`: FAIL, 6 breaks (fewer gates by 2 or more in 14 of 32, 18 of 58 and 9 of 54 asks; 38
+   gates on badly scanned ground, the site none). evidence/2026-12-22/m92-gen/fix2-gen-quality.json. The rows of 79a57eff and f89701dd are the first repair's own (its source is the same).
+   On that set every plain ask 79a57eff ended in 13 s has the same number of gates and the same lap as there.
+2. Place b, beginner, the clock three times as fast as this computer's (`tools/bench/scripts/m92-gen-slow.ts`): 20 of 20 presses end with 5 to 11
+   gates with 13 s, and 20 of 20 with 6 s (the map read took the rest). Every course's link lays the same gates again.
+   f89701dd with 6 s, the same 20 seeds (`TRACKS=`): 7 refused, most others 4 to 6 gates, one link that lays another course.
+3. `npx vitest run packages/tracks/test/m92-fix.test.ts packages/tracks/test/m92-adapt.test.ts tools/bench/test/m92-fix2.test.ts
+   tools/bench/test/m92-gen-press.test.ts tools/bench/test/m92-gen-room.test.ts`: PASS. neg_control against f89701dd: NEG OK, 8 of the 9 new
+   tests of packages/tracks fail there (13 gates where the site lays 16; the clock asked twice in a whole restart). The ninth, the
+   near places on a slow machine, passes there too: claim 2 is what proves that repair.
+
+4. The page, on GitHub's machines (4 cores, no graphics card), run 51113190018 of c8b72411: 191 of 191 PASS, the slowest press 16.6 s, no
+   progress line went back. In it: the 51 cases 3 times; place b 23 times (5 to 11 gates, 13.7 to 16.6 s, none refused); a plain Shift+G by
+   the mouse at 39e63ce9's own start, 3 levels 3 times each with the map as it came and 3 times each with the map 9 s late: 18 of 18 laid
+   the very course the site's planner lays for that request. The guest of a room got the host's gates in 15 of 15.
+   `node tools/bench/scripts/m92-gen-accept.mjs <release> <out.json> all`, with `SCENE=39e63ce9` the cases `site-*` and `late-*`.
+5. The control: the late map cases on 9ad47762 (run 51113271547): beginner 0 of 3, 5 gates where the site lays 11 or 12; medium and pro 6 of 6.
+   The site's own times there (79a57eff, run 51109759580): 9 to 15 gates in 2.9 to 4.7 s; the head with the map in time: 12 to 15 in 4.9 to 7 s.
+6. The workers of a press do not make the map late: with every file at the CDN its read takes 2.0 s beside a press and 1.7 s without one (62 reads
+   on 8 machines, in turn, run 51115768243). It was late only where a file was not at the CDN yet (2 reads, 14 and 16 s).
+   All of 4 to 6 in evidence/2026-12-22/m92-gen/fix2-accept.json.
+
+79a57eff -> this head, the asks 79a57eff ended within 13 s (Add here: the gates it added):
+
+| scan | level | asks | courses | gates | mean s | gates on bad ground |
+|---|---|---|---|---|---|---|
+| 70b50d42 | beginner | 5 | 5 -> 5 | 59 -> 59 | 7.4 -> 7.1 | 0 -> 0 |
+| 70b50d42 | medium | 11 | 11 -> 11 | 118 -> 120 | 5.6 -> 4.5 | 0 -> 0 |
+| 70b50d42 | pro | 7 | 7 -> 7 | 94 -> 120 | 6.8 -> 5.1 | 0 -> 0 |
+| 39e63ce9 | beginner | 6 | 6 -> 6 | 66 -> 65 | 7.6 -> 8.4 | 0 -> 0 |
+| 39e63ce9 | medium | 12 | 12 -> 12 | 110 -> 106 | 6.9 -> 7.4 | 0 -> 0 |
+| 39e63ce9 | pro | 12 | 12 -> 12 | 145 -> 168 | 5.7 -> 6.2 | 0 -> 0 |
+| eb5f51dc | beginner | 11 | 11 -> 11 | 122 -> 128 | 5.5 -> 5.1 | 0 -> 0 |
+| eb5f51dc | medium | 12 | 12 -> 12 | 130 -> 132 | 3.6 -> 4.2 | 0 -> 0 |
+| eb5f51dc | pro | 12 | 12 -> 12 | 168 -> 186 | 4.6 -> 4.7 | 0 -> 0 |
+| 887f27aa | medium | 4 | 4 -> 4 | 38 -> 38 | 10.9 -> 10.4 | 0 -> 0 |
+| 887f27aa | pro | 6 | 6 -> 6 | 85 -> 85 | 7.5 -> 7.0 | 0 -> 0 |
+| 2f1ddf5f | beginner | 4 | 4 -> 4 | 42 -> 42 | 7.3 -> 6.7 | 0 -> 0 |
+| 2f1ddf5f | medium | 7 | 7 -> 7 | 77 -> 75 | 4.6 -> 6.3 | 0 -> 0 |
+| 2f1ddf5f | pro | 6 | 6 -> 6 | 103 -> 103 | 5.4 -> 5.3 | 0 -> 0 |
+| ba7aa29d | beginner | 6 | 6 -> 6 | 66 -> 68 | 3.8 -> 4.2 | 0 -> 0 |
+| ba7aa29d | medium | 12 | 12 -> 12 | 127 -> 129 | 3.7 -> 3.8 | 0 -> 0 |
+| ba7aa29d | pro | 11 | 11 -> 11 | 152 -> 174 | 5.4 -> 4.8 | 0 -> 0 |
+
+### Not verified after the second fix
+
+- No person, phone, real controller or graphics card took part; pictures of the drawn scan were not judged (GitHub's machines have no card).
+- Place b: the site lays 12 gates there and takes 16.6 to 18.3 s on the same machines, longer than a press has; the press lays 5 to 11 in up to
+  16.6 s. So a pilot who would have waited gets fewer gates there than before: the price of the limit, not of a fault.
+- A course laid because the map was late may use badly scanned ground: its gates there were not counted on the page. The site waits for the map.
+- The page with one core (one worker for all) ran in Node only.
+- gen-quality's full set was not run again after c644b35f: packages/tracks changed only in what the line is told (`changed.gaps.gates`).
+- Two medium asks of 58 stay short of the site by 2 or more, both Add here: one on 39e63ce9, one on 2f1ddf5f (allowed: a twentieth).
+- The planner looks at its clock between its lays only and may end after 13 s; the page's watchdog ends the press at 16 s with the grown course.
+- Presses 79a57eff needs more than 13 s for (63 plain asks of the set): the press lays 681 gates where the site lays 739 in up to 120 s
+  (f89701dd: 587, 16 of them on badly scanned ground; now none), and none under 4 gates (the site: 4).
+
+### For the lead after the second fix
+
+- Page only: no API file, no rooms, no nginx, no sound package. Four texts changed (`course.adapt.gaps`), no new key. The gitlink is 9ac7876d.
+- Files outside the first repair's: `apps/fly/src/course/press-parts.ts`, `packages/tracks/src/fit.ts` (a field), `tools/bench/src/gen-quality-against.ts`,
+  `gen-quality-core.ts` (a field), `tools/bench/scripts/m92-gen-slow.ts`.
+- S2 added to them: `course.ts` startSpare, `progress.ts` PRESS_SPARE_MS, the probe's `late-*` cases. No new text.
+- The a6 hash: a6-reference.test.ts passes with both its hashes; 9cb46a35... is today's, 1d01ca5b... (the prompt's) the one with propWash 0.
+  No flight, input or collision file changed in this lane.
+- Live checks after the ship: `m92-gen-accept.mjs https://gsfpv.flyreelstudio.eu/en <out.json> b-key` and with SCENE=39e63ce9 `site-beginner`.
+- Control branches (pushed, not for the merge): ctl-fix2-m92-gen, ctl-fix2-late-m92-gen, ctl-fix2-map-m92-gen; work copies under the temp folder.
+- One step differs from the prompt: with one worker alone the grown course goes first, for 30 % of the time (S1.1 says why).
+
 ## Cost notes
 
+- Second fix S2: one page run of 12 jobs found the late map that Node could not show; the cause took one Node table (limits 120, 13 and 6 s,
+  with and without the map). Cheaper: make the network's luck a case of the probe (`lateMs`) before the first run, not after it.
+- Second fix S1: `gen-quality --against` paid at once: it found the short Add here nobody had reported. The whole set takes 9 min; `--anchors
+  add` alone 1 min. Cheaper: copy the old versions' rows files into the new out folder. neg_control wants `npx.cmd`, not `npx`: with
+  `npx` it ends at once without a NEG line.
+- Second review: comparing the lane's two quality tables course by course (a minute) found the blocker; do that before any page run.
+- Fix after review: gen-quality took the most time (four runs, over an hour of waiting). Its press version found that the first
+  repair dropped 53 of 227 laps, which 153 of 153 page cases had not shown. Cheaper: ask it for the press on the quick set first.
+- The six gates take over 20 minutes (vitest alone 1050 s): start them in the background with a long limit; a first run was stopped at
+  the 20 minute limit without a result.
 - S3: the matrix (5 runs, 25 min) was run twice, because its first table showed faults no check asked about. Cheaper: read the
   numbers of one run (distances, places) before starting the other four, and measure in Node (`--lay`) before a build.
 

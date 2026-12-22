@@ -166,8 +166,9 @@ function firstPlaces(w: GrowWorld, r: GrowRules, at: Vec3): Vec3[] {
 
 interface Step { readonly q: Vec3; readonly head: number; readonly cost: number }
 
-/** one restart: the first chain of every length it reached goes to `seen`; true when `want` said the course is laid */
-function restart(w: GrowWorld, r: GrowRules, first: Vec3, at: Vec3, seed: number, count: number, want: (g: readonly GrownGate[]) => boolean): boolean {
+/** one restart: every chain it reaches is shown to `want`; true when that said the course is laid. `late` is asked at every gate place
+ *  looked at: one restart of a hard place took 7.9 s of a press's 13 */
+function restart(w: GrowWorld, r: GrowRules, first: Vec3, at: Vec3, seed: number, count: number, want: (g: readonly GrownGate[]) => boolean, late: () => boolean): boolean {
     const rng = createRng(seed);
     const { input: { walls }, occ, sweeper } = w;
     const free = (p: Vec3, m: number): boolean => !overlapsFast(walls, occ, p[0], p[1], p[2], m);
@@ -226,7 +227,7 @@ function restart(w: GrowWorld, r: GrowRules, first: Vec3, at: Vec3, seed: number
         if (chain.length >= count) return false;
         let node = NODE_STEPS;
         for (const s of next()) {
-            if (steps-- <= 0 || routes <= 0 || node-- <= 0) return false;
+            if (steps-- <= 0 || routes <= 0 || node-- <= 0 || late()) return false;
             if (!stands(s)) continue;
             chain.push(gateAt(s.q, s.head));
             if (go()) return true;
@@ -265,63 +266,52 @@ function prove(w: GrowWorld, req: CourseRequest, r: GrowRules, gates: readonly G
     return rep.outside.length === 0 && rep.gates.every((g) => g.clear) && routeHolds(track, walls, transform, req.level, craftScaleOf(craftR)) ? track : null;
 }
 
-/** the least share of the map a grown course tries before it lays without the map: the well scanned tiles first */
-const MAP_STEPS: readonly number[] = [1, 0];
-
 /**
  * The course of `req` (generation 5: its anchor, distances and `req.count` gates) grown on `w`; when that many do not fit,
  * the longest one of at least `least` gates, its `request` naming its own number, so the link lays the very same gates
  * (test/m92-adapt.test.ts holds the two equal). Null: not even `least`. A link's request is laid with `least` = its count.
- * `late`: asked before each restart; true ends the search with the longest chain it has (its link meets that chain first too).
+ * `late`: asked before each restart and at every gate place; true ends the search with the longest chain it has (its link meets that
+ * chain first too). A request with the map (forbid 'mass') keeps to the well scanned tiles; without them it is another request ('none').
  */
 export function growCourse(w: GrowWorld, req: CourseRequest, least: number = req.count ?? 0, restarts: number = GROW_RESTARTS, late: () => boolean = () => false): Grown | null {
     if (!req.anchor || !countValid(req.count)) return null;
     const at: Vec3 = [req.anchor[0], req.anchor[1], req.anchor[2]];
-    const count = req.count, forbid = forbidOf(w.input);
+    const count = req.count, forbid = forbidOf(w.input), share = forbid === 'mass' ? 1 : 0;
     const all = planRules({ ...req, spread: 'wide' }, w.input.craftRadiusM || SMALLEST_DRONE_RADIUS_M, w.a).openings;
     const first = all[0]!, small = all[all.length - 1]!;
-    /** the longest chain so far, the first found of its length: the search a shorter request makes meets it first too */
-    const top: { gates: readonly GrownGate[]; rules: GrowRules | null } = { gates: [], rules: null };
-    let used = 0;
+    /** the first chain found of every length, by its number of gates: the one the search of a request for as many meets first */
+    const firsts: { gates: readonly GrownGate[]; rules: GrowRules }[] = [];
     const longest = (): Grown | null => {
-        const n = top.gates.length;
-        if (!top.rules || n >= count || n < Math.max(COUNT_MIN, least)) return null;
-        const request: CourseRequest = { ...req, count: n };
-        const track = prove(w, request, top.rules, top.gates);
-        if (track) return { track, request, opening: top.rules.opening };
-        // past the time as many restarts more as were made: the chain is there, only its proof is wanted
-        let left = used;
-        // the longest chain breaks a rule of the page: what a request for as many lays, else for one or two fewer
-        for (let m = n; m >= Math.max(COUNT_MIN, least, n - 2); m--) {
-            const own = growCourse(w, { ...req, count: m }, m, restarts, () => late() && left-- <= 0);
+        const n = firsts.length - 1;
+        for (let m = Math.min(n, count - 1); m >= Math.max(COUNT_MIN, least); m--) {
+            const c = firsts[m]!, request: CourseRequest = { ...req, count: m };
+            const track = prove(w, request, c.rules, c.gates);
+            if (track) return { track, request, opening: c.rules.opening };
+            // that chain breaks a rule of the page: with time left, what a request for as many lays after it
+            const own = m < n - 2 || late() ? null : growCourse(w, request, m, restarts, late);
             if (own) return own;
         }
         return null;
     };
-    for (const [oi, o] of (small < first - 1e-9 ? [first, small] : [first]).entries())
-        for (const share of forbid === 'mass' ? MAP_STEPS : [0]) {
-            const r = rulesOf(w, req, o, filterFor(w.input, w.a, forbid === 'rough' ? 'none' : forbid, share));
-            if (!r) continue;
-            const starts = firstPlaces(w, r, at);
-            for (let i = 0; i < restarts && starts.length > 0 && !late(); i++) {
-                used++;
-                const seed = (Math.imul(req.seed ^ (oi * 977 + share * 131 + i + 1), 0x9e3779b1) + i) >>> 0;
-                let track: TrackFile | null = null;
-                // which place a restart begins at does not read `restarts`: a link searches longer than a near place's try did
-                const done = restart(w, r, starts[i % Math.min(starts.length, GROW_RESTARTS)]!, at, seed, count, (g) => {
-                    if (g.length > top.gates.length) {
-                        top.gates = g.slice();
-                        top.rules = r;
-                    }
-                    if (g.length < count) return false;
-                    track = prove(w, req, r, g);
-                    return track !== null;
-                });
-                if (done && track) return { track, request: req, opening: o };
-            }
-            // the level's own opening before a smaller one, the well scanned tiles before any
-            const g = least < count ? longest() : null;
-            if (g) return g;
+    for (const [oi, o] of (small < first - 1e-9 ? [first, small] : [first]).entries()) {
+        const r = rulesOf(w, req, o, filterFor(w.input, w.a, forbid === 'rough' ? 'none' : forbid, share));
+        if (!r) continue;
+        const starts = firstPlaces(w, r, at);
+        for (let i = 0; i < restarts && starts.length > 0 && !late(); i++) {
+            const seed = (Math.imul(req.seed ^ (oi * 977 + share * 131 + i + 1), 0x9e3779b1) + i) >>> 0;
+            let track: TrackFile | null = null;
+            // which place a restart begins at does not read `restarts`: a link searches longer than a near place's try did
+            const done = restart(w, r, starts[i % Math.min(starts.length, GROW_RESTARTS)]!, at, seed, count, (g) => {
+                if (!firsts[g.length]) firsts[g.length] = { gates: g.slice(), rules: r };
+                if (g.length < count) return false;
+                track = prove(w, req, r, g);
+                return track !== null;
+            }, late);
+            if (done && track) return { track, request: req, opening: o };
         }
+        // the level's own opening before a smaller one
+        const g = least < count ? longest() : null;
+        if (g) return g;
+    }
     return null;
 }

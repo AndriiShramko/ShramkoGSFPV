@@ -1,0 +1,3502 @@
+{
+ "lane": "fix2-m92-gen",
+ "probe": "tools/bench/scripts/m92-gen-accept.mjs",
+ "where": "GitHub's machines, 4 cores, no graphics card, one page at a time, 1536x730 x1.25",
+ "runs": {
+  "head": {
+   "commit": "c8b72411",
+   "run": 51113190018,
+   "cases": 191,
+   "passed": 191,
+   "slowestS": 16.6
+  },
+  "before the late map repair": {
+   "commit": "9ad47762",
+   "run": 51109643289,
+   "cases": 80,
+   "passed": 79,
+   "slowestS": 16.5
+  },
+  "control: the late map on 9ad47762": {
+   "commit": "9ad47762 with the probe (6935a7d4)",
+   "run": 51113271547,
+   "cases": 9,
+   "passed": 6,
+   "slowestS": 13.3
+  },
+  "the site": {
+   "commit": "79a57eff with the probe (110e093f)",
+   "run": 51109759580,
+   "cases": 12,
+   "passed": 12,
+   "slowestS": 18.3
+  }
+ },
+ "head": [
+  {
+   "name": "gaps-pro",
+   "pass": true,
+   "seconds": 7.3,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.29,
+    13.85
+   ],
+   "awayM": 1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedA-10-17",
+   "pass": true,
+   "seconds": 10.9,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.29,
+    13.85
+   ],
+   "awayM": 1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedB-20g",
+   "pass": true,
+   "seconds": 2.8,
+   "before": 0,
+   "gates": 20,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 0.4,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-7-17",
+   "pass": true,
+   "seconds": 10.4,
+   "before": 0,
+   "gates": 7,
+   "legs": [
+    2.6,
+    14.74
+   ],
+   "awayM": 1.7,
+   "returns": 0,
+   "adapted": "Asked 7 to 17 m between gates: a course of 7 gates fits here at 2 to 17 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-key",
+   "pass": true,
+   "seconds": 6.8,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    6.26,
+    7.39
+   ],
+   "awayM": 7.1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key",
+   "pass": true,
+   "seconds": 13.7,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "room-10-17",
+   "pass": true,
+   "seconds": 10.3,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 0.6,
+   "returns": 0,
+   "map": "mass",
+   "room": {
+    "host": 12,
+    "guest": 12,
+    "same": true
+   }
+  },
+  {
+   "name": "gaps-pro#2",
+   "pass": true,
+   "seconds": 10,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    12.11
+   ],
+   "awayM": 0.6,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedA-10-17#2",
+   "pass": true,
+   "seconds": 11,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.29,
+    15.95
+   ],
+   "awayM": 0.6,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedB-20g#2",
+   "pass": true,
+   "seconds": 5.2,
+   "before": 0,
+   "gates": 20,
+   "legs": [
+    10.28,
+    15.94
+   ],
+   "awayM": 2.4,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-7-17#2",
+   "pass": true,
+   "seconds": 10.4,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    4.52,
+    15.05
+   ],
+   "awayM": 0.5,
+   "returns": 0,
+   "adapted": "Asked 7 to 17 m between gates: a course of 8 gates fits here at 4 to 17 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-key#2",
+   "pass": true,
+   "seconds": 5.2,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    4.84,
+    6.74
+   ],
+   "awayM": 7.1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#2",
+   "pass": true,
+   "seconds": 14.3,
+   "before": 0,
+   "gates": 5,
+   "legs": [
+    2.11,
+    2.9
+   ],
+   "awayM": 6.1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "room-10-17#2",
+   "pass": true,
+   "seconds": 11.2,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 2.4,
+   "returns": 0,
+   "map": "mass",
+   "room": {
+    "host": 12,
+    "guest": 12,
+    "same": true
+   }
+  },
+  {
+   "name": "gaps-pro#3",
+   "pass": true,
+   "seconds": 10.8,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    12.1,
+    12.11
+   ],
+   "awayM": 1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedA-10-17#3",
+   "pass": true,
+   "seconds": 10.7,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    13.86
+   ],
+   "awayM": 0.6,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedB-20g#3",
+   "pass": true,
+   "seconds": 5,
+   "before": 0,
+   "gates": 20,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 0.4,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-7-17#3",
+   "pass": true,
+   "seconds": 10.2,
+   "before": 0,
+   "gates": 7,
+   "legs": [
+    2.6,
+    14.75
+   ],
+   "awayM": 2.8,
+   "returns": 0,
+   "adapted": "Asked 7 to 17 m between gates: a course of 7 gates fits here at 2 to 17 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-key#3",
+   "pass": true,
+   "seconds": 5.2,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    4.76,
+    6.7
+   ],
+   "awayM": 7.6,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#3",
+   "pass": true,
+   "seconds": 13.7,
+   "before": 0,
+   "gates": 9,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "room-10-17#3",
+   "pass": true,
+   "seconds": 10.2,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 0.6,
+   "returns": 0,
+   "map": "mass",
+   "room": {
+    "host": 12,
+    "guest": 12,
+    "same": true
+   }
+  },
+  {
+   "name": "b-key#10",
+   "pass": true,
+   "seconds": 16.6,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#11",
+   "pass": true,
+   "seconds": 14.1,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    1.17,
+    2.21
+   ],
+   "awayM": 7.2,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#12",
+   "pass": true,
+   "seconds": 16.5,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    5.64,
+    9.81
+   ],
+   "awayM": 0.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#13",
+   "pass": true,
+   "seconds": 14,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#14",
+   "pass": true,
+   "seconds": 14.6,
+   "before": 0,
+   "gates": 5,
+   "legs": [
+    2.11,
+    3.65
+   ],
+   "awayM": 6.6,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "circle-saved",
+   "pass": true,
+   "seconds": 7.8,
+   "before": 24,
+   "gates": 8,
+   "legs": [
+    1.35,
+    3.29
+   ],
+   "awayM": 2.8,
+   "returns": 0,
+   "adapted": "Asked 7 to 17 m between gates: a course of 8 gates fits here at 1 to 5 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedA-7-17",
+   "pass": true,
+   "seconds": 4.2,
+   "before": 0,
+   "gates": 9,
+   "legs": [
+    7.98,
+    15.11
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-key",
+   "pass": true,
+   "seconds": 3.5,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    3.87,
+    4.82
+   ],
+   "awayM": 7.2,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-3-8",
+   "pass": true,
+   "seconds": 8.4,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    3.2,
+    4.51
+   ],
+   "awayM": 2.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open4-10-17",
+   "pass": true,
+   "seconds": 9.9,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    13.86
+   ],
+   "awayM": 6.1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "out150-key",
+   "pass": true,
+   "seconds": 2.3,
+   "before": 0,
+   "gates": 0,
+   "returns": 0,
+   "box": "Not even a course of 4 gates fits within 60 m of the drone. The nearest place with room is 85 m away.×CloseFly there and build (85 m)",
+   "map": "mass",
+   "far": {
+    "nearM": 85,
+    "gates": 12,
+    "seconds": 13.4
+   }
+  },
+  {
+   "name": "room-20g",
+   "pass": true,
+   "seconds": 5.1,
+   "before": 0,
+   "gates": 14,
+   "legs": [
+    10.28,
+    12.1
+   ],
+   "awayM": 8.7,
+   "returns": 0,
+   "adapted": "Asked 20 gates: room here for 14, built 14. For more: another place or another scene.",
+   "map": "mass",
+   "room": {
+    "host": 14,
+    "guest": 14,
+    "same": true
+   }
+  },
+  {
+   "name": "circle-saved#2",
+   "pass": true,
+   "seconds": 8.8,
+   "before": 24,
+   "gates": 7,
+   "legs": [
+    2.33,
+    3.28
+   ],
+   "awayM": 3.1,
+   "returns": 0,
+   "adapted": "Asked 7 to 17 m between gates: a course of 7 gates fits here at 1 to 5 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedA-7-17#2",
+   "pass": true,
+   "seconds": 7.7,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    7.4,
+    12.5
+   ],
+   "awayM": 0.6,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-key#2",
+   "pass": true,
+   "seconds": 4,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    4.53,
+    5.34
+   ],
+   "awayM": 7.2,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-3-8#2",
+   "pass": true,
+   "seconds": 8,
+   "before": 0,
+   "gates": 9,
+   "legs": [
+    2.24,
+    3.8
+   ],
+   "awayM": 1.1,
+   "returns": 0,
+   "adapted": "Asked 3 to 8 m between gates: a course of 9 gates fits here at 2 to 8 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-10-17#2",
+   "pass": true,
+   "seconds": 10.2,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 9.1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "out150-key#2",
+   "pass": true,
+   "seconds": 2.3,
+   "before": 0,
+   "gates": 0,
+   "returns": 0,
+   "box": "Not even a course of 4 gates fits within 60 m of the drone. The nearest place with room is 85 m away.×CloseFly there and build (85 m)",
+   "map": "mass",
+   "far": {
+    "nearM": 85,
+    "gates": 12,
+    "seconds": 13
+   }
+  },
+  {
+   "name": "room-20g#2",
+   "pass": true,
+   "seconds": 4.7,
+   "before": 0,
+   "gates": 15,
+   "legs": [
+    10.28,
+    12.11
+   ],
+   "awayM": 8.8,
+   "returns": 0,
+   "adapted": "Asked 20 gates: room here for 15, built 15. For more: another place or another scene.",
+   "map": "mass",
+   "room": {
+    "host": 15,
+    "guest": 15,
+    "same": true
+   }
+  },
+  {
+   "name": "circle-saved#3",
+   "pass": true,
+   "seconds": 8.6,
+   "before": 24,
+   "gates": 8,
+   "legs": [
+    1.35,
+    3.29
+   ],
+   "awayM": 17.8,
+   "returns": 0,
+   "adapted": "Asked 7 to 17 m between gates: a course of 8 gates fits here at 1 to 5 m, built so. No room by the drone: built 18 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedA-7-17#3",
+   "pass": true,
+   "seconds": 4.2,
+   "before": 0,
+   "gates": 9,
+   "legs": [
+    8.38,
+    16.99
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-key#3",
+   "pass": true,
+   "seconds": 3.6,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    4.53,
+    5.34
+   ],
+   "awayM": 6.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-3-8#3",
+   "pass": true,
+   "seconds": 7.6,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    3.2,
+    4.51
+   ],
+   "awayM": 3.1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open4-10-17#3",
+   "pass": true,
+   "seconds": 10.2,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 6.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "out150-key#3",
+   "pass": true,
+   "seconds": 2.5,
+   "before": 0,
+   "gates": 0,
+   "returns": 0,
+   "box": "Not even a course of 4 gates fits within 60 m of the drone. The nearest place with room is 85 m away.×CloseFly there and build (85 m)",
+   "map": "mass",
+   "far": {
+    "nearM": 85,
+    "gates": 13,
+    "seconds": 13.4
+   }
+  },
+  {
+   "name": "room-20g#3",
+   "pass": true,
+   "seconds": 4.3,
+   "before": 0,
+   "gates": 18,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 8.7,
+   "returns": 0,
+   "adapted": "Asked 20 gates: room here for 18, built 18. For more: another place or another scene.",
+   "map": "mass",
+   "room": {
+    "host": 18,
+    "guest": 18,
+    "same": true
+   }
+  },
+  {
+   "name": "b-key#15",
+   "pass": true,
+   "seconds": 15.4,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#16",
+   "pass": true,
+   "seconds": 15.2,
+   "before": 0,
+   "gates": 5,
+   "legs": [
+    2.11,
+    2.9
+   ],
+   "awayM": 6.1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#17",
+   "pass": true,
+   "seconds": 15.3,
+   "before": 0,
+   "gates": 5,
+   "legs": [
+    2.11,
+    4.54
+   ],
+   "awayM": 9.1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#18",
+   "pass": true,
+   "seconds": 15.1,
+   "before": 0,
+   "gates": 9,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#19",
+   "pass": true,
+   "seconds": 15.1,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    5.64,
+    9.8
+   ],
+   "awayM": 13.9,
+   "returns": 0,
+   "adapted": "No room by the drone: built 14 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "add-saved",
+   "pass": true,
+   "seconds": 4.1,
+   "before": 24,
+   "gates": 38,
+   "legs": [
+    1.34,
+    31.45
+   ],
+   "awayM": 118.6,
+   "returns": 0,
+   "adapted": "Asked 7 to 17 m between gates: a course of 14 gates fits here at 1 to 5 m, built so. No free way from the course to the drone: the new part is built 128 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedA-3-8",
+   "pass": true,
+   "seconds": 3.9,
+   "before": 0,
+   "gates": 14,
+   "legs": [
+    4.71,
+    7.99
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-10-17",
+   "pass": true,
+   "seconds": 10.1,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    12.11
+   ],
+   "awayM": 8.8,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-20g",
+   "pass": true,
+   "seconds": 6.1,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    10.28,
+    12.11
+   ],
+   "awayM": 20.2,
+   "returns": 0,
+   "adapted": "Asked 20 gates: room here for 11, built 11. No room by the drone: built 20 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-7-17",
+   "pass": true,
+   "seconds": 9.7,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    7.4,
+    12.51
+   ],
+   "awayM": 6.2,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "out-key",
+   "pass": true,
+   "seconds": 2.3,
+   "before": 0,
+   "gates": 0,
+   "returns": 0,
+   "box": "Not even a course of 4 gates fits within 60 m of the drone. The nearest place with room is 284 m away.×CloseFly there and build (284 m)",
+   "map": "mass",
+   "far": {
+    "nearM": 284,
+    "gates": 12,
+    "seconds": 13.7
+   }
+  },
+  {
+   "name": "room-add",
+   "pass": true,
+   "seconds": 2.1,
+   "before": 9,
+   "gates": 27,
+   "legs": [
+    3.36,
+    47.79
+   ],
+   "awayM": 6.5,
+   "returns": 0,
+   "adapted": "No free way from the course to the drone: the new part is built 16 m away. The new part follows the last gate: the course is flown once. For more: another place or another scene.",
+   "map": "mass",
+   "room": {
+    "host": 27,
+    "guest": 27,
+    "same": true
+   }
+  },
+  {
+   "name": "add-saved#2",
+   "pass": true,
+   "seconds": 5.9,
+   "before": 24,
+   "gates": 38,
+   "legs": [
+    1.34,
+    46.87
+   ],
+   "awayM": 20.3,
+   "returns": 0,
+   "adapted": "Asked 7 to 17 m between gates: a course of 10 gates fits here at 1 to 5 m, built so. No free way from the course to the drone: the new part is built 20 m away. The new part follows the last gate: the course is flown once. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedA-3-8#2",
+   "pass": true,
+   "seconds": 4,
+   "before": 0,
+   "gates": 14,
+   "legs": [
+    4.88,
+    8
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-10-17#2",
+   "pass": true,
+   "seconds": 9.5,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 5.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-20g#2",
+   "pass": true,
+   "seconds": 2.3,
+   "before": 0,
+   "gates": 20,
+   "legs": [
+    6.44,
+    15.34
+   ],
+   "awayM": 3.3,
+   "returns": 0,
+   "adapted": "Asked 10 to 17 m between gates: a course of 20 gates fits here at 6 to 17 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-7-17#2",
+   "pass": true,
+   "seconds": 3.8,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    7.23,
+    15.57
+   ],
+   "awayM": 6.9,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "out-key#2",
+   "pass": true,
+   "seconds": 2.3,
+   "before": 0,
+   "gates": 0,
+   "returns": 0,
+   "box": "Not even a course of 4 gates fits within 60 m of the drone. The nearest place with room is 284 m away.×CloseFly there and build (284 m)",
+   "map": "mass",
+   "far": {
+    "nearM": 284,
+    "gates": 13,
+    "seconds": 13.8
+   }
+  },
+  {
+   "name": "room-add#2",
+   "pass": true,
+   "seconds": 1.5,
+   "before": 12,
+   "gates": 31,
+   "legs": [
+    2.36,
+    46.79
+   ],
+   "awayM": 5.8,
+   "returns": 0,
+   "adapted": "The new part follows the last gate: the course is flown once.",
+   "map": "mass",
+   "room": {
+    "host": 31,
+    "guest": 31,
+    "same": true
+   }
+  },
+  {
+   "name": "add-saved#3",
+   "pass": true,
+   "seconds": 3.9,
+   "before": 24,
+   "gates": 42,
+   "legs": [
+    1.35,
+    46.87
+   ],
+   "awayM": 18.7,
+   "returns": 0,
+   "adapted": "Asked 7 to 17 m between gates: a course of 14 gates fits here at 1 to 5 m, built so. No room by the drone: built 20 m away. The new part follows the last gate: the course is flown once. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedA-3-8#3",
+   "pass": true,
+   "seconds": 4,
+   "before": 0,
+   "gates": 14,
+   "legs": [
+    4,
+    8
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-10-17#3",
+   "pass": true,
+   "seconds": 9.7,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    13.84
+   ],
+   "awayM": 8.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-20g#3",
+   "pass": true,
+   "seconds": 3.4,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    3.57,
+    14.89
+   ],
+   "awayM": 2.9,
+   "returns": 0,
+   "adapted": "Asked 20 gates: room here for 11, built 11. Asked 10 to 17 m between gates: a course of 11 gates fits here at 3 to 17 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-7-17#3",
+   "pass": true,
+   "seconds": 9.2,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    7.4,
+    10.01
+   ],
+   "awayM": 6.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "out-key#3",
+   "pass": true,
+   "seconds": 2.3,
+   "before": 0,
+   "gates": 0,
+   "returns": 0,
+   "box": "Not even a course of 4 gates fits within 60 m of the drone. The nearest place with room is 284 m away.×CloseFly there and build (284 m)",
+   "map": "mass",
+   "far": {
+    "nearM": 284,
+    "gates": 11,
+    "seconds": 13.8
+   }
+  },
+  {
+   "name": "room-add#3",
+   "pass": true,
+   "seconds": 2.3,
+   "before": 8,
+   "gates": 22,
+   "legs": [
+    3.68,
+    12.35
+   ],
+   "awayM": 171.5,
+   "returns": 0,
+   "adapted": "No free way from the course to the drone: the new part is built 186 m away. The new part follows the last gate: the course is flown once. For more: another place or another scene.",
+   "map": "mass",
+   "room": {
+    "host": 22,
+    "guest": 22,
+    "same": true
+   }
+  },
+  {
+   "name": "b-key#20",
+   "pass": true,
+   "seconds": 15.5,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#21",
+   "pass": true,
+   "seconds": 15.8,
+   "before": 0,
+   "gates": 7,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 7.4,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#22",
+   "pass": true,
+   "seconds": 15.2,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#23",
+   "pass": true,
+   "seconds": 15.4,
+   "before": 0,
+   "gates": 7,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#24",
+   "pass": true,
+   "seconds": 15.2,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "circle-level",
+   "pass": true,
+   "seconds": 16,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    2.12,
+    2.9
+   ],
+   "awayM": 23.5,
+   "returns": 0,
+   "adapted": "No room by the drone: built 23 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedA-20g",
+   "pass": true,
+   "seconds": 2,
+   "before": 0,
+   "gates": 20,
+   "legs": [
+    10.29,
+    15.95
+   ],
+   "awayM": 1.2,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-7-17",
+   "pass": true,
+   "seconds": 9.3,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    7.4,
+    10
+   ],
+   "awayM": 8.8,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open3-key",
+   "pass": true,
+   "seconds": 13.4,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    0.75,
+    1.17
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open4-3-8",
+   "pass": true,
+   "seconds": 4,
+   "before": 0,
+   "gates": 14,
+   "legs": [
+    3.62,
+    7.56
+   ],
+   "awayM": 7.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "f-edadd",
+   "pass": true,
+   "seconds": 1.5,
+   "before": 24,
+   "gates": 40,
+   "legs": [
+    3.68,
+    47.72
+   ],
+   "awayM": 0.4,
+   "returns": 0,
+   "adapted": "The new part follows the last gate: the course is flown once.",
+   "map": "mass"
+  },
+  {
+   "name": "circle-level#2",
+   "pass": true,
+   "seconds": 6.8,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    0.65,
+    1.17
+   ],
+   "awayM": 1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedA-20g#2",
+   "pass": true,
+   "seconds": 2,
+   "before": 0,
+   "gates": 20,
+   "legs": [
+    10.28,
+    13.86
+   ],
+   "awayM": 0.6,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-7-17#2",
+   "pass": true,
+   "seconds": 9.4,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    7.4,
+    12.5
+   ],
+   "awayM": 5.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open3-key#2",
+   "pass": true,
+   "seconds": 13.5,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    1.14,
+    1.24
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open4-3-8#2",
+   "pass": true,
+   "seconds": 10.1,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    3.2,
+    4.51
+   ],
+   "awayM": 9.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "f-edadd#2",
+   "pass": true,
+   "seconds": 1.7,
+   "before": 24,
+   "gates": 40,
+   "legs": [
+    3.68,
+    47.72
+   ],
+   "awayM": 0.4,
+   "returns": 0,
+   "adapted": "The new part follows the last gate: the course is flown once.",
+   "map": "mass"
+  },
+  {
+   "name": "circle-level#3",
+   "pass": true,
+   "seconds": 15.4,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    5.64,
+    13.81
+   ],
+   "awayM": 23.5,
+   "returns": 0,
+   "adapted": "No room by the drone: built 23 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedA-20g#3",
+   "pass": true,
+   "seconds": 5.1,
+   "before": 0,
+   "gates": 20,
+   "legs": [
+    10.28,
+    13.86
+   ],
+   "awayM": 3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-7-17#3",
+   "pass": true,
+   "seconds": 9.3,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    7.4,
+    12.5
+   ],
+   "awayM": 5.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open3-key#3",
+   "pass": true,
+   "seconds": 15.7,
+   "before": 0,
+   "gates": 6,
+   "legs": [
+    5.64,
+    9.81
+   ],
+   "awayM": 26.2,
+   "returns": 0,
+   "adapted": "No room by the drone: built 26 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-3-8#3",
+   "pass": true,
+   "seconds": 9.8,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    3.2,
+    4.5
+   ],
+   "awayM": 5.9,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "f-edadd#3",
+   "pass": true,
+   "seconds": 1.5,
+   "before": 24,
+   "gates": 40,
+   "legs": [
+    3.68,
+    47.72
+   ],
+   "awayM": 0.4,
+   "returns": 0,
+   "adapted": "The new part follows the last gate: the course is flown once.",
+   "map": "mass"
+  },
+  {
+   "name": "b-key#25",
+   "pass": true,
+   "seconds": 15,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    5.64,
+    9.8
+   ],
+   "awayM": 0.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#26",
+   "pass": true,
+   "seconds": 15.2,
+   "before": 0,
+   "gates": 5,
+   "legs": [
+    2.12,
+    4.54
+   ],
+   "awayM": 7.2,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#27",
+   "pass": true,
+   "seconds": 15.3,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#28",
+   "pass": true,
+   "seconds": 15.2,
+   "before": 0,
+   "gates": 6,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#29",
+   "pass": true,
+   "seconds": 15.7,
+   "before": 0,
+   "gates": 5,
+   "legs": [
+    2.76,
+    2.77
+   ],
+   "awayM": 6.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "add-other",
+   "pass": true,
+   "seconds": 3.1,
+   "before": 24,
+   "gates": 48,
+   "legs": [
+    4.23,
+    31.45
+   ],
+   "awayM": 73.1,
+   "returns": 0,
+   "adapted": "No free way from the course to the drone: the new part is built 90 m away. The new part follows the last gate: the course is flown once. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedB-key",
+   "pass": true,
+   "seconds": 3.7,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    5.19,
+    8.49
+   ],
+   "awayM": 0.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-3-8",
+   "pass": true,
+   "seconds": 6.3,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    3.2,
+    4.51
+   ],
+   "awayM": 5.7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open3-10-17",
+   "pass": true,
+   "seconds": 9.2,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    1.16,
+    3.2
+   ],
+   "awayM": 2,
+   "returns": 0,
+   "adapted": "Asked 10 to 17 m between gates: a course of 12 gates fits here at 1 to 5 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-20g",
+   "pass": true,
+   "seconds": 5.1,
+   "before": 0,
+   "gates": 18,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 5.9,
+   "returns": 0,
+   "adapted": "Asked 20 gates: room here for 18, built 18. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "g-edadd",
+   "pass": true,
+   "seconds": 4.5,
+   "before": 24,
+   "gates": 38,
+   "legs": [
+    3.36,
+    31.45
+   ],
+   "awayM": 156.6,
+   "returns": 0,
+   "adapted": "No free way from the course to the drone: the new part is built 157 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "add-other#2",
+   "pass": true,
+   "seconds": 2.9,
+   "before": 24,
+   "gates": 52,
+   "legs": [
+    1.16,
+    47.84
+   ],
+   "awayM": 18.3,
+   "returns": 0,
+   "adapted": "Asked 5 to 17 m between gates: a course of 24 gates fits here at 1 to 5 m, built so. No free way from the course to the drone: the new part is built 18 m away. The new part follows the last gate: the course is flown once. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedB-key#2",
+   "pass": true,
+   "seconds": 3.6,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    7.99,
+    8.7
+   ],
+   "awayM": 0.8,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-3-8#2",
+   "pass": true,
+   "seconds": 5.7,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    3.2,
+    5.75
+   ],
+   "awayM": 8.8,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open3-10-17#2",
+   "pass": true,
+   "seconds": 8.4,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    1.16,
+    2.21
+   ],
+   "awayM": 0.4,
+   "returns": 0,
+   "adapted": "Asked 10 to 17 m between gates: a course of 12 gates fits here at 1 to 5 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-20g#2",
+   "pass": true,
+   "seconds": 2.7,
+   "before": 0,
+   "gates": 20,
+   "legs": [
+    10.29,
+    13.85
+   ],
+   "awayM": 9.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "g-edadd#2",
+   "pass": true,
+   "seconds": 3.1,
+   "before": 24,
+   "gates": 38,
+   "legs": [
+    3.68,
+    31.45
+   ],
+   "awayM": 134,
+   "returns": 0,
+   "adapted": "No free way from the course to the drone: the new part is built 160 m away. The new part follows the last gate: the course is flown once. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "add-other#3",
+   "pass": true,
+   "seconds": 3.5,
+   "before": 24,
+   "gates": 48,
+   "legs": [
+    4.23,
+    31.45
+   ],
+   "awayM": 54.6,
+   "returns": 0,
+   "adapted": "No free way from the course to the drone: the new part is built 90 m away. The new part follows the last gate: the course is flown once. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedB-key#3",
+   "pass": true,
+   "seconds": 3.2,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    5.66,
+    7.89
+   ],
+   "awayM": 0.8,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-3-8#3",
+   "pass": true,
+   "seconds": 3.2,
+   "before": 0,
+   "gates": 14,
+   "legs": [
+    3.5,
+    7.01
+   ],
+   "awayM": 7,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open3-10-17#3",
+   "pass": true,
+   "seconds": 8,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    1.16,
+    3.2
+   ],
+   "awayM": 2.2,
+   "returns": 0,
+   "adapted": "Asked 10 to 17 m between gates: a course of 12 gates fits here at 1 to 5 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-20g#3",
+   "pass": true,
+   "seconds": 1.8,
+   "before": 0,
+   "gates": 20,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 6.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "g-edadd#3",
+   "pass": true,
+   "seconds": 3.9,
+   "before": 24,
+   "gates": 42,
+   "legs": [
+    3.68,
+    46.22
+   ],
+   "awayM": 22.3,
+   "returns": 0,
+   "adapted": "No free way from the course to the drone: the new part is built 28 m away. The new part follows the last gate: the course is flown once. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "high-air",
+   "pass": true,
+   "seconds": 5.5,
+   "before": 0,
+   "gates": 9,
+   "legs": [
+    3.84,
+    12.49
+   ],
+   "awayM": 6.9,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedB-10-17",
+   "pass": true,
+   "seconds": 8,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    12.11
+   ],
+   "awayM": 1.5,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-20g",
+   "pass": true,
+   "seconds": 5.6,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    10.28,
+    12.11
+   ],
+   "awayM": 8.8,
+   "returns": 0,
+   "adapted": "Asked 20 gates: room here for 13, built 13. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open3-7-17",
+   "pass": true,
+   "seconds": 9.3,
+   "before": 0,
+   "gates": 6,
+   "legs": [
+    7.41,
+    12.5
+   ],
+   "awayM": 24.5,
+   "returns": 0,
+   "adapted": "No room by the drone: built 24 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open1-add",
+   "pass": true,
+   "seconds": 2.5,
+   "before": 24,
+   "gates": 43,
+   "legs": [
+    3.68,
+    46.57
+   ],
+   "awayM": 8.8,
+   "returns": 0,
+   "adapted": "The new part follows the last gate: the course is flown once.",
+   "map": "mass"
+  },
+  {
+   "name": "g-edadd-low",
+   "pass": true,
+   "seconds": 3.6,
+   "before": 24,
+   "gates": 42,
+   "legs": [
+    3.68,
+    46.09
+   ],
+   "awayM": 21.9,
+   "returns": 0,
+   "adapted": "No free way from the course to the drone: the new part is built 22 m away. The new part follows the last gate: the course is flown once. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "high-air#2",
+   "pass": true,
+   "seconds": 5.2,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    5.24,
+    11.91
+   ],
+   "awayM": 6.9,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedB-10-17#2",
+   "pass": true,
+   "seconds": 10.5,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 0.4,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-20g#2",
+   "pass": true,
+   "seconds": 5.6,
+   "before": 0,
+   "gates": 16,
+   "legs": [
+    10.28,
+    15.94
+   ],
+   "awayM": 5.7,
+   "returns": 0,
+   "adapted": "Asked 20 gates: room here for 16, built 16. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open3-7-17#2",
+   "pass": true,
+   "seconds": 8.9,
+   "before": 0,
+   "gates": 6,
+   "legs": [
+    1.35,
+    3.29
+   ],
+   "awayM": 17.8,
+   "returns": 0,
+   "adapted": "Asked 7 to 17 m between gates: a course of 6 gates fits here at 1 to 5 m, built so. No room by the drone: built 18 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open1-add#2",
+   "pass": true,
+   "seconds": 2.7,
+   "before": 24,
+   "gates": 43,
+   "legs": [
+    3.68,
+    46.57
+   ],
+   "awayM": 5.7,
+   "returns": 0,
+   "adapted": "The new part follows the last gate: the course is flown once.",
+   "map": "mass"
+  },
+  {
+   "name": "g-edadd-low#2",
+   "pass": true,
+   "seconds": 4.3,
+   "before": 24,
+   "gates": 42,
+   "legs": [
+    3.69,
+    46.22
+   ],
+   "awayM": 23.2,
+   "returns": 0,
+   "adapted": "No free way from the course to the drone: the new part is built 28 m away. The new part follows the last gate: the course is flown once. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "high-air#3",
+   "pass": true,
+   "seconds": 5,
+   "before": 0,
+   "gates": 10,
+   "legs": [
+    5.55,
+    11.31
+   ],
+   "awayM": 6.9,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedB-10-17#3",
+   "pass": true,
+   "seconds": 10.9,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 1.5,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open1-20g#3",
+   "pass": true,
+   "seconds": 4.7,
+   "before": 0,
+   "gates": 18,
+   "legs": [
+    10.28,
+    15.95
+   ],
+   "awayM": 8.7,
+   "returns": 0,
+   "adapted": "Asked 20 gates: room here for 18, built 18. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open3-7-17#3",
+   "pass": true,
+   "seconds": 9.6,
+   "before": 0,
+   "gates": 6,
+   "legs": [
+    1.34,
+    3.28
+   ],
+   "awayM": 18.6,
+   "returns": 0,
+   "adapted": "Asked 7 to 17 m between gates: a course of 6 gates fits here at 1 to 5 m, built so. No room by the drone: built 18 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open1-add#3",
+   "pass": true,
+   "seconds": 2.5,
+   "before": 24,
+   "gates": 43,
+   "legs": [
+    3.68,
+    46.57
+   ],
+   "awayM": 5.7,
+   "returns": 0,
+   "adapted": "The new part follows the last gate: the course is flown once.",
+   "map": "mass"
+  },
+  {
+   "name": "g-edadd-low#3",
+   "pass": true,
+   "seconds": 3.5,
+   "before": 24,
+   "gates": 42,
+   "legs": [
+    3.68,
+    46.09
+   ],
+   "awayM": 21.9,
+   "returns": 0,
+   "adapted": "No free way from the course to the drone: the new part is built 22 m away. The new part follows the last gate: the course is flown once. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "no-level",
+   "pass": true,
+   "seconds": 10.3,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    5.48,
+    15.2
+   ],
+   "awayM": 2.9,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedB-7-17",
+   "pass": true,
+   "seconds": 9.1,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    7.41,
+    12.5
+   ],
+   "awayM": 0.6,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-key",
+   "pass": true,
+   "seconds": 15.2,
+   "before": 0,
+   "gates": 6,
+   "legs": [
+    5.65,
+    18.59
+   ],
+   "awayM": 2.8,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open3-3-8",
+   "pass": true,
+   "seconds": 8.4,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    2.25,
+    3.8
+   ],
+   "awayM": 3.1,
+   "returns": 0,
+   "adapted": "Asked 3 to 8 m between gates: a course of 8 gates fits here at 2 to 8 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-add",
+   "pass": true,
+   "seconds": 2,
+   "before": 24,
+   "gates": 42,
+   "legs": [
+    3.68,
+    46.52
+   ],
+   "awayM": 8.9,
+   "returns": 0,
+   "adapted": "The new part follows the last gate: the course is flown once.",
+   "map": "mass"
+  },
+  {
+   "name": "room-key",
+   "pass": true,
+   "seconds": 4.1,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    4.8,
+    7.74
+   ],
+   "awayM": 0.8,
+   "returns": 0,
+   "map": "mass",
+   "room": {
+    "host": 13,
+    "guest": 13,
+    "same": true
+   }
+  },
+  {
+   "name": "no-level#2",
+   "pass": true,
+   "seconds": 7.7,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    1.17,
+    2.21
+   ],
+   "awayM": 0.5,
+   "returns": 0,
+   "adapted": "Asked 5 to 17 m between gates: a course of 12 gates fits here at 1 to 5 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedB-7-17#2",
+   "pass": true,
+   "seconds": 8,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    7.4,
+    10.01
+   ],
+   "awayM": 0.6,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-key#2",
+   "pass": true,
+   "seconds": 16.1,
+   "before": 0,
+   "gates": 5,
+   "legs": [
+    2.76,
+    18.14
+   ],
+   "awayM": 3.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open3-3-8#2",
+   "pass": true,
+   "seconds": 8.1,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    2.24,
+    3.8
+   ],
+   "awayM": 1,
+   "returns": 0,
+   "adapted": "Asked 3 to 8 m between gates: a course of 8 gates fits here at 2 to 8 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open4-add#2",
+   "pass": true,
+   "seconds": 2,
+   "before": 24,
+   "gates": 40,
+   "legs": [
+    3.68,
+    46.96
+   ],
+   "awayM": 6.3,
+   "returns": 0,
+   "adapted": "The new part follows the last gate: the course is flown once.",
+   "map": "mass"
+  },
+  {
+   "name": "room-key#2",
+   "pass": true,
+   "seconds": 3.9,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    6.26,
+    7.39
+   ],
+   "awayM": 0.8,
+   "returns": 0,
+   "map": "mass",
+   "room": {
+    "host": 11,
+    "guest": 11,
+    "same": true
+   }
+  },
+  {
+   "name": "no-level#3",
+   "pass": true,
+   "seconds": 7.8,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    1.16,
+    2.21
+   ],
+   "awayM": 2.3,
+   "returns": 0,
+   "adapted": "Asked 5 to 17 m between gates: a course of 12 gates fits here at 1 to 5 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedB-7-17#3",
+   "pass": true,
+   "seconds": 6.4,
+   "before": 0,
+   "gates": 10,
+   "legs": [
+    7.48,
+    14.3
+   ],
+   "awayM": 0.6,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-key#3",
+   "pass": true,
+   "seconds": 16.1,
+   "before": 0,
+   "gates": 5,
+   "legs": [
+    3.73,
+    18.29
+   ],
+   "awayM": 2.8,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open3-3-8#3",
+   "pass": true,
+   "seconds": 4.5,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    3.21,
+    4.51
+   ],
+   "awayM": 3.2,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open4-add#3",
+   "pass": true,
+   "seconds": 2.3,
+   "before": 24,
+   "gates": 41,
+   "legs": [
+    1.84,
+    46.96
+   ],
+   "awayM": 5.7,
+   "returns": 0,
+   "adapted": "The new part follows the last gate: the course is flown once.",
+   "map": "mass"
+  },
+  {
+   "name": "room-key#3",
+   "pass": true,
+   "seconds": 4,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    4.69,
+    7.01
+   ],
+   "awayM": 0.8,
+   "returns": 0,
+   "map": "mass",
+   "room": {
+    "host": 13,
+    "guest": 13,
+    "same": true
+   }
+  },
+  {
+   "name": "savedA-key",
+   "pass": true,
+   "seconds": 6.1,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    4.67,
+    6.73
+   ],
+   "awayM": 1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedB-3-8",
+   "pass": true,
+   "seconds": 9.3,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    3.2,
+    5.75
+   ],
+   "awayM": 0.4,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-10-17",
+   "pass": true,
+   "seconds": 11.1,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    1.17,
+    3.2
+   ],
+   "awayM": 3.3,
+   "returns": 0,
+   "adapted": "Asked 10 to 17 m between gates: a course of 12 gates fits here at 1 to 5 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open3-20g",
+   "pass": true,
+   "seconds": 7.1,
+   "before": 0,
+   "gates": 10,
+   "legs": [
+    1.35,
+    3.29
+   ],
+   "awayM": 17,
+   "returns": 0,
+   "adapted": "Asked 20 gates: room here for 10, built 10. Asked 10 to 17 m between gates: a course of 10 gates fits here at 1 to 5 m, built so. No room by the drone: built 17 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedB-add",
+   "pass": true,
+   "seconds": 3.2,
+   "before": 24,
+   "gates": 38,
+   "legs": [
+    3.68,
+    52.24
+   ],
+   "awayM": 2.4,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "room-b",
+   "pass": true,
+   "seconds": 14.7,
+   "before": 0,
+   "gates": 6,
+   "legs": [
+    1.17,
+    2.21
+   ],
+   "awayM": 7.4,
+   "returns": 0,
+   "map": "mass",
+   "room": {
+    "host": 6,
+    "guest": 6,
+    "same": true
+   }
+  },
+  {
+   "name": "savedA-key#2",
+   "pass": true,
+   "seconds": 5.6,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    5.55,
+    6.7
+   ],
+   "awayM": 0.4,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedB-3-8#2",
+   "pass": true,
+   "seconds": 9.1,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    3.2,
+    5.75
+   ],
+   "awayM": 0.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-10-17#2",
+   "pass": true,
+   "seconds": 11.4,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    3.56,
+    14.89
+   ],
+   "awayM": 3.2,
+   "returns": 0,
+   "adapted": "Asked 10 to 17 m between gates: a course of 12 gates fits here at 3 to 17 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open3-20g#2",
+   "pass": true,
+   "seconds": 7.1,
+   "before": 0,
+   "gates": 17,
+   "legs": [
+    10.28,
+    13.85
+   ],
+   "awayM": 23.7,
+   "returns": 0,
+   "adapted": "Asked 20 gates: room here for 17, built 17. No room by the drone: built 23 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedB-add#2",
+   "pass": true,
+   "seconds": 3.1,
+   "before": 24,
+   "gates": 38,
+   "legs": [
+    3.68,
+    31.45
+   ],
+   "awayM": 0.4,
+   "returns": 0,
+   "adapted": "The new part follows the last gate: the course is flown once.",
+   "map": "mass"
+  },
+  {
+   "name": "room-b#2",
+   "pass": true,
+   "seconds": 14.1,
+   "before": 0,
+   "gates": 6,
+   "legs": [
+    5.64,
+    13.8
+   ],
+   "awayM": 0.3,
+   "returns": 0,
+   "map": "mass",
+   "room": {
+    "host": 6,
+    "guest": 6,
+    "same": true
+   }
+  },
+  {
+   "name": "savedA-key#3",
+   "pass": true,
+   "seconds": 6,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    3.76,
+    7.08
+   ],
+   "awayM": 1,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "savedB-3-8#3",
+   "pass": true,
+   "seconds": 9.1,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    3.2,
+    7.24
+   ],
+   "awayM": 0.3,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "open2-10-17#3",
+   "pass": true,
+   "seconds": 10.7,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    3.57,
+    14.89
+   ],
+   "awayM": 2.3,
+   "returns": 0,
+   "adapted": "Asked 10 to 17 m between gates: a course of 12 gates fits here at 3 to 17 m, built so. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "open3-20g#3",
+   "pass": true,
+   "seconds": 7.4,
+   "before": 0,
+   "gates": 10,
+   "legs": [
+    1.35,
+    3.29
+   ],
+   "awayM": 18.6,
+   "returns": 0,
+   "adapted": "Asked 20 gates: room here for 10, built 10. Asked 10 to 17 m between gates: a course of 10 gates fits here at 1 to 5 m, built so. No room by the drone: built 18 m away. For more: another place or another scene.",
+   "map": "mass"
+  },
+  {
+   "name": "savedB-add#3",
+   "pass": true,
+   "seconds": 3.3,
+   "before": 24,
+   "gates": 38,
+   "legs": [
+    3.68,
+    31.45
+   ],
+   "awayM": 2.4,
+   "returns": 0,
+   "adapted": "The new part follows the last gate: the course is flown once.",
+   "map": "mass"
+  },
+  {
+   "name": "room-b#3",
+   "pass": true,
+   "seconds": 14.2,
+   "before": 0,
+   "gates": 5,
+   "legs": [
+    2.11,
+    2.9
+   ],
+   "awayM": 6.3,
+   "returns": 0,
+   "map": "mass",
+   "room": {
+    "host": 5,
+    "guest": 5,
+    "same": true
+   }
+  },
+  {
+   "name": "site-beginner#1",
+   "pass": true,
+   "seconds": 6.3,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    0.52,
+    0.61
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 12,
+    "seconds": 1.1,
+    "legs": [
+     0.52,
+     0.61
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-beginner#2",
+   "pass": true,
+   "seconds": 6.9,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    0.62,
+    0.83
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 13,
+    "seconds": 1.8,
+    "legs": [
+     0.62,
+     0.83
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-beginner#3",
+   "pass": true,
+   "seconds": 7,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    0.58,
+    0.9
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 12,
+    "seconds": 1.8,
+    "legs": [
+     0.58,
+     0.9
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-beginner#1",
+   "pass": true,
+   "seconds": 7.1,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    0.38,
+    0.62
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 13,
+    "seconds": 1.7,
+    "legs": [
+     0.38,
+     0.62
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-beginner#2",
+   "pass": true,
+   "seconds": 8.2,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    0.72,
+    1.01
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 12,
+    "seconds": 2.9,
+    "legs": [
+     0.72,
+     1.01
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-beginner#3",
+   "pass": true,
+   "seconds": 7.1,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    0.89,
+    1.06
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 11,
+    "seconds": 2.9,
+    "legs": [
+     0.89,
+     1.06
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-medium#1",
+   "pass": true,
+   "seconds": 7.1,
+   "before": 0,
+   "gates": 9,
+   "legs": [
+    0.52,
+    1.62
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 9,
+    "seconds": 0,
+    "legs": [
+     0.52,
+     1.62
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-medium#2",
+   "pass": true,
+   "seconds": 7.1,
+   "before": 0,
+   "gates": 10,
+   "legs": [
+    0.88,
+    1.83
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 10,
+    "seconds": 0,
+    "legs": [
+     0.88,
+     1.83
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-medium#3",
+   "pass": true,
+   "seconds": 7.1,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    0.36,
+    0.8
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 12,
+    "seconds": 0,
+    "legs": [
+     0.36,
+     0.8
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-medium#1",
+   "pass": true,
+   "seconds": 7.1,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    0.58,
+    1.27
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 8,
+    "seconds": 0,
+    "legs": [
+     0.58,
+     1.27
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-medium#2",
+   "pass": true,
+   "seconds": 7.1,
+   "before": 0,
+   "gates": 9,
+   "legs": [
+    0.47,
+    1.29
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 9,
+    "seconds": 0,
+    "legs": [
+     0.47,
+     1.29
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-medium#3",
+   "pass": true,
+   "seconds": 7.1,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    0.96,
+    2.99
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 8,
+    "seconds": 0,
+    "legs": [
+     0.96,
+     2.99
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-pro#1",
+   "pass": true,
+   "seconds": 5.2,
+   "before": 0,
+   "gates": 14,
+   "legs": [
+    0.49,
+    0.8
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 14,
+    "seconds": 0.9,
+    "legs": [
+     0.49,
+     0.8
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-pro#2",
+   "pass": true,
+   "seconds": 5.5,
+   "before": 0,
+   "gates": 15,
+   "legs": [
+    0.16,
+    1.33
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 15,
+    "seconds": 0.7,
+    "legs": [
+     0.16,
+     1.33
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-pro#3",
+   "pass": true,
+   "seconds": 4.9,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    0.14,
+    1.35
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 13,
+    "seconds": 0.3,
+    "legs": [
+     0.14,
+     1.35
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-pro#1",
+   "pass": true,
+   "seconds": 7.1,
+   "before": 0,
+   "gates": 15,
+   "legs": [
+    0.32,
+    1.18
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 15,
+    "seconds": 0,
+    "legs": [
+     0.32,
+     1.18
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-pro#2",
+   "pass": true,
+   "seconds": 7.2,
+   "before": 0,
+   "gates": 16,
+   "legs": [
+    0.67,
+    1.15
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 16,
+    "seconds": 0,
+    "legs": [
+     0.67,
+     1.15
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-pro#3",
+   "pass": true,
+   "seconds": 7.1,
+   "before": 0,
+   "gates": 14,
+   "legs": [
+    0.57,
+    1.18
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 14,
+    "seconds": 0,
+    "legs": [
+     0.57,
+     1.18
+    ],
+    "same": true
+   }
+  }
+ ],
+ "control": [
+  {
+   "name": "late-beginner#1",
+   "pass": false,
+   "seconds": 13.3,
+   "before": 0,
+   "gates": 5,
+   "legs": [
+    2.11,
+    2.9
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 11,
+    "seconds": 3.8,
+    "legs": [
+     0.9,
+     1.05
+    ],
+    "same": false
+   },
+   "why": [
+    "5 gates where the site lays 11"
+   ]
+  },
+  {
+   "name": "late-beginner#2",
+   "pass": false,
+   "seconds": 13.1,
+   "before": 0,
+   "gates": 5,
+   "legs": [
+    2.9,
+    3.65
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 12,
+    "seconds": 1.5,
+    "legs": [
+     0.79,
+     1.27
+    ],
+    "same": false
+   },
+   "why": [
+    "5 gates where the site lays 12"
+   ]
+  },
+  {
+   "name": "late-beginner#3",
+   "pass": false,
+   "seconds": 13.2,
+   "before": 0,
+   "gates": 5,
+   "legs": [
+    2.89,
+    3.65
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 11,
+    "seconds": 3.3,
+    "legs": [
+     0.89,
+     1.06
+    ],
+    "same": false
+   },
+   "why": [
+    "5 gates where the site lays 11"
+   ]
+  },
+  {
+   "name": "late-medium#1",
+   "pass": true,
+   "seconds": 10.7,
+   "before": 0,
+   "gates": 9,
+   "legs": [
+    0.54,
+    1.31
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 9,
+    "seconds": 0,
+    "legs": [
+     0.54,
+     1.31
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-medium#2",
+   "pass": true,
+   "seconds": 8.5,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    1.27,
+    2.81
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 8,
+    "seconds": 0,
+    "legs": [
+     1.27,
+     2.81
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-medium#3",
+   "pass": true,
+   "seconds": 10.5,
+   "before": 0,
+   "gates": 8,
+   "legs": [
+    0.86,
+    1.5
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 8,
+    "seconds": 0,
+    "legs": [
+     0.86,
+     1.5
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-pro#1",
+   "pass": true,
+   "seconds": 8.7,
+   "before": 0,
+   "gates": 14,
+   "legs": [
+    0.57,
+    1.08
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 14,
+    "seconds": 0,
+    "legs": [
+     0.57,
+     1.08
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-pro#2",
+   "pass": true,
+   "seconds": 8.7,
+   "before": 0,
+   "gates": 15,
+   "legs": [
+    0.22,
+    1.38
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 15,
+    "seconds": 0,
+    "legs": [
+     0.22,
+     1.38
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "late-pro#3",
+   "pass": true,
+   "seconds": 8.7,
+   "before": 0,
+   "gates": 16,
+   "legs": [
+    0.67,
+    0.96
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 16,
+    "seconds": 0,
+    "legs": [
+     0.67,
+     0.96
+    ],
+    "same": true
+   }
+  }
+ ],
+ "site": [
+  {
+   "name": "b-key#1",
+   "pass": true,
+   "seconds": 18,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    0.6,
+    0.71
+   ],
+   "awayM": 0.5,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#2",
+   "pass": true,
+   "seconds": 18.3,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    0.52,
+    0.74
+   ],
+   "awayM": 0.5,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "b-key#3",
+   "pass": true,
+   "seconds": 16.6,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    0.55,
+    0.72
+   ],
+   "awayM": 0.5,
+   "returns": 0,
+   "map": "mass"
+  },
+  {
+   "name": "site-beginner",
+   "pass": true,
+   "seconds": 4.6,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    0.76,
+    0.89
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 11,
+    "seconds": 0.5,
+    "legs": [
+     0.76,
+     0.89
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-beginner#2",
+   "pass": true,
+   "seconds": 4.5,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    0.55,
+    0.83
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 13,
+    "seconds": 0.5,
+    "legs": [
+     0.55,
+     0.83
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-beginner#3",
+   "pass": true,
+   "seconds": 4.3,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    0.76,
+    0.89
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 11,
+    "seconds": 0.3,
+    "legs": [
+     0.76,
+     0.89
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-medium",
+   "pass": true,
+   "seconds": 4.5,
+   "before": 0,
+   "gates": 11,
+   "legs": [
+    0.53,
+    0.78
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 11,
+    "seconds": 0,
+    "legs": [
+     0.53,
+     0.78
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-medium#2",
+   "pass": true,
+   "seconds": 3.6,
+   "before": 0,
+   "gates": 12,
+   "legs": [
+    0.49,
+    1.36
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 12,
+    "seconds": 0,
+    "legs": [
+     0.49,
+     1.36
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-medium#3",
+   "pass": true,
+   "seconds": 3.6,
+   "before": 0,
+   "gates": 9,
+   "legs": [
+    0.47,
+    1.7
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 9,
+    "seconds": 0.2,
+    "legs": [
+     0.47,
+     1.7
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-pro",
+   "pass": true,
+   "seconds": 4.7,
+   "before": 0,
+   "gates": 13,
+   "legs": [
+    0.48,
+    1.38
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 13,
+    "seconds": 0,
+    "legs": [
+     0.48,
+     1.38
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-pro#2",
+   "pass": true,
+   "seconds": 2.9,
+   "before": 0,
+   "gates": 14,
+   "legs": [
+    0.34,
+    1.04
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 14,
+    "seconds": 0,
+    "legs": [
+     0.34,
+     1.04
+    ],
+    "same": true
+   }
+  },
+  {
+   "name": "site-pro#3",
+   "pass": true,
+   "seconds": 2.9,
+   "before": 0,
+   "gates": 15,
+   "legs": [
+    0.14,
+    1.07
+   ],
+   "returns": 0,
+   "map": "mass",
+   "site": {
+    "gates": 15,
+    "seconds": 0,
+    "legs": [
+     0.14,
+     1.07
+    ],
+    "same": true
+   }
+  }
+ ],
+ "firstRunFailed": [
+  {
+   "name": "site-beginner",
+   "pass": false,
+   "seconds": 13.4,
+   "before": 0,
+   "gates": 6,
+   "legs": [
+    2.12,
+    2.9
+   ],
+   "returns": 0,
+   "map": "none",
+   "site": {
+    "gates": 11,
+    "seconds": 1.7,
+    "legs": [
+     0.76,
+     0.89
+    ],
+    "same": false
+   },
+   "why": [
+    "6 gates where the site lays 11"
+   ]
+  }
+ ],
+ "mapRead": {
+  "what": "39e63ce9, the scan's mass map read with a press beside it and without one, in turn on 8 machines",
+  "commit": "c8b72411 with the scratch probe (fea82a22)",
+  "run": 51115768243,
+  "reads": 64,
+  "allFilesAtTheCdn": 62,
+  "meanMsWithPress": 1966,
+  "meanMsWithout": 1677,
+  "aFileMissedAtTheCdn": [
+   {
+    "readMs": 15974,
+    "press": true,
+    "courseMs": 7471,
+    "gates": 9,
+    "map": "none"
+   },
+   {
+    "readMs": 14071,
+    "press": true,
+    "courseMs": 7565,
+    "gates": 10,
+    "map": "none"
+   }
+  ]
+ }
+}

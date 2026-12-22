@@ -291,7 +291,7 @@
   "course.gen.countTitle": "Puertas",
   "course.gen.countResetTip": "Volver al número del nivel ({n})",
   "course.adapt.gates": "Pediste {asked} puertas: aquí caben {made}, se hicieron {made}.",
-  "course.adapt.gaps": "Pediste de {min} a {max} m entre puertas: aquí caben de {min2} a {max2} m, se hizo así.",
+  "course.adapt.gaps": "Pediste de {min} a {max} m entre puertas: aquí cabe un circuito de {n} puertas con {min2} a {max2} m, se hizo así.",
   "course.adapt.moved": "No hay sitio junto al dron: se hizo a {m} m.",
   "course.adapt.noWay": "No hay paso libre del circuito al dron: la parte nueva se hizo a {m} m.",
   "course.adapt.oneLap": "La parte nueva sigue a la última puerta: el circuito se vuela una vez.",
