@@ -2,11 +2,13 @@
 // flown walls' octree, runs freeSpace and generateCourse of @gsfpv/tracks and answers the track. Measured in Node
 // (docs/wip/tracks.md, Findings): 0.7-1.4 s a course on Winter Garden, 21.5-23.9 s on 887f27aa, so never on the page's thread.
 import { VoxelCollision, FlippedVoxelCollision } from '@gsfpv/collision';
-import { COURSE_DEFAULTS, FIT_BUDGET_MS, SMALLEST_DRONE_RADIUS_M, fitCourse, freeAtMargin, freeSpace, generateCourse, goodForGate, layCourse, layGrown, planCourse, qualityBounds, qualityMap, sceneUnitM } from '@gsfpv/tracks';
-import type { CourseAnchor, CourseChange, CourseGaps, CourseRequest, LayStep, LayTry, PlanStats, PlanStep, ScanKind, SplatDensity } from '@gsfpv/tracks';
+import { COURSE_DEFAULTS, FIT_BUDGET_MS, SMALLEST_DRONE_RADIUS_M, fitCourse, freeAtMargin, analyzeScan, freeSpace, generateCourse, goodForGate, layCourse, layGrowing, layGrown, layPlan, planCourse, qualityBounds, qualityMap, sceneUnitM } from '@gsfpv/tracks';
+import type { CourseAnchor, CourseChange, CourseGaps, CourseRequest, LaidCourse, LayAnswer, LayStep, LayTry, PlanStats, PressPart, ScanAnalysis, PlanStep, ScanKind, SplatDensity } from '@gsfpv/tracks';
 import type { TrackFile } from '@shramko/sonic-fpv';
 import { ANALYSE_MS, FREE_SPACE_MS, GROW_EST_MS, courseTryMs, layTries, planStepMs } from './progress';
 import { metadataOf } from './grid';
+import { pressAnswer, sinceOrigin } from './press-parts';
+import type { PressWork } from './press-parts';
 import { loadCheck, problemText } from './load-check';
 import type { FitVerdict } from './load-check';
 import type { CourseGrid } from './grid';
@@ -39,8 +41,22 @@ export interface CourseJob {
     density?: SplatDensity;
     /** lane m92-gen (the owner's message 92): a pilot's press (the key, the dialog, the editor's Add), not a link: the course is
      *  fitted to the place (adapt.ts layCourse) and answered by `limitMs` after the job came; the first course found is sent
-     *  at once ('early') so the page has one if the answer comes late */
-    press?: { limitMs: number };
+     *  at once ('early') so the page has one if the answer comes late. Lane fix2-m92-gen: `work`, what of the press this worker does
+     *  (press-parts.ts): all of it (absent), or the planner's or the grown part, answered as 'planned' or 'grew' */
+    press?: { limitMs: number; work?: PressWork; /** sinceOrigin() when the job was posted: the time it waited for this worker counts */ postedAt?: number };
+    /** lane fix2-m92-gen: the walls came before by a ScanJob of the same job (`nodes` and `leaf` are empty) */
+    read?: true;
+}
+
+/** lane fix2-m92-gen: the scan of a press that still waits for the mass map: it is read meanwhile (a third of the time of a slow machine),
+ *  and the press's job (`read`) is laid on it */
+export interface ScanJob {
+    t: 'scan';
+    job: number;
+    grid: CourseGrid;
+    nodes: Uint32Array;
+    leaf: Uint32Array;
+    transform: [number, number, number, number];
 }
 
 /** lane gen4b B2: what planCourse said besides the track (the page's hook, the probes, the no-room box). Lane m92-gen: a
@@ -72,25 +88,34 @@ export type FromCourseWorker =
     /** stage G1-progress: a step starts ('free': the free space; 'lay': one try of the obstacles), with its expected ms */
     | { t: 'progress'; job: number; step: PlanStep; estMs: number }
     | { t: 'track'; job: number; track: TrackFile | null; short?: boolean; proven?: boolean; ms: number; plan?: PlanNote; late?: boolean }
-    /** lane m92-gen: a press's first course (and a better one later), before the answer; the answer replaces it. Track null: no
-     *  course within reach so far, `plan` names the nearest place that holds one */
-    | { t: 'early'; job: number; track: TrackFile | null; plan: PlanNote }
+    /** lane m92-gen: a press's first course (and a better one later), before the answer; the answer replaces it. Without a course: none
+     *  within reach so far, it names the nearest place that holds one */
+    | { t: 'early'; job: number; answer: LayAnswer }
+    /** lane fix2-m92-gen: one part of a press made by two workers (press-parts.ts PressParts joins them) */
+    | { t: 'planned'; job: number; part: PressPart }
+    | { t: 'grew'; job: number; answer: LayAnswer }
     | { t: 'checked'; job: number; verdict: FitVerdict; issues: string[]; ms: number }
     | { t: 'error'; job: number; message: string };
 
 interface WorkerScope {
-    onmessage: ((e: MessageEvent<CourseJob | CheckJob>) => void) | null;
+    onmessage: ((e: MessageEvent<CourseJob | CheckJob | ScanJob>) => void) | null;
     postMessage(m: FromCourseWorker): void;
 }
 const scope = self as unknown as WorkerScope;
+
+const wallsOf = (m: { grid: CourseGrid; nodes: Uint32Array; leaf: Uint32Array }): VoxelCollision => {
+    const meta = metadataOf(m.grid, m.nodes.length, m.leaf.length);
+    return m.grid.flip ? new FlippedVoxelCollision(meta, m.nodes, m.leaf) : new VoxelCollision(meta, m.nodes, m.leaf);
+};
+/** the scan read by the last ScanJob, until its press takes it */
+let scanned: { job: number; walls: VoxelCollision; analysis: ScanAnalysis } | null = null;
 
 scope.onmessage = (e) => {
     const m = e.data;
     const t0 = performance.now();
     if (m.t === 'check') {
         try {
-            const meta = metadataOf(m.grid, m.nodes.length, m.leaf.length);
-            const walls = m.grid.flip ? new FlippedVoxelCollision(meta, m.nodes, m.leaf) : new VoxelCollision(meta, m.nodes, m.leaf);
+            const walls = wallsOf(m);
             const verdict = loadCheck(m.track, walls, m.transform, m.craftRadiusM);
             const issues = verdict.fit === 'touches' ? verdict.problems.slice(0, 4).map(problemText) : [];
             scope.postMessage({ t: 'checked', job: m.job, verdict, issues, ms: Math.round(performance.now() - t0) });
@@ -99,27 +124,43 @@ scope.onmessage = (e) => {
         }
         return;
     }
+    if (m.t === 'scan') {
+        try {
+            const walls = wallsOf(m);
+            scanned = { job: m.job, walls, analysis: analyzeScan(walls, m.transform) };
+        } catch (err) {
+            scope.postMessage({ t: 'error', job: m.job, message: err instanceof Error ? err.message : String(err) });
+        }
+        return;
+    }
     if (m.t !== 'generate') return;
     try {
-        const meta = metadataOf(m.grid, m.nodes.length, m.leaf.length);
-        const walls = m.grid.flip ? new FlippedVoxelCollision(meta, m.nodes, m.leaf) : new VoxelCollision(meta, m.nodes, m.leaf);
+        const had = m.read ? scanned : null;
+        scanned = null;
+        if (m.read && had?.job !== m.job) throw new Error('the scan of the press was not read');
+        const walls = had ? had.walls : wallsOf(m);
         if (m.request) {
             // gen4 design section 3: the course the pilot asked for (level, spread, the voxels-only view), every step announced
             const res = m.grid.res;
-            const input = { walls, transform: m.transform, spawn: m.spawn, scene: m.scene, created: m.created, craftRadiusM: m.craftRadiusM ?? SMALLEST_DRONE_RADIUS_M, request: m.request, elements: m.elements === true, keep: m.keep ?? null, density: m.density ?? null };
+            const input = { walls, transform: m.transform, spawn: m.spawn, scene: m.scene, created: m.created, craftRadiusM: m.craftRadiusM ?? SMALLEST_DRONE_RADIUS_M, request: m.request, elements: m.elements === true, keep: m.keep ?? null, density: m.density ?? null, ...(had ? { analysis: had.analysis } : {}) };
             if (m.press) {
                 // lane m92-gen: what a pilot asks for is made, here and now: a course within the limit, or the one line
-                const at = t0 + m.press.limitMs;
+                const at = t0 + m.press.limitMs - (m.press.postedAt === undefined ? 0 : Math.max(0, sinceOrigin() - m.press.postedAt));
                 const left = (): number => Math.max(500, at - performance.now());
-                const p = layCourse(input, {
-                    onStep: (step) => scope.postMessage({ t: 'progress', job: m.job, step: LAY_STEP[step], estMs: step === 'analyse' ? ANALYSE_MS : step === 'grow' ? Math.min(left(), GROW_EST_MS) : left() }),
-                    onCourse: (c) => scope.postMessage({ t: 'early', job: m.job, track: c.track, plan: { ok: true, stats: c.stats, shrunk: c.shrunk, request: c.request, changed: c.changed } }),
-                    onFar: (f) => scope.postMessage({ t: 'early', job: m.job, track: null, plan: { ok: false, kind: f.kind, fitSize: null, reason: 'far', near: f.near, nearM: f.nearM } }),
+                const work = m.press.work ?? 'whole';
+                const hooks = {
+                    // two workers, one progress line: the planner's part tells it
+                    onStep: work === 'grow' ? undefined : (step: LayStep) => scope.postMessage({ t: 'progress', job: m.job, step: LAY_STEP[step], estMs: step === 'analyse' ? ANALYSE_MS : step === 'grow' ? Math.min(left(), GROW_EST_MS) : left() }),
+                    onCourse: (c: LaidCourse) => scope.postMessage({ t: 'early', job: m.job, answer: { ...c, tries: [] } }),
+                    onFar: (f: LayAnswer) => scope.postMessage({ t: 'early', job: m.job, answer: f }),
                     deadline: { at, now: () => performance.now() }
-                });
-                const ms = Math.round(performance.now() - t0);
-                if (p.ok) scope.postMessage({ t: 'track', job: m.job, track: p.track, ms, plan: { ok: true, stats: p.stats, shrunk: p.shrunk, request: p.request, changed: p.changed, tries: p.tries } });
-                else scope.postMessage({ t: 'track', job: m.job, track: null, ms, plan: { ok: false, kind: p.kind, fitSize: null, reason: p.noJoin ? 'no-join' : 'far', near: p.near, nearM: p.nearM, tries: p.tries } });
+                };
+                if (work === 'plan') scope.postMessage({ t: 'planned', job: m.job, part: layPlan(input, hooks) });
+                else if (work === 'grow') scope.postMessage({ t: 'grew', job: m.job, answer: layGrowing(input, hooks) });
+                else {
+                    const p = layCourse(input, hooks);
+                    scope.postMessage(pressAnswer(m.job, p, Math.round(performance.now() - t0)));
+                }
                 return;
             }
             const deadline = { at: t0 + FIT_BUDGET_MS, now: () => performance.now() };

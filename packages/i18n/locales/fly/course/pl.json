@@ -287,7 +287,7 @@
   "course.gen.countTitle": "Bramki",
   "course.gen.countResetTip": "Powrót do liczby poziomu ({n})",
   "course.adapt.gates": "Zamówiono {asked} bramek: tu mieści się {made}, zbudowano {made}.",
-  "course.adapt.gaps": "Zamówiono od {min} do {max} m między bramkami: tu mieści się od {min2} do {max2} m, tak zbudowano.",
+  "course.adapt.gaps": "Zamówiono od {min} do {max} m między bramkami: tu mieści się tor z odstępami od {min2} do {max2} m (bramek: {n}), tak zbudowano.",
   "course.adapt.moved": "Brak miejsca przy dronie: zbudowano {m} m dalej.",
   "course.adapt.noWay": "Brak wolnej drogi od toru do drona: nowa część zbudowana {m} m dalej.",
   "course.adapt.oneLap": "Nowa część idzie za ostatnią bramką: tor lata się raz.",

@@ -287,7 +287,7 @@
   "course.gen.countTitle": "Gates",
   "course.gen.countResetTip": "Back to the level's number ({n})",
   "course.adapt.gates": "Asked {asked} gates: room here for {made}, built {made}.",
-  "course.adapt.gaps": "Asked {min} to {max} m between gates: room here for {min2} to {max2} m, built so.",
+  "course.adapt.gaps": "Asked {min} to {max} m between gates: a course of {n} gates fits here at {min2} to {max2} m, built so.",
   "course.adapt.moved": "No room by the drone: built {m} m away.",
   "course.adapt.noWay": "No free way from the course to the drone: the new part is built {m} m away.",
   "course.adapt.oneLap": "The new part follows the last gate: the course is flown once.",

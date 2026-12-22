@@ -55,6 +55,8 @@ export interface CourseNumbers {
      *  gate 1 is judged from the place ASKED (gate1ToAnchorM) at every anchor, the poor one too, never from the nearest
      *  usable tile (gate1ToUsableM: lane w1-forbid's rule, kept for every other choice). The lead, 2026-12-04 */
     here?: boolean;
+    /** Add here: the gates the ask added to the kept course (gen-quality-against.ts) */
+    added?: number | null;
 }
 
 /** lane fix-gen3: a refusal that is RIGHT for one place, proved and named (set.json `expect`). It never softens a

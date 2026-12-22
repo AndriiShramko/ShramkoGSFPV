@@ -29,7 +29,7 @@ const hall = (): VoxelCollision => analyticCollision([-1, -1, -1], [17, 7, 17], 
 
 describe('m92-gen: the ladder', () => {
     it('distances: as asked first, then closer, never under what the smallest gate needs', () => {
-        expect(gapSteps({ minM: 10, maxM: 17 }, 1.2)).toEqual([{ minM: 10, maxM: 17 }, { minM: 6, maxM: 17 }, { minM: 2, maxM: 8 }]);
+        expect(gapSteps({ minM: 10, maxM: 17 }, 1.2)).toEqual([{ minM: 10, maxM: 17 }, { minM: 6, maxM: 17 }, { minM: 3, maxM: 17 }, { minM: 2, maxM: 8 }]);
         expect(gapSteps({ minM: 1, maxM: 1 }, 1.2)[0]).toEqual({ minM: 1, maxM: 1 });
         for (const g of gapSteps({ minM: 40, maxM: 60 }, 3)) expect(g.minM).toBeGreaterThanOrEqual(3);
     });
@@ -119,7 +119,7 @@ describe('m92-gen: the end and the sameness', () => {
         const r = layCourse(input(crowdedPocket(), ask([1, 1, 1], { gaps: { minM: 10, maxM: 17 }, count: 20 })), { deadline: NEVER, onStep: (s) => steps.push(s) });
         expect(r).toMatchObject({ ok: false, near: null });
         expect(steps).toEqual(['analyse', 'grow']);
-        expect(r.tries.length).toBeLessThanOrEqual(3 + 2 * 14);
+        expect(r.tries.length).toBeLessThanOrEqual(4 + 2 * 14);
     });
 
     it('past the deadline nothing more is tried: the course found so far is the answer', () => {

@@ -587,6 +587,9 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
      *  the whole opening ladder to the 120 s deadline and the pilot got a refusal); after the ladder, the request's own */
     let stepAt = hooks.deadline?.at ?? Infinity;
     const begun = hooks.deadline ? hooks.deadline.now() : 0;
+    /** lane m92-gen: the end the parts' shares are cut from: a press's planner has the shares of the page's whole budget and is ended
+     *  by the press, so what is ready by then is the very course the whole budget lays (a share of 13 s ended laps of 5 s) */
+    const sharesOf = hooks.deadline?.sharesOf ?? hooks.deadline?.at ?? Infinity;
     /** lane m92-gen: where the clock ended each part of the plan, counted in looks at it (CourseRequest.cut). A request that names
      *  them is planned by them, without a clock: the same course as when they were counted, on any machine */
     const replay = request.cut;
@@ -601,7 +604,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     /** the next part of the plan, its own deadline */
     const nextPart = (at: number): void => {
         cut[part] ??= CUT_NEVER;
-        stepAt = at;
+        stepAt = Math.min(at, hooks.deadline?.at ?? Infinity);
         part++;
         looks = 0;
     };
@@ -783,14 +786,14 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
         const overScan = request.spread === 'compact' && !request.anyQuality;
         const ground: RouteGround = here ? { anchor, filter, here } : { anchor, filter };
         // the route's own slice of the deadline (the share ladder below sets stepAt again for the walk)
-        nextPart(routeStepAt(begun, hooks.deadline?.at ?? Infinity, ROUTE_SHARE - OPEN_SHARE));
+        nextPart(routeStepAt(begun, sharesOf, ROUTE_SHARE - OPEN_SHARE));
         // lane fix-m90-gen: with the pilot's distances layByRoute lays a compact and a wide ask alike (GAP_SIZES, the box of
         // the wide ask, no compact pre-lay), so the over-scan ask would repeat the same search to the same nothing (2 of
         // the 5 layByRoute runs of a 'gaps' answer on 2f1ddf5f x1, 10-20 m): it is not run then
         let laid = layByRoute(input, a, craftR, late, ground) ?? (overScan && !gaps && !late() ? routeOverScan(input, a, craftR, late, ground) : null);
         // lane n-route2 S4: no closed lap of the level fits (a room, an object, a small yard): the level's open course,
         // grown from the anchor, before the walk (whose turns of 112-157 deg a beginner must never get)
-        nextPart(routeStepAt(begun, hooks.deadline?.at ?? Infinity));
+        nextPart(routeStepAt(begun, sharesOf));
         if (!laid && !late()) laid = layByRoute(input, a, craftR, late, ground, undefined, true);
         // lane n-route2 S4 run 2: then the open course at the map's looser steps (never its last, 'no map'), each with its
         // own anchor, as the walk steps down the shares: on the plant tray ab5efa0e the map's first step left the open
@@ -815,7 +818,6 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     // an ask already walked (a compact fallback's own whole-scan ask is the asked wide one) is not walked again
     const walked = new Set<string>();
     const keyOf = (x: FallbackAsk): string => `${x.req.spread}.${x.req.anyQuality}.${x.walk}`;
-    const deadlineAt = hooks.deadline?.at ?? Infinity;
     for (let si = 0; si < shares.length && !best; si++) {
         // lane w1-forbid: the next share of the ladder; the anchor moves with it (a tile allowed now may be nearer)
         if (si > 0) {
@@ -824,7 +826,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
             walked.clear();
         }
         // this step's slice: what is left but the reserve of the last step ('no map' alone may use it)
-        nextPart(shareStepAt(si, shares.length, begun, deadlineAt));
+        nextPart(shareStepAt(si, shares.length, begun, sharesOf));
         if (late()) continue;
         for (let i = 0; i < chain.length && !best && !late(); i++) {
             const asks = asksOf(chain[i]!.req, chain[i]!.walk).filter((x) => !walked.has(keyOf(x)));
@@ -832,7 +834,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
             if (asks.length) ladder(asks, need);
         }
     }
-    nextPart(deadlineAt);
+    nextPart(sharesOf);
     // a course under gatesMin is walked once more by the next harder walk (walkedBy) down the asked level's openings, in the
     // passes a course already laid skips too, but in no tier looser than the short course's own (G3: a short course in the
     // good part is kept over a full one beside it); it is kept only with more gates

@@ -25,7 +25,7 @@ vi.mock('../src/bridge', async (original) => {
     const real = await original<typeof import('../src/bridge')>();
     return { ...real, joinPart: (...a: unknown[]) => (stand.join ? stand.join(real.joinPart, ...a) : (real.joinPart as (...x: unknown[]) => unknown)(...a)) };
 });
-import { COUNT_MIN, NEAR_M, analyzeScan, courseLinkId, densityFromJson, growCourse, growWorld, layCourse, layGrown, leastGates, parseCourseLink, planCourse } from '../src';
+import { COUNT_MIN, NEAR_M, analyzeScan, courseLinkId, densityFromJson, growCourse, growWorld, layCourse, layGrowing, layGrown, layPlan, leastGates, parseCourseLink, pickLaid, plainAsk, planCourse } from '../src';
 import { IDENTITY } from './worlds';
 import { FRINGE_MOVED, fringeField } from './scan-worlds';
 
@@ -55,10 +55,10 @@ describe('fix-m92-gen 1: a press never ends with fewer gates than it had found',
         return { ...r, track: { ...r.track, laps: 1, gates: r.track.gates.slice(0, n) } };
     });
 
-    it.each([1, 4, 7])('a lap cut short at %i gates does not take the place of the grown course', (n) => {
+    it.each([1, 4])('a lap cut short at %i gates, under the level\'s least, does not take the place of the grown course', (n) => {
         cutTo(n);
         const r = lay(ask(AT));
-        expect(r.tries.at(-1)).toMatchObject({ how: 'plan', got: n });
+        expect(r.tries.find((x) => x.how === 'plan')).toMatchObject({ got: n });
         expect(grownOf(r)).toBeGreaterThan(n);
         expect(laid(r).track.gates).toHaveLength(grownOf(r));
         // the line's number is the number of gates that stand there
@@ -66,14 +66,24 @@ describe('fix-m92-gen 1: a press never ends with fewer gates than it had found',
         if (said) expect(said.made).toBe(laid(r).track.gates.length);
     });
 
-    it('nor does a whole lap of fewer gates; a whole lap of as many does (the plain ask keeps its closed lap)', () => {
+    it('a lap of the level\'s least gates is the course of a plain ask (fix2: what the site lays), its closed lap whole', () => {
         cutTo(7);
-        const short = lay(ask(AT));
-        expect(laid(short).track.gates).toHaveLength(most(short));
+        const seven = lay(ask(AT));
+        expect(laid(seven).track.gates).toHaveLength(7);
+        expect(grownOf(seven)).toBeGreaterThan(7);
         stand.plan = null;
         const whole = laid(lay(ask(AT)));
         expect(whole.track.laps).toBeGreaterThan(1);
         expect(whole.request.generation).toBe(4);
+    });
+
+    it('an ask with distances keeps the grown course when the lap has fewer gates', () => {
+        const gaps = { minM: 7, maxM: 17 };
+        cutTo(5);
+        const r = lay(ask(AT, { gaps }));
+        expect(r.tries.at(-1)).toMatchObject({ how: 'plan', got: 5 });
+        expect(grownOf(r)).toBeGreaterThan(5);
+        expect(laid(r).track.gates).toHaveLength(most(r));
     });
 
     it('a lap whose search the clock ended stays, and its link lays the very same one without a clock', () => {
@@ -116,9 +126,9 @@ describe('fix-m92-gen 1: a press never ends with fewer gates than it had found',
         const req = ask([8, 3, 8], { level: 'medium', generation: 5, gaps: { minM: 3, maxM: 8 }, count: 40, forbid: 'none' });
         const i = input(hall, req), w = growWorld(i, analyzeScan(hall, IDENTITY));
         const made: number[] = [];
-        for (const restarts of [2, 5, 9, 14]) {
+        for (const looks of [60, 300, 900, 2500]) {
             let n = 0;
-            const g = growCourse(w, req, COUNT_MIN, undefined, () => n++ >= restarts);
+            const g = growCourse(w, req, COUNT_MIN, undefined, () => n++ >= looks);
             if (!g) continue;
             made.push(g.track.gates.length);
             const again = layGrown(input(hall, g.request));
@@ -133,7 +143,7 @@ describe('fix-m92-gen 3: off the scan the offer to fly there comes, whatever the
     const off: [number, number, number] = [42 + 200, 3, 42];
     it.each(['compact', 'wide'] as const)('%s: the nearest place that holds a course is named, and a press there lays one', (spread) => {
         let clock = 0;
-        planBy(() => { clock = 100; return { ok: false, reason: 'no-room', kind: 'unknown', fitSize: null }; });
+        planBy((_real, _i, h) => { clock = h!.deadline!.at; return { ok: false, reason: 'no-room', kind: 'unknown', fitSize: null }; });
         const told: unknown[] = [];
         const r = layCourse(input(field, ask(off, { spread })), { deadline: { at: 10, now: () => clock }, onFar: (f) => told.push(f.near) });
         if (r.ok) throw new Error('a course 100 m off the scan');
@@ -167,12 +177,66 @@ describe('fix-m92-gen 5: Add here ends with a part, or says that none joins', ()
     });
 });
 
+describe('fix2-m92-gen 1: a plain ask gets the course the site lays whenever that is ready in the press\'s time', () => {
+    /** a clock that goes on by the looks at it, so a plan takes the same time on every machine */
+    const ticking = (at: number) => { let ms = 0; return { at, now: () => (ms += 40) }; };
+    it.each([['beginner', 'compact'], ['medium', 'wide'], ['pro', 'compact'], ['pro', 'wide']] as const)('%s %s: gate by gate', (level, spread) => {
+        const i = input(field, ask(AT, { level, spread }), FRINGE_MOVED), clock = ticking(120_000);
+        const site = planCourse(i, { deadline: clock }), needs = clock.now();
+        if (!site.ok) throw new Error('the field has a course');
+        // by one worker alone the planner has what a short look for a grown course leaves (GROW_SHARE 0.3), by one of its own all of it
+        const alone = layCourse(i, { deadline: ticking((1.5 * needs) / 0.7) });
+        expect(laid(alone).track.gates.length).toBe(site.track.gates.length);
+        expect(laid(alone).track.gates).toEqual(site.track.gates);
+        const beside = layPlan(i, { deadline: ticking(1.5 * needs) });
+        expect(beside.course?.track.gates).toEqual(site.track.gates);
+        expect(beside.course?.request).toEqual(i.request);
+    });
+
+    it('the choice: the planner\'s from the level\'s least on; under it the grown one with more gates, without the map only for a course under 4', () => {
+        const by = (p: number, g: number, mapless = false) => pickLaid(ask(AT), p ? { gates: p } : null, g ? { gates: g, mapless } : null);
+        expect([by(5, 12), by(4, 6), by(4, 4), by(0, 5), by(4, 9, true), by(3, 9, true), by(0, 9, true), by(4, 0), by(3, 0), by(0, 0)])
+            .toEqual(['plan', 'grown', 'plan', 'grown', 'plan', 'grown', 'grown', 'plan', null, null]);
+    });
+
+    it('off the scan and with a kept course or the pilot\'s own numbers it is no plain ask', () => {
+        expect(plainAsk(input(field, ask(AT)))).toBe(true);
+        expect([{ gaps: { minM: 7, maxM: 17 } }, { count: 8 }].map((x) => plainAsk(input(field, ask(AT, x))))).toEqual([false, false]);
+        expect(layPlan(input(field, ask([42 + 200, 3, 42])), { deadline: NEVER }).course).toBeNull();
+    });
+});
+
+describe('fix2-m92-gen 2: one restart never runs past its share', () => {
+    const hall = analyticCollision([-1, -1, -1], [17, 7, 17], 0.2, (x, y, z) => x < 0 || y < 0 || z < 0 || x >= 16 || y >= 6 || z >= 16);
+    const req = ask([8, 3, 8], { level: 'medium', generation: 5, gaps: { minM: 3, maxM: 8 }, count: 40, forbid: 'none' });
+    it('the time is asked at every gate place, and the search ends with the first look past it', () => {
+        const w = growWorld(input(hall, req), analyzeScan(hall, IDENTITY));
+        let looks = 0;
+        growCourse(w, req, COUNT_MIN, 1, () => { looks++; return false; });
+        expect(looks).toBeGreaterThan(100);
+        // over from the 50th look on: nothing but the ends of the loops asks again (a chain of up to 40 gates steps back)
+        let over = 0;
+        growCourse(w, req, 40, 1, () => { if (++over < 50) return false; return true; });
+        expect(over).toBeLessThan(50 + 45);
+    });
+    it('without a course by the drone every near place is still tried, however slow the machine', () => {
+        // a walled pit with room beside it, 30 m away; the clock goes on 5 ms a look
+        const pit = analyticCollision([-2, -1, -2], [82, 14, 82], 0.25, (x, y, z) => y < 0 || (x >= 20 && x < 50 && z >= 20 && z < 50 && !(x >= 31 && x < 38 && z >= 31 && z < 38 && y < 6)));
+        for (const tick of [1, 3, 8]) {
+            let ms = 0;
+            const r = layCourse(input(pit, ask([34, 2, 34], { level: 'pro', gaps: { minM: 5, maxM: 12 }, count: 12 }), [34.5, 2.5, 34.5]), { deadline: { at: 13_000, now: () => (ms += tick) } });
+            expect(laid(r).track.gates.length, `${tick} ms a look`).toBeGreaterThanOrEqual(COUNT_MIN);
+            expect(ms).toBeLessThan(13_000 + 400 * tick);
+        }
+    });
+});
+
 /** the review's place b of scan d752c7bd (x2.297), where 3 of 6 presses ended with 1 gate: read from this machine's cache */
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const SCAN = join(ROOT, '.cache/scenes/d752c7bd'), MAP = join(ROOT, '.cache/m92/forbid-v2-d752c7bd.json');
 const ready = existsSync(join(SCAN, 'scene.voxel.bin')) && existsSync(MAP);
 describe.skipIf(!ready)('fix-m92-gen 1: the review\'s place b [-23.3, 27.8, 109], beginner', () => {
-    it.each(['uy1g80'])('seed %s: 4 gates or more, as many as were found', (seed36) => {
+    it.each(['uy1g80'])('seed %s: 4 gates or more, a busy machine too, and a cut lap is laid again', (seed36) => {
         let bin: Uint8Array = readFileSync(join(SCAN, 'scene.voxel.bin'));
         if (bin[0] === 0x1f && bin[1] === 0x8b) bin = gunzipSync(bin);
         // the page's own frame (its walls are not shifted): the place the review's presses named in their links
@@ -180,15 +244,13 @@ describe.skipIf(!ready)('fix-m92-gen 1: the review\'s place b [-23.3, 27.8, 109]
         const walls = transformCollision(openVoxelCollision(JSON.parse(readFileSync(join(SCAN, 'scene.voxel.json'), 'utf8')) as VoxelMetadata, bin), s, o);
         const density = densityFromJson((JSON.parse(readFileSync(MAP, 'utf8')) as { density: Parameters<typeof densityFromJson>[0] }).density);
         const craftRadiusM = compileParams(JSON.parse(readFileSync(join(ROOT, 'packages/sim-core/presets/pavo20pro-3s.json'), 'utf8')) as never).boundRadius;
-        let ahead = 0;
-        const r = layCourse({ ...input(walls, ask(at, { seed: parseInt(seed36, 36), forbid: 'mass' })), transform: [s, ...o], density, craftRadiusM }, {
-            // the planner begins with 6.5 s left, whatever this machine took before it: there it hands over a lap of 1 gate
-            deadline: { at: 1e6, now: () => performance.now() + ahead }, onStep: (step) => { if (step === 'plan') ahead = 1e6 - 6500 - performance.now(); }
-        });
-        expect(laid(r).track.gates.length, JSON.stringify(r.tries.map((x) => [x.how, x.got, x.ms]))).toBeGreaterThanOrEqual(Math.max(COUNT_MIN, most(r)));
+        const world = { ...input(walls, ask(at, { seed: parseInt(seed36, 36), forbid: 'mass' })), transform: [s, ...o] as PlanInput['transform'], density, craftRadiusM };
+        // the grown part alone on a machine three times as slow: the page has it whatever comes of the planner
+        const r = layGrowing(world, { deadline: { at: 3 * performance.now() + 13_000, now: () => 3 * performance.now() } });
+        expect(laid(r).track.gates.length, JSON.stringify(r.tries.map((x) => [x.how, x.got, x.ms]))).toBeGreaterThanOrEqual(COUNT_MIN);
         expect(leastGates(ask(at))).toBeGreaterThanOrEqual(COUNT_MIN);
         // the lap this machine's clock left the planner with is laid again by its marks
-        const world = { ...input(walls, ask(at, { seed: parseInt(seed36, 36), forbid: 'mass' })), transform: [s, ...o] as PlanInput['transform'], density, craftRadiusM }, t0 = performance.now();
+        const t0 = performance.now();
         const lap = planCourse(world, { deadline: { at: t0 + 6500, now: () => performance.now() } });
         if (lap.ok) expect((planCourse({ ...world, request: { ...world.request, ...(lap.cut ? { cut: lap.cut } : {}) } }) as { track?: TrackFile }).track?.gates).toEqual(lap.track.gates);
     }, 60_000);

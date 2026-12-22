@@ -82,6 +82,36 @@ describe('m92-gen S3: a press ends, once, in time', () => {
         expect(answers(msgs)[0]!.plan!.tries!.length).toBeGreaterThan(0);
     }, 180_000);
 
+    it('a press that waits for the map has its scan read meanwhile: its job lays the same course on it; the parts answer apart', async () => {
+        held.walls = fringeField();
+        const scope = globalThis.self as unknown as { onmessage: (e: { data: unknown }) => void; postMessage: (m: Msg) => void };
+        let msgs: Msg[] = [];
+        scope.postMessage = (m) => { msgs.push(m); };
+        await import('../../../apps/fly/src/course/worker');
+        const grid = { flip: false, min: [0, 0, 0], res: 0.25, n: [4, 4, 4], leafSize: 4, treeDepth: 1 }, none = () => ({ nodes: new Uint32Array(1), leaf: new Uint32Array(0) });
+        const send = (work: string, more: object = {}): Msg[] => {
+            msgs = [];
+            scope.onmessage({ data: { t: 'generate', job: 7, grid, ...none(), spawn: [...FRINGE_MOVED], seed: 5, scene: { id: 'abcdef12', version: 1 }, transform: [1, 0, 0, 0], created: '2026-12-21T00:00:00.000Z', elements: true, craftRadiusM: 0.0425, request: ask([42, 3, 42]), press: { limitMs: 60_000, work }, ...more } });
+            return msgs;
+        };
+        const partOf = (m: Msg[]) => (m.at(-1) as unknown as { part: { course: { track: TrackFile } | null } }).part;
+        const plain = send('plan');
+        scope.onmessage({ data: { t: 'scan', job: 7, grid, ...none(), transform: [1, 0, 0, 0] } });
+        const read = send('plan', { read: true });
+        expect([plain.at(-1)!.t, read.at(-1)!.t]).toEqual(['planned', 'planned']);
+        expect(partOf(read).course!.track.gates).toEqual(partOf(plain).course!.track.gates);
+        expect(stepsOf(read)).toEqual(['analyse', 'lay']);
+        // the grown part tells no steps (one progress line), and its first course at once
+        const grew = send('grow');
+        expect(stepsOf(grew)).toEqual([]);
+        expect(grew.map((m) => m.t)).toEqual([...grew.slice(1).map(() => 'early'), 'grew']);
+        expect(grew.length).toBeGreaterThan(1);
+        // the time a job waited for its worker counts; a job whose scan is not there says so
+        const late = send('plan', { press: { limitMs: 60_000, work: 'plan', postedAt: performance.timeOrigin + performance.now() - 60_001 } });
+        expect(partOf(late).course).toBeNull();
+        expect(send('plan', { read: true }).at(-1)!.t).toBe('error');
+    }, 60_000);
+
     it('Add here at another place over a course: the course with more gates in time, no step twice', async () => {
         const field = fringeField();
         const base = planCourse({
@@ -142,10 +172,12 @@ describe('m92-gen S3: what was changed is said, and kept for a report', () => {
     it('one line in the pilot\'s language: every change, then what to do for more', async () => {
         const { adaptLine } = await import('../../../apps/fly/src/course/adapt-line');
         expect(adaptLine({ gates: { asked: 20, made: 10 } }, t)).toBe('Asked 20 gates: room here for 10, built 10. For more: another place or another scene.');
-        const all = { gates: { asked: 20, made: 6 }, gaps: { asked: { minM: 10, maxM: 17 }, made: { minM: 5, maxM: 9 } }, movedM: 31, oneLap: true };
+        // the second review: "room here for 1 to 5 m" was said where a try had shown more room: the line names what stands there
+        expect(adaptLine({ gaps: { asked: { minM: 10, maxM: 17 }, made: { minM: 1, maxM: 5 }, gates: 12 } }, t)).toBe('Asked 10 to 17 m between gates: a course of 12 gates fits here at 1 to 5 m, built so. For more: another place or another scene.');
+        const all = { gates: { asked: 20, made: 6 }, gaps: { asked: { minM: 10, maxM: 17 }, made: { minM: 5, maxM: 9 }, gates: 11 }, movedM: 31, oneLap: true };
         for (const dict of [en, es, pl, ru]) {
             const s = adaptLine(all, words(dict as Record<string, string>));
-            for (const n of ['20', '6', '10', '17', '5', '9', '31']) expect(s).toContain(n);
+            for (const n of ['20', '6', '10', '17', '5', '9', '11', '31']) expect(s).toContain(n);
             expect(s).not.toMatch(/[?{}]/);
         }
     });

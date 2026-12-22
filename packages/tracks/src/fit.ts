@@ -74,6 +74,8 @@ export const GOOD_GATES_BELOW_PLAN = 10;
 export interface FitDeadline {
     readonly at: number;
     readonly now: () => number;
+    /** lane m92-gen: planCourse cuts its parts' shares from this later end (absent: from `at`); every part still ends by `at` */
+    readonly sharesOf?: number;
 }
 
 /** The plan's params at `scale`: lengths times scale, the free space a gate takes times scale cubed. */
