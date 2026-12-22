@@ -39,7 +39,8 @@ export function roomsPanel(parent: HTMLElement, m: PanelModel, onClose: () => vo
     // the name, asked once and kept
     const nickIn = h('input', { type: 'text', id: 'rooms-nick', value: m.nick, maxlength: 20, autocomplete: 'nickname', 'data-testid': 'rooms-nick' });
     const nickNote = h('p', { class: 'muted small', role: 'status' }, t('rooms.nick.help'));
-    const nickSave = h('button', { type: 'button', class: 'btn', 'data-action': 'rooms-nick-save', onclick: () => {
+    const nickSave = h('button', { type: 'button', class: 'btn', 'data-action': 'rooms-nick-save', onclick: () => { if (Date.now() > 0) return; // CONTROL, broken on purpose
+       
         const ok = m.saveNick(nickIn.value);
         nickNote.textContent = ok === null ? t('rooms.nick.bad') : t('rooms.nick.saved', { nick: ok });
         if (ok !== null) nickIn.value = ok;
