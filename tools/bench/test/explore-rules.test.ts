@@ -1,7 +1,7 @@
 // Lane m93-paths: the path walker's judges and its shrinker. Each judge must pass a right case and fail a wrong one, or the
 // walker is blind there.
 import { describe, expect, it } from 'vitest';
-import { courseDiff, errorName, faultName, forward, judgeProgress, judgeStart, leadsOn, progressStep, rng, shrink, verdict, weighted } from '../src/explore/rules';
+import { courseDiff, errorName, exitCode, faultName, forward, judgeProgress, judgeStart, leadsOn, progressStep, rng, shrink, verdict, weighted } from '../src/explore/rules';
 
 const line = (step: string, s: number): string => `Course: ${step}, 0:0${s % 10} on this step. Step 2 of 4, ${s} %. 0:14 so far, about 0:15 left.`;
 
@@ -102,19 +102,29 @@ describe('the shrinker', () => {
 
 describe('the verdict of a gate', () => {
     const met = (name: string, again: boolean | null = true) => ({ name, again });
+    const all = { made: 8, asked: 8 };
     it('is green for clean walks and for a fault that did not come again', () => {
-        expect(verdict([], [], 96, 96)).toMatchObject({ pass: true, blind: false, faults: [] });
-        expect(verdict([met('I4:refused@generate', false)], [], 96, 96)).toMatchObject({ pass: true, once: ['I4:refused@generate'] });
+        expect(verdict([], [], 96, 96, all)).toMatchObject({ pass: true, blind: false, faults: [] });
+        expect(verdict([met('I4:refused@generate', false)], [], 96, 96, all)).toMatchObject({ pass: true, once: ['I4:refused@generate'] });
     });
     it('is red for a fault that came again and for one nobody could replay', () => {
-        expect(verdict([met('I5:far@edFly')], [], 96, 96)).toMatchObject({ pass: false, faults: ['I5:far@edFly'] });
-        expect(verdict([met('I5:far@edFly', null)], [], 96, 96).pass).toBe(false);
+        expect(verdict([met('I5:far@edFly')], [], 96, 96, all)).toMatchObject({ pass: false, faults: ['I5:far@edFly'] });
+        expect(verdict([met('I5:far@edFly', null)], [], 96, 96, all).pass).toBe(false);
     });
     it('names a known fault without going red, and only that one', () => {
-        expect(verdict([met('I2:long@edit'), met('I5:far@edFly')], ['I2:long@edit'], 96, 96)).toMatchObject({ pass: false, known: ['I2:long@edit'], faults: ['I5:far@edFly'] });
+        expect(verdict([met('I2:long@edit'), met('I5:far@edFly')], ['I2:long@edit'], 96, 96, all)).toMatchObject({ pass: false, known: ['I2:long@edit'], faults: ['I5:far@edFly'] });
     });
     it('never passes walks that did too little', () => {
-        expect(verdict([], [], 40, 96)).toMatchObject({ pass: false, blind: true });
-        expect(verdict([], [], 0, 0).pass).toBe(false);
+        expect(verdict([], [], 40, 96, all)).toMatchObject({ pass: false, blind: true });
+        expect(verdict([], [], 0, 0, all).pass).toBe(false);
+    });
+    it('a gate cut short is blind, says how many walks it made and has not the exit code of a green one', () => {
+        const three = verdict([], [], 36, 36, { made: 3, asked: 8 });
+        expect(three).toMatchObject({ pass: false, blind: true, cut: true, walks: '3 of 8' });
+        expect(exitCode(three)).toBe(2);
+        expect(exitCode(verdict([met('I5:far@edFly')], [], 36, 36, { made: 3, asked: 8 }))).toBe(1);
+        expect(verdict([], [], 96, 96, all)).toMatchObject({ cut: false, walks: '8 of 8' });
+        expect(exitCode(verdict([], [], 96, 96, all))).toBe(0);
+        expect(exitCode(verdict([met('I5:far@edFly')], [], 96, 96, all))).toBe(1);
     });
 });

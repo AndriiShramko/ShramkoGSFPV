@@ -2,6 +2,8 @@
 // for the state the page is in, `act` does it by the mouse and the keys. What a step finds on the page and picks (a button, a
 // saved course) is written back into the step, so a replay presses the same thing though the page around it changed.
 import type { Page } from 'playwright';
+import { blindTo, came, effectOf, restless } from './answers';
+import type { Own, Seen } from './answers';
 import type { PageState, Probe } from './page';
 import { courseDiff, judgeStart, LIMITS, moved, judgeProgress, leadsOn, weighted } from './rules';
 import type { Fault, Pose, Step } from './rules';
@@ -17,6 +19,10 @@ export interface Walk {
     /** a scene's own size in the browser of a pilot who flew there before: [s, x, y, z] */
     sizes: Record<string, number[]>;
     fault(inv: string, code: string, detail: Record<string, unknown>): void;
+    /** a press the walker cannot judge: named and counted in the walk's result, never taken for a pass */
+    notJudged(what: string, why: string): void;
+    /** what a press was answered with, for the log of --verbose */
+    answered(what: string, by: string): void;
     /** judged after the walk, when its own browser is closed; a fault found there belongs to the step that asked */
     later(check: () => Promise<void>): void;
     /** the scene's browser data in a second browser (only inside `later`): the course a link shows there (scan frame), or why none */
@@ -25,7 +31,7 @@ export interface Walk {
     settle(): Promise<void>;
 }
 
-declare global { interface Window { __walk: { look(): string[]; read(): PageState; begin(): void; watchStart(): void; probe(): Probe; buttons(): string[]; at(n: string): { x: number; y: number; hit: string | null; covered: boolean; window: boolean } | null; cross(): { x: number; y: number; seen: boolean } | null; place(d: number[][]): number[] | null } } }
+declare global { interface Window { __walk: { look(): string[]; read(): PageState; begin(): void; watchStart(): void; probe(): Probe; mark(n: string): boolean; own(): Own | null; buttons(): string[]; off(): string[]; at(n: string): { x: number; y: number; hit: string | null; covered: boolean; window: boolean } | null; cross(): { x: number; y: number; seen: boolean } | null; place(d: number[][]): number[] | null } } }
 
 /** GitHub's machines have no graphics card and nobody works on them: the page draws on the processor and answers later there */
 export const SOFTWARE = process.env.WALK_SOFTWARE === '1' || process.env.GITHUB_ACTIONS === 'true';
@@ -44,27 +50,15 @@ export async function until(p: Page, ms: number, ok: (s: PageState) => boolean, 
     }
 }
 
-/** While the mouse is locked to the scene a pilot has no pointer: his Escape lets it go (the browser's own, a driver's key does not)
- *  and brings the pause menu, a second one closes that. False when the page keeps the mouse. */
-async function freeMouse(w: Walk): Promise<boolean> {
-    if (!(await read(w.page)).lock) return true;
-    await w.page.evaluate(() => document.exitPointerLock());
-    if ((await until(w.page, 700, (s) => s.kind === 'menu')).kind === 'menu') {
-        await w.page.keyboard.press('Escape');
-        await until(w.page, 1500, (s) => s.kind !== 'menu');
-    }
-    return !(await read(w.page)).lock;
-}
-
 /** The scan's walls come first: they are being built and their box says so, or this machine cannot build them (no WebGPU, one line says it). */
 const noWallsYet = (s: PageState): boolean => s.wallsBusy || (SOFTWARE && s.problem === 'walls not built');
 
-/** A click with the mouse where the button is; false when it is not on the page. Something over it is a fault. */
+/** A click with the mouse where the button is in sight; false when it is not on the page or a window has come over the whole of it (a click
+ *  there would press the window: Share's own cross once passed for the answer of Share). Anything else over it is a fault. */
 async function click(w: Walk, name: string, times = 1): Promise<boolean> {
-    if (!(await freeMouse(w))) return false;
     const at = await w.page.evaluate((n) => window.__walk.at(n), name);
-    if (!at) return false;
-    if (at.covered && !at.window) w.fault('I3', `covered:${name}`, { over: at.hit });
+    if (!at || (at.covered && at.window)) return false;
+    if (at.covered) w.fault('I3', `covered:${name}`, { over: at.hit });
     await w.page.mouse.move(at.x, at.y);
     await w.page.mouse.click(at.x, at.y, { clickCount: times });
     return true;
@@ -74,30 +68,85 @@ async function click(w: Walk, name: string, times = 1): Promise<boolean> {
  *  and Escape that closes it did something. */
 export const looks = (w: Walk): Promise<string> => w.page.evaluate(() => window.__walk.look().filter((x) => !x.startsWith('@') && /^(action|top|bar|item|add|ask|exit|testid)=/.test(x)).map((x) => x.split('|').slice(0, 3).join('|')).sort().join('\n'));
 
-/** What a press changed on the page within 5 s. What changes by itself (a clock, the drone's speed) is learned before it. */
-async function answers(w: Walk, press: () => Promise<unknown>): Promise<{ ms: number | null }> {
-    const look = (): Promise<string[]> => w.page.evaluate(() => window.__walk.look());
-    const kindOf = (s: string): string => s.split('|').slice(0, 2).join('|').replace(/\d+/g, '#');
-    const [a, b] = [await look(), (await sleep(250), await look())];
-    const noisy = new Set<string>();
-    const [sa, sb] = [new Set(a), new Set(b)];
-    for (const x of a) if (!sb.has(x)) noisy.add(kindOf(x));
-    for (const x of b) if (!sa.has(x)) noisy.add(kindOf(x));
-    const quiet = (l: string[]): string => l.filter((x) => !noisy.has(kindOf(x))).sort().join('\n');
-    const before = quiet(b);
+const seen = (w: Walk): Promise<Seen> => w.page.evaluate(() => ({ s: window.__walk.read(), look: window.__walk.look(), own: window.__walk.own() }));
+
+/** The page at rest: nothing a known effect is read from changes for a second and a half (the tail of a load lays a course by itself). */
+async function atRest(w: Walk): Promise<Seen> {
+    const sum = (x: Seen): string => JSON.stringify([x.s.kind, x.s.windows, x.s.on, x.s.id, x.s.gates, !!x.s.progress, x.s.size, x.s.spawn, x.s.serverTracks, x.s.editor?.open, x.s.editor?.flying, x.own?.state]);
     const t0 = Date.now();
-    await press();
-    while (Date.now() - t0 < LIMITS.answerMs * SLOW) {
-        const now = await look().catch(() => null); // the page is loading another scene: that is an answer
-        if (now === null || quiet(now) !== before) return { ms: Date.now() - t0 };
-        await sleep(80);
+    let a = await seen(w);
+    for (let since = Date.now(); Date.now() - since < 1500 && Date.now() - t0 < 8000 * SLOW; ) {
+        await sleep(250);
+        const b = await seen(w);
+        if (sum(b) !== sum(a)) since = Date.now();
+        a = b;
     }
-    return { ms: null };
+    return a;
 }
 
-/** A key or a button that must do something. */
-async function pressed(w: Walk, what: string, press: () => Promise<unknown>): Promise<void> {
-    if ((await answers(w, press)).ms === null) w.fault('I3', `nothing:${what}`, { waitedMs: LIMITS.answerMs * SLOW });
+/** What changed of all that a known effect is read from, in one line. */
+function brief(a: Seen, b: Seen): string {
+    const of = (x: Seen): Record<string, unknown> => ({ kind: x.s.kind, windows: x.s.windows.join('+'), on: x.s.on, course: x.s.id, size: x.s.size, making: !!x.s.progress, editor: x.s.editor?.open, flying: x.s.editor?.flying, said: x.s.editor?.said, selected: x.s.editor?.selected, own: x.own?.shown && x.own.state });
+    const [p, q] = [of(a), of(b)];
+    const line = b.s.messages.filter((m) => !a.s.messages.includes(m)).map((m) => `'${m.slice(0, 60)}'`);
+    return [...Object.keys(p).filter((k) => p[k] !== q[k]).map((k) => `${k} ${p[k]} -> ${q[k]}`), ...line].join(', ').slice(0, 220);
+}
+
+/**
+ * I3: a key or a button must do something. A press with a known effect is judged by that effect; any other by what it brings, against an
+ * equal wait without a press just before (answers.ts). `what`: a button by its name, or 'key:KeyP'.
+ */
+async function pressed(w: Walk, what: string, press: () => Promise<unknown>, code = `nothing:${what}`): Promise<void> {
+    const effect = effectOf(what);
+    const blind = blindTo(what, SOFTWARE);
+    const limit = LIMITS.answerMs * SLOW;
+    if (!what.startsWith('key:')) await w.page.evaluate((n) => window.__walk.mark(n), what);
+    if (effect && !blind) {
+        const a = await atRest(w);
+        const skip = effect.skip?.(a);
+        const most = Math.min(limit, (effect.ms ?? LIMITS.answerMs) * SLOW);
+        const t0 = Date.now();
+        if ((await press()) === false) return w.notJudged(what, 'gone before the press');
+        if (skip) return w.notJudged(what, skip);
+        for (;;) {
+            const b = await seen(w).catch(() => null);
+            if (!b || b.s.kind === 'loading') return w.notJudged(what, 'the page loads another scene');
+            const told = effect.told(a, b);
+            if (told === 'yes') return w.answered(what, brief(a, b));
+            if (told !== 'no') return w.notJudged(what, told.why);
+            if (b.s.kind === 'crash') return w.notJudged(what, 'the drone crashed meanwhile');
+            if (Date.now() - t0 < most) { await sleep(80); continue; }
+            if (effect.line && a.s.messages.some((m) => effect.line!.test(m))) return w.notJudged(what, 'the line that answers stood there already');
+            if (/course|Key[TGB]$/.test(what) && noWallsYet(b.s)) return w.notJudged(what, 'the scan has no walls yet');
+            return w.fault('I3', code, { waitedMs: most, judged: 'its own effect', before: a.own, after: b.own, windows: b.s.windows, on: [a.s.on, b.s.on], messages: b.s.messages, said: b.s.editor?.said });
+        }
+    }
+    if (blind) {
+        await press();
+        await sleep(500);
+        return w.notJudged(what, blind);
+    }
+    // the equal wait, from a page at rest (the tail of an opening is no noise of the page): what comes and goes in it by itself is no
+    // answer afterwards
+    const samples = [(await atRest(w)).look];
+    for (const t0 = Date.now(); Date.now() - t0 < limit; await sleep(250)) samples.push((await seen(w)).look);
+    const a = await seen(w);
+    samples.push(a.look);
+    const noise = restless(samples);
+    const st = a.own?.state.split('|') ?? [];
+    const chosen = !!a.own && (a.own.chosen || st[1] === 'true' || st[2] === 'true' || /(^|\s)(active|on)(\s|$)/.test(st[0] ?? ''));
+    const t0 = Date.now();
+    if ((await press()) === false) return w.notJudged(what, 'gone before the press');
+    while (Date.now() - t0 < limit) {
+        const b = await seen(w).catch(() => null);
+        if (!b || b.s.kind === 'loading') return; // the page is loading another scene: that is an answer
+        if (b.s.kind === 'crash') return w.notJudged(what, 'the drone crashed meanwhile');
+        const new_ = came(a.look, b.look, noise);
+        if (new_.length) return w.answered(what, new_.slice(0, 3).join(' ').slice(0, 160));
+        await sleep(80);
+    }
+    if (chosen) return w.notJudged(what, 'chosen already');
+    w.fault('I3', code, { waitedMs: limit, judged: 'nothing came', restless: [...noise].slice(0, 12) });
 }
 
 /** Waits for a making to end, judges its line (I2) and its end (I4); a making over the limit is cancelled as a pilot would. */
@@ -357,7 +406,11 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
         await sleep(200);
         const kinds = (await w.page.evaluate(() => window.__walk.buttons())).filter((n) => n.startsWith('add='));
         const kind = (st.kind as string | undefined) ?? kinds[Math.floor((st.n as number) * kinds.length)];
-        if (!kind) return void w.fault('I3', 'no-add-list', {});
+        if (!kind) {
+            const now = await read(w.page);
+            if (![now.editor?.said ?? '', ...now.messages].some((x) => /course is full/i.test(x))) w.fault('I3', 'no-add-list', { said: now.editor?.said });
+            return;
+        }
         st.kind = kind;
         await click(w, kind);
         await sleep(150);
@@ -384,12 +437,13 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
         if (s.kind !== 'edfly') return false;
         const seen = await looks(w);
         await w.page.keyboard.press('Escape');
-        let e = await until(w.page, LIMITS.closeMs + 500, (x) => x.kind !== 'edfly');
-        if (e.kind === 'edfly' && (await looks(w)) !== seen) { // one Escape closes one thing: the opened walls box first
+        const back = (x: PageState): boolean => x.kind === 'editor' || x.kind === 'question';
+        let e = await until(w.page, LIMITS.closeMs + 500, back);
+        if (!back(e) && (await looks(w)) !== seen) { // one Escape closes one thing: the opened walls box first
             await w.page.keyboard.press('Escape');
-            e = await until(w.page, LIMITS.closeMs + 500, (x) => x.kind !== 'edfly');
+            e = await until(w.page, LIMITS.closeMs + 500, back);
         }
-        if (e.kind === 'edfly') w.fault('I7', 'editor-flight-not-left', {});
+        if (!back(e)) w.fault('I7', 'editor-flight-not-left', { kind: e.kind });
     },
     edSave: async (w, _st, s) => {
         if (s.kind !== 'editor' || !s.gates) return false;
@@ -466,7 +520,7 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
     },
     toggle: async (w, _st, s) => {
         if (s.kind !== 'flying') return false;
-        await pressed(w, 'Shift+T', () => w.page.keyboard.press('Shift+KeyT'));
+        await pressed(w, 'key:Shift+KeyT', () => w.page.keyboard.press('Shift+KeyT'), 'nothing:Shift+T');
         await until(w.page, 8000, (x) => !x.progress, 200);
     },
     share: async (w, _st, s) => {
@@ -513,6 +567,12 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
     },
     hotkey: async (w, st, s) => {
         // a key of the flight's table pressed whatever is open: over a window nothing behind it may answer
+        const what = `key:${st.key}`;
+        // with nothing open the key's own effect is judged; a key with no known effect is named as not judged
+        if (s.kind === 'flying' && !s.paused && !s.text && !s.progress && !s.editor?.open && !s.windows.length) {
+            if (effectOf(what)) return pressed(w, what, () => w.page.keyboard.press(st.key as string), `nothing:${st.key}`);
+            w.notJudged(what, 'no known effect');
+        }
         await w.page.keyboard.press(st.key as string);
         await sleep(500);
         const e = await read(w.page);
@@ -523,17 +583,16 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
         }
     },
     press: async (w, st, s) => {
-        if (!(await freeMouse(w))) return false;
         const all = await w.page.evaluate(() => window.__walk.buttons());
+        const off = await w.page.evaluate(() => window.__walk.off());
+        for (const n of off) w.notJudged(n, 'switched off');
         const name = (st.button as string | undefined) ?? all[Math.floor((st.n as number) * all.length)];
         if (!name || !all.includes(name)) return false;
         st.button = name;
         if (name === 'button.btn' && s.windows.includes('radio')) return false; // asks the browser for a USB device: no chooser in a headless one
         const at = await w.page.evaluate((n) => window.__walk.at(n), name);
         if (at?.covered && at.window) return false; // behind a window: not there for a pilot
-        const chosen = await w.page.evaluate((n) => { const e = [...document.querySelectorAll<HTMLElement>('button')].find((x) => Object.entries(x.dataset).some(([k, v]) => `${k}=${v}` === n)); return !!e && (e.getAttribute('aria-pressed') === 'true' || e.getAttribute('aria-checked') === 'true' || e.classList.contains('active') || e.classList.contains('on')); }, name);
-        const r = await answers(w, () => click(w, name));
-        if (r.ms === null && !chosen) w.fault('I3', `nothing:${name}`, { waitedMs: LIMITS.answerMs });
+        await pressed(w, name, () => click(w, name));
     },
     escape: async (w, _st, s) => {
         if (s.kind === 'loading' || s.kind === 'crash') return false;
@@ -586,7 +645,7 @@ const GAPS: readonly (readonly [[number, number] | null, number])[] = [[null, 5]
 const FIELDS = ['#fb-message', '#fb-message', '#fb-contact', null] as const;
 
 /** The next step for this state, drawn from the seed. */
-export function draw(r: () => number, s: PageState, w: Pick<Walk, 'readOnly' | 'scenes'>): Step {
+export function draw(r: () => number, s: PageState, w: Pick<Walk, 'readOnly' | 'scenes'>, focus = ''): Step {
     const one = <T>(a: readonly T[]): T => a[Math.floor(r() * a.length)]!;
     const gen = (by: string): Step => ({ op: 'generate', by, level: one(['beginner', 'medium', 'pro']), where: weighted(r(), [['here', 4], ['scan', 2], [s.gates ? 'add' : 'here', by === 'editor' ? 6 : 3]]), gaps: weighted(r(), GAPS), count: weighted<number | null>(r(), [[null, 3], [6, 1], [20, 1]]) });
     const canvas = (): number[] => [300 + r() * 900, 160 + r() * 420];
@@ -614,7 +673,23 @@ export function draw(r: () => number, s: PageState, w: Pick<Walk, 'readOnly' | '
         noroom: [[() => ({ op: 'press', n: 0, button: 'action=gen-noroom-close' }), 4], [() => ({ op: 'grow' }), 4], [escape[0], 2], button, hot],
         form: [[() => ({ op: 'typeMore', field: one(FIELDS) }), 2], [() => ({ op: 'send' }), 3], [escape[0], 5], button, [hot[0], 3]]
     };
-    const list = (table[s.kind] ?? [[escape[0], 5], button, hot]).filter(([, n]) => n > 0);
+    // --focus start: only what can put the drone somewhere else than before gate 1. `place` is the pilot's flight away: without it the drone
+    // stands at the start already, and a start that is never set cannot be seen (path M1: 0 of 3 without it)
+    const away = table.flying![0]!;
+    const start: typeof table = {
+        flying: [
+            [away[0], 4], [() => gen(one(['Shift+KeyG', 'Control+Shift+KeyG'])), has ? 0.5 : 6], [() => ({ op: 'load', n: r() }), s.serverTracks > 0 ? (has ? 1 : 5) : 0],
+            [() => ({ op: 'edit', by: 'key' }), has ? 8 : 1], [() => ({ op: 'reset' }), has && s.on ? 3 : 0], [() => ({ op: 'reload' }), has ? 1.5 : 0],
+            [() => ({ op: 'resize', key: one(['Shift+BracketRight', 'Shift+BracketLeft']), n: 1 + Math.floor(r() * 2) }), 1.5]
+        ],
+        editor: [
+            [() => ({ op: 'pick', gate: 0 }), 2], [() => ({ op: 'nudge', key: one(['ArrowLeft', 'ArrowUp', 'Shift+ArrowUp', 'Shift+ArrowRight', 'BracketLeft']), n: 1 + Math.floor(r() * 5) }), 4],
+            [() => gen('editor'), 3], [() => ({ op: 'edSave' }), 3], [() => ({ op: 'edFly', by: one(['top', 'key']) }), 7], [() => ({ op: 'edExit', by: 'top' }), 1.5]
+        ],
+        edfly: [[() => ({ op: 'edBack' }), 5]],
+        noroom: [[() => ({ op: 'press', n: 0, button: 'action=gen-noroom-close' }), 4], [() => ({ op: 'grow' }), 4]]
+    };
+    const list = ((focus === 'start' ? start : table)[s.kind] ?? [[escape[0], 5], button, hot]).filter(([, n]) => n > 0);
     for (;;) {
         const st = weighted(r(), list)();
         if (!w.readOnly || !STORES.has(st.op)) return st;

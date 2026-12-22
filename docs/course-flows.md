@@ -126,7 +126,7 @@ factor and an offset, not by a little.
 | I1 | no page error, no console error | `pageerror`, `console` of type error (a blocked request of the walker itself does not count) | 0 |
 | I2 | progress ends and does not go round | `course.progress` sampled each 250 ms: time from first to null; the steps' names without numbers | 30 s; the same step entered 3 times |
 | I3 | a press does something | a signature of the page (windows, course, editor, lines, messages, pose) before and after | 5 s |
-| I4 | generate ends with a course | gates over 0 and a new seed; else the box's text is recorded as `refused`, or `no course` | with I2 |
+| I4 | generate ends with a course | gates over 0 and a new seed; else the box's text is recorded as `refused`, or `no course`; a box that builds elsewhere at one press ('Fly there and build', 'Make the scene x2 and build') is no fault | with I2 |
 | I5 | the start is right | drone to gate 1 on the first flown frames after fly; heading against the way to gate 1 and gate 1's own axis; inside the walls' bounds plus 20 m | see below |
 | I6 | typing types | the field's value equals what was typed; the drone's pose, the edit camera and the page's windows did not change | 0.05 m |
 | I7 | Escape and Exit close | the window is gone and, after the last one, the flight goes on | 2 s |

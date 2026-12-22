@@ -1,6 +1,7 @@
 // Lane m93-paths: the path walker's eyes inside the page. `install` runs before the page's own code (addInitScript): it keeps the
 // frames, the progress line and the drone's first flown pose, and answers `window.__walk.read()`. It only reads the page's
 // hook and its elements; the one write is `place` (the drone at a free place, the pilot's flight there without the minutes).
+import type { Own } from './answers';
 import type { Pose } from './rules';
 
 export interface PageState {
@@ -22,10 +23,16 @@ export interface PageState {
 
 export interface Probe { frames: { worst: number; at: number }; progress: { t: number; text: string | null }[]; flown: { pose: Pose; at: number } | null }
 
-/** Runs in the page: no import, no outer name. */
-export function install(): void {
+/** Runs in the page: no import, no outer name. `readOnly`: the site's own (a real pilot may be in a room there). */
+export function install(readOnly = false): void {
     const w = window as unknown as Record<string, any>;
     if (w.__walk || window.top !== window) return;
+    // what leaves a page past the routes of the driver (explore-paths.ts openBrowser): none of it on a site that is only read. The page
+    // has a usage note (app/env.ts, sendBeacon); it has no EventSource, no WebRTC and no WebTransport today, and gets none here
+    if (readOnly) {
+        Object.defineProperty(Navigator.prototype, 'sendBeacon', { value: () => true, configurable: true });
+        for (const k of ['EventSource', 'RTCPeerConnection', 'webkitRTCPeerConnection', 'WebTransport']) Object.defineProperty(w, k, { value: undefined, configurable: true });
+    }
     // checkVisibility, not getClientRects alone: Chrome lays out what stands in a closed <details>, and a pilot does not see it
     const vis = (e: Element): boolean => e.getClientRects().length > 0 && e.checkVisibility({ visibilityProperty: true });
     const all = (s: string): HTMLElement[] => [...document.querySelectorAll<HTMLElement>(s)].filter(vis);
@@ -81,7 +88,7 @@ export function install(): void {
         const c = s.course ?? {};
         out.push(`@url|${location.href}`, `@full|${!!document.fullscreenElement}`, `@paused|${s.session?.paused}`, `@spawn|${r(s.session?.spawn)}`, `@size|${s.session?.transform?.s}`,
             `@eye|${r(c.editor?.view?.eye)}|${r(c.editor?.view?.look)}`, `@course|${c.on}${c.seed}${c.gates}${c.track?.id}${c.editor?.selected}`, `@pose|${JSON.stringify(c.editor?.pose ?? null)}`,
-            `@scan|${JSON.stringify(scan())}`, `@drone|${r(drone()?.pos)}`, `@store|${JSON.stringify({ ...localStorage })}`);
+            `@scan|${JSON.stringify(scan())}`, `@said|${c.editor?.said ?? ''}`, `@drone|${r(drone()?.pos)}`, `@store|${JSON.stringify({ ...localStorage })}`);
         return out;
     };
     const scan = (): Pose[] | null => {
@@ -113,8 +120,41 @@ export function install(): void {
         const base = Object.getPrototypeOf(Object.getPrototypeOf(c));
         return typeof base?.isFreeAt === 'function' ? { min: [-max[0], -max[1], min[2]], max: [-min[0], -min[1], max[2]] } : { min, max };
     };
+    /** links out, files, downloads and what loads another scene are not pressed; on a site that is only read no room either: joining or
+     *  making one speaks to the room's server, and a real pilot may sit there */
+    const NO = /export|import|folder|download|bake|walls-clear|cinema|rec-|record|fullscreen|scene|open-link|share=|flyBySound|sonic|lesson|video|radio|language|reload|messages?-send|library/i;
+    const never = (name: string): boolean => NO.test(name) || (readOnly && /rooms-/.test(name));
+    /** where a pilot presses a button: its middle, or where it looks out from under a window that lies over its middle */
+    const spot = (e: HTMLElement): { x: number; y: number; top: HTMLElement | null } => {
+        const b = e.getBoundingClientRect();
+        const to = (k: number, m: number): { x: number; y: number; top: HTMLElement | null } => {
+            const [x, y] = [b.left + b.width * k, b.top + b.height * m];
+            return { x, y, top: document.elementFromPoint(x, y) as HTMLElement | null };
+        };
+        const mid = to(0.5, 0.5);
+        if (!under(e, mid.top)) return mid;
+        for (const k of [0.15, 0.85, 0.5]) for (const m of [0.5, 0.2, 0.8]) { const p = to(k, m); if (p.top && e.contains(p.top)) return p; }
+        return mid;
+    };
+    const behind = (e: HTMLElement): boolean => under(e, spot(e).top);
+    const pressable = (off: boolean): string[] => [...new Set(all('button, summary, [role=button]').filter((e) => !!(e as HTMLButtonElement).disabled === off && !behind(e) && !e.closest('a[href]') && !never(nameOf(e))).map(nameOf))];
+    /** the button a press is about (`mark`), so that `own` tells of the same one afterwards */
+    let marked: { e: HTMLElement; name: string; one: boolean } | null = null;
+    const stateOf = (e: HTMLElement): string => [e.className, ...['aria-pressed', 'aria-checked', 'aria-expanded', 'aria-selected', 'aria-current'].map((k) => e.getAttribute(k) ?? ''), e.tagName === 'SUMMARY' ? !!(e.parentElement as HTMLDetailsElement | null)?.open : ''].join('|');
     w.__walk = {
         look,
+        mark(name: string): boolean {
+            const same = all('button, summary, [role=button]').filter((x) => nameOf(x) === name && !(x as HTMLButtonElement).disabled);
+            marked = same[0] ? { e: same[0], name, one: same.length === 1 } : null;
+            return !!marked;
+        },
+        own(): Own | null {
+            if (!marked) return null;
+            // painted anew under the same name it is the same button; of several with one name only the marked one is meant
+            const e = marked.e.isConnected && vis(marked.e) ? marked.e : marked.one ? all('button, summary, [role=button]').find((x) => nameOf(x) === marked!.name) : undefined;
+            if (!e) return { shown: false, text: '', state: '', chosen: false };
+            return { shown: true, text: (e.innerText ?? '').trim(), state: stateOf(e), chosen: /^(radio|menuitemradio|tab)$/.test(e.getAttribute('role') ?? '') ? (e.getAttribute('aria-checked') ?? e.getAttribute('aria-selected')) === 'true' : e.classList.contains('gen-choice') && e.getAttribute('aria-pressed') === 'true' };
+        },
         read(): PageState {
             const s = g();
             const c = s.course ?? {};
@@ -141,20 +181,16 @@ export function install(): void {
         /** from now the first frame that flies gives the pose of the start */
         watchStart(): void { P.flown = null; P.armed = true; },
         probe(): Probe { return { frames: { worst: Math.round(P.worst), at: Math.round(P.at) }, progress: P.progress.slice(-900), flown: P.flown }; },
-        /** the buttons a pilot can press now, topmost first; links out, files and downloads are not pressed */
-        buttons(): string[] {
-            const NO = /export|import|folder|download|bake|walls-clear|cinema|rec-|record|fullscreen|scene|open-link|share=|flyBySound|sonic|lesson|video|radio|language|reload|messages?-send|library/i;
-            const seen = (e: HTMLElement): boolean => { const b = e.getBoundingClientRect(); return !under(e, document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)); };
-            return [...new Set(all('button, summary, [role=button]').filter((e) => seen(e) && !(e as HTMLButtonElement).disabled && !e.closest('a[href]') && !NO.test(nameOf(e))).map(nameOf))];
-        },
-        /** the middle of a button by its name (scrolled into view), and what lies there */
+        /** the buttons a pilot can press now */
+        buttons: (): string[] => pressable(false),
+        /** those in sight that cannot be pressed: the page shows them switched off, the walker cannot judge them */
+        off: (): string[] => pressable(true),
+        /** the place to press a button by its name (scrolled into view), and what lies there */
         at(name: string): { x: number; y: number; hit: string | null; covered: boolean; window: boolean } | null {
             const e = all('button, summary, [role=button], input, textarea, select').find((x) => nameOf(x) === name && !(x as HTMLButtonElement).disabled);
             if (!e) return null;
             e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-            const b = e.getBoundingClientRect();
-            const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
-            const top = document.elementFromPoint(x, y) as HTMLElement | null;
+            const { x, y, top } = spot(e);
             return { x, y, window: under(e, top), hit: top ? nameOf((top.closest('button, summary, input, textarea, label') as HTMLElement) ?? top) : null, covered: !!top && !e.contains(top) && !top.contains(e) };
         },
         /** the window's own cross, as a pilot closes it when Escape does nothing: the last one opened */

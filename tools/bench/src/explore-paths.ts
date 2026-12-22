@@ -17,7 +17,10 @@
 // The local mode needs a data copy (scripts/explore-data.mjs) in .cache/m93/live; each worker walks on a copy of its own, set
 // back before every walk, so a walk never meets the courses another one saved.
 // WALK_SOFTWARE=1, or a GitHub machine: no graphics card, the pages draw on the processor and long frames (I9) are not judged.
-// Exit 0: no fault; 1: faults (named on the last line); 2: could not run, or a gate that saw too little.
+// --focus start: walks that only make, edit, save, fly and reload courses, for the start far from gate 1 (I5).
+// Exit 0: no fault; 1: faults (named on the last line); 2: could not run, or a gate that found nothing but saw too little: under half of
+// its steps, or cut short (--max-loads, --minutes, a crash, a stop from outside: `cut`, `walks` made of asked).
+// `notJudged` on the last line: presses whose answer the walker could not see, by name and reason; no pass is meant by them.
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -28,7 +31,7 @@ import type { BrowserContext, Page } from 'playwright';
 import { SOFTWARE_GL } from '../scripts/visual-browser.mjs';
 import { pickBrowser } from './chrome.mjs';
 import { install } from './explore/page';
-import { errorName, faultName, LIMITS, rng, shrink, verdict, weighted } from './explore/rules';
+import { errorName, exitCode, faultName, LIMITS, rng, shrink, verdict, weighted } from './explore/rules';
 import type { Fault, Met, Step } from './explore/rules';
 import { ACTS, byCross, draw, LOADS, looks, probe, read, sleep, SLOW, SOFTWARE, until } from './explore/steps';
 import type { Walk } from './explore/steps';
@@ -50,6 +53,8 @@ const GATES: Record<string, { seeds: string; steps: string; confirm: string }> =
 if (GATE && !GATES[GATE]) { console.error('explore-paths: --gate quick or --gate full'); process.exit(2); }
 const plan = GATES[GATE] ?? { seeds: '1-10', steps: '15-30', confirm: '0' };
 const READ_ONLY = has('read-only') || GATE === 'quick' || (!!SITE && !/localhost|127\.0\.0\.1/.test(SITE));
+const FOCUS = opt('focus');
+if (FOCUS && FOCUS !== 'start') { console.error('explore-paths: --focus start'); process.exit(2); }
 const PORT = Number(opt('port', '8890'));
 const PAGES = Math.min(2, Number(opt('pages', '2')));
 const STEPS = range(opt('steps', plan.steps));
@@ -83,7 +88,7 @@ for (const c of (SITE ? [] : copy.courses) as { scene: string; id: string; versi
 
 interface Worker { n: number; site: string; map: string[]; data: string | null; kids: ChildProcess[] }
 interface Found extends Fault { step: number; name: string }
-interface Result { seed: number; scene: string; steps: Step[]; faults: Found[]; done: number; ms: number }
+interface Result { seed: number; scene: string; steps: Step[]; faults: Found[]; done: number; ms: number; notJudged: Record<string, number> }
 interface FaultFile { name: string; seed: number; scene: string; steps: Step[]; fault: Found; build: string; shrunk?: { runs: number; done: boolean; replays: string } }
 
 /** pages of the simulator opened so far: a site under test is told how often it was asked, and after --max-loads no walk begins */
@@ -91,7 +96,9 @@ let loads = 0;
 const MAX_LOADS = Number(opt('max-loads', '100000'));
 const live = new Set<ChildProcess>();
 process.on('exit', () => { for (const k of live) k.kill(); });
-for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => process.exit(2));
+/** a gate that is ended from outside or breaks still says what it saw (set by the gate) */
+let cutShort: ((why: string) => number) | null = null;
+for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => process.exit(cutShort?.(sig) ?? 2));
 
 async function startWorker(n: number): Promise<Worker> {
     if (SITE) return { n, site: SITE, map: [], data: null, kids: [] };
@@ -132,7 +139,7 @@ let copies = 0;
 /** A computer that stands for some minutes (other lanes' work) starts no browser: one failed start must not end a hunt of hours. */
 async function launch(w: Worker, dir: string): Promise<BrowserContext> {
     for (let i = 1; ; i++) {
-        try { return await chromium.launchPersistentContext(dir, { ...launchFor(w), ...VIEW }); } catch (e) {
+        try { return await chromium.launchPersistentContext(dir, { headless: true, serviceWorkers: 'block', ...launchFor(w), ...VIEW }); } catch (e) {
             if (i === 4) throw e;
             log(`  the browser did not start (${i} of 4): ${String((e as Error).message).slice(0, 80)}`);
             await sleep(30_000 * i);
@@ -162,9 +169,17 @@ async function openBrowser(w: Worker, scene: string): Promise<{ ctx: BrowserCont
     if (!SITE && existsSync(from)) cpSync(from, dir, { recursive: true }); else mkdirSync(dir, { recursive: true });
     const ctx = await launch(w, dir);
     await ctx.addInitScript('globalThis.__name = (f) => f;'); // tsx names the functions it sends into the page
-    await ctx.addInitScript(install);
+    await ctx.addInitScript(install, READ_ONLY);
+    // a WebSocket does not pass `route`: a room's hello carries a pilot's name into a real pilot's room. A socket routed and not connected
+    // never leaves the browser. 47310 is the owner's radio bridge on his own computer: no walk speaks to it
+    await ctx.routeWebSocket((u) => READ_ONLY || u.port === '47310', (ws) => { void ws.close({ code: 1008, reason: 'the walker only reads' }); });
     // the processor's WebGPU copies no canvas: a course was half laid and the editor never opened. The page's own WebGL2 way has no such gap
-    if (SOFTWARE) await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined, configurable: true }); });
+    // and no mouse lock: Chrome grants it on GitHub's machines and never did in the 200 walks on the owner's card. A locked mouse has no
+    // pointer, a driver's Escape does not let it go as the browser's own does, and every press on a button then fell into the scene
+    if (SOFTWARE) await ctx.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined, configurable: true });
+        Element.prototype.requestPointerLock = () => Promise.reject(new DOMException('no lock for the walker', 'NotAllowedError'));
+    });
     await ctx.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname) || READ_ONLY, (route) => {
         const r = route.request();
         if (!['GET', 'HEAD', 'OPTIONS'].includes(r.method()) || /google-analytics|googletagmanager|doubleclick/.test(r.url())) return route.abort();
@@ -198,7 +213,7 @@ async function walk(w: Worker, seed: number, scene: string, given: Step[] | null
     const t0 = Date.now();
     if (w.data) resetData(w.data);
     const r = rng(seed);
-    const res: Result = { seed, scene, steps: [], faults: [], done: 0, ms: 0 };
+    const res: Result = { seed, scene, steps: [], faults: [], done: 0, ms: 0, notJudged: {} };
     const { ctx, close } = await openBrowser(w, scene);
     const lines: string[] = [];
     let at = -1;
@@ -238,6 +253,8 @@ async function walk(w: Worker, seed: number, scene: string, given: Step[] | null
     const base = `${w.site}/en`;
     const ground: Walk = {
         page, base, readOnly: READ_ONLY, scenes: SCENES, scene, sizes, fault: add,
+        notJudged: (what, why) => { const k = `${what}: ${why}`; res.notJudged[k] = (res.notJudged[k] ?? 0) + 1; },
+        answered: (what, by) => { if (has('verbose')) log(`    ${what} answered: ${by}`); },
         settle: () => settle(page),
         openScene: async (id) => {
             await page.goto(`${base}/fly/?scene=${id}&${PARAMS}`, { waitUntil: 'load', timeout: 60_000 });
@@ -270,9 +287,9 @@ async function walk(w: Worker, seed: number, scene: string, given: Step[] | null
                 await flush();
                 break;
             }
-            const st: Step = given ? { ...given[at]! } : draw(r, s, ground);
+            const st: Step = given ? { ...given[at]! } : draw(r, s, ground, FOCUS);
             // a pilot who flew here before: his own scene size is kept in his browser
-            if (!given && at === 0 && !READ_ONLY && r() < 0.4) Object.assign(st, { op: 'returning', size: sizes[scene] ?? [[0.5, 1.6, 2.3, 4][Math.floor(r() * 4)]!, 0, 0, 0] });
+            if (!given && at === 0 && !READ_ONLY && r() < (FOCUS ? 0.8 : 0.4)) Object.assign(st, { op: 'returning', size: sizes[scene] ?? [[0.5, 1.6, 2.3, 4][Math.floor(r() * 4)]!, 0, 0, 0] });
             // the browser's profile holds the walls of the first scene only; a way home closes every walk
             if (!given && at === n - 1) Object.assign(st, { op: 'home' });
             op = st.op;
@@ -332,8 +349,8 @@ async function home(w: Walk): Promise<void> {
             const p = b ? await w.page.evaluate((n) => window.__walk.at(n), b) : null;
             if (p) await w.page.mouse.click(p.x, p.y); else await w.page.keyboard.press('Escape');
         } else if (s.kind === 'crash') await w.page.keyboard.press('KeyR');
-        else if (s.kind === 'edfly' && trail.filter((x) => x === 'edfly').length > 1) {
-            // Escape brought the pause menu and took it away again: the editor's own button leads back
+        else if (s.kind === 'edfly' && trail.filter((x) => x === 'edfly').length > 2) {
+            // one Escape may close an opened list of the flight; after two it is still the flight: the editor's own button leads back
             w.fault('I7', 'escape-leaves-editor-flight', { trail: [...trail] });
             const p = await w.page.evaluate(() => window.__walk.at('top=fly'));
             if (p) await w.page.mouse.click(p.x, p.y);
@@ -347,7 +364,7 @@ async function home(w: Walk): Promise<void> {
             await w.page.keyboard.press('Escape');
             const e = await until(w.page, 900, (x) => x.kind !== s.kind || x.windows.join() !== s.windows.join());
             if (e.kind === s.kind && e.windows.join() === s.windows.join()) {
-                if (s.windows.length || (await looks(w)) === seen) w.fault('I7', `escape-does-nothing:${s.windows[s.windows.length - 1] ?? s.kind}`, { kind: s.kind, windows: s.windows, focusInField: s.text });
+                if ((await looks(w)) === seen) w.fault('I7', `escape-does-nothing:${s.windows[s.windows.length - 1] ?? s.kind}`, { kind: s.kind, windows: s.windows, focusInField: s.text });
                 await byCross(w, s);
             }
         }
@@ -360,11 +377,13 @@ async function home(w: Walk): Promise<void> {
 const within = <T>(p: Promise<T>, ms: number): Promise<T | null> => Promise.race([p.catch(() => null), sleep(ms).then(() => null)]);
 const slug = (s: string): string => s.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 70);
 
-async function hunt(workers: Worker[]): Promise<{ results: Result[]; files: Map<string, string> }> {
+/** the seeds asked for */
+const asked = (): number => { const [a, b] = range(opt('seeds', plan.seeds)); return b - a + 1; };
+
+async function hunt(workers: Worker[], results: Result[] = []): Promise<{ results: Result[]; files: Map<string, string> }> {
     const [a, b] = range(opt('seeds', plan.seeds));
     const seeds = Array.from({ length: b - a + 1 }, (_, i) => a + i);
     const until_ = Date.now() + Number(opt('minutes', '100000')) * 60_000;
-    const results: Result[] = [];
     const files = new Map<string, string>();
     const counts = new Map<string, number>();
     await Promise.all(workers.map(async (w) => {
@@ -386,8 +405,9 @@ async function hunt(workers: Worker[]): Promise<{ results: Result[]; files: Map<
                 await page.screenshot({ path: join(dir, 'page.png'), timeout: 5000 }).catch(() => undefined);
             });
             results.push(res);
-            log(`seed ${seed} ${scene} ${res.done}/${res.steps.length} steps ${Math.round(res.ms / 1000)} s ${res.faults.map((f) => f.name).join(' ') || 'clean'}`);
-            writeFileSync(join(OUT, `${opt('name', 'hunt')}.json`), JSON.stringify({ build: BUILD || SITE, walks: results.length, steps: results.reduce((n, x) => n + x.done, 0), counts: Object.fromEntries([...counts].sort((x, y) => y[1] - x[1])), files: Object.fromEntries(files), results }, null, 1));
+            const blind = Object.values(res.notJudged).reduce((n, x) => n + x, 0);
+            log(`seed ${seed} ${scene} ${res.done}/${res.steps.length} steps ${Math.round(res.ms / 1000)} s ${res.faults.map((f) => f.name).join(' ') || 'clean'}${blind ? ` (${blind} presses not judged)` : ''}`);
+            writeFileSync(join(OUT, `${opt('name', 'hunt')}.json`), JSON.stringify({ build: BUILD || SITE, walks: results.length, steps: results.reduce((n, x) => n + x.done, 0), notJudged: notJudged(results), counts: Object.fromEntries([...counts].sort((x, y) => y[1] - x[1])), files: Object.fromEntries(files), results }, null, 1));
         }
     }));
     return { results, files };
@@ -408,6 +428,13 @@ async function shrinkAll(workers: Worker[], files: string[]): Promise<void> {
             log(`shrunk ${file.name}: ${file.steps.length} -> ${s.steps.length} steps, replays ${again}/3: ${s.steps.map((x) => x.op).join(' ')}`);
         }
     }));
+}
+
+/** The presses nobody judged, all walks together: how many, and which with their reasons, the most frequent first. */
+function notJudged(results: readonly Result[]): { count: number; presses: Record<string, number> } {
+    const all = new Map<string, number>();
+    for (const r of results) for (const [k, n] of Object.entries(r.notJudged)) all.set(k, (all.get(k) ?? 0) + n);
+    return { count: [...all.values()].reduce((n, x) => n + x, 0), presses: Object.fromEntries([...all].sort((x, y) => y[1] - x[1])) };
 }
 
 /** A gate's second look: the steps up to each fault once more, twice at most; a fault that stays away is chance or the computer. */
@@ -445,7 +472,7 @@ async function prepare(workers: Worker[]): Promise<void> {
         for (let scene = queue.shift(); scene; scene = queue.shift()) {
             const t0 = Date.now();
             const dir = join(OUT, 'run', `prepare-${scene}`);
-            const ctx = await chromium.launchPersistentContext(dir, { ...launchFor(w), ...VIEW });
+            const ctx = await chromium.launchPersistentContext(dir, { headless: true, ...launchFor(w), ...VIEW });
             const page = ctx.pages()[0] ?? await ctx.newPage();
             let note = '';
             try {
@@ -480,7 +507,7 @@ try {
         const only = opt('paths').startsWith('--') ? '' : opt('paths');
         const all = (JSON.parse(readFileSync(opt('list') ? resolve(opt('list')) : fileURLToPath(new URL('./explore/paths.json', import.meta.url)), 'utf8')) as { paths: { id: string; name: string; scene: string; note: string; steps: Step[] }[] }).paths;
         const times = Number(opt('times', '3'));
-        const tally = all.filter((x) => !only || only.split(',').includes(x.id)).map((x) => ({ x, left: times, again: 0, done: 0, other: new Set<string>() }));
+        const tally = all.filter((x) => !only || only.split(',').includes(x.id)).map((x) => ({ x, left: times, again: 0, done: 0, other: new Set<string>(), blind: new Set<string>() }));
         // run by run, not path by path: every page has work until the last run
         const queue = tally.flatMap((t) => Array.from({ length: times }, () => t));
         const red: string[] = [];
@@ -493,6 +520,7 @@ try {
                 const r = await walk(w, 9000, x.scene, x.steps.map((q) => ({ ...q })), 0);
                 if (r.faults.some((f) => it(f.name))) t.again++;
                 t.done += r.done;
+                for (const k of Object.keys(r.notJudged)) t.blind.add(k);
                 for (const f of r.faults) if (!it(f.name) && !f.name.startsWith('I9:')) other.add(f.name);
                 if (--t.left) continue;
                 if (t.again) red.push(x.id);
@@ -500,7 +528,7 @@ try {
                     const s = await shrink(x.steps, async (steps) => (await walk(w, 9000, x.scene, steps.map((q) => ({ ...q })), 0)).faults.some((f) => it(f.name)), Number(opt('budget', '24')));
                     log(`${x.id} shrunk ${x.steps.length} -> ${s.steps.length} in ${s.runs} runs${s.done ? '' : ' (budget used up)'}: ${JSON.stringify(s.steps.map((q) => ({ ...q, draws: undefined })))}`);
                 }
-                log(`${x.id} ${t.again}/${times} ${x.name} (${x.note}); ${t.done} of ${times * x.steps.length} steps done${other.size ? `; also ${[...other].join(' ')}` : ''}`);
+                log(`${x.id} ${t.again}/${times} ${x.name} (${x.note}); ${t.done} of ${times * x.steps.length} steps done${other.size ? `; also ${[...other].join(' ')}` : ''}${t.blind.size ? `; not judged: ${[...t.blind].join(', ')}` : ''}`);
             }
         }));
         console.log(JSON.stringify({ pass: red.length === 0, red: red.sort() }));
@@ -533,20 +561,25 @@ try {
         await shrinkAll(workers, Object.entries((JSON.parse(readFileSync(opt('shrink-only'), 'utf8')) as { files: Record<string, string> }).files).filter(([n]) => !only || n.includes(only)).map(([, f]) => f));
     } else {
         const t0 = Date.now();
-        const { results, files } = await hunt(workers);
-        if (has('shrink')) await shrinkAll(workers, [...files.values()]);
-        if (GATE) {
-            const v = verdict(await confirm(workers, results, Number(opt('confirm', plan.confirm))), knownFaults(), results.reduce((n, r) => n + r.done, 0), results.reduce((n, r) => n + Math.max(r.steps.length, STEPS[0]), 0));
+        const results: Result[] = [];
+        /** the gate's last line; `met`: the faults with their second look, or as the walks met them when there was no time for one */
+        const say = (met: Met[], more: Record<string, unknown> = {}): number => {
+            const v = verdict(met, knownFaults(), results.reduce((n, r) => n + r.done, 0), results.reduce((n, r) => n + Math.max(r.steps.length, STEPS[0]), 0), { made: results.length, asked: asked() });
             const where = Object.fromEntries(v.faults.map((n) => { const r = results.find((x) => x.faults.some((f) => f.name === n))!; return [n, `seed ${r.seed}, ${r.scene}, step ${r.faults.find((f) => f.name === n)!.step}`]; }));
-            console.log(JSON.stringify({ gate: `paths-explore-${GATE}`, ...v, where, walks: results.length, steps: results.reduce((n, r) => n + r.done, 0), pageLoads: loads, minutes: Math.round((Date.now() - t0) / 6000) / 10 }));
-            process.exit(v.blind ? 2 : v.pass ? 0 : 1);
-        }
+            console.log(JSON.stringify({ gate: `paths-explore-${GATE}`, ...v, where, notJudged: notJudged(results), steps: results.reduce((n, r) => n + r.done, 0), pageLoads: loads, minutes: Math.round((Date.now() - t0) / 6000) / 10, ...more }));
+            return exitCode(v);
+        };
+        if (GATE) cutShort = (why) => say([...new Set(results.flatMap((r) => r.faults.map((f) => f.name)))].map((name) => ({ name, again: null })), { stopped: why });
+        const { files } = await hunt(workers, results);
+        if (has('shrink')) await shrinkAll(workers, [...files.values()]);
+        if (GATE) process.exit(say(await confirm(workers, results, Number(opt('confirm', plan.confirm)))));
         const names = [...new Set(results.flatMap((r) => r.faults.map((f) => f.name)))];
-        console.log(JSON.stringify({ pass: names.length === 0, walks: results.length, steps: results.reduce((n, r) => n + r.done, 0), minutes: Math.round((Date.now() - t0) / 6000) / 10, faults: names }));
+        console.log(JSON.stringify({ pass: names.length === 0, walks: results.length, notJudged: notJudged(results), steps: results.reduce((n, r) => n + r.done, 0), minutes: Math.round((Date.now() - t0) / 6000) / 10, faults: names }));
         code = names.length ? 1 : 0;
     }
 } catch (e) {
     console.error(`explore-paths: ${String((e as Error).stack ?? e).slice(0, 600)}`);
-    code = 2;
+    // the walks made so far are named all the same; a gate that broke is never green
+    code = Math.max(1, cutShort?.(`broke: ${String((e as Error).message ?? e).slice(0, 160)}`) ?? 2);
 }
 process.exit(code);
