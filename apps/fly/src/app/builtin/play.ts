@@ -37,7 +37,7 @@ import { h } from '../../ui/dom';
 import { gutterTop } from '../../ui/top-row';
 import { t } from '../../i18n';
 import { q } from '../env';
-import type { Feature, FlightContext } from '../context';
+import type { Feature, FlightContext, PauseReason } from '../context';
 import '../../play/play.css';
 
 // window.__gsfpv.play: easy play's state, for the acceptance (tools/bench/src/accept-v08-play.ts)
@@ -56,6 +56,12 @@ export function playProfile(ctx: Pick<FlightContext, 'prefs'>, lat = q.get('lat'
     if (lat) return 'pilot';
     return ctx.prefs.get('input.play') === 'pilot' ? 'pilot' : 'easy';
 }
+
+/**
+ * The pauses that let the captured mouse go: a window, and what stands over the waiting flight with a Cancel to press: a course being
+ * made (lane m93-fix: with the mouse captured the browser kept the Escape that should end the making) and a scene being loaded.
+ */
+const CURSOR_PAUSES: ReadonlySet<PauseReason> = new Set<PauseReason>(['menu', 'panel', 'controls', 'export', 'course', 'scene']);
 
 /** The school step the settings fly now. */
 function schoolStep(ctx: FlightContext): SchoolStep {
@@ -96,8 +102,9 @@ export const play: Feature = {
         const mouse = new MouseLook({
             target: ctx.canvas,
             onMove: (dx, dy) => { ctx.input.keyboard.mouse(dx, dy); noteStill(); },
-            // Esc (the browser's own release), alt-tab, leaving full screen: the flight pauses into the menu
-            onLost: () => { if (gameOn() && !ctx.session.paused) ctx.menu.open(); syncHint(); },
+            // Esc (the browser keeps that key and lets the mouse go): the press is what Escape does with a free mouse
+            // (app/escape.ts lockLost). Alt-tab, another window: the flight pauses into the menu, nothing else goes
+            onLost: () => { ctx.escape.lockLost(() => { if (gameOn() && !ctx.session.paused) ctx.menu.open(); syncHint(); }); syncHint(); },
             // a window that needs the cursor wins: a lock that lands while one is up is let go (play/mouse-look.ts)
             held: () => needsCursor()
         });
@@ -159,8 +166,8 @@ export const play: Feature = {
         });
         // the cursor is let go for screens that need it; back when they are gone, if the browser lets us
         const offMousePause = ctx.events.on('pause', ({ on, reasons }) => {
-            if (on) { if (reasons.some((r) => r === 'menu' || r === 'panel' || r === 'controls' || r === 'export')) mouse.unlock(); else mouse.sync(); }
-            else if (gameOn()) void mouse.lock().then(syncHint);
+            if (on) { if (reasons.some((r) => CURSOR_PAUSES.has(r))) mouse.unlock(); else mouse.sync(); }
+            else if (gameOn()) ctx.escape.afterPress(() => { if (gameOn() && !ctx.session.paused) void mouse.lock().then(syncHint); });
             syncHint();
         });
 

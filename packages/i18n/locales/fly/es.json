@@ -312,6 +312,7 @@
   "lang.ru": "Русский",
   "wizard.needFourAxes": "Necesitamos cuatro ejes que se muevan. Mueve los dos sticks a tope en todas las direcciones.",
   "top.pause": "Pausa",
+  "top.pause.editing": "Estás editando: no hay vuelo que pausar. Para volar el circuito pulsa la tecla Espacio, para salir del editor pulsa la tecla Esc.",
   "top.controls": "Controles",
   "banner.noHid": "La emisora por USB funciona en Chrome y Edge. Aquí: mando o sticks táctiles.",
   "banner.noWebgpu": "Este navegador no tiene WebGPU. Puedes ver el escaneo, pero para volar necesitas Chrome o Edge de escritorio.",

@@ -20,6 +20,7 @@ import { t } from '../../i18n';
 import { dialogOpen, windowOpen } from '../../devices/keyboard';
 import { PauseMenu } from '../menu';
 import { openSharePanel, shareState } from '../../share/panel';
+import { pressTop } from '../top-press';
 import type { ShareRequest, ShareState } from '../../share/panel';
 import { flightDrawing } from '../../share/links';
 import { courseOfFlight, sceneTransformOf } from '../../share/flight-link';
@@ -94,7 +95,7 @@ export const share: Feature = {
         // the top bar (builtin/top.ts): first of its buttons, after the recording dot
         const caps = ctx.keys.caps('share.open');
         const name = `${t('share.menu')}${caps.length ? ` (${caps.map((c) => c.cap).join(', ')})` : ''}`;
-        const btn = h('button', { type: 'button', class: 'btn share-top', 'data-action': 'share-top', 'aria-label': name, title: name, 'aria-keyshortcuts': caps.map((c) => c.aria).join(' ') || undefined, onclick: () => openFlightShare(ctx, 'top') },
+        const btn = h('button', { type: 'button', class: 'btn share-top', 'data-action': 'share-top', 'aria-label': name, title: name, 'aria-keyshortcuts': caps.map((c) => c.aria).join(' ') || undefined, onclick: () => pressTop(ctx.ui, '.panel:is(.share, .sonic-link)', () => openFlightShare(ctx, 'top')) },
             h('span', { class: 'share-top-label' }, t('share.button')));
         btn.prepend(shareIcon());
         const top = ctx.ui.querySelector('.top-actions');

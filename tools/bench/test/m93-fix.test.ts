@@ -71,7 +71,7 @@ describe('M3: Escape stops every making (app/escape.ts, CoursePress)', () => {
         const rule = new EscapeRule(() => window_);
         rule.add('making', () => { if (!making) return false; making = false; return true; });
         const heard: { f: ((e: unknown) => void) | null } = { f: null };
-        rule.attach({ addEventListener: (_t: string, f: (e: unknown) => void, capture: boolean) => { expect(capture).toBe(true); heard.f = f; }, removeEventListener: () => undefined } as never);
+        rule.attach({ addEventListener: (type: string, f: (e: unknown) => void, capture: boolean) => { expect(capture).toBe(true); if (type === 'keydown') heard.f = f; }, removeEventListener: () => undefined } as never);
         const press = (code = 'Escape', repeat = false): boolean => {
             let taken = false;
             heard.f!({ code, repeat, defaultPrevented: false, preventDefault: () => undefined, stopImmediatePropagation: () => { taken = true; } });

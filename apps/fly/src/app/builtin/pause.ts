@@ -15,6 +15,7 @@ export const pause: Feature = {
         // lane p-start: "Start here" / "Use the scan's own start", beside "Choose a scan" (start-here.ts)
         const offStartHere = addStartHereRow(ctx);
         ctx.keys.on('pause.toggle', (e) => {
+            if (e.repeat) return; // a key held down is one press: the menu opened and closed as long as it was held
             if (!dialogOpen()) ctx.menu.open();
             // Esc over a screen opened from the menu (settings, replays...) closes it; a screen that
             // is not a panel (the drone picker) takes Esc over while it is up

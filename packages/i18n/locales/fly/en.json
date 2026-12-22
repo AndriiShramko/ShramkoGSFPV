@@ -312,6 +312,7 @@
   "lang.ru": "Русский",
   "wizard.needFourAxes": "We need four sticks that move. Move both sticks all the way in every direction.",
   "top.pause": "Pause",
+  "top.pause.editing": "You are editing, so there is no flight to pause. To fly the course press key Space, to leave the editor press key Esc.",
   "top.controls": "Controls",
   "banner.noHid": "Radios over USB work in Chrome and Edge. Here: gamepad or touch sticks.",
   "banner.noWebgpu": "This browser has no WebGPU. You can look at the scan, but flying needs Chrome or Edge on a computer.",

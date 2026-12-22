@@ -64,6 +64,11 @@ const DIALOGS = WINDOWS;
  */
 export const EDIT_MODE = '.course-editor:not(.ce-flying)';
 
+/** The course editor is up and shows its edit view (no test flight). */
+export function editModeOpen(): boolean {
+    return typeof document !== 'undefined' && !!document.querySelector(EDIT_MODE);
+}
+
 /** editor3 G2: the course is flown inside the edit mode (course.ts editFrame sets ce-flying on the editor's window) */
 export const EDIT_FLYING = '.course-editor.ce-flying';
 
