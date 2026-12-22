@@ -277,6 +277,39 @@ const CASES = {
         took(res, 'save 3 (at the new size)', p3);
         await shared(browser, res, b, 'share after save 3');
     },
+    /** reload:<scan>:<adds|saved>: a gate moved, the editor's Save, then the page's OWN address: opened by a stranger, and reloaded by the pilot */
+    async reload({ browser, res }, scan, way) {
+        const a = await new Page(res).start(browser);
+        if (way === 'saved') {
+            const id = live.find((x) => x.id.startsWith(scan)).id;
+            await a.open(`/en/fly/?scene=${scan}&course=${id}.v${newest(id)}`);
+            await a.until((s) => s.source === 'server' && s.gates.length > 0, 90000);
+        } else {
+            await a.open(`/en/fly/?scene=${scan}`);
+            const s = await a.build(GAPS[0], false);
+            if (s.source !== 'generated' || !s.gates.length) throw new Error(`no first course: ${s.box ?? s.problem}`);
+            for (let i = 1; i <= Number(way); i++) await a.add(GAPS[i]);
+        }
+        const plain = await a.read();
+        await a.editor();
+        await a.moveGate();
+        const p = await a.saveInEditor();
+        took(res, 'save (editor)', p);
+        const was = await a.read(), named = () => new URL(a.p.url()).searchParams.get('course');
+        if (!(await a.leave())) await a.without();
+        const course = named();
+        res.reload = { savedAs: `${p.id}.v${p.version}`, address: course ? course.slice(0, 60) : null, namesTheSaved: course === `${p.id}.v${p.version}` };
+        const here = a.p.url();
+        for (const who of ['stranger', 'pilot']) {
+            const b = who === 'pilot' ? a : await new Page(res).start(browser);
+            await b.open(here);
+            const n = await b.until((s) => s.gates.length === was.gates.length && !s.progress, 60000);
+            const off = n.gates.length === was.gates.length ? apart(was.gates, n.gates, n.size) : null;
+            res.reload[who] = { gates: [was.gates.length, n.gates.length], offM: off, offFromUnedited: n.gates.length === plain.gates.length ? apart(plain.gates, n.gates, n.size) : null, source: n.source, box: n.box ?? null };
+            if (off === null || off > 0.01) res.why.push(`${who}: the page's own address opens other gates than the saved ones (${off} m)`);
+            if (b !== a) await b.ctx.close();
+        }
+    },
     async zigzag({ browser, res }, scan) {
         const a = await new Page(res).start(browser);
         await a.open(`/en/fly/?scene=${scan}`);
@@ -457,12 +490,14 @@ const CASES = {
             await a.click('.ce-topbar [data-top="fly"]');
             return (await a.until((s) => s.mode === want, 6000)).mode === want;
         };
-        res.press = { flew: 0, lost: 0, upright: 0, startLost: 0, backLost: 0, traces: [] };
+        res.press = { flew: 0, lost: 0, upright: 0, startLost: 0, backLost: 0, dropped: 0, startDropped: 0, starts: 0, traces: [] };
         const r = res.press, tail = async (what) => { if (r.traces.length < 4) r.traces.push([what, ...(await a.p.evaluate(() => window.__log.slice(-14)))]); };
         for (let i = 0; i < 8; i++) {
             await sleep(1000);
             if (!(await press('fly', 'start'))) { r.startLost++; await tail('start lost'); if (!(await press('fly', 'start again'))) throw new Error('two presses, no flight'); }
-            await sleep(1000);
+            r.starts++;
+            await sleep(1200);
+            if ((await a.read()).mode !== 'fly') { r.startDropped++; await tail('start dropped'); await press('fly', 'start after a drop'); await sleep(1200); }
             await a.p.keyboard.down('ArrowRight');
             await sleep(400);
             await a.p.evaluate(() => { const s = window.__gsfpv.session.sim.s; s[35] = 1; s[34] = 0; window.__note('CRASH'); });
@@ -474,10 +509,11 @@ const CASES = {
             if (!flew) { r.lost++; await tail('lost after the crash'); if (!(await press('fly', 'after the crash again'))) throw new Error('two presses after the crash, no flight'); } else r.flew++;
             const up = await a.p.evaluate(() => { const q = window.__gsfpv.session.sim.s; return 1 - 2 * (q[7] * q[7] + q[9] * q[9]); });
             if (up > 0.9) r.upright++;
-            await sleep(1000);
+            await sleep(1200);
+            if (flew && (await a.read()).mode !== 'fly') { r.dropped++; await tail('dropped after the crash'); continue; }
             if (!(await press('edit', 'back'))) { r.backLost++; await tail('back lost'); await press('edit', 'back again'); }
         }
-        if (r.lost || r.upright < 8) res.why.push(`${r.lost} of 8 Fly presses after a crash lost, ${r.upright} of 8 upright`);
+        if (r.lost || r.dropped || r.upright < 8) res.why.push(`${r.lost} of 8 Fly presses after a crash lost, ${r.dropped} flights ended by themselves, ${r.upright} of 8 upright`);
     },
     async notice({ browser, res }, view) {
         const id = live.find((x) => x.id.startsWith('d752c7bd')).id, a = await new Page(res, ORIGIN, view.split('x').map(Number)).start(browser);
