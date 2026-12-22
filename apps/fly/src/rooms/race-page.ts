@@ -7,7 +7,6 @@
 import type { TrackFile } from '@shramko/sonic-fpv';
 import type { CourseRequest } from '@gsfpv/tracks/request';
 import type { FlightContext } from '../app/context';
-import { t } from '../i18n';
 import { CourseRun } from '../course/run';
 import { CourseStore } from '../course/store';
 import { CourseStage } from '../course/view';
@@ -48,7 +47,9 @@ export class RacePage {
     private wjob = 0;
     private readonly offs: (() => void)[] = [];
 
-    constructor(private readonly ctx: FlightContext, private readonly sock: RoomSocket, private readonly tell: Tell) {
+    constructor(private readonly ctx: FlightContext, private readonly sock: RoomSocket, private readonly tell: Tell,
+        /** lane m94-save: the keys and the menu row the 'save it first' lines name (app/builtin/rooms.ts saveWords) */
+        private readonly saveWords: () => Record<string, string> = () => ({})) {
         const tick = (): number => ctx.session.runner.sim.tick;
         this.offs.push(
             ctx.events.on('sim', (e) => {
@@ -70,8 +71,7 @@ export class RacePage {
         const now = (this.ctx.hook as { course?: CourseNow }).course ?? null;
         const course = raceCourse(now, rows, randomSeed());
         if (course !== null) return this.sock.race(course, RACE_LAPS);
-        const keys = this.ctx.keys.caps('pause.toggle');
-        this.tell('rooms.race.saveFirst', { pause: keys[keys.length - 1]?.cap ?? '', save: t('course.menu.save') }, true);
+        this.tell('rooms.race.saveFirst', this.saveWords(), true);
     }
 
     /** A race message of the room (or the welcome's race). */

@@ -7,7 +7,7 @@ import { checkTrack, insideGrid, marginOf } from './check';
 import { joinCourses } from './extend';
 import { RING_DIAMETER_M, RING_MIN_FREE_M, RING_TUBE_M } from './generate';
 import { overlapsFast } from './occupancy';
-import { headingDir, headingQuat } from './plan';
+import { headingDir, headingQuat, legsWithinServer } from './plan';
 import { MAX_LEG_M, SERVER_MAX_GATES } from './server';
 import type { GrowWorld } from './grow';
 import type { TrackFile, TrackGate, Vec3 } from './types';
@@ -153,7 +153,10 @@ export function carryOn(w: GrowWorld, kept: TrackFile, part: TrackFile, openingM
     return null;
 }
 
-/** `part` joined to `kept`: spliced into its ring where a leg each way holds (the laps stay), else the course goes on to it */
+/** `part` joined to `kept`: spliced into its ring where a leg each way holds (the laps stay), else the course goes on to it.
+ *  Lane m94-save: a splice can close a course that was open, over any distance (joinCourses holds its two new legs only); a
+ *  leg over the server's MAX_LEG_M cannot be saved, so that course goes on instead */
 export function joinPart(w: GrowWorld, kept: TrackFile, part: TrackFile, openingM: number): TrackFile | null {
-    return joinCourses(kept, part, w.input.walls, w.input.transform) ?? carryOn(w, kept, part, openingM);
+    const ring = joinCourses(kept, part, w.input.walls, w.input.transform);
+    return ring && legsWithinServer(ring) ? ring : carryOn(w, kept, part, openingM);
 }

@@ -13,7 +13,9 @@
 //   upright        the editor's test flight crashed on long frames, the next one started within 3 s: the drone begins upright
 //   notice:<w>x<h> the notice of a computer without a graphics card: nothing of it over the editor's view, and it is there again
 //            with its text and its buttons after the editor
+//   sent:<scan>:<from-to>:<parts>    Save pressed, the request kept back: the course in it is one the server takes (its id, its gates)
 //   node tools/bench/scripts/m94-save-accept.mjs <dist folder> <out.json> <case,case,...>
+//   SITE=https://... node tools/bench/scripts/m94-save-accept.mjs - <out.json> sent:...,level:now      read-only, on a site that is up
 // The probe serves the folder (serve-csp.mjs, PORT, default 8860) with the local API (apps/api/server.py, PORT + 1, a fresh DATA_DIR
 // in TEMP_DIR); the level, upright and notice cases find the courses of CACHE (<id>.v1.json) there. The notice comes by itself
 // only where the browser draws on the processor (GitHub's machines). An API takes 20 saves an hour: at most 10 cases a run.
@@ -32,6 +34,8 @@ if (!dist || !outFile || !list) { console.error('usage: m94-save-accept.mjs <dis
 const env = process.env;
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const PORT = Number(env.PORT || 8860), API = `http://127.0.0.1:${PORT + 1}`;
+/** a site that is up already (deploy/live-checks.sh): only READ_ONLY cases, and no request but GET and HEAD ever leaves the page */
+const SITE = (env.SITE || '').replace(/\/$/, ''), ORIGIN = SITE || `http://localhost:${PORT}`, READ_ONLY = ['sent', 'level'];
 const CACHE = env.CACHE || '', TEMP = env.TEMP_DIR || 'U:/Temp/gsfpv-train7/m94-save';
 const CASE_S = Number(env.CASE_S || 420), LOAD_MS = Number(env.LOAD_MS || 120000);
 const W = 1536, H = 730;
@@ -89,12 +93,20 @@ async function serve() {
 
 /** one pilot: his own browser context and page */
 class Pilot {
-    constructor(res, origin) { this.res = res; this.origin = origin; this.posts = []; this.view = [W, H]; this.slow = 0; }
+    constructor(res, origin) { this.res = res; this.origin = origin; this.posts = []; this.sent = []; this.keepBack = !!SITE; this.view = [W, H]; this.slow = 0; }
     async start(browser) {
         this.ctx = await browser.newContext({ viewport: { width: this.view[0], height: this.view[1] }, deviceScaleFactor: 1.25 });
         await this.ctx.route((u) => /google-analytics|googletagmanager|doubleclick/.test(u.host), (r) => r.abort());
-        await this.ctx.route((u) => u.pathname.startsWith('/api/') && !u.pathname.startsWith('/api/rooms'), async (route) => {
-            const u = new URL(route.request().url());
+        await this.ctx.route((u) => u.pathname.startsWith('/api/') && (!!SITE || !u.pathname.startsWith('/api/rooms')), async (route) => {
+            const u = new URL(route.request().url()), q = route.request();
+            if (this.keepBack && !['GET', 'HEAD'].includes(q.method())) {
+                if (q.method() === 'POST' && u.pathname === '/api/tracks') this.sent.push(q.postDataJSON());
+                return route.fulfill({ status: 503, contentType: 'application/json', body: '{"ok":false,"error":"kept back by the probe"}' });
+            }
+            if (SITE) {
+                if (this.slow && /^\/api\/tracks\/[^/]+\/v\d+$/.test(u.pathname)) await sleep(this.slow);
+                return route.continue().catch(() => undefined);
+            }
             if (u.pathname === '/api/catalog' && CACHE && existsSync(join(CACHE, 'catalog.json'))) return route.fulfill({ contentType: 'application/json', body: readFileSync(join(CACHE, 'catalog.json'), 'utf8') });
             if (this.slow && /^\/api\/tracks\/[^/]+\/v\d+$/.test(u.pathname)) await sleep(this.slow);
             // the rooms' own front server knows no track API: the local one answers there too
@@ -249,7 +261,7 @@ class Pilot {
 
 /** a friend's fresh browser on an address: his course against the pilot's */
 async function friend(browser, res, name, address, was, ms = 90000) {
-    const f = await new Pilot(res, `http://localhost:${PORT}`).start(browser);
+    const f = await new Pilot(res, ORIGIN).start(browser);
     try {
         await f.open(address);
         const s = await f.until((x) => x.gates.length === was.gates.length && !x.progress, ms);
@@ -262,15 +274,30 @@ const gapsOf = (x) => (x === 'own' ? null : x.split('-').map(Number));
 
 const CASES = {
     async save({ browser, res, why }, scan, gaps, n, way) {
-        const a = await new Pilot(res, `http://localhost:${PORT}`).start(browser);
+        const a = await new Pilot(res, ORIGIN).start(browser);
         await a.open(a.scene(scan));
         const was = await a.build(gapsOf(gaps), Number(n));
         const p = await a.save(way);
         if (!p || p.status !== 201) return why.push(`not saved: ${JSON.stringify(res.save)}`);
         if (!(await friend(browser, res, 'again', a.scene(scan, `&course=${p.id}.v${p.version}`), was))) why.push('the saved course has other gates');
     },
+    async sent({ browser, res, why }, scan, gaps, n) {
+        const { tsImport } = await import('tsx/esm/api');
+        const { validateServerTrack } = await tsImport('../../../packages/tracks/src/index.ts', import.meta.url);
+        const a = await new Pilot(res, ORIGIN).start(browser);
+        a.keepBack = true;
+        await a.open(a.scene(scan));
+        const was = await a.build(gapsOf(gaps), Number(n));
+        await a.save('menu');
+        const track = a.sent[0];
+        if (!track) return why.push(`Save sent nothing: ${JSON.stringify(res.state ?? res.save)}`);
+        const v = validateServerTrack(track);
+        res.sent = { idChars: track.id.length, gates: track.gates.length, of: was.gates.length, issues: v.ok ? [] : v.issues.slice(0, 3) };
+        if (!v.ok) why.push(`the server would refuse the course: ${v.issues[0]}`);
+        if (track.gates.length !== was.gates.length) why.push('the course sent has other gates');
+    },
     async share({ browser, res, why }, scan, gaps, n) {
-        const a = await new Pilot(res, `http://localhost:${PORT}`).start(browser);
+        const a = await new Pilot(res, ORIGIN).start(browser);
         await a.open(a.scene(scan));
         const was = await a.build(gapsOf(gaps), Number(n));
         const link = await a.share();
@@ -278,7 +305,7 @@ const CASES = {
         if (!(await friend(browser, res, 'friend', link, was, 150000))) why.push('the link opens another course');
     },
     async size({ browser, res, why }, scan, gaps, n) {
-        const a = await new Pilot(res, `http://localhost:${PORT}`).start(browser);
+        const a = await new Pilot(res, ORIGIN).start(browser);
         await a.open(a.scene(scan));
         const was = await a.build(gapsOf(gaps), Number(n));
         if (!(await a.menu('scale-up'))) return why.push('no size button in the menu');
@@ -337,7 +364,7 @@ const CASES = {
         } finally { await rig.stop(); }
     },
     async level({ browser, res, why }, when) {
-        const a = await new Pilot(res, `http://localhost:${PORT}`).start(browser);
+        const a = await new Pilot(res, ORIGIN).start(browser);
         if (when === 'loading') a.slow = 15000;
         await a.open(a.scene('d752c7bd', `&course=${SAVED}.v1&set.course.level=beginner`));
         const was = when === 'loading' ? await a.read() : await a.until((s) => s.source === 'server' && s.gates.length > 0 && !s.progress, 60000);
@@ -367,7 +394,7 @@ const CASES = {
         }
     },
     async upright({ browser, res, why }) {
-        const a = await new Pilot(res, `http://localhost:${PORT}`).start(browser);
+        const a = await new Pilot(res, ORIGIN).start(browser);
         await a.open(a.scene('d752c7bd', `&course=${SAVED}.v1`));
         if ((await a.until((s) => s.source === 'server' && s.gates.length > 0, 60000)).source !== 'server') return why.push('the saved course did not load');
         await a.key('Shift+KeyB');
@@ -393,7 +420,7 @@ const CASES = {
         if (up < 0.9) why.push('the test flight begins turned over');
     },
     async notice({ browser, res, why }, view) {
-        const a = new Pilot(res, `http://localhost:${PORT}`);
+        const a = new Pilot(res, ORIGIN);
         a.view = view.split('x').map(Number);
         await a.start(browser);
         await a.open(a.scene('d752c7bd', `&course=${SAVED}.v1`));
@@ -423,9 +450,9 @@ const CASES = {
 
 const out = { probe: 'm94-save-accept', date: new Date().toISOString(), view: `${W}x${H}@1.25`, cases: [] };
 const wanted = list.split(',').filter(Boolean);
-for (const c of wanted) if (!CASES[c.split(':')[0]]) { console.error(`no such case: ${c}`); process.exit(2); }
+for (const c of wanted) if (!CASES[c.split(':')[0]] || (SITE && !READ_ONLY.includes(c.split(':')[0]))) { console.error(`no such case: ${c}`); process.exit(2); }
 try {
-    await serve();
+    if (!SITE) await serve();
     for (const name of wanted) {
         const [kind, ...args] = name.split(':');
         const res = { name, pass: false, why: [], errors: [] }, t0 = Date.now();

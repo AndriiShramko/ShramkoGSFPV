@@ -1,6 +1,7 @@
 // Lane m94-save, repair 3 (the fourth review of m92-start, finding 1): after a crash of the editor's test flight on a page with
 // long frames the drone lay upside down on its start's place, and the next test flight began that way. The real FlightSession,
 // StartLog and modeStep, as course.ts editFrame runs them. NEG: with a9beefc0's start-log.ts the flights begin at 180 degrees.
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { MODE_CHANNEL, S } from '../../../packages/sim-core/src';
 import { getLesson } from '../../../packages/sonic-fpv/src';
@@ -65,4 +66,18 @@ it.each(cases)('a test flight after a crash begins upright: sticks %d %d, frames
         expect(p6.offM).toBeLessThanOrEqual(1);
     }
     ses.dispose();
+});
+
+it('Fly pressed before the frame that sees the crashed drone disarmed begins the flight: the press lifts the hold', () => {
+    const crash = modeStep('fly', true, true, false);
+    expect(crash).toMatchObject({ change: 'to-edit', hold: true, respawn: true });
+    // the respawn keeps the arm: with the hold the next frame stays in the edit view, and the editor stops the motors there
+    expect(modeStep('edit', true, false, crash.hold).change).toBeNull();
+    // the press (course.ts testFlight) lifts it, also when the drone still lies crashed at the press
+    expect(modeStep('edit', true, false, false).change).toBe('to-fly');
+    const lying = modeStep('edit', true, true, false);
+    expect(lying).toMatchObject({ hold: false, respawn: true });
+    expect(modeStep('edit', true, false, lying.hold).change).toBe('to-fly');
+    const course = readFileSync(new URL('../../../apps/fly/src/app/builtin/course.ts', import.meta.url), 'utf8');
+    expect(course.slice(course.indexOf('const testFlight = ')).slice(0, 1400)).toMatch(/if \(on\) crashHold = false;\s+setKeyboardArm\(on\);/);
 });

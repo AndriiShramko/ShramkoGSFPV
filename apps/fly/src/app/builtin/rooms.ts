@@ -155,6 +155,11 @@ export const rooms: Feature = {
             announcer.announce(key, text, interrupt);
             ctx.hud.flash(text, Math.max(4000, 60 * text.length));
         };
+        /** lane m94-save: what the 'save the course first' lines name: the pause menu's key and its Save row */
+        const saveWords = (): Record<string, string> => {
+            const keys = ctx.keys.caps('pause.toggle');
+            return { pause: keys[keys.length - 1]?.cap ?? '', save: t('course.menu.save') };
+        };
         const roomName = (r: RoomInfo): string => (r.kind === 'persistent' ? t('rooms.open.name') : r.name);
 
         const join = (room: string, hostKey?: string): void => {
@@ -311,7 +316,7 @@ export const rooms: Feature = {
             if (RACE_ON) {
                 void import('../../rooms/race-page').then((m) => {
                     if (sock.state === 'off') return;
-                    race = new m.RacePage(ctx, sock, tell);
+                    race = new m.RacePage(ctx, sock, tell, saveWords);
                     h.race = race.h;
                 });
             }
@@ -359,8 +364,7 @@ export const rooms: Feature = {
                     // lane m94-save: the room takes no name so long as this course's: the way on is said once a course
                     const nameless = board.nameless ? look?.track?.id ?? null : null;
                     if (nameless !== null && nameless !== namelessSaid) {
-                        const keys = ctx.keys.caps('pause.toggle');
-                        const text = t('rooms.say.courseUnsaved', { pause: keys[keys.length - 1]?.cap ?? '', save: t('course.menu.save') });
+                        const text = t('rooms.say.courseUnsaved', saveWords());
                         announcer.announce('rooms.say.courseUnsaved', text, true);
                         ctx.hud.flash(text, 9000);
                     }

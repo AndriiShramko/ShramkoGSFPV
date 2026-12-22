@@ -15,7 +15,6 @@ import { q } from './env';
 import type { FlightContext } from './context';
 import { trail } from './trail/trail';
 import { fitReport } from './trail/fit';
-import { generatorRecord } from '../course/gen-record';
 
 /** The items listed beside the consent box, in that order (fly feedback namespace: fb.diag.<item>). */
 export const DIAG_ITEMS = ['release', 'browser', 'scene', 'walls', 'settings', 'errors', 'frames', 'log', 'trail', 'generator'] as const;
@@ -194,8 +193,6 @@ export async function collectDiagnostics(ctx: FlightContext, picture: boolean): 
         },
         scene: { id: ctx.scene.id, version: s.scene?.version, title: ctx.scene.meta?.title, author: ctx.scene.meta?.author, transform: s.transform, rendererTransform: ctx.renderer.sceneTransform },
         walls: { has: ctx.walls.has(), on: ctx.walls.on(), adminOff: ctx.walls.adminOff, voxels: ctx.voxels.stats() },
-        // lane m92-gen: the generator's own record (course/gen-record.ts): the last makings, their tries and what was changed
-        generator: generatorRecord(),
         settings: store.explicitList(at),
         errors: recentErrors(),
         frames: { renderHz: Math.round(fs.hz * 10) / 10, p50ms: Math.round(fs.p50 * 10) / 10, p99ms: Math.round(fs.p99 * 10) / 10, held: ctx.renderer.framesHeld },

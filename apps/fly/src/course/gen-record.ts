@@ -1,7 +1,7 @@
 // Lane m92-gen (train 7, the owner's reports R-20261221-0001..0003 carried no trace of what the generator tried): the
 // generator's own record for a bug report. Every making of a course the pilot asked for (the key, the dialog, the editor's Add)
 // leaves one entry: what was asked, where, each try of the generator with what it got and its time, what was changed, how it
-// ended and when. A small ring, kept here, read by app/diagnostics.ts as the report's 'generator' field. No DOM.
+// ended and when. A small ring, kept here, the report's 'generator' section (builtin/course.ts registers it). No DOM.
 import type { CourseAnchor, CourseChange, CourseGaps, CourseLevel, LayTry } from '@gsfpv/tracks';
 
 /** entries kept, the newest last (ESTIMATE: a report is sent a few presses after the problem) */

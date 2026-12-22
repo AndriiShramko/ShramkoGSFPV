@@ -38,7 +38,7 @@ import { courseOff, defaultCourseOf, defaultPlan, rememberCourseOff } from '../.
 import { courseComing, editPress, keepPress, keptPress, type EditPressState } from '../../course/edit-press';
 import { courseListPanel, listEntries, switchButton, switchOnIndex, switchState } from '../../course/course-switch';
 import type { CheckJob, CourseGrid, CourseJob, FromCourseWorker, PlanNote } from '../../course/worker';
-import { recordGeneration } from '../../course/gen-record';
+import { generatorRecord, recordGeneration } from '../../course/gen-record';
 import { adaptLine } from '../../course/adapt-line';
 import { fitShown } from '../../course/load-check';
 import { PressParts, besideFits, pressAnswer } from '../../course/press-parts';
@@ -408,6 +408,8 @@ export const course: Feature = {
         const starts = new StartLog();
         hook.starts = () => starts.view();
         trail.section('start', () => starts.view());
+        // lane m92-gen: the generator's own record (course/gen-record.ts): the last makings, their tries and what was changed
+        trail.section('generator', () => generatorRecord());
         const startOf = (track: TrackFile): ReturnType<typeof courseStart> => courseStart(track, flownTransform(), ctx.prefs.get('course.level'), craftOf(), ctx.session.collision);
         /** where the course in use came from, for the record: a room's and a link's name themselves (askedBy) */
         const startSource = (): StartSource => (hook.source === 'none' ? 'none' : (askedBy ?? hook.source));
@@ -2537,6 +2539,9 @@ export const course: Feature = {
                 view.adding = false;
                 top?.adding(false);
             }
+            // lane m94-save: the press is the fresh arm the hold after a crash waits for (fly-mode.ts); on long frames it came before
+            // the frame that saw the drone disarmed, and the flight did not begin
+            if (on) crashHold = false;
             setKeyboardArm(on);
             // a controller that arms with its own switch does not follow the button: the line says what to flip
             window.setTimeout(() => {
