@@ -11,7 +11,7 @@ import { pickBrowser } from '../src/chrome.mjs';
 import { startRoomsRig } from '../src/rooms-serve.ts';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [dist, outDir, ...specs] = process.argv.slice(2);
-const CACHE = process.env.CACHE, SAVED = { '39e63ce9': '39e63ce9-a6c91c79', '887f27aa': '887f27aa-830e1273' }, KEEP = ['7a475d38', '39e63ce9', '887f27aa', 'd10c5638', '287fe02f'];
+const CACHE = process.env.CACHE, SAVED = { '39e63ce9': '39e63ce9-a6c91c79', '887f27aa': '887f27aa-830e1273' }, KEEP = ['7a475d38', '39e63ce9', '887f27aa', 'd10c5638'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const slow = (k) => {
     if (k <= 1) return dist;
@@ -43,7 +43,7 @@ const READ = () => {
 };
 const poll = async (page, ms, ok) => { const t0 = Date.now(); for (;;) { const s = await page.evaluate(READ); if (ok(s) || Date.now() - t0 > ms) return { s, ok: !!ok(s), ms: Date.now() - t0 }; await sleep(150); } };
 const workers = (page) => page.workers().filter((w) => /\/worker-[\w-]+\.js/.test(w.url())).length;
-const cat = (def) => { const c = JSON.parse(readFileSync(join(CACHE, 'catalog.json'), 'utf8')); c.scenes = c.scenes.filter((s) => KEEP.includes(s.id)); for (const s of c.scenes) if (def && SAVED[s.id] && s.id === def) s.defaultCourse = SAVED[s.id]; return JSON.stringify(c); };
+const cat = (def, bare) => { const c = JSON.parse(readFileSync(join(CACHE, 'catalog.json'), 'utf8')); c.scenes = c.scenes.filter((s) => KEEP.includes(s.id) || (bare && s.id === '287fe02f')); for (const s of c.scenes) if (def && SAVED[s.id] && s.id === def) s.defaultCourse = SAVED[s.id]; return JSON.stringify(c); };
 
 async function context(browser, o = {}) {
     const ctx = await browser.newContext({ viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25 });
@@ -53,7 +53,7 @@ async function context(browser, o = {}) {
         if (/google-analytics|googletagmanager|doubleclick/.test(u.host)) return route.abort();
         if (/^\/api\/rooms/.test(u.pathname)) return route.continue();
         if (!['GET', 'HEAD', 'OPTIONS'].includes(r.method())) return route.abort();
-        if (u.pathname === '/api/catalog') return json(cat(o.def));
+        if (u.pathname === '/api/catalog') return json(cat(o.def, o.bare));
         if (u.pathname === '/api/tracks') { const s = u.searchParams.get('scene'), id = SAVED[s]; if (!id) return json('{"v":1,"tracks":[]}'); const t = JSON.parse(saved(id)); return json(JSON.stringify({ v: 1, sort: 'top', page: 1, pages: 1, tracks: [{ id, version: 1, title: t.title ?? 'Course', gates: (t.gates ?? []).length, lengthM: 80, created: '2026-11-13T20:22:47Z', edited: null, creator: { kind: 'generator', name: null }, editor: null, parent: null, origin: null, up: 0, down: 0, broken: 0, rating: 0 }] })); }
         const m = /^\/api\/tracks\/([\w-]+)\/v(\d+)$/.exec(u.pathname);
         if (m) { if (o.late) await sleep(o.late); try { return await json(saved(m[1], m[2])); } catch { return route.abort().catch(() => undefined); } }
@@ -64,7 +64,7 @@ async function context(browser, o = {}) {
 }
 async function open(ctx, site, scene, q = '', why = [], wantWalls = true) {
     const page = await ctx.newPage();
-    page.on('pageerror', (e) => why.push(`pageerror ${String(e.message).slice(0, 140)}`));
+    page.on('pageerror', (e) => why.push(`pageerror ${String(e.stack ?? e.message).replace(/https?:\/\/[^/]+/g, '').slice(0, 420)}`));
     await page.goto(`${site}/en/fly/?scene=${scene}&nowarn=1&set.input.howToFly=false&set.input.play=easy&render=off&set.course.level=beginner${q}`, { waitUntil: 'load', timeout: 200000 });
     await page.waitForFunction(() => ['ready', 'error'].includes(window.__gsfpv?.status), null, { timeout: 200000, polling: 250 });
     if (await page.waitForSelector('.screen.radio [data-action=radio-keyboard]', { timeout: 2500 }).then(() => true, () => false)) await page.locator('[data-action=radio-keyboard]').click();
@@ -73,7 +73,7 @@ async function open(ctx, site, scene, q = '', why = [], wantWalls = true) {
     await page.evaluate(() => { for (let e = document.querySelector('.gh-address'); e; e = e.parentElement) { const b = e.querySelectorAll('button'); if (b.length >= 3) { b[1].click(); break; } } }); await sleep(500);
     return page;
 }
-const enter = async (page) => { await page.mouse.click(768, 440); await sleep(300); };
+const enter = async (page, fly = true) => { await page.mouse.click(768, 440); await sleep(300); if (fly && (await page.evaluate(() => !!document.querySelector('.gate-msg')?.checkVisibility()))) { await page.keyboard.press('KeyW'); await sleep(500); } };
 /** the dialog and its build; add: 'fly' (Shift+G, Add here) or 'edit' (the editor's Course menu, Add here) */
 const ask = async (page, add = null) => {
     if (add === 'edit') {
@@ -86,9 +86,11 @@ const ask = async (page, add = null) => {
     return Date.now();
 };
 const laid = (page, before, ms) => poll(page, ms, (s) => (s.gates > 0 && !s.progress && s.poses !== before.poses) || (!s.progress && (s.box || (s.problem && s.problem !== before.problem))));
-const change = async (page, C, from) => {
+const change = async (page, C, from, res = {}) => {
     if (C.how === 'menu') {
         await page.keyboard.press('KeyP'); await sleep(700);
+        res.menuByP = (await page.locator('button', { hasText: 'Choose a scan' }).count()) > 0;
+        if (!res.menuByP) { res.dialogs = await page.evaluate(() => [...document.querySelectorAll('.screen, [role=dialog], dialog')].map((e) => `${e.className}|${e.checkVisibility()}|${(e.textContent || '').slice(0, 60)}`)); res.active = await page.evaluate(() => `${document.activeElement?.tagName}.${document.activeElement?.className}`); await page.screenshot({ path: join(outDir, 'noP.png') }).catch(() => undefined); await page.locator('button', { hasText: /^Pause/ }).first().click({ timeout: 4000 }).catch(() => undefined); await sleep(700); }
         await page.locator('button', { hasText: 'Choose a scan' }).first().click({ timeout: 5000 }); await sleep(800);
         await page.locator(C.to ? `.scene-card[data-scene="${C.to}"]` : `.scene-card[data-scene]:not([data-scene="${from}"])`).first().click({ timeout: 6000 });
     } else await page.keyboard.press('KeyN');
@@ -122,19 +124,20 @@ async function room(C, res, why, name) {
         await till(A, 'return r.members.length === 2;', 20000);
         if (C.guest !== 'check') { const b = await A.evaluate(READ); await enter(A); await ask(A); const r = await laid(A, b, 75000); res.host1 = r.s.gates; if (!r.s.gates) return void why.push(`the host laid no first course: ${r.s.problem} ${r.s.box}`); }
         else { const r = await poll(A, 60000, (s) => s.gates > 0); res.host1 = r.s.gates; if (!r.ok) return void why.push('the host has no saved course'); }
-        if (C.guest === 'own') { await poll(B, 90000, (s) => s.gates > 0 && !s.progress); }
+        if (C.guest === 'own' || C.guest === 'edit') { await poll(B, 90000, (s) => s.gates > 0 && !s.progress); }
         // the host proposes the next scan by the panel
-        await A.bringToFront(); await A.keyboard.press('Digit9'); await A.locator('[data-action=rooms-propose]').click({ timeout: 10000 });
-        if (!(await till(B, 'return !!r.vote && r.vote.mine === false;', 15000))) return void why.push('no vote at the guest');
+        const P = C.guest === 'edit' ? B : A, Q = P === A ? B : A; await P.bringToFront(); await P.keyboard.press('Digit9'); await P.locator('[data-action=rooms-propose]').click({ timeout: 10000 });
+        if (!(await till(Q, 'return !!r.vote && r.vote.mine === false;', 15000))) return void why.push('no vote at the other pilot');
+        if (C.guest === 'edit') { await B.keyboard.press('Escape'); await sleep(600); if (await B.evaluate(() => !!document.querySelector('[data-action="pause.continue"]')?.checkVisibility())) { await B.keyboard.press('Escape'); await sleep(400); } await ask(B, 'edit'); await sleep(1500); }
         if (C.guest === 'own') { await enter(B); await ask(B); await sleep(1500); }
-        const g = await B.evaluate(READ); res.guestBefore = { gates: g.gates, progress: g.progress, workers: workers(B), adopting: await H(B, 'return r.board?.adopting ?? null;') };
+        const g = await B.evaluate(READ); res.guestBefore = { gates: g.gates, progress: g.progress, workers: workers(B), edit: g.edit, adopting: await H(B, 'return r.board?.adopting ?? null;') };
         if (C.guest !== 'check' && !g.progress) res.note = 'the guest was not making a course at the vote';
-        await B.keyboard.press('Digit9');
+        await Q.keyboard.press('Digit9');
         const moved = await Promise.all([A, B].map((p) => poll(p, 150000, (s) => s.scene && s.scene !== from && s.sw === 'done'))); res.to = moved.map((m) => m.s.scene);
         if (!moved.every((m) => m.ok) || res.to[0] !== res.to[1]) return void why.push(`the room did not move: ${res.to}`);
         await sleep(3000);
-        const s = await B.evaluate(READ); res.left = workers(B); res.at3 = { gates: s.gates, said: s.said, progress: s.progress, problem: s.problem };
-        if (res.left || s.said || s.progress || s.gates) why.push(`left at the guest: ${res.left} workers, ${s.said ?? s.progress}, ${s.gates} gates`);
+        const s = await B.evaluate(READ); res.left = workers(B); res.at3 = { gates: s.gates, said: s.said, progress: s.progress, problem: s.problem, edit: s.edit };
+        if (res.left || s.edit || s.said || s.progress || s.gates) why.push(`left at the guest: ${res.left} workers, ${s.said ?? s.progress}, ${s.gates} gates`);
         await B.screenshot({ path: join(outDir, `${name}-guest.png`) }).catch(() => undefined);
         await A.keyboard.press('Escape').catch(() => undefined); await sleep(400);
         if (await A.evaluate(() => !!window.__gsfpv.session?.paused)) { await A.keyboard.press('KeyP'); await sleep(400); }
@@ -156,13 +159,13 @@ async function one(C, name) {
                 const ctx = await context(browser, { shared: from }), p0 = await open(ctx, site, from, '', why); await enter(p0);
                 const b = await p0.evaluate(READ); await ask(p0); const m = await laid(p0, b, 75000); if (!m.s.gates) return void why.push('no course to link'); res.link = m.s.link; await p0.close();
                 res.loads = [];
-                for (const [kind, id, n] of [['link', m.s.link, 5], ['saved', SAVED[from], 2], ['shared', 's.abcdefgh12', 2]]) {
+                for (const [kind, id, n] of (C.only === 'shared' ? [['shared', 's.abcdefgh123', 2]] : [['link', m.s.link, 5], ['saved', SAVED[from], 2], ['shared', 's.abcdefgh123', 2]])) {
                     let first = null;
                     for (let i = 0; id && i < n; i++) { const p = await open(ctx, site, from, `&course=${encodeURIComponent(id)}`, why), g = await poll(p, 90000, (x) => x.gates > 0 && !x.progress); await sleep(2000); const s = await p.evaluate(READ); first ??= s.poses; const ok = s.gates > 0 && s.poses === (kind === 'link' ? m.s.poses : first); res.loads.push(`${kind} ${ok ? 'ok' : 'BAD'} ${s.gates} gates ${Math.round(g.ms / 100) / 10}s ${s.source} ${s.problem ?? ''}`); if (!ok) why.push(`${kind} load ${i + 1}: ${s.gates} gates, ${s.problem}`); await p.close(); }
                 }
                 return;
             }
-            const ctx = await context(browser, { def: C.do === 'default' ? C.to : null, late: C.do === 'savedgone' ? 30000 : 0 });
+            const ctx = await context(browser, { def: C.do === 'default' ? C.to : null, late: C.do === 'savedgone' ? 30000 : 0, bare: C.do === 'walls' });
             let q = C.do === 'addfly' || C.do === 'addedit' || C.do === 'savedgone' ? `&course=${SAVED[from]}` : '';
             if (C.do === 'adds') {
                 const fast = await siteOf(1), p0 = await open(ctx, fast, from, '', why); await enter(p0);
@@ -172,14 +175,15 @@ async function one(C, name) {
             }
             const page = await open(ctx, site, from, q, why, C.do !== 'walls');
             if (C.do === 'addfly' || C.do === 'addedit') { const g = await poll(page, 60000, (s) => s.gates > 0 && !s.progress); if (!g.ok) return void why.push(`no first course: ${g.s.problem}`); }
-            await enter(page);
+            await enter(page, C.w !== '0');
+            if (C.do === 'walls') await page.evaluate(() => { window.__gsfpv.walls.build = () => new Promise((ok) => setTimeout(() => ok(false), 14000)); });
             if (C.do === 'openpress') await page.keyboard.press('Shift+KeyB'); else if (!['adds', 'savedgone'].includes(C.do) && C.press !== '0') await ask(page, C.do === 'addfly' ? 'fly' : C.do === 'addedit' ? 'edit' : null);
             await sleep(t * 1000);
             const s = await page.evaluate(READ); res.before = { gates: s.gates, progress: s.progress, said: s.said, workers: workers(page), edit: s.edit, walls: s.walls, box: s.box, problem: s.problem };
             if (!s.progress && C.do !== 'savedgone' && C.press !== '0') why.push('nothing was being made at the time');
             if (C.do === 'walls' && s.walls) why.push('the walls were there already');
             await page.screenshot({ path: join(outDir, `${name}-before.png`) }).catch(() => undefined);
-            const g = await change(page, C, from); if (!g.ok) return void why.push(`the scene did not change: ${g.s.sw}`);
+            const g = await change(page, C, from, res); if (!g.ok) return void why.push(`the scene did not change: ${g.s.sw}`);
             if (C.do === 'default') {
                 const d = await poll(page, 60000, (x) => x.gates > 0 && !x.progress); await sleep(3000); const e = await page.evaluate(READ);
                 res.to = e.scene; res.def = { plan: e.def, track: e.track, gates: e.gates, on: e.on, s: Math.round(d.ms / 100) / 10, problem: e.problem, said: e.said };
