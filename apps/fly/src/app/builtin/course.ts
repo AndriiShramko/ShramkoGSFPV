@@ -920,6 +920,7 @@ export const course: Feature = {
                 setTrack(tr, 'generated', tr.generator?.seed ?? pending);
                 // lane m92-gen: the course is known by what lays it again, not by what was asked (a room's guest builds it)
                 if (laidAs) hook.request = laidAs;
+                hook.link = linkId;
                 nameInAddress(linkId, tr);
                 // a link's next Add here part is laid on this course before the course is announced
                 const next = linkAdds.shift();
