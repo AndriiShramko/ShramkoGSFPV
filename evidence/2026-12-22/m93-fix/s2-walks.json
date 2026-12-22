@@ -1,0 +1,94 @@
+{
+ "probe": "explore-paths.ts of lane m93-paths, --paths --times 2",
+ "run": 51061173862,
+ "walks": [
+  {
+   "finding": "M8",
+   "build": "start 0a8e4693",
+   "cameAgain": 2,
+   "walked": 2,
+   "fault": "I8:reload-",
+   "steps": "6 of 6"
+  },
+  {
+   "finding": "M8b",
+   "build": "start 0a8e4693",
+   "cameAgain": 2,
+   "walked": 2,
+   "fault": "I8:link-",
+   "steps": "6 of 6"
+  },
+  {
+   "finding": "M7",
+   "build": "start 0a8e4693",
+   "cameAgain": 0,
+   "walked": 2,
+   "fault": "I3:nothing:editor-fly@edFly",
+   "steps": "8 of 8"
+  },
+  {
+   "finding": "N2",
+   "build": "start 0a8e4693",
+   "cameAgain": 0,
+   "walked": 2,
+   "fault": "I7:escape-leaves-box:noroom@home",
+   "steps": "52 of 56"
+  },
+  {
+   "finding": "M8",
+   "build": "head 356c7e68",
+   "cameAgain": 0,
+   "walked": 2,
+   "fault": "I8:reload-",
+   "steps": "6 of 6"
+  },
+  {
+   "finding": "M8b",
+   "build": "head 356c7e68",
+   "cameAgain": 0,
+   "walked": 2,
+   "fault": "I8:link-",
+   "steps": "6 of 6"
+  },
+  {
+   "finding": "M3",
+   "build": "head 356c7e68",
+   "cameAgain": 0,
+   "walked": 2,
+   "fault": "I7:making-not-cancelled@edit",
+   "steps": "6 of 6"
+  },
+  {
+   "finding": "M7",
+   "build": "head 356c7e68",
+   "cameAgain": 0,
+   "walked": 2,
+   "fault": "I3:nothing:editor-fly@edFly",
+   "steps": "8 of 8"
+  },
+  {
+   "finding": "N1",
+   "build": "head 356c7e68",
+   "cameAgain": 0,
+   "walked": 2,
+   "fault": "I7:cross-out-of-sight:feedback@escape",
+   "steps": "4 of 4"
+  },
+  {
+   "finding": "N3",
+   "build": "head 356c7e68",
+   "cameAgain": 0,
+   "walked": 2,
+   "fault": "I7:editor-flight-not-left@edBack",
+   "steps": "8 of 8"
+  },
+  {
+   "finding": "N2",
+   "build": "head 356c7e68",
+   "cameAgain": 0,
+   "walked": 2,
+   "fault": "I7:escape-leaves-box:noroom@home",
+   "steps": "51 of 56"
+  }
+ ]
+}

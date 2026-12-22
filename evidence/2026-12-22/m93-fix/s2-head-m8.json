@@ -1,0 +1,240 @@
+{
+ "probe": "m93-fix-accept",
+ "where": "local build",
+ "live": false,
+ "scene": "d10c5638",
+ "viewport": "1536x730@1.25",
+ "date": "2026-12-22T12:52:11.948Z",
+ "runs": 3,
+ "steps": [
+  {
+   "run": 1,
+   "part": "m8",
+   "name": "a course is made",
+   "pass": true,
+   "at": 20,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 13,
+   "progress": null,
+   "box": null,
+   "editor": false,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "5.47 23.8 -0.42"
+  },
+  {
+   "run": 1,
+   "part": "m8",
+   "name": "the scene is larger and the course is the same",
+   "pass": true,
+   "at": 23,
+   "same": true,
+   "gates": 13,
+   "farthest": 0,
+   "sizes": [
+    1,
+    4
+   ]
+  },
+  {
+   "run": 1,
+   "part": "m8",
+   "name": "Share gives a link that names a course",
+   "pass": true,
+   "at": 25,
+   "link": "http://localhost:8860/s/_mHcI5GfpEg",
+   "go": "/en/fly/?scene=d10c5638&sz=4&tf=4,-16.11,-71.4,0.577&course=s._mHcI5GfpEg"
+  },
+  {
+   "run": 1,
+   "part": "m8",
+   "name": "behind Share's link a fresh browser has the same course",
+   "pass": true,
+   "at": 32,
+   "same": true,
+   "gates": 13,
+   "farthest": 0,
+   "sizes": [
+    4,
+    4
+   ],
+   "course": "s._mHcI5GfpEg"
+  },
+  {
+   "run": 1,
+   "part": "m8",
+   "name": "the page loaded again has the same course at the larger size",
+   "pass": true,
+   "at": 39,
+   "same": true,
+   "gates": 13,
+   "farthest": 0,
+   "sizes": [
+    4,
+    4
+   ],
+   "query": "scene=d10c5638&nowarn=1&render=off&set.input.howToFly=false&set.input.play=easy&course=g4.8kbptu.pc.10.20.0.m2&laid=1%2C0%2C0%2C0",
+   "course": "generated"
+  },
+  {
+   "run": 2,
+   "part": "m8",
+   "name": "a course is made",
+   "pass": true,
+   "at": 46,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 16,
+   "progress": null,
+   "box": null,
+   "editor": false,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "4.99 23.7 0.43"
+  },
+  {
+   "run": 2,
+   "part": "m8",
+   "name": "the scene is larger and the course is the same",
+   "pass": true,
+   "at": 49,
+   "same": true,
+   "gates": 16,
+   "farthest": 0,
+   "sizes": [
+    1,
+    4
+   ]
+  },
+  {
+   "run": 2,
+   "part": "m8",
+   "name": "Share gives a link that names a course",
+   "pass": true,
+   "at": 51,
+   "link": "http://localhost:8860/s/_AVYCBFltDs",
+   "go": "/en/fly/?scene=d10c5638&sz=4&tf=4,-14.955,-71.1,-0.927&course=s._AVYCBFltDs"
+  },
+  {
+   "run": 2,
+   "part": "m8",
+   "name": "behind Share's link a fresh browser has the same course",
+   "pass": true,
+   "at": 57,
+   "same": true,
+   "gates": 16,
+   "farthest": 0,
+   "sizes": [
+    4,
+    4
+   ],
+   "course": "s._AVYCBFltDs"
+  },
+  {
+   "run": 2,
+   "part": "m8",
+   "name": "the page loaded again has the same course at the larger size",
+   "pass": true,
+   "at": 64,
+   "same": true,
+   "gates": 16,
+   "farthest": 0,
+   "sizes": [
+    4,
+    4
+   ],
+   "query": "scene=d10c5638&nowarn=1&render=off&set.input.howToFly=false&set.input.play=easy&course=g4.ook5pe.pc.10.20.0.m2&laid=1%2C0%2C0%2C0",
+   "course": "generated"
+  },
+  {
+   "run": 3,
+   "part": "m8",
+   "name": "a course is made",
+   "pass": true,
+   "at": 73,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 12,
+   "progress": null,
+   "box": null,
+   "editor": false,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "6.81 23.9 0.27"
+  },
+  {
+   "run": 3,
+   "part": "m8",
+   "name": "the scene is larger and the course is the same",
+   "pass": true,
+   "at": 76,
+   "same": true,
+   "gates": 12,
+   "farthest": 0,
+   "sizes": [
+    1,
+    4
+   ]
+  },
+  {
+   "run": 3,
+   "part": "m8",
+   "name": "Share gives a link that names a course",
+   "pass": true,
+   "at": 78,
+   "link": "http://localhost:8860/s/nw_9ClD2oXQ",
+   "go": "/en/fly/?scene=d10c5638&sz=4&tf=4,-20.444,-71.7,-0.815&course=s.nw_9ClD2oXQ"
+  },
+  {
+   "run": 3,
+   "part": "m8",
+   "name": "behind Share's link a fresh browser has the same course",
+   "pass": true,
+   "at": 83,
+   "same": true,
+   "gates": 12,
+   "farthest": 0,
+   "sizes": [
+    4,
+    4
+   ],
+   "course": "s.nw_9ClD2oXQ"
+  },
+  {
+   "run": 3,
+   "part": "m8",
+   "name": "the page loaded again has the same course at the larger size",
+   "pass": true,
+   "at": 91,
+   "same": true,
+   "gates": 12,
+   "farthest": 0,
+   "sizes": [
+    4,
+    4
+   ],
+   "query": "scene=d10c5638&nowarn=1&render=off&set.input.howToFly=false&set.input.play=easy&course=g4.snyx30.pc.10.20.0.m2&laid=1%2C0%2C0%2C0",
+   "course": "generated"
+  }
+ ],
+ "errors": [],
+ "failedCases": [],
+ "pass": true,
+ "seconds": 91
+}

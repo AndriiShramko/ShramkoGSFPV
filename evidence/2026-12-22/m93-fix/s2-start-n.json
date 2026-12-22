@@ -1,0 +1,469 @@
+{
+ "probe": "m93-fix-accept",
+ "where": "local build",
+ "live": false,
+ "scene": "d10c5638",
+ "viewport": "1536x730@1.25",
+ "date": "2026-12-22T12:15:56.682Z",
+ "runs": 1,
+ "steps": [
+  {
+   "run": 1,
+   "part": "n1",
+   "name": "1536x730: the report form opens",
+   "pass": true,
+   "at": 14,
+   "windows": [
+    "feedback"
+   ],
+   "course": "none",
+   "on": false,
+   "flying": false,
+   "gates": 0,
+   "progress": null,
+   "box": null,
+   "editor": false,
+   "paused": true,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.18 19.75 0.33"
+  },
+  {
+   "run": 1,
+   "part": "n1",
+   "name": "1536x730: the form is longer than the page and scrolled to its end",
+   "pass": true,
+   "at": 15,
+   "scrolled": 244,
+   "room": 244,
+   "x": 1029,
+   "y": -189,
+   "own": false
+  },
+  {
+   "run": 1,
+   "part": "n1",
+   "name": "1536x730: its cross is in sight and nothing lies over it",
+   "pass": false,
+   "at": 15,
+   "scrolled": 244,
+   "room": 244,
+   "x": 1029,
+   "y": -189,
+   "own": false
+  },
+  {
+   "run": 1,
+   "part": "n1",
+   "name": "1536x730: the cross closes the form",
+   "pass": false,
+   "at": 17,
+   "windows": [
+    "feedback"
+   ],
+   "course": "none",
+   "on": false,
+   "flying": false,
+   "gates": 0,
+   "progress": null,
+   "box": null,
+   "editor": false,
+   "paused": true,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.18 19.75 0.33"
+  },
+  {
+   "run": 1,
+   "part": "n1",
+   "name": "390x844: the report form opens",
+   "pass": true,
+   "at": 19,
+   "windows": [
+    "feedback"
+   ],
+   "course": "none",
+   "on": false,
+   "flying": false,
+   "gates": 0,
+   "progress": null,
+   "box": null,
+   "editor": false,
+   "paused": true,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.18 19.75 0.33"
+  },
+  {
+   "run": 1,
+   "part": "n1",
+   "name": "390x844: the form is longer than the page and scrolled to its end",
+   "pass": true,
+   "at": 20,
+   "scrolled": 282,
+   "room": 282,
+   "x": 335,
+   "y": -227,
+   "own": false
+  },
+  {
+   "run": 1,
+   "part": "n1",
+   "name": "390x844: its cross is in sight and nothing lies over it",
+   "pass": false,
+   "at": 20,
+   "scrolled": 282,
+   "room": 282,
+   "x": 335,
+   "y": -227,
+   "own": false
+  },
+  {
+   "run": 1,
+   "part": "n1",
+   "name": "390x844: the cross closes the form",
+   "pass": false,
+   "at": 22,
+   "windows": [
+    "feedback"
+   ],
+   "course": "none",
+   "on": false,
+   "flying": false,
+   "gates": 0,
+   "progress": null,
+   "box": null,
+   "editor": false,
+   "paused": true,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.18 19.75 0.33"
+  },
+  {
+   "run": 1,
+   "part": "n2",
+   "name": "the box says why there is no course",
+   "pass": true,
+   "at": 27,
+   "windows": [],
+   "course": "none",
+   "on": false,
+   "flying": false,
+   "gates": 0,
+   "progress": null,
+   "box": "noRoom",
+   "editor": false,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.18 19.75 0.33"
+  },
+  {
+   "run": 1,
+   "part": "n2",
+   "name": "one Escape closes the box and nothing else happens",
+   "pass": false,
+   "at": 30,
+   "windows": [
+    "panel pause-menu summary has-stats"
+   ],
+   "course": "none",
+   "on": false,
+   "flying": false,
+   "gates": 0,
+   "progress": null,
+   "box": "noRoom",
+   "editor": false,
+   "paused": true,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.18 19.75 0.33"
+  },
+  {
+   "run": 1,
+   "part": "n2",
+   "name": "the next Escape opens the pause menu",
+   "pass": true,
+   "at": 34,
+   "windows": [
+    "panel pause-menu summary has-stats"
+   ],
+   "course": "none",
+   "on": false,
+   "flying": false,
+   "gates": 0,
+   "progress": null,
+   "box": "noRoom",
+   "editor": false,
+   "paused": true,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.18 19.75 0.33"
+  },
+  {
+   "run": 1,
+   "part": "n3",
+   "name": "the editor is open on a course",
+   "pass": true,
+   "at": 50,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 1,
+   "part": "n3",
+   "name": "Space flies the course",
+   "pass": true,
+   "at": 51,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": true,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 1,
+   "part": "n3",
+   "name": "Escape leads back to the editor, no menu comes",
+   "pass": false,
+   "at": 54,
+   "windows": [
+    "panel pause-menu summary has-stats"
+   ],
+   "course": "generated",
+   "on": true,
+   "flying": true,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": true,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 1,
+   "part": "n3",
+   "name": "the next Escape leaves the editor, no menu comes",
+   "pass": true,
+   "at": 58,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": false,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 1,
+   "part": "n4",
+   "name": "the box of no course is up over a course",
+   "pass": true,
+   "at": 59,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": "noRoom",
+   "editor": false,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 1,
+   "part": "n4",
+   "name": "1536x730: a message with its cross is there too",
+   "pass": true,
+   "at": 60,
+   "all": [
+    {
+     "cross": "message-close",
+     "own": true,
+     "over": null
+    },
+    {
+     "cross": "course-hud-close",
+     "own": true,
+     "over": null
+    },
+    {
+     "cross": "gen-noroom-x",
+     "own": true,
+     "over": null
+    }
+   ],
+   "lines": 1,
+   "meet": 1,
+   "message": true,
+   "inPage": true
+  },
+  {
+   "run": 1,
+   "part": "n4",
+   "name": "1536x730: every cross takes the mouse, the box lies over no message",
+   "pass": false,
+   "at": 60,
+   "all": [
+    {
+     "cross": "message-close",
+     "own": true,
+     "over": null
+    },
+    {
+     "cross": "course-hud-close",
+     "own": true,
+     "over": null
+    },
+    {
+     "cross": "gen-noroom-x",
+     "own": true,
+     "over": null
+    }
+   ],
+   "lines": 1,
+   "meet": 1,
+   "message": true,
+   "inPage": true
+  },
+  {
+   "run": 1,
+   "part": "n4",
+   "name": "844x390: a message with its cross is there too",
+   "pass": true,
+   "at": 60,
+   "all": [
+    {
+     "cross": "message-close",
+     "own": true,
+     "over": null
+    },
+    {
+     "cross": "course-hud-close",
+     "own": false,
+     "over": "btn primary gen-box-btn"
+    },
+    {
+     "cross": "gen-noroom-x",
+     "own": true,
+     "over": null
+    }
+   ],
+   "lines": 1,
+   "meet": 1,
+   "message": true,
+   "inPage": true
+  },
+  {
+   "run": 1,
+   "part": "n4",
+   "name": "844x390: every cross takes the mouse, the box lies over no message",
+   "pass": false,
+   "at": 60,
+   "all": [
+    {
+     "cross": "message-close",
+     "own": true,
+     "over": null
+    },
+    {
+     "cross": "course-hud-close",
+     "own": false,
+     "over": "btn primary gen-box-btn"
+    },
+    {
+     "cross": "gen-noroom-x",
+     "own": true,
+     "over": null
+    }
+   ],
+   "lines": 1,
+   "meet": 1,
+   "message": true,
+   "inPage": true
+  },
+  {
+   "run": 1,
+   "part": "n4",
+   "name": "the message closes by its cross while the box stays",
+   "pass": true,
+   "at": 61,
+   "all": [
+    {
+     "cross": "course-hud-close",
+     "own": false,
+     "over": "gen-box gen-noroom interactive"
+    },
+    {
+     "cross": "gen-noroom-x",
+     "own": true,
+     "over": null
+    }
+   ],
+   "lines": 1,
+   "meet": 1,
+   "message": false,
+   "inPage": true
+  }
+ ],
+ "errors": [],
+ "failedCases": [
+  "n1",
+  "n2",
+  "n3",
+  "n4"
+ ],
+ "pass": false,
+ "seconds": 61
+}

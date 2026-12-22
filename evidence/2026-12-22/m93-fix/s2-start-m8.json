@@ -1,0 +1,92 @@
+{
+ "probe": "m93-fix-accept",
+ "where": "local build",
+ "live": false,
+ "scene": "d10c5638",
+ "viewport": "1536x730@1.25",
+ "date": "2026-12-22T12:16:09.586Z",
+ "runs": 1,
+ "steps": [
+  {
+   "run": 1,
+   "part": "m8",
+   "name": "a course is made",
+   "pass": true,
+   "at": 18,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 14,
+   "progress": null,
+   "box": null,
+   "editor": false,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "7.15 24.3 0.33"
+  },
+  {
+   "run": 1,
+   "part": "m8",
+   "name": "the scene is larger and the course is the same",
+   "pass": true,
+   "at": 21,
+   "same": true,
+   "gates": 14,
+   "farthest": 0,
+   "sizes": [
+    1,
+    4
+   ]
+  },
+  {
+   "run": 1,
+   "part": "m8",
+   "name": "Share gives a link that names a course",
+   "pass": true,
+   "at": 23,
+   "link": "http://localhost:8860/s/KNNnO4Qtdog",
+   "go": "/en/fly/?scene=d10c5638&sz=4&tf=4,-21.438,-72.9,-0.99&course=g4.b3gui2.pc.10.20.0.m2"
+  },
+  {
+   "run": 1,
+   "part": "m8",
+   "name": "behind Share's link a fresh browser has the same course",
+   "pass": false,
+   "at": 32,
+   "same": false,
+   "gates": 14,
+   "farthest": 2.711,
+   "sizes": [
+    4,
+    4
+   ],
+   "course": "g4.b3gui2.pc.10.20.0.m2"
+  },
+  {
+   "run": 1,
+   "part": "m8",
+   "name": "the page loaded again has the same course at the larger size",
+   "pass": false,
+   "at": 39,
+   "same": false,
+   "gates": 14,
+   "farthest": 2.711,
+   "sizes": [
+    4,
+    4
+   ],
+   "query": "scene=d10c5638&nowarn=1&render=off&set.input.howToFly=false&set.input.play=easy&course=g4.b3gui2.pc.10.20.0.m2",
+   "course": "generated"
+  }
+ ],
+ "errors": [],
+ "failedCases": [
+  "m8"
+ ],
+ "pass": false,
+ "seconds": 39
+}
