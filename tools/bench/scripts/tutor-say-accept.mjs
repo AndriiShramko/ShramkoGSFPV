@@ -11,16 +11,22 @@
 //               (no list of keys, no counter, no button in a live region, the focus kept); the screen shows ONE line
 //               (data-testid sonic-instruction) with no counter, equal to the hook's panel text
 //   once        over the whole lesson part the line of keys is said at most once, and no Start button's name is said
-//   askK        key K (action help.keys) says the keys when asked
+//   askK        key Z (the task again), then key K (action help.keys) 0.3 s into the task's line: the voice says the WHOLE list of the
+//               mode's keys, each line once, no other line between them, the lesson held (its own 'resume' event) until the last one ends,
+//               then the lesson's line that K cut is said again. Lane fix-c19-checks (train 7): the step looked for one 'key X' line
+//               within 30 s and K came at any moment, so a list the lesson's line cut after 7 lines failed only by chance (twice in
+//               four live runs) and a flight that went on under the list never did. The list is over a minute long at the voice's
+//               own speed; the step ends at the first wrong line
 //   guide       the sound start screen's Guide row (first level): a change keeps the Start buttons (not redrawn) and the focus on the
 //               row; after a reload the value is remembered
 // Two pictures: the start screen at open, the one instruction line in a lesson.
 //
 // Usage: node tools/bench/scripts/tutor-say-accept.mjs <base, e.g. http://localhost:7021> <out.json> [<shot prefix>]
+// env ONLY=lesson: one page load, the steps start, steps, once and askK (the verdict names it; the release runs all steps).
 // Against the live site it only reads: the profile is a throwaway folder; nothing is saved, sent or created on the site.
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { pickHarnessBrowser } from './visual-browser.mjs';
 
@@ -31,6 +37,13 @@ const [base = 'http://localhost:7021', outFile = 'U:/Temp/gsfpv-train4/tutor-say
 const TEMP = 'U:/Temp/gsfpv-train4/tutor-say';
 const VIEW = { viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25 };
 const URL_START = `${base}/en/fly/?sonic=start&render=off&nowarn=1`;
+const ONLY = process.env.ONLY || '';
+if (!['', 'lesson'].includes(ONLY)) {
+    console.error(`tutor-say-accept: ONLY=${ONLY} is not known (lesson)`);
+    process.exit(2);
+}
+/** a page may take this long to come up (a slow line, a loaded machine): it is waited for, never judged */
+const LOAD_MS = 120000;
 const T0 = Date.now();
 const log = (...a) => console.error(`[${((Date.now() - T0) / 1000).toFixed(0).padStart(4)}s]`, ...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -41,6 +54,20 @@ const COUNTER = /\b\d+ (of|\/) \d+\b|\bStep \d|\bItem \d/i;
 const BUTTONS = /Start flying|All lessons|Quick start|Full course/i;
 /** the sound package's headphone trial line (packages/sonic-fpv headphones.trial; not this lane's: 'For the lead') */
 const PACKAGE_PLACE = /^Sound \d+ of \d+\.$/;
+
+/** the lines key K says (apps/fly/src/sonic/mode-keys.ts keyHelpLines), as patterns with any key's name in them */
+const HELP_LINES = (() => {
+    const read = (f) => JSON.parse(readFileSync(`${ROOT}/${f}`, 'utf8'));
+    const page = read('packages/i18n/locales/fly/sonic/en.json');
+    const pkg = read('packages/sonic-fpv/locales/en.json');
+    const pkgLines = pkg.strings ?? pkg;
+    const texts = [
+        ...Object.entries(page).filter(([k]) => /^sonic\.say\.help[A-Z]/.test(k) && k !== 'sonic.say.helpCut'),
+        ...['intro', 'next', 'status', 'reset', 'record', 'send', 'digits'].map((k) => [`help.${k}`, pkgLines[`help.${k}`]])
+    ];
+    return texts.map(([key, text]) => ({ key, re: new RegExp(`^${text.split(/\{\w+\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?')}$`) }));
+})();
+const helpKeyOf = (text) => HELP_LINES.find((l) => l.re.test(text))?.key ?? null;
 
 // in the page, before its scripts: speech said at an estimated length (so the queue behaves), and the live-region log
 function spy() {
@@ -78,6 +105,7 @@ function spy() {
         Object.defineProperty(synth, 'speaking', { get: () => current !== null });
         Object.defineProperty(synth, 'pending', { get: () => queue.length > 0 });
         w.__ax.idle = () => current === null && queue.length === 0;
+        w.__ax.saying = () => (current === null ? null : String(current.text ?? ''));
     }
     const liveRoot = (n) => {
         for (let el = n && n.nodeType === 1 ? n : n?.parentElement; el; el = el.parentElement) {
@@ -167,7 +195,7 @@ const step = (id, pass, facts) => {
 };
 
 async function waitStart(page) {
-    for (let i = 0; i < 300 && !(await page.evaluate(() => !!document.querySelector('[data-testid="sonic-start"] button')).catch(() => false)); i++) await sleep(100);
+    for (let i = 0; i < LOAD_MS / 100 && !(await page.evaluate(() => !!document.querySelector('[data-testid="sonic-start"] button')).catch(() => false)); i++) await sleep(100);
     await sleep(800);
 }
 
@@ -200,7 +228,7 @@ async function lesson(page, cdp) {
     await sleep(1500);
     await page.mouse.click(VIEW.viewport.width / 2, Math.round(VIEW.viewport.height * 0.6)).catch(() => undefined);
     let s = null;
-    for (let i = 0; i < 400; i++) {
+    for (let i = 0; i < LOAD_MS / 100; i++) {
         s = await hook(page);
         if (s?.lesson && s.speechQueue === 0 && s.panel) break;
         await sleep(100);
@@ -255,11 +283,65 @@ async function lesson(page, cdp) {
     // the clicked Start flying says its own name as it takes the focus (a focused button may speak); any later one is a repeat
     const buttons = all.filter((x) => x.trim() !== '').filter((x, i) => BUTTONS.test(x) && !(i === 0 && /Start flying|Quick start/i.test(x)));
     step('once', keyLines.length <= 1 && buttons.length === 0, { keyLines, buttons, spokenCount: all.length });
+    await askK(page);
+}
+
+/** key K while the lesson speaks: the whole list, nothing between its lines, the flight held to its end, then the lesson's line again */
+async function askK(page) {
+    // resumes: how many times the mode went on after a pause (session.paused tells nothing here: a lesson that stops the flight to teach
+    // a sound holds it before key K and after the list)
+    const now = () => page.evaluate(() => ({
+        saying: window.__ax.saying(),
+        count: window.__ax.said.length,
+        resumes: (window.__gsfpv?.sonic?.(true)?.events ?? []).filter((e) => e.kind === 'session' && e.what === 'resume').length
+    }));
+    await quiet(page, 300, 20000);
+    const mz = await mark(page);
+    await page.keyboard.press('KeyZ');
+    let cut = null;
+    for (let i = 0; i < 400 && cut === null; i++) { // a moment plays its sound before its line
+        const s = await now();
+        if (s.count > mz.said && s.saying) cut = s.saying;
+        else await sleep(50);
+    }
+    await sleep(300);
     const mk = await mark(page);
+    const resumes0 = (await now()).resumes;
+    const t0 = Date.now();
     await page.keyboard.press('KeyK');
-    await quiet(page, 800, 30000);
-    const k = (await since(page, mk)).said;
-    step('askK', k.some((x) => /\bkey [A-Z]\b/i.test(x)), { spoken: k.slice(0, 8) });
+    let wrong = cut === null ? 'key Z said no line to cut' : null;
+    let said = [];
+    let listMs = null;
+    while (wrong === null && listMs === null) {
+        await sleep(150);
+        const s = await now();
+        said = (await since(page, mk)).said;
+        const outside = said.find((x) => helpKeyOf(x) === null);
+        const last = said.length > 0 ? helpKeyOf(said[said.length - 1]) : null;
+        // the last line over: nothing said, or the lesson's line said again
+        if (said.some((x) => helpKeyOf(x) === 'help.digits') && (last !== 'help.digits' || s.saying === null)) listMs = Date.now() - t0;
+        else if (outside !== undefined) wrong = `another line cut the list after ${said.indexOf(outside)} lines: ${outside}`;
+        else if (s.resumes > resumes0) wrong = `the lesson went on under the list after ${said.length} lines`;
+        else if (Date.now() - t0 > 180000) wrong = 'the list did not end in 180 s';
+    }
+    const list = said.slice(0, said.findIndex((x) => helpKeyOf(x) === 'help.digits') + 1 || undefined);
+    const keys = list.map(helpKeyOf);
+    const missing = HELP_LINES.map((l) => l.key).filter((k) => !keys.includes(k));
+    let again = null;
+    let goesOn = null;
+    if (wrong === null) {
+        for (let i = 0; i < 60 && again === null; i++) {
+            again = (await since(page, mk)).said[list.length] ?? null;
+            if (again === null) await sleep(50);
+        }
+        goesOn = (await now()).resumes > resumes0;
+        if (keys[0] !== 'help.intro') wrong = 'the list does not begin with its own first line';
+        else if (missing.length > 0) wrong = `not said: ${missing.join(', ')}`;
+        else if (new Set(keys).size !== keys.length) wrong = 'a line said twice';
+        else if (!goesOn) wrong = 'the lesson still waits after the list';
+        else if (again !== cut) wrong = 'the line K cut is not said again';
+    }
+    step('askK', wrong === null, { wrong, lines: `${list.length} of ${HELP_LINES.length}`, listMs, cut, again, goesOn, ms: Date.now() - t0, spoken: said });
 }
 
 async function guide(page) {
@@ -294,22 +376,27 @@ try {
     ctx = await chromium.launchPersistentContext(dir, { ...pick.launch, args: [...(pick.launch.args ?? []), '--autoplay-policy=no-user-gesture-required'], ...VIEW });
     await ctx.addInitScript(spy);
     const page = ctx.pages()[0] ?? (await ctx.newPage());
+    page.setDefaultNavigationTimeout(LOAD_MS);
+    page.on('dialog', (d) => { errors.push(`dialog ${d.type()}: ${d.message().slice(0, 120)}`); void d.accept().catch(() => undefined); });
     page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
-    await startScreen(page);
+    if (ONLY === 'lesson') {
+        await page.goto(URL_START, { waitUntil: 'load' });
+        await waitStart(page);
+    } else await startScreen(page);
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Accessibility.enable');
     await lesson(page, cdp);
-    await guide(page);
+    if (ONLY === '') await guide(page);
 } catch (e) {
     errors.push(String(e).slice(0, 300));
 } finally {
     await ctx?.close().catch(() => undefined);
     rmSync(dir, { recursive: true, force: true });
 }
-const ORDER = ['open', 'tab', 'start', 'steps', 'once', 'askK', 'guide'];
+const ORDER = ONLY === 'lesson' ? ['start', 'steps', 'once', 'askK'] : ['open', 'tab', 'start', 'steps', 'once', 'askK', 'guide'];
 const pass = ORDER.every((id) => steps[id]?.pass);
-const verdict = { probe: 'tutor-say-accept', base, browser: pick.kind, view: '1536x730@1.25', pass, steps, errors };
+const verdict = { probe: 'tutor-say-accept', only: ONLY || 'all', base, browser: pick.kind, view: '1536x730@1.25', pass, steps, errors };
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, JSON.stringify(verdict, null, 1));
-console.log(JSON.stringify({ probe: verdict.probe, base, pass, steps: Object.fromEntries(ORDER.map((id) => [id, steps[id] ? (steps[id].pass ? 'PASS' : 'FAIL') : 'NOT RUN'])), errors: errors.slice(0, 5) }));
+console.log(JSON.stringify({ probe: verdict.probe, only: verdict.only, base, pass, steps: Object.fromEntries(ORDER.map((id) => [id, steps[id] ? (steps[id].pass ? 'PASS' : 'FAIL') : 'NOT RUN'])), errors: errors.slice(0, 5) }));
 process.exit(pass ? 0 : 1);

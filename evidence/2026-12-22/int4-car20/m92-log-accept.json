@@ -1,0 +1,159 @@
+{
+ "site": "http://localhost:8840",
+ "scene": "887f27aa",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "render": false,
+ "date": "2026-12-22T15:28:02.991Z",
+ "steps": {
+  "path.open": "PASS",
+  "path.fly": "PASS",
+  "path.generateFromMenu": "PASS",
+  "path.shiftG": "PASS",
+  "path.editorAdd": "PASS",
+  "path.moveStart": "PASS",
+  "path.flyCourse": "PASS",
+  "path.report": "PASS",
+  "trail.steps": "PASS",
+  "trail.places": "PASS",
+  "trail.lines": "PASS",
+  "trail.poses": "PASS",
+  "trail.endState": "PASS",
+  "privacy": "PASS",
+  "trail.cost": "PASS",
+  "size": "PASS"
+ },
+ "facts": {
+  "path.open": {
+   "status": "ready"
+  },
+  "path.fly": {
+   "from": [
+    0,
+    2,
+    0
+   ],
+   "to": [
+    -3.1985724274644247,
+    2.0175045627549695,
+    -0.697039719068263
+   ],
+   "farthestM": 4.976807391516563,
+   "seconds": 20
+  },
+  "path.generateFromMenu": {
+   "ok": true,
+   "tries": 1,
+   "id": "g4.9ewdnj.bc.0.2.0.m2.d3-40",
+   "gates": 6,
+   "open": false,
+   "flying": false,
+   "box": false,
+   "problem": null
+  },
+  "path.shiftG": {
+   "ok": true,
+   "tries": 1,
+   "id": "g4.5bxqxm.bc.-8.10.5.m2.d3-40",
+   "gates": 5,
+   "open": false,
+   "flying": false,
+   "box": false,
+   "problem": null
+  },
+  "path.editorAdd": {
+   "ok": true,
+   "tries": 1,
+   "id": "g4.5bxqxm.bc.-8.10.5.m2.d3-40_jbd17x.bc.-9.11.2.m2.d3-40",
+   "gates": 13,
+   "open": true,
+   "flying": false,
+   "box": false,
+   "problem": null
+  },
+  "path.moveStart": {
+   "grip": [
+    891,
+    263,
+    "y"
+   ],
+   "from": [
+    -7.7,
+    11.1,
+    4.5
+   ],
+   "to": {
+    "at": [
+     -7.7,
+     15.6,
+     4.5
+    ],
+    "selected": 0
+   }
+  },
+  "path.flyCourse": {
+   "id": "g4.5bxqxm.bc.-8.10.5.m2.d3-40_jbd17x.bc.-9.11.2.m2.d3-40",
+   "gates": 13,
+   "open": true,
+   "flying": true,
+   "box": false,
+   "problem": null
+  },
+  "path.report": {
+   "sent": true,
+   "listed": 9,
+   "wireBytes": [
+    10689
+   ],
+   "message": null
+  },
+  "trail.steps": {
+   "wanted": 28,
+   "missing": [],
+   "events": 195
+  },
+  "trail.places": {
+   "noPlace": []
+  },
+  "trail.lines": {
+   "lines": 74,
+   "last": [
+    "× | Too sharp a turn to fly into gate 1 | Too sharp a turn to fly into gate 2",
+    "× | Too sharp a turn to fly into gate 1 | Too sharp a turn to fly into gate 2 | Keep it here? | Keep | Put back (key Ctrl+Z)",
+    "Moved. Gate 1 of 13: ring, 1.5 m"
+   ]
+  },
+  "trail.poses": {
+   "poses": 90
+  },
+  "trail.endState": {
+   "dialogs": [
+    "feedback"
+   ],
+   "course": "g4.5bxqxm.bc.-8.10.5.m2.d3-40_jbd17x.bc.-9.11.2.m2.d3-40"
+  },
+  "privacy": {
+   "inside": []
+  },
+  "trail.cost": {
+   "ms": 159.5,
+   "worstMs": 4.4,
+   "frames": 5104,
+   "msPerFrame": 0.0313
+  },
+  "size": {
+   "storedBytes": 47669,
+   "wireBytes": 10689,
+   "gzipOfTrail": 4941,
+   "trailBytes": 33611
+  }
+ },
+ "errors": [],
+ "pageErrors": 0,
+ "fails": [],
+ "seconds": 143,
+ "verdict": "PASS"
+}

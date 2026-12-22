@@ -1001,6 +1001,43 @@ int4-car18.json, released; `git fetch origin` at S1 found nothing on origin/main
       Deploy order, Live checks, How a pilot uses it, Proved on the pilot's path, For the answer to the pilots, Not
       verified written; U:/Temp/gsfpv-train4/int4-car19.json written for this head. dist deleted.
 
+Car 20 (train 7, the faults of message 92; job int4-car20, same work copy and branch, on car 19's head 043980f6, the sha of
+int4-car19.json, released as 79a57eff; an earlier run on 2026-12-21 found no lane ready):
+
+- [x] S1 the merges (run of 2026-12-22 13:39 UTC): origin/main 2b93b936 (the live checks on GitHub's machines: pages.yml,
+      live-checks.sh, probes, notes; no file of apps or packages), then m92-type, m92-start, m92-log, fix-c19-checks. All five
+      are ancestors of the head. `pnpm -r typecheck` rc 0 after the last merge; 13 test files of the lanes and their
+      neighbours, a6-reference among them: 159 of 160, the one failure was a seam (below), repaired, then 45 of 45 in its 4 files.
+- [x] S2 the seams and the one full check (run of 2026-12-22 14:40 to 15:45 UTC), on the four lanes. Held: m92-gen (below).
+      Seams: see Seams, Car 20; one was BROKEN BY THE MERGE and is repaired (no key ran over the open pause menu).
+      Page probes on GitHub's machines (no browser on this computer), all 5 runs of this car used:
+      51073950867 (first look: the path probe's own faults, the broken seam), 51076309614 (the path probe again), 51090960948
+      (the full check, 12 jobs, on cd8c78b0), 51095342372 (what failed there on a time limit, each alone, on a9beefc0: 11 of 11).
+      - int4-c20-path 27/27 (full check) and again as a live line; live before the release: FAIL (the negative control).
+      - m92-start-accept gen, loaded, link, hand, menu, crash, pad: PASS; m92-type-accept all five parts PASS; m92-log-accept
+        PASS twice; tutor-say-start, tutor-air-first-flight, actions-press-early, editor-press-early, int4-c18-press-once,
+        editor-bar-overlap, editor-bar-mouse, m90-gen-accept, gap-gen-asked-course, gen4-generate-dialog, int4-c19-path,
+        int4-c13-path, edit4b-course-life, n-save-dialog, p-start-accept, p-drone-accept PASS; p-start-server-accept 12/12.
+      - In the full check three probes FAILED on a time limit of 3 to 5 s while the pause menu's drone card held a machine
+        without a graphics card (m92-type flight and windows, m92-log, p-drone-accept's load): the probes wait now, each
+        passed alone. No file of apps or packages changed after the full check's commit.
+      - Here: gates typecheck, vitest (6768 passed, a6-reference among them, its hash as car 19 left it), api-unittest,
+        architecture, i18n, catalog, leaks PASS; b18 FAIL only for docs/wip/t6-lead.md (the lead's file, on origin/main already).
+        The sound package's own tests: 1474 passed. One release build a9beefc0, its admin page's sha256 pinned.
+      - accept-fly said PASS in the full check over five failed items (B6, B10, B11, B14, B15): the script ended with 0 whatever it
+        found, on every machine and in every car before. The live page 79a57eff failed the same five in the lead's trial
+        51063457847, so nothing of this car broke them: the drawing without a graphics card is too slow for them, and B6 asks for
+        WebGPU. Repaired in the check: exit 1 on a failed item; with NO_CARD=1 the flight items run undrawn and B6 does not ask for
+        WebGPU. Run 51099475665: 10 of 10 twice on 9e686f4a and once on live, 8 minutes instead of 26. The other checks' logs were
+        read for the same fault: none has it.
+      - m87-exit-path, m87-exit-linked, m87-default-ui PASS (full check).
+      - Picture U:/Temp/gsfpv-train4/shots/int4-car20-form-over-editor.png (undrawn scan): the report form over the course editor,
+        both fields hold the typed text, the cross is free; the editor's bar shows faintly through the form's head.
+      For S3: no page run is left of this car's five. When origin/main brings code by then, say so and end with the exact list.
+      Admin: v1516-admin-copy did not run (it needs a copy of the live data, not for a public machine): Not verified.
+- [x] S3 the hand-over (run of 2026-12-22 16:00 UTC): origin/main is still 9041439d, already in this head, so nothing was
+      merged or run again. Hand-over U:/Temp/gsfpv-train4/int4-car20.json: page only, 55 live checks, held m92-gen.
+
 ## Progress
 
 Car 1 (one line a lane, in the merge order)
@@ -1234,7 +1271,40 @@ Car 19 (one line a lane, in the merge order; car 18's head 1dc97357)
 - S2: seams hold (one way of waiting, the place at the press, the adopt); review minors 1 and 2 repaired (c500345a),
   int4-c19-seams 8/8 (NEG OK); every probe on the build 62910b4d PASS, gates rc 0; see Status.
 
+Car 20 (one line a lane, in the merge order; car 19's head 043980f6)
+
+- origin/main (2b93b936): 5f3baabc, no conflict.
+- m92-type (7be5691b, review SHIP): bdb338b6, no conflict.
+- m92-start (0cd79ec4, review SHIP): 1ef4d504, no conflict.
+- m92-log (52b3f8c9, review SHIP): 6e1d180d, conflicts in course.ts (imports: both) and app/keys.ts (typing from key-owner.ts;
+  the trail notes an action after the window rule let it run, so a held-back hotkey is not in the report as if it ran).
+- fix-c19-checks (aaf57b1b, review SHIP): 48cd1ba6, no conflict. Typecheck rc 0.
+- m92-gen: HELD, not in this car, by the lead's order of 15:30 UTC (Deploy order, Car 20). Before it S2 asked every 4 minutes from 14:07 to 15:07 UTC: fix-m92-gen ended at about 15:05, its new
+  review had only started, no verdict within the 60 minutes of the header's point 2a. Paths (b) and the generator's part of (d)
+  are left out of the proof. Its seams wait for the car that takes it: SECTIONS=start,generator int4-c20-path.mjs asks for its
+  section; packages/tracks/src/route.ts is changed by m92-start and by it.
+- origin/main (9041439d, the Sponsor button, .github/FUNDING.yml only): cd8c78b0, no conflict.
+
 ## Seams
+
+Car 20 (S1, then S2)
+
+- BROKEN BY THE MERGE AND REPAIRED, m92-type x the pause menu (S2): m92-type counts a window with a field as a form, and the
+  pause menu holds the video's size (a select): with the menu up no key ran any more, not key P (go on flying) and none of the
+  keys shown beside its items. Found by m92-start-accept's case `menu` (Shift+B over the menu). app/key-owner.ts: the pause menu
+  is no form; the select with the focus keeps its keys. int4-c20-seams.test.ts (NEG OK), int4-c20-path steps `menu`.
+- m92-type x every hotkey of the keymap x the trail: behind the form none runs and none is in the trail, without it the trail
+  names exactly the ones that ran, a key the edit view holds back is not named (int4-c20-seams.test.ts).
+- m92-type x car 19's waiting press: Shift+B while the list is on its way, then key B: the editor opens behind the form on the
+  link's course, the text typed before and after is whole, 19 keys beside the text run nothing (int4-c20-path `early`).
+- m92-start x a link, a loaded, a generated course in one page, and the three in SECTION start of one report (int4-c20-path).
+- Checks repaired: m92-type-accept arms again while the motors stand; m92-log-accept presses Start flying when the card is up;
+  m92-start-accept runs a case it could not carry out once more on an address too.
+- with-site.mjs: a release build as a site with an API on the live catalogue and saved courses, for the probes that take an address.
+
+- m92-start x m92-log: one registry. The start record is `trail.section('start', ...)` in app/builtin/course.ts; the direct
+  field in app/diagnostics.ts is gone; hook.starts stays for the probes. m92-start.test.ts holds the wiring.
+- m92-type x m92-log: the trail's keydown listener (app/trail/page.ts) is in the list of m92-type.test.ts: it only reads.
 
 Car 19 (fix-early-keys x car 18's editor key, m90-gen, the room's adopt, the saved-course offer; c500345a)
 
@@ -2282,6 +2352,27 @@ only)
    page names another hash).
 7. After the page: `LIVE_ONLY=<live_only of int4-car19.json> bash deploy/live-checks.sh <outdir>`.
 
+Car 20 (what changed since car 19's release 79a57eff, live: release.json {"sha":"79a57eff","sonic":"9ac7876"} on
+2026-12-22 16:00 UTC. `git diff --name-only 79a57eff..HEAD -- apps/api apps/rooms deploy packages/sonic-fpv
+packages/render-pc packages/scenes packages/sim-core packages/collision packages/input
+tools/bench/test/a6-reference.test.ts` gives deploy/live-checks.sh only)
+
+1. Walls: nothing to publish.
+2. The sound package: nothing. The pin stays 9ac7876dee42b8a874e51e6d46eb7cf8d70c3a48 (live); package_sha is empty.
+3. The API: nothing (api []). m92-log keeps a report within the present caps by itself. No restart.
+4. Rooms: no.
+5. nginx: no (deploy/nginx.conf unchanged; no 'For the lead' names a line).
+6. The page: one release of this head. m92-type (app/key-owner.ts, app/keys.ts, devices/keyboard.ts, the forms), m92-start
+   (app/builtin/course.ts, course/start-log.ts, packages/tracks/src/route.ts), m92-log (app/trail/*, app/diagnostics.ts, one
+   text of the report form and one of the privacy page in four locales), fix-c19-checks (sonic/speech-turns.ts).
+   What proves the new page answers: ship.sh's checks, then release-train.sh's live release.json naming this head (the `sha`
+   of int4-car20.json, 8 characters); the admin page by int4-c17-admin-file, pin 1a7a5057...
+   (evidence/2026-12-22/int4-car20/dist-admin.sha256).
+7. After the page, on GitHub's machines: cloud_pages.py live with the live_only of int4-car20.json.
+This car does not change how a scan is drawn: the diff over packages/render-pc and packages/scenes is empty.
+Held: m92-gen (the lead, 2026-12-22 15:30 UTC: its link marks make a course's id longer and an id over 80 characters cannot
+be saved; lane m94-save repairs that, both go out with car 21). It is not in this head.
+
 ## Live checks
 
 Car 1. After the release and the nginx reload: `LIVE_ONLY=<names> bash deploy/live-checks.sh <outdir>` with the names
@@ -2895,6 +2986,20 @@ local build of the page before the lane 8 of 10 FAIL). int4-c17-admin-file FAIL 
 Positive side on the build 62910b4d served as http://localhost:6180: int4-c19-path 16/16, actions-press-early 10/10,
 int4-c17-admin-file PASS.
 
+Car 20. After the page: the hand-over's live_only: car 19's 52 names, then m92-type, m92-start, int4-c20-path. The new ones
+are read only (every request but GET, HEAD and OPTIONS is aborted in the browser, no report is sent), undrawn, honour
+LIVE_ONLY through run() and exit 1 on a failure. Each ran as its own line of live-checks.sh on a GitHub machine against
+this car's build a9beefc0 (run 51095342372): m92-type 64 of 64 steps in 45 s, m92-start 5 of 5 cases in 223 s, int4-c20-path
+27 of 27 steps in 82 s.
+- m92-log has no read-only check: only a sent report shows the trail, and none is sent to live. The first real report after the
+  release shows it (report-read.mjs prints a TIMELINE).
+- Changed names: accept-fly ends with an error on a failed item now (before it said PASS whatever it found); tutor-say-start
+  hears the whole list of keys (about 70 s longer); actions-press-early says 'measured: N of 10'.
+- Negative control on live 79a57eff before the release: int4-c20-path FAIL (evidence path-live-79a57eff.json: the form opened by
+  key B has no focus, typed letters are not in the text, the editor does not open on the link's course); tutor-say-start FAILS
+  on live before the release every time (fix-c19-checks); int4-c17-admin-file must FAIL there, the pin is the new build's.
+- NOT JUDGED on those machines (no graphics card): lod-view-on-2f1ddf5f, lod-view-on-70b50d42, gate-hitch.
+
 ## What the owner should try
 
 Car 1, in the order of his messages (tails4: train 2's leftovers; menu4: brief line 373; head4: the head tracking plan;
@@ -3296,6 +3401,9 @@ of the live data (Proved on the pilot's path, Car 17 (c)); offers reach the tab 
 Car 18: nothing (owner, 2026-12-20). Path (a) runs in the car's own headless browser and again after the release as
 the read-only live checks int4-c18-press-once and int4-c18-press-20s; no admin step in this car.
 
+Car 20: nothing (owner, 2026-12-20 and 2026-12-21: the agents check everything themselves). The paths ran in the car's own
+headless browser and run again after the release as live checks.
+
 ## How a pilot uses it
 
 Car 13 (a guide for the release note; every step below ran in the car's own headless browser, see Proved on the pilot's
@@ -3381,6 +3489,19 @@ Car 19; nothing here is a step for the owner)
   says the list is on its way, and what you pressed happens when it is here. You get the course you asked for, not a
   random one.
 - Joining a room while the page loads: you get the host's course, and it stays.
+
+Car 20 (a guide for the release note; every step ran in the car's own headless browser, see Proved on the pilot's path,
+Car 20; nothing here is a step for the owner)
+
+- Report a bug at any moment: key B in the air, the pause menu, or the Feedback button. Type as you like: every letter
+  lands in the text, the drone and the course stand still, no hotkey runs. The cross closes the form. The same holds for the
+  other fields of the page.
+- Edit the start gate: key Shift+B, drag START with the mouse, press Fly. The drone stands before your START gate, facing
+  through it, on a generated, a saved and a linked course, also after a crash.
+- Send a bug report with the technical details ticked: it now carries your steps of the last 15 minutes (the keys and buttons
+  you used, the lines the page showed, where the drone was). What you type is never written down. Without the tick nothing
+  of it is sent.
+- Fly by Sound: key K says the whole list of keys to its end; the lesson waits for it.
 
 ## Proved on the pilot's path
 
@@ -3543,6 +3664,38 @@ For the answer to the pilots (Car 19; in plain words)
   That is repaired. The course generator (key Shift+G) opens at once. 'Fly the course saved for this scene' tells you the
   list is on its way and then loads that course by itself.
 - If you join a room while the page is loading, you get the host's course and it stays.
+
+Car 20 (each path by a headless browser with the MOUSE at 1536x730 x1.25, the pointer locked by a click in the scene, on
+GitHub's machines, undrawn, on a release build of this car with a copy of the live catalogue and d752c7bd's saved courses and a
+LOCAL API; runs 51073950867 to 51099475665, see Status; files in evidence/2026-12-22/int4-car20. No file of apps or
+packages changed after the full check's build cd8c78b0. After the release the read-only parts run on live)
+
+- (a) the report form: by key B in the air with the pointer locked, by the pause menu, by the top Feedback button, over the
+  open course editor, and the site's own form: the sentence with W A S D and every hotkey is in the text, the drone, the
+  gates and the windows are as before, no hotkey is in the trail. int4-c20-path steps early, menu, top (path.json, 27/27)
+  and m92-type-accept 64/64 (live-line-m92-type.json): PASS.
+- (b) NOT PROVED, left out with its lane: m92-gen is held (Deploy order, Car 20). The generator's faults of message 92 (going
+  round without end, 'no course fits here' where there is room, no field for the number of gates) are still on the page.
+- (c) START dragged by the mouse in the editor, then Fly: the drone 1.5 m before the START gate, 0 m beside its line, 0 degrees
+  off, for the link's, a loaded and a generated course (path.json). m92-start-accept: gen, loaded, link, a course laid by hand,
+  over the pause menu's drone card, a controller, after a crash: PASS. The header asks for 'within 1 m of the start gate': the
+  drone is NOT within 1 m, it stands on the course's start straight, 1.5 m on level Pro and longer on easier levels, as every
+  course starts; the probes accept up to 2.5 m before the gate and 1 m beside the line. The case by hand needed its second try
+  in one run: the probe found free points for one gate only, a window lay over the others.
+- (d) the report sent to the LOCAL API and read by report-read.mjs: all 22 steps of (a) and (c) in order, SECTION start with
+  the three edits and the three flights, no typed word inside, 47762 bytes (path.json, steps report); m92-log-accept PASS. The
+  generator's section is left out with (b).
+- (e) tutor-say-start PASS and actions-press-early 10 of 10, measured, on this car's build. On LIVE they run after the release:
+  both are in live_only. Until then (e) is proven on the build only.
+
+For the answer to the pilots (Car 20; in plain words)
+
+- Typing in the bug report no longer flies the drone. While a form is open the keys belong to its text, and the drone waits.
+- After you move the start gate the drone starts right before it, facing through it. Before, it could start far away.
+- When you send a bug report with the technical details, we now see the steps that led to the fault, so you need not write them
+  all down. We never see what you typed into other fields.
+- The course generator's faults (it went on without end, or said no course fits) are not repaired in this release. That repair
+  is being finished and comes with the next one.
 
 ## Not verified
 
@@ -3803,6 +3956,19 @@ Car 11 (n-level2)
   list), the menu's 'Fly the course saved for this scene' is still disabled, as before the lane (course.ts, enabled:
   !busy); not changed. es, pl, ru texts were checked by the tests for keys, not read by a native speaker.
 
+- Car 20: no person, no phone, no screen reader, no real controller and no ears took part; every path ran in a headless browser
+  with a simulated mouse, the controller was a stub. The runs were on machines without a graphics card: no picture of the drawn
+  scan was judged. lod-view-on-2f1ddf5f, lod-view-on-70b50d42 and gate-hitch are NOT JUDGED there; this car does not change how
+  a scan is drawn (packages/render-pc and packages/scenes unchanged).
+  The new page has not run on the live site yet: the live checks do that after the release. Path (b) and the generator's section
+  of the report: left out, m92-gen is held. v1516-admin-copy did not run (it needs a copy of the live data); no file of
+  apps/fly/src/admin changed and p-start-server-accept did the admin's own steps 12 of 12 on a local copy.
+  Gate b18 failed in S2 only for docs/wip/t6-lead.md, the lead's file on origin/main.
+  From the lanes' notes, seen and not repaired: a drag in the editor on a course of 13 gates may stand still 1 to 5 s a step while
+  the path is drawn again; the line 'You are at the start gate' lies over the START banner. On a scan at a size other than 1
+  a generated link may lay another course than before (route.ts asks the right walls now); at size 1 nothing changes. es, pl, ru
+  texts were checked by the tests for keys, not read by a native speaker.
+
 ## Cost notes
 
 - S1 (car 1): about 20 replies; the most went to deciding whether gen4b stands without gen4a (its status file and the
@@ -3931,3 +4097,9 @@ Car 11 (n-level2)
 
 - Car 19 S3: three runs; the most went to waiting on the path probe (16 pages, 6 min) run in sequence with the others.
   Cheaper: one process a language at the same time, and a hold counted from the press from the start.
+
+- Car 20 S1: about 10 calls; the most went to reading the four reviews and notes. Cheaper: nothing much; the lanes named their seams.
+- Car 20 S2: the wait for m92-gen (an hour) and time limits of 3 to 5 s in old probes took the most. Cheaper: a probe that opens the
+  pause menu waits 45 s for it from the start; a job a probe, not four checks behind each other in one job.
+- Car 20 S3: about 10 calls, no page run (origin/main brought nothing new); the most went to finding each section's place in a
+  status file of 4000 lines. Cheaper: one status file a car.

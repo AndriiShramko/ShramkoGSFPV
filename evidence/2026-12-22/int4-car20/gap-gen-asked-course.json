@@ -1,0 +1,132 @@
+{
+ "base": "http://localhost:6180/en",
+ "viewport": "1536x730@1.25",
+ "steps": [
+  {
+   "step": 1,
+   "name": "skull: Scene size x15 by the menu slider",
+   "pass": true,
+   "detail": {
+    "lock": true,
+    "menu": true,
+    "slider": true,
+    "size": 15.032363891601562
+   }
+  },
+  {
+   "step": 2,
+   "name": "skull x15 beginner Here: a course, no refusal, >= 5 gates, the start and gate 1 at the drone",
+   "pass": true,
+   "detail": {
+    "dialog": true,
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "gates": 12,
+    "refusal": null,
+    "texts": [
+     "V: off → over the scan → voxels only · C: walls on / off",
+     "Click to fly, or press W or Space to take off",
+     "Gates: 12. The start gate is 2 m away: follow the arrow. Key Shift+T hides the course"
+    ],
+    "ms": 4719,
+    "scale": 15.032363891601562,
+    "reach": 12,
+    "laid": {
+     "startM": 800.649,
+     "gate1M": 798.264,
+     "droneToGate1M": 2.56,
+     "droneToStartM": 0.008
+    },
+    "stats": {
+     "kind": "room",
+     "gates": 12,
+     "startToCoreM": 798.262,
+     "finishToCoreM": 798.262,
+     "outside": 0,
+     "goodShare": 0
+    },
+    "shrunk": false
+   }
+  },
+  {
+   "step": 3,
+   "name": "micro-greens x15 beginner compact: a course, no refusal, >= 5 gates, under the leaves' top",
+   "pass": true,
+   "detail": {
+    "size": 15.032363891601562,
+    "dialog": true,
+    "gates": 13,
+    "refusal": null,
+    "texts": [
+     "V: off → over the scan → voxels only · C: walls on / off",
+     "Click to fly, or press W or Space to take off",
+     "Gates: 13. The start gate is 3 m away: follow the arrow. Key Shift+T hides the course"
+    ],
+    "ms": 8874,
+    "stats": {
+     "kind": "plants",
+     "gates": 13,
+     "underTopShare": 1,
+     "startToCoreM": 39.997,
+     "finishToCoreM": 39.997,
+     "outside": 0
+    }
+   }
+  },
+  {
+   "step": 4,
+   "name": "Hallstatt x1 pro whole scene: a course, no refusal",
+   "pass": true,
+   "detail": {
+    "scale": 1,
+    "dialog": true,
+    "gates": 15,
+    "refusal": null,
+    "texts": [
+     "V: off → over the scan → voxels only · C: walls on / off",
+     "Click to fly, or press W or Space to take off",
+     "Gates: 15. The start gate is 2 m away: follow the arrow. Key Shift+T hides the course"
+    ],
+    "ms": 63444,
+    "stats": {
+     "kind": "street",
+     "gates": 15,
+     "outside": 0
+    }
+   }
+  },
+  {
+   "step": 5,
+   "name": "room guest (own pick medium compact) adopts the host pro wide dialog course: the page lays the host ask",
+   "pass": true,
+   "detail": {
+    "adopt": true,
+    "host": {
+     "seed": 4242,
+     "level": "pro",
+     "spread": "wide",
+     "anyQuality": false
+    },
+    "laidRequest": {
+     "seed": 4242,
+     "level": "pro",
+     "spread": "wide",
+     "anyQuality": false
+    },
+    "gates": 24,
+    "ms": 1606,
+    "plan": {
+     "gates": 24
+    }
+   }
+  }
+ ],
+ "errors": [],
+ "verdict": {
+  "pass": true,
+  "failed": []
+ }
+}

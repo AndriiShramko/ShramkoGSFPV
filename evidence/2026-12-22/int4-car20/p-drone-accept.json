@@ -1,0 +1,157 @@
+{
+ "probe": "p-drone-accept",
+ "base": "http://localhost:6180",
+ "browser": "system-chrome",
+ "view": "1536x730@1.25",
+ "at": "2026-12-22T15:29:01.231Z",
+ "pass": true,
+ "steps": {
+  "drones": {
+   "pass": true,
+   "pointerLock": true,
+   "menu": true,
+   "hasItem": true,
+   "screen": true,
+   "part": true,
+   "rows": [
+    "camera.uptiltDeg",
+    "camera.fovDeg",
+    "physics.vCrash"
+   ],
+   "where": {
+    "text": "Your drones and their settings are kept in this browser on this computer. To keep a copy or to move to another computer, save the drone to a file.",
+    "w": 1070,
+    "h": 19,
+    "inView": true,
+    "clipped": false,
+    "over": [],
+    "view": "1536x730"
+   },
+   "all": "The file of all your settings is in Settings, Data."
+  },
+  "level": {
+   "pass": true,
+   "before": {
+    "presetId": "pavo20pro-3s",
+    "uptilt": 20
+   },
+   "field": "0",
+   "after": {
+    "presetId": "pavo20pro-3s",
+    "uptilt": 0
+   }
+  },
+  "save": {
+   "pass": true,
+   "hasSave": true,
+   "file": "gsfpv-drone-betafpv-pavo20-pro-class-3s-2026-12-22.json",
+   "size": 438,
+   "kind": "drone",
+   "drone": "pavo20pro-3s",
+   "droneName": "BetaFPV Pavo20 Pro class, 3S",
+   "format": "gsfpv-prefs",
+   "angle": 0,
+   "entries": [
+    "camera.uptiltDeg"
+   ],
+   "otherScopes": {
+    "global": 0,
+    "scene": 0
+   },
+   "msg": "Saved: gsfpv-drone-betafpv-pavo20-pro-class-3s-2026-12-22.json, in the folder where your browser keeps downloads."
+  },
+  "settings": {
+   "pass": true,
+   "hasAll": true,
+   "setVal": "0",
+   "scope": {
+    "rows": 2,
+    "notDrone": []
+   }
+  },
+  "load": {
+   "pass": true,
+   "pointerLock": true,
+   "menu": true,
+   "hasItem": true,
+   "screen": true,
+   "before": {
+    "presetId": "pavo20pro-3s",
+    "uptilt": 20
+   },
+   "field0": "20",
+   "hasLoad": true,
+   "preview": true,
+   "applied": true,
+   "msg": "Loaded BetaFPV Pavo20 Pro class, 3S: 1 settings changed.",
+   "field": "0",
+   "after": {
+    "presetId": "pavo20pro-3s",
+    "uptilt": 0
+   }
+  }
+ },
+ "errors": [],
+ "sent": {
+  "count": 12,
+  "outsideApi": [
+   {
+    "method": "HEAD",
+    "url": "https://d28zzqy0iyovbz.cloudfront.net/39e63ce9/v1/lod-meta.json",
+    "api": false
+   },
+   {
+    "method": "HEAD",
+    "url": "https://d28zzqy0iyovbz.cloudfront.net/39e63ce9/v1/meta.json",
+    "api": false
+   },
+   {
+    "method": "HEAD",
+    "url": "https://d28zzqy0iyovbz.cloudfront.net/39e63ce9/v1/scene.voxel.json",
+    "api": false
+   },
+   {
+    "method": "HEAD",
+    "url": "https://d28zzqy0iyovbz.cloudfront.net/39e63ce9/v1/lod-meta.json",
+    "api": false
+   },
+   {
+    "method": "HEAD",
+    "url": "https://d28zzqy0iyovbz.cloudfront.net/39e63ce9/v1/meta.json",
+    "api": false
+   },
+   {
+    "method": "HEAD",
+    "url": "https://d28zzqy0iyovbz.cloudfront.net/39e63ce9/v1/scene.voxel.json",
+    "api": false
+   }
+  ],
+  "first": [
+   {
+    "method": "POST",
+    "url": "http://localhost:6180/api/e",
+    "api": true
+   },
+   {
+    "method": "HEAD",
+    "url": "https://d28zzqy0iyovbz.cloudfront.net/39e63ce9/v1/lod-meta.json",
+    "api": false
+   },
+   {
+    "method": "HEAD",
+    "url": "https://d28zzqy0iyovbz.cloudfront.net/39e63ce9/v1/meta.json",
+    "api": false
+   },
+   {
+    "method": "HEAD",
+    "url": "https://d28zzqy0iyovbz.cloudfront.net/39e63ce9/v1/scene.voxel.json",
+    "api": false
+   },
+   {
+    "method": "POST",
+    "url": "http://localhost:6180/api/e",
+    "api": true
+   }
+  ]
+ }
+}

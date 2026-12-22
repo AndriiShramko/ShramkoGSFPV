@@ -15,7 +15,7 @@
 // Usage: node tools/bench/scripts/m92-type-accept.mjs <dist folder | https address> <out.json> [part,part]
 // With a dist folder the probe serves it (serve-csp.mjs, PORT or 8720) and starts apps/api/server.py (API_PORT or 8721) on a
 // fresh DATA_DIR. With an address (the live site) it is READ ONLY: every request that is not a GET, HEAD or OPTIONS is aborted,
-// the form is closed without sending, and only the parts flight and editor run (3 page loads).
+// the form is closed without sending, and only the parts flight, editor and site run (4 page loads).
 // env: SCENE (d10c5638), COURSE_MS (120000), SHOT=<png> (the form over the editor). Exit 1 on a failure.
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -37,7 +37,7 @@ const API_PORT = Number(env.API_PORT ?? 8721);
 const ORIGIN = LOCAL ? `http://localhost:${PORT}` : where.replace(/\/+$/, '').replace(/\/en$/, '');
 const SCENE = env.SCENE ?? 'd10c5638'; // a small scan with walls and a course in about 20 s
 const COURSE_MS = Number(env.COURSE_MS ?? 120000);
-const PARTS = (partArg ?? (LOCAL ? 'flight,editor,windows,settings,site' : 'flight,editor')).split(',').filter((p) => LOCAL || p === 'flight' || p === 'editor');
+const PARTS = (partArg ?? (LOCAL ? 'flight,editor,windows,settings,site' : 'flight,editor,site')).split(',').filter((p) => LOCAL || ['flight', 'editor', 'site'].includes(p));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const t0 = Date.now();
 
@@ -225,7 +225,7 @@ async function ready(page) {
     await page.waitForFunction(() => !!(window.__gsfpv.session && window.__gsfpv.session.baseCollision), null, { timeout: 60000 }).catch(() => 0);
 }
 const gone = (page, sel, ms = 3000) => page.waitForSelector(sel, { state: 'detached', timeout: ms }).then(() => true, () => false);
-const there = (page, sel, ms = 3000) => page.waitForSelector(sel, { timeout: ms }).then(() => true, () => false);
+const there = (page, sel, ms = 15000) => page.waitForSelector(sel, { timeout: ms }).then(() => true, () => false);
 const FORM = '.panel.feedback';
 const TOP = '[data-action="open-feedback"]';
 /** what lies over a window: the share of a 16 x 16 grid of its points where the page paints something else, also a layer that
@@ -258,17 +258,17 @@ async function onTop(page, part, label, sel) {
 /** the pause menu, then its item (under "more" when the menu is short) */
 async function menuItem(page, id) {
     if (!(await page.locator('.pause-menu').count())) await page.keyboard.press('Escape');
-    await there(page, '.pause-menu');
+    await there(page, '.pause-menu', 45000); // its drone card holds a page without a graphics card for seconds
     const item = page.locator(`[data-action="${id}"]`).first();
-    if (!(await item.isVisible().catch(() => false))) await page.locator('[data-action="menu-more"]').first().click({ timeout: 2000 }).catch(() => 0);
-    return item.click({ timeout: 3000 }).then(() => true, () => false);
+    if (!(await item.isVisible().catch(() => false))) await page.locator('[data-action="menu-more"]').first().click({ timeout: 15000 }).catch(() => 0);
+    return item.click({ timeout: 20000 }).then(() => true, () => false);
 }
 async function closeByEscape(page, part, label, sel) {
     const a = await page.evaluate(SNAP);
     const up = () => page.evaluate(() => [...document.querySelectorAll('.panel, [data-panel]')].filter((x) => x.getClientRects().length).map((x) => `${x.className} ${x.dataset.panel ?? ''} z${getComputedStyle(x).zIndex}`.slice(0, 70)));
     const were = await up();
     await page.keyboard.press('Escape');
-    const closed = await gone(page, sel, 1500);
+    const closed = await gone(page, sel, 6000);
     const left = closed ? [] : await up();
     if (!closed) await page.locator(`${sel} .panel-x`).first().click({ timeout: 2000 }).catch(() => 0); // the cross, so the next step starts clean
     await sleep(150);
@@ -388,7 +388,12 @@ async function editor() {
     await pad([0, -0.2, 0, 0], 0);
     const g0 = await page.evaluate(SNAP);
     let g1 = g0;
-    for (let i = 0; i < 50 && far(g0.pos, g1.pos) <= 0.01; i++) { await sleep(200); g1 = await page.evaluate(SNAP); } // a loaded machine: up to 10 s
+    // a loaded machine: up to 20 s; a press of the arm button the page did not see is made again while the motors stand (review, finding 1)
+    for (let i = 0; i < 100 && far(g0.pos, g1.pos) <= 0.01; i++) {
+        await sleep(200);
+        if (i % 15 === 14 && !(await page.evaluate(() => !!window.__gsfpv.session.sim?.armed))) { await pad([0, 1, 0, 0], 0); await sleep(200); await tap(); await pad([0, -0.2, 0, 0], 0); }
+        g1 = await page.evaluate(SNAP);
+    }
     await page.locator(TOP).click();
     const open = await there(page, FORM);
     await sleep(100);
@@ -471,7 +476,7 @@ async function windows() {
         await sleep(200);
         n += await typeAll(page, part, id, sel);
         await page.keyboard.press('Escape');
-        if (!(await gone(page, sel, 1500))) await page.locator(`${sel} .panel-x, ${sel} [data-action$="close"]`).first().click({ timeout: 1500 }).catch(() => 0);
+        if (!(await gone(page, sel, 6000))) await page.locator(`${sel} .panel-x, ${sel} [data-action$="close"]`).first().click({ timeout: 1500 }).catch(() => 0);
         await sleep(150);
     }
     check(part, 'fields were found', n >= 8, { fields: n });

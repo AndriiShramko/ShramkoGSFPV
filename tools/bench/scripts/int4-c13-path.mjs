@@ -157,7 +157,8 @@ const scanUrl = (q) => `${base}/fly/?scene=${SCAN}&nowarn=1${q}`;
 try {
     // (a) the scan drawn: on the ground, room to take off
     {
-        const P = await open(W, H, scanUrl(''));
+        // NO_CARD=1 (.github/workflows/pages.yml): drawn by the processor a second holds one or two frames, and 1.5 s of Space is no take-off
+        const P = await open(W, H, scanUrl(env.NO_CARD === '1' ? '&render=off' : ''));
         judge('a.lock', await P.capture());
         await sleep(1500);
         const s0 = await P.snap();

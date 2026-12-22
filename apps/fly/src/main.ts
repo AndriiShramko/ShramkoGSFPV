@@ -11,6 +11,7 @@
 // never), ?bake=1, ?walls=on|off (this load only, not remembered), ?voxels=overlay|only
 // &vstyle=solid|wire|height|floaters&vopacity=0..1&vradius=m (the voxel grid for screenshots and
 // checks; nothing remembered), ?render=off (logic only: the scan is not drawn; machines without a GPU).
+import './app/trail/page'; // first: its listeners see a key or a click before any screen can stop it
 import { t } from './i18n';
 import { h, clear } from './ui/dom';
 import { boot } from './app/boot';

@@ -1,0 +1,235 @@
+{
+  "probe": "p-start-accept",
+  "address": "http://localhost:6180/en",
+  "scan": "2f1ddf5f",
+  "view": "1536x730@1.25",
+  "live": false,
+  "at": "2026-12-22T15:12:32.185Z",
+  "steps": {
+    "lock": {
+      "ok": true
+    },
+    "startGood": {
+      "ok": true,
+      "pageStart": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ],
+      "nodeStart": [
+        92.35,
+        13.7,
+        -104.01
+      ],
+      "from": "around",
+      "rank": 10.57,
+      "forbidShare": 1,
+      "metres": 0,
+      "spawnFrom": "scan"
+    },
+    "fly20": {
+      "ok": true,
+      "from": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ],
+      "to": [
+        66.06,
+        18.32,
+        -102.47,
+        -93.37
+      ],
+      "metres": 26.34,
+      "crashed": false,
+      "ms": 5077
+    },
+    "resetToStart": {
+      "ok": true,
+      "craft": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.32
+      ],
+      "start": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ]
+    },
+    "startHere": {
+      "ok": true,
+      "flight": {
+        "from": [
+          92.35,
+          13.7,
+          -104.01,
+          -93.32
+        ],
+        "to": [
+          66.63,
+          18.43,
+          -102.5,
+          -93.37
+        ],
+        "metres": 25.76,
+        "crashed": false,
+        "ms": 5008
+      },
+      "would": "ok",
+      "said": [
+        "Your start on this scan is here now. Key R and your next visit start here. To undo: pause menu, Use the scan's own start."
+      ],
+      "clicked": true,
+      "label": "Start here",
+      "labelAfter": null,
+      "kept": {
+        "p": [
+          66.63483481416593,
+          18.432141328539757,
+          -102.49714526582568
+        ],
+        "yawDeg": -93.37045284964427,
+        "v": 1
+      },
+      "start": [
+        66.63,
+        18.43,
+        -102.5,
+        -93.37
+      ],
+      "pose": [
+        66.63,
+        18.43,
+        -102.5,
+        -93.37
+      ],
+      "line": true
+    },
+    "resetToMine": {
+      "ok": true,
+      "flight": {
+        "from": [
+          66.78,
+          18.54,
+          -102.51,
+          -93.37
+        ],
+        "to": [
+          55.44,
+          20.06,
+          -101.84,
+          -93.37
+        ],
+        "metres": 11.36,
+        "crashed": false,
+        "ms": 3247
+      },
+      "craft": [
+        66.63,
+        18.43,
+        -102.5,
+        -93.32
+      ],
+      "mine": [
+        66.63,
+        18.43,
+        -102.5,
+        -93.37
+      ]
+    },
+    "reload": {
+      "ok": true,
+      "start": [
+        66.63,
+        18.43,
+        -102.5,
+        -93.37
+      ],
+      "craft": [
+        66.63,
+        18.43,
+        -102.5,
+        -93.37
+      ],
+      "mine": [
+        66.63,
+        18.43,
+        -102.5,
+        -93.37
+      ],
+      "usedLine": true,
+      "kept": {
+        "p": [
+          66.63483481416593,
+          18.432141328539757,
+          -102.49714526582568
+        ],
+        "yawDeg": -93.37045284964427,
+        "v": 1
+      },
+      "spawnFrom": "pilot"
+    },
+    "useScanStart": {
+      "ok": true,
+      "clicked": true,
+      "label": "Use the scan's own start",
+      "labelAfter": null,
+      "kept": null,
+      "start": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ],
+      "craft": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ],
+      "scanStart": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ]
+    }
+  },
+  "errors": [],
+  "sent": [
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)"
+  ],
+  "rowHit": {
+    "lock": false,
+    "menus": 1,
+    "rect": [
+      648,
+      785,
+      342,
+      40
+    ],
+    "top": null,
+    "action": null
+  },
+  "wheels": 1,
+  "rowAfterWheel": [
+    545,
+    585
+  ],
+  "wheels2": 1,
+  "pass": true,
+  "fails": []
+}

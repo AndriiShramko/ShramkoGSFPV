@@ -4,7 +4,7 @@
 // (course.track set), all from navigation; and the page's own requests to /api/ (Resource Timing: start, server wait =
 // responseStart - requestStart, end), so a late list shows whether it was asked late (the page's order) or answered late
 // (the API).
-// env: PAR=1 (pages at once), ROUNDS=1, SCENE=d752c7bd, COURSE=d752c7bd-ca576231 ('' = no link), LANG=en, WAIT_MS=240000.
+// env: PAR=1 (pages at once), ROUNDS=1, SCENE=d752c7bd, COURSE=d752c7bd-ca576231 ('' = no link), PAGE_LANG=en, WAIT_MS=240000.
 // usage: node fix-early-keys-timing.mjs <site> <out.json>. One JSON line on stdout.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -23,7 +23,7 @@ const PAR = Number(env.PAR || 1);
 const ROUNDS = Number(env.ROUNDS || 1);
 const SCENE = env.SCENE || 'd752c7bd';
 const COURSE = env.COURSE ?? 'd752c7bd-ca576231';
-const LANG = env.LANG || 'en';
+const PAGE_LANG = env.PAGE_LANG || 'en'; // never LANG: a login shell sets that to its locale (en_US.UTF-8)
 const WAIT_MS = Number(env.WAIT_MS || 240000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const STATE = `(() => { const g = window.__gsfpv || {}; const c = g.course || {};
@@ -50,7 +50,7 @@ async function one(round, i) {
     const page = await ctx.newPage();
     try {
         const t0 = Date.now();
-        await page.goto(`${site}/${LANG}/fly/?scene=${SCENE}&nowarn=1&render=off${COURSE ? `&course=${COURSE}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+        await page.goto(`${site}/${PAGE_LANG}/fly/?scene=${SCENE}&nowarn=1&render=off${COURSE ? `&course=${COURSE}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
         while (Date.now() - t0 < WAIT_MS) {
             const s = await page.evaluate(STATE).catch(() => ({}));
             const ms = Date.now() - t0;

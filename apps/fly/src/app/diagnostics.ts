@@ -2,8 +2,10 @@
 // and nothing of it without that tick. The list here is the list the dialog shows (DIAG_ITEMS): the
 // release, the browser and GPU, the display and frame rates, the scene and its size, the walls and
 // voxel grid, the explicit settings, the page's recent errors, the frame stats, the current life's
-// flight log (format /2, bounded) and, if asked for, a small picture of the view. No cookies, no
-// storage dumps, no query values (test switches are named, their values are not).
+// flight log (format /2, bounded), the page's trail (app/trail/trail.ts: what the pilot did and what the page
+// showed in the last 15 minutes, never what was typed) with the sections other modules add to it, and, if asked
+// for, a small picture of the view. No cookies, no storage dumps, no query values (test switches are named, their
+// values are not). fitReport keeps it inside the API's limits.
 import type { SplatRenderer } from '@gsfpv/render-pc';
 import { droneOf } from './prefs';
 import { savedFlight } from './logs';
@@ -12,40 +14,53 @@ import { graphicsReportOf } from './graphics-report';
 import { q } from './env';
 import type { FlightContext } from './context';
 import { generatorRecord } from '../course/gen-record';
+import { trail } from './trail/trail';
+import { fitReport } from './trail/fit';
 
 /** The items listed beside the consent box, in that order (fly feedback namespace: fb.diag.<item>). */
-export const DIAG_ITEMS = ['release', 'browser', 'scene', 'walls', 'settings', 'errors', 'frames', 'log', 'generator'] as const;
+export const DIAG_ITEMS = ['release', 'browser', 'scene', 'walls', 'settings', 'errors', 'frames', 'log', 'generator', 'trail'] as const;
 
 /** The flight log is left out above this (base64 records of a long life): the report must stay under 512 KB. */
 export const LOG_MAX_CHARS = 300_000;
 const ERRORS_KEPT = 20;
 const ERROR_CHARS = 400;
+/** the trail keeps an error with its stack */
+const TRAIL_ERROR_CHARS = 1600;
+
+const STACK_LINES = 12;
 
 const errors: string[] = [];
 
 /** One error line: no query strings or fragments (a URL may carry a scene link's details), bounded. */
-function clean(s: string): string {
-    return s.replace(/(https?:\/\/[^\s?#'")]+)[?#][^\s'")]*/g, '$1').slice(0, ERROR_CHARS);
+function clean(s: string, max = ERROR_CHARS): string {
+    return s.replace(/(https?:\/\/[^\s?#'")]+)[?#][^\s'")]*/g, '$1').slice(0, max);
 }
 
-function keep(kind: string, text: string): void {
+/** `full`: the same with the whole stack, for the trail */
+function keep(kind: string, text: string, full = text): void {
     errors.push(`${new Date().toISOString().slice(11, 19)} ${kind}: ${clean(text)}`);
     if (errors.length > ERRORS_KEPT) errors.shift();
+    trail.error(kind, clean(full, TRAIL_ERROR_CHARS));
 }
 
-function describe(v: unknown): string {
-    if (v instanceof Error) return `${v.name}: ${v.message}${v.stack ? ` @ ${v.stack.split('\n').slice(1, 3).map((l) => l.trim()).join(' < ')}` : ''}`;
+function describe(v: unknown, stackLines = 2): string {
+    if (v instanceof Error) return `${v.name}: ${v.message}${v.stack ? ` @ ${v.stack.split('\n').slice(1, 1 + stackLines).map((l) => l.trim()).join(' < ')}` : ''}`;
     try { return typeof v === 'string' ? v : JSON.stringify(v); } catch { return String(v); }
 }
 
 // from the first import on (features.ts is imported at boot): uncaught errors, rejected promises and
 // the app's own console.error lines (it logs what it survives: a summary row, a panel)
-addEventListener('error', (e) => keep('error', e.error ? describe(e.error) : `${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`));
-addEventListener('unhandledrejection', (e) => keep('rejection', describe(e.reason)));
+addEventListener('error', (e) => e.error ? keep('error', describe(e.error), describe(e.error, STACK_LINES)) : keep('error', `${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`));
+addEventListener('unhandledrejection', (e) => keep('rejection', describe(e.reason), describe(e.reason, STACK_LINES)));
 const consoleError = console.error.bind(console);
 console.error = (...args: unknown[]): void => {
-    keep('console', args.map(describe).join(' '));
+    keep('console', args.map((a) => describe(a)).join(' '), args.map((a) => describe(a, STACK_LINES)).join(' '));
     consoleError(...args);
+};
+const consoleWarn = console.warn.bind(console);
+console.warn = (...args: unknown[]): void => {
+    trail.error('warning', clean(args.map((a) => describe(a, STACK_LINES)).join(' '), TRAIL_ERROR_CHARS));
+    consoleWarn(...args);
 };
 
 /** The page's recent errors, oldest first (at most 20). */
@@ -150,6 +165,9 @@ export function grabView(renderer: SplatRenderer, canvas: HTMLCanvasElement, w: 
 
 /** Everything DIAG_ITEMS names, gathered now; `picture` adds a 480 px JPEG of the view. */
 export async function collectDiagnostics(ctx: FlightContext, picture: boolean): Promise<Record<string, unknown>> {
+    // first of all: the page as the pilot left it, before anything below is awaited
+    const steps = trail.report();
+    const sections = trail.sections();
     const s = ctx.session;
     const store = ctx.prefs;
     const at = { drone: droneOf(store), scene: ctx.scene.id };
@@ -158,7 +176,8 @@ export async function collectDiagnostics(ctx: FlightContext, picture: boolean): 
     const logText = JSON.stringify(flight);
     const shot = picture ? await grabView(ctx.renderer, ctx.canvas, 480, Math.max(2, Math.round((480 * ctx.canvas.height) / Math.max(1, ctx.canvas.width)))) : null;
     const nav = navigator as Navigator & { userAgentData?: { platform?: string; mobile?: boolean }; deviceMemory?: number };
-    return {
+    return fitReport({
+        ...sections,
         release: await release(),
         page: { path: location.pathname, switches: [...q.keys()].slice(0, 20), at: new Date().toISOString() },
         browser: {
@@ -178,12 +197,12 @@ export async function collectDiagnostics(ctx: FlightContext, picture: boolean): 
         // lane m92-gen: the generator's own record (course/gen-record.ts): the last makings, their tries and what was changed
         generator: generatorRecord(),
         settings: store.explicitList(at),
-        start: ctx.hook.course?.starts?.() ?? null,
         errors: recentErrors(),
         frames: { renderHz: Math.round(fs.hz * 10) / 10, p50ms: Math.round(fs.p50 * 10) / 10, p99ms: Math.round(fs.p99 * 10) / 10, held: ctx.renderer.framesHeld },
         // the levels of detail at work (v0.8 item 8): what was loaded, levels, mode, splats, budget, governor
         lod: lodReport(ctx),
         flightLog: logText.length <= LOG_MAX_CHARS ? flight : { omitted: 'too long', chars: logText.length, records: flight.records },
+        trail: steps,
         screenshot: shot ? shot.toDataURL('image/jpeg', 0.7) : null
-    };
+    });
 }

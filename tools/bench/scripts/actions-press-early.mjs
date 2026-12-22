@@ -20,7 +20,9 @@
 // A press whose result is not there 1 s later must have been answered: a new line in the messages (.msg-text) or the
 // course's progress box (a course being made: gen-progress) within 2.5 s. A menu item is scrolled into view, then clicked
 // at its centre (item.hit: what was under the pointer). env: MOCK=<dir with list.json, course-v1.json> (a local build has no API), LIST_DELAY_MS=8000,
-// COURSE_DELAY_MS=8000, WAIT_MS=60000, COURSE=d752c7bd-ca576231, LANG=en, CASES.
+// COURSE_DELAY_MS=8000, WAIT_MS=60000, COURSE=d752c7bd-ca576231, PAGE_LANG=en, CASES. The page's language is never read from LANG:
+// a login shell sets it to its locale (en_US.UTF-8), and the release of car 19 measured the site's 404 page ten times.
+// A page that is not the simulator ends the run at once ('not the simulator'), and `measured` counts the presses really made.
 // Read-only: every request but GET, HEAD and OPTIONS is aborted. usage: node actions-press-early.mjs <site> <out.json>.
 // One JSON verdict on stdout; exit 1 on a FAIL.
 import { createRequire } from 'node:module';
@@ -42,7 +44,11 @@ const MOCK = env.MOCK || '';
 const LIST_DELAY_MS = Number(env.LIST_DELAY_MS || 8000);
 const COURSE_DELAY_MS = Number(env.COURSE_DELAY_MS || 8000);
 const WAIT_MS = Number(env.WAIT_MS || 60000);
-const LANG = env.LANG || 'en';
+const PAGE_LANG = env.PAGE_LANG || 'en';
+if (!['en', 'es', 'pl', 'ru'].includes(PAGE_LANG)) {
+    console.error(`actions-press-early: PAGE_LANG ${PAGE_LANG} is no language of the site (en, es, pl, ru)`);
+    process.exit(2);
+}
 const ALL = ['gen-key-list', 'gen-key-load', 'gen-ctrl-load', 'gen-menu-load', 'adopt-list', 'adopt-load', 'toggle-list', 'load-list', 'list-list', 'edit-list'];
 const CASES = env.CASES ? env.CASES.split(',') : ALL;
 const HOST = { seed: 4242, level: 'pro', spread: 'wide', anyQuality: false };
@@ -62,6 +68,8 @@ const STATE = `(() => {
             // an empty bake-status has a rect, so it counts only with text
             || (vis(document.querySelector('[data-testid=bake-status]')) && !!(document.querySelector('[data-testid=bake-status]').textContent || '').trim())
             || vis(document.querySelector('[data-testid=walls-busy]')),
+        // what the boxes say of their progress: while it changes the page is at work on the press
+        progress: ['gen-progress', 'bake-status', 'walls-note'].map((id) => document.querySelector('[data-testid=' + id + ']')).filter(vis).map((e) => (e.textContent || '').trim()).join(' | ').slice(0, 300),
         lines: [...document.querySelectorAll('.msg-stack .msg-text')].map((e) => (e.textContent || '').trim().slice(0, 120)) };
 })()`;
 
@@ -138,7 +146,13 @@ async function runCase(name) {
         r.item.menuAfter = await page.evaluate(() => !!document.querySelector('.pause-menu'));
     };
     try {
-        await page.goto(`${site}/${LANG}/fly/?scene=${SCENE}&nowarn=1&render=off&set.input.howToFly=false&course=${COURSE}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+        const url = `${site}/${PAGE_LANG}/fly/?scene=${SCENE}&nowarn=1&render=off&set.input.howToFly=false&course=${COURSE}`;
+        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 120000 });
+        // the simulator's own hook: a page without it (the site's 404 page answers 200) has nothing to measure
+        if (!(await page.waitForFunction(() => !!window.__gsfpv, null, { timeout: 60000 }).then(() => true, () => false))) {
+            r.notSimulator = true;
+            throw new Error(`not the simulator: ${url} (title '${await page.title().catch(() => '')}')`);
+        }
         let st = null;
         while (Date.now() - t00 < 300000) { st = await page.evaluate(() => window.__gsfpv?.status ?? null); if (st === 'ready' || st === 'error') break; await sleep(250); }
         r.readyMs = Date.now() - t00;
@@ -150,12 +164,12 @@ async function runCase(name) {
         if (when === 'load') {
             // the press comes while the link course's file is on its way (the page is busy with it)
             const t1 = Date.now();
-            while (!courseAsked && Date.now() - t1 < 90000) await sleep(100);
+            while (!courseAsked && Date.now() - t1 < 240000) await sleep(100); // the scan is still loading: waited for, not judged
             if (!courseAsked) throw new Error('the link course was never asked');
             await sleep(300);
         }
         const before = await page.evaluate(STATE);
-        r.atPress = { ...before, lines: undefined };
+        r.atPress = { ...before, lines: undefined, progress: undefined };
         r.pressMs = Date.now() - t00;
         markPressed();
         if (what === 'gen' && name.includes('menu')) {
@@ -182,9 +196,14 @@ async function runCase(name) {
         const tp = Date.now();
         const seen = new Set(before.lines);
         let m = null, last = '', wrong = null;
-        while (Date.now() - tp < WAIT_MS) {
+        // WAIT_MS counts from the press or from the last progress the page showed: a scene without ready walls makes them in the page
+        // behind its progress box, and how long that takes is the machine's; a box that stands still, or 240 s in all, is a FAIL
+        let alive = tp, progress = before.progress;
+        while (Date.now() - alive < WAIT_MS && Date.now() - tp < Math.max(WAIT_MS, 240000)) {
             m = await page.evaluate(STATE);
             const ms = Date.now() - tp;
+            if (m.progress && m.progress !== progress) { alive = Date.now(); progress = m.progress; r.lastProgressMs = ms; }
+            m.progress = undefined;
             const fresh = m.lines.filter((l) => !seen.has(l));
             if (fresh.length && r.lineMs === undefined) { r.lineMs = ms; r.line = fresh[0]; }
             if (m.box && r.boxMs === undefined) r.boxMs = ms;
@@ -202,7 +221,7 @@ async function runCase(name) {
         const done = !!m && DONE[what](m);
         const answered = r.doneMs !== undefined && r.doneMs <= 1000 || (r.lineMs !== undefined && r.lineMs <= 2500) || (r.boxMs !== undefined && r.boxMs <= 2500);
         r.ok = done && !wrong && answered;
-        if (!r.ok) r.why = !done ? `not done in ${WAIT_MS} ms${r.item && !r.item.enabled ? ' (menu item disabled)' : ''}` : wrong ? `wrong course ${wrong} laid` : 'no line while it waited';
+        if (!r.ok) r.why = !done ? `not done in ${Date.now() - tp} ms, the last ${Date.now() - alive} ms without progress${r.item && !r.item.enabled ? ' (menu item disabled)' : ''}` : wrong ? `wrong course ${wrong} laid` : 'no line while it waited';
         if (wrong) r.wrong = wrong;
     } catch (e) {
         r.ok = false;
@@ -216,16 +235,19 @@ async function runCase(name) {
 try {
     for (const c of CASES) {
         if (!ALL.includes(c)) { res.cases.push({ name: c, ok: false, why: 'unknown case' }); continue; }
-        res.cases.push(await runCase(c));
+        const r = await runCase(c);
+        res.cases.push(r);
         mkdirSync(dirname(outPath), { recursive: true });
         writeFileSync(outPath, JSON.stringify(res, null, 1));
+        if (r.notSimulator) break;
     }
 } finally {
     await browser.close();
 }
-res.ok = res.cases.every((c) => c.ok);
-res.summary = res.cases.map((c) => `${c.name}: ${c.ok ? 'PASS' : 'FAIL ' + c.why} (at press serverTracks ${c.atPress?.serverTracks ?? '-'} track ${c.atPress?.track ?? '-'}; line ${c.lineMs ?? '-'} ms; done ${c.doneMs ?? '-'} ms; final track ${c.final?.track ?? '-'})`);
+res.measured = `${res.cases.filter((c) => c.atPress).length} of ${CASES.length}`;
+res.ok = res.cases.length === CASES.length && res.cases.every((c) => c.ok);
+res.summary = res.cases.map((c) => `${c.name}: ${c.ok ? 'PASS' : 'FAIL ' + c.why} (ready ${c.readyMs ?? '-'} ms; press ${c.pressMs ?? '-'} ms; at press serverTracks ${c.atPress?.serverTracks ?? '-'} track ${c.atPress?.track ?? '-'}; line ${c.lineMs ?? '-'} ms; done ${c.doneMs ?? '-'} ms; final track ${c.final?.track ?? '-'})`);
 mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, JSON.stringify(res, null, 1).replace(/[\u0080-￿]/g, (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`));
-console.log(JSON.stringify({ ok: res.ok, site, blocked: res.blocked.length, summary: res.summary }));
+console.log(JSON.stringify({ ok: res.ok, site, measured: res.measured, blocked: res.blocked.length, summary: res.summary }));
 process.exit(res.ok ? 0 : 1);

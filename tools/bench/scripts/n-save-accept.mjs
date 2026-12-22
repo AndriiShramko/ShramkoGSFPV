@@ -148,6 +148,9 @@ try {
         await page.keyboard.press('Shift+KeyB');
         const op = await until(snap, (s) => (s.open && Array.isArray(s.egates)) || s.status === 'error', 300000, 1000);
         await sleep(1500);
+        // a machine without a graphics card (.github/workflows/pages.yml): the page's note about it lies over the middle of the view
+        // and takes the clicks meant for the scan; a pilot presses Got it
+        if (env.NO_CARD === '1') { await page.waitForSelector('[data-action="gpu-hint-ok"]', { timeout: 8000, state: 'visible' }).catch(() => null); await clickSel('[data-action="gpu-hint-ok"]', 400); }
         return { status: ready.v.status, lock, open: op.v.open, ms: op.ms, gates: op.v.egates?.length ?? null };
     }
     /** Add gate on the top bar, then a click on (x, y): the gate the click added (its index) */

@@ -1,0 +1,266 @@
+{
+ "what": "car 20: the pilot's path (int4-c20-path.mjs)",
+ "site": "http://localhost:6180",
+ "local": true,
+ "scene": "d752c7bd",
+ "link": "d752c7bd-ca576231",
+ "other": "d752c7bd-82adfc8d",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "date": "2026-12-22T15:27:51.342Z",
+ "steps": [
+  {
+   "name": "early: a click into the scene locks the pointer, the course list is still on its way",
+   "pass": true,
+   "at": 4,
+   "lock": true,
+   "list": -1
+  },
+  {
+   "name": "early: key Shift+B waits for the course with a line",
+   "pass": true,
+   "at": 4,
+   "press": "waits",
+   "lines": [
+    "The course is on its way: the editor opens as soon as it is here."
+   ]
+  },
+  {
+   "name": "early: key B opens the form, the pointer is free, the text has the focus",
+   "pass": true,
+   "at": 4,
+   "focus": "fb-message",
+   "lock": false,
+   "text": ""
+  },
+  {
+   "name": "early, before the course: every letter is in the text, nothing behind it moved",
+   "pass": true,
+   "at": 5,
+   "focus": "fb-message",
+   "changed": []
+  },
+  {
+   "name": "early: the editor opens behind the form on the link course",
+   "pass": true,
+   "at": 7,
+   "open": true,
+   "form": true,
+   "track": "d752c7bd-ca576231",
+   "windows": [
+    "panel.interactive"
+   ]
+  },
+  {
+   "name": "early, the editor behind the form: every letter is in the text, nothing behind it moved",
+   "pass": true,
+   "at": 11,
+   "focus": "fb-message",
+   "changed": []
+  },
+  {
+   "name": "early: the focus outside the text, 19 keys run nothing",
+   "pass": true,
+   "at": 12,
+   "kept": 88,
+   "changed": []
+  },
+  {
+   "name": "early: the cross closes the form",
+   "pass": true,
+   "at": 12
+  },
+  {
+   "name": "early: the form closed, the editor is there and no other window",
+   "pass": true,
+   "at": 12,
+   "windows": [],
+   "track": "d752c7bd-ca576231"
+  },
+  {
+   "name": "link: START dragged by the mouse, Fly: the drone at START, facing through it",
+   "pass": true,
+   "at": 23,
+   "course": "d752c7bd-ca576231",
+   "source": "link",
+   "gates": 24,
+   "movedM": 0.7,
+   "ok": true,
+   "beforeM": 1.5,
+   "besideM": 0,
+   "offDeg": 0,
+   "gate": [
+    8.99,
+    4.3,
+    9.81
+   ],
+   "drone": [
+    10.06,
+    4.3,
+    10.87
+   ]
+  },
+  {
+   "name": "loaded: another saved course opens from the list",
+   "pass": true,
+   "at": 33,
+   "track": "d752c7bd-82adfc8d",
+   "asked": "The changes are not saved. Do it again to drop them"
+  },
+  {
+   "name": "loaded: START dragged by the mouse, Fly: the drone at START, facing through it",
+   "pass": true,
+   "at": 43,
+   "course": "d752c7bd-82adfc8d",
+   "source": "link",
+   "gates": 26,
+   "movedM": 0.7,
+   "ok": true,
+   "beforeM": 1.5,
+   "besideM": 0,
+   "offDeg": 0,
+   "gate": [
+    7.89,
+    2.3,
+    10.72
+   ],
+   "drone": [
+    9.14,
+    2.3,
+    11.55
+   ]
+  },
+  {
+   "name": "made: the editor is left by Exit",
+   "pass": true,
+   "at": 45
+  },
+  {
+   "name": "made: key Shift+G and Build lay a course",
+   "pass": true,
+   "at": 52,
+   "track": "g4.23f1a1.pc.8.2.12.m2",
+   "gates": 15,
+   "seconds": 7,
+   "windows": [],
+   "lines": [
+    "Your controller arms with its switch: flip the arm switch to fly the course"
+   ]
+  },
+  {
+   "name": "made: START dragged by the mouse, Fly: the drone at START, facing through it",
+   "pass": true,
+   "at": 58,
+   "course": "g4.23f1a1.pc.8.2.12.m2",
+   "source": "generated",
+   "gates": 15,
+   "movedM": 2.1,
+   "ok": true,
+   "beforeM": 1.13,
+   "besideM": 0,
+   "offDeg": 0,
+   "gate": [
+    9,
+    2.2,
+    14.14
+   ],
+   "drone": [
+    7.96,
+    2.2,
+    14.57
+   ]
+  },
+  {
+   "name": "menu: with the video size in it key P opens the menu and key P goes on flying",
+   "pass": true,
+   "at": 63,
+   "size": 1
+  },
+  {
+   "name": "menu: key Shift+G beside its item opens the Generate window",
+   "pass": true,
+   "at": 69
+  },
+  {
+   "name": "menu: the pause menu opens the form",
+   "pass": true,
+   "at": 75
+  },
+  {
+   "name": "menu: every letter is in the text, nothing behind it moved",
+   "pass": true,
+   "at": 77,
+   "focus": "fb-message",
+   "changed": []
+  },
+  {
+   "name": "menu: the cross closes the form",
+   "pass": true,
+   "at": 77
+  },
+  {
+   "name": "top: the Feedback button opens the form",
+   "pass": true,
+   "at": 78
+  },
+  {
+   "name": "top: every letter is in the text, nothing behind it moved",
+   "pass": true,
+   "at": 81,
+   "focus": "fb-message",
+   "changed": []
+  },
+  {
+   "name": "report: sent to the local API",
+   "pass": true,
+   "at": 82
+  },
+  {
+   "name": "report: every step of the path is in the trail, in order",
+   "pass": true,
+   "at": 82,
+   "steps": 22,
+   "missing": [],
+   "events": 218
+  },
+  {
+   "name": "report: no key typed into the form ran",
+   "pass": true,
+   "at": 82,
+   "keys": [
+    "course.edit",
+    "feedback.open",
+    "course.generate",
+    "pause.toggle"
+   ],
+   "edit": 2,
+   "generate": 2
+  },
+  {
+   "name": "report: SECTION start holds the three edits and the three flights",
+   "pass": true,
+   "at": 82,
+   "edits": 3,
+   "flights": [
+    "link 1.5",
+    "link 1.5",
+    "generated 1.13"
+   ]
+  },
+  {
+   "name": "report: no typed word in the diagnostics",
+   "pass": true,
+   "at": 82,
+   "inside": [],
+   "bytes": 47866
+  }
+ ],
+ "errors": [],
+ "blocked": 6,
+ "failed": [],
+ "pass": true,
+ "seconds": 82
+}

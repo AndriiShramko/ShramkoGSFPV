@@ -1,0 +1,289 @@
+{
+  "probe": "int4-c13-path",
+  "address": "http://localhost:6180/en",
+  "scan": "2f1ddf5f",
+  "view": "1536x730@1.25",
+  "at": "2026-12-22T15:11:18.708Z",
+  "steps": {
+    "a.lock": {
+      "ok": true
+    },
+    "a.ground": {
+      "ok": true,
+      "start": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ],
+      "craft": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ],
+      "dy": 0,
+      "v": 0,
+      "spawnFrom": "scan",
+      "overGroundM": 1.5,
+      "freeAboveM": 80,
+      "shot": null
+    },
+    "a.takeoff": {
+      "ok": true,
+      "climb": 7.79,
+      "craft": [
+        92.35,
+        21.49,
+        -104.01,
+        -93.37
+      ]
+    },
+    "b.startHere": {
+      "ok": true,
+      "flight": {
+        "from": [
+          92.35,
+          13.7,
+          -104.01,
+          -93.37
+        ],
+        "to": [
+          66.16,
+          18.31,
+          -102.47,
+          -93.37
+        ],
+        "metres": 26.24,
+        "crashed": false
+      },
+      "label": "Start here",
+      "clicked": true,
+      "kept": {
+        "p": [
+          66.15514618431219,
+          18.310281925218405,
+          -102.47078960926292
+        ],
+        "yawDeg": -93.37044945814837,
+        "v": 1
+      },
+      "start": [
+        66.16,
+        18.31,
+        -102.47,
+        -93.37
+      ],
+      "pose": [
+        66.16,
+        18.31,
+        -102.47,
+        -93.37
+      ],
+      "said": [
+        "Your start on this scan is here now. Key R and your next visit start here. To undo: pause menu, Use the scan's own start."
+      ]
+    },
+    "b.crashBack": {
+      "ok": true,
+      "crashed": true,
+      "crashedAt": [
+        50.14,
+        18.44,
+        -139.75,
+        -49.39
+      ],
+      "crashMs": 8123,
+      "shift": false,
+      "toast": "Crash at 7.3 m/s. The drone comes back by itself. Enter: stay here.Crash 7.3 m/s · back 5 s in 1.1 sEnterStayRBack to startNNext sceneShift+FFavourite",
+      "craft": [
+        66.16,
+        18.31,
+        -102.47,
+        -93.37
+      ],
+      "mine": [
+        66.16,
+        18.31,
+        -102.47,
+        -93.37
+      ]
+    },
+    "b.reload": {
+      "ok": true,
+      "start": [
+        66.16,
+        18.31,
+        -102.47,
+        -93.37
+      ],
+      "craft": [
+        66.16,
+        18.31,
+        -102.47,
+        -93.37
+      ],
+      "mine": [
+        66.16,
+        18.31,
+        -102.47,
+        -93.37
+      ],
+      "spawnFrom": "pilot"
+    },
+    "b.useScanStart": {
+      "ok": true,
+      "label": "Use the scan's own start",
+      "clicked": true,
+      "kept": null,
+      "start": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ],
+      "craft": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ],
+      "scanStart": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ]
+    },
+    "rows.1366x768": {
+      "ok": true,
+      "panel": true,
+      "rows": 43,
+      "bad": [],
+      "locked": true
+    },
+    "rows.844x390": {
+      "ok": true,
+      "panel": true,
+      "rows": 43,
+      "bad": [],
+      "locked": false
+    },
+    "course.keep": {
+      "ok": true,
+      "courseOn": true,
+      "gates": 24,
+      "onMs": 3,
+      "gate1Start": [
+        9.56,
+        4.3,
+        11.36,
+        -45
+      ],
+      "fromBefore": "course",
+      "keep": {
+        "flight": {
+          "from": [
+            9.56,
+            4.3,
+            11.36,
+            -45
+          ],
+          "to": [
+            -0.47,
+            8.88,
+            1.33,
+            -45
+          ],
+          "metres": 14.19,
+          "crashed": false
+        },
+        "label": "Start here",
+        "clicked": true,
+        "kept": true,
+        "spawnFrom": "course",
+        "start": [
+          9.56,
+          4.3,
+          11.36,
+          -45
+        ],
+        "said": [
+          "Your start on this scan is kept. While a course is on, key R starts before its gate 1; with the course hidden, key R and your next visit start here.",
+          "Course opened, gates: 24. Some gates have warnings (a wall or another gate too near): press Save to see them or fix them all in one press."
+        ]
+      },
+      "offClicked": true,
+      "off": {
+        "courseOn": false,
+        "start": [
+          -0.47,
+          8.88,
+          1.33,
+          -45
+        ],
+        "spawnFrom": "pilot",
+        "pose": [
+          -0.47,
+          8.88,
+          1.33,
+          -45
+        ]
+      },
+      "onClicked": true,
+      "on": {
+        "courseOn": true,
+        "start": [
+          9.56,
+          4.3,
+          11.36,
+          -45
+        ],
+        "spawnFrom": "course"
+      },
+      "drop": {
+        "label": "Use the scan's own start",
+        "clicked": true,
+        "kept": null,
+        "spawnFrom": "course"
+      }
+    }
+  },
+  "errors": [],
+  "sent": [
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)",
+    "POST http://localhost:6180/api/e (aborted)"
+  ],
+  "overGround0": null,
+  "overGround1": null,
+  "aim": {
+    "heading": 340,
+    "down": false,
+    "m": 40.99291699993072
+  },
+  "aimHeading": -23.4187735136604,
+  "pass": true,
+  "fails": []
+}

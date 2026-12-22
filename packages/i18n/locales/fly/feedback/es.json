@@ -25,6 +25,7 @@
   "fb.diag.frames": "estadísticas de tiempos de fotograma",
   "fb.diag.log": "el registro de vuelo de tu vida actual, para reproducir lo que pasó",
   "fb.diag.generator": "lo que probó el generador de circuitos en tus últimas pulsaciones (ajustes, lugar, la respuesta)",
+  "fb.diag.trail": "tus pasos de los últimos 15 minutos: las teclas y los botones que usaste, los mensajes que mostró la página y dónde estaba el dron; nunca lo que escribes",
   "fb.diag.picture": "también una imagen pequeña de la vista actual",
   "fb.diag.none": "Nada más: ni cookies, ni archivos, ni datos personales.",
   "fb.send": "Enviar",

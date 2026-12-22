@@ -1,0 +1,170 @@
+{
+ "site": "http://localhost:6180",
+ "scene": "70b50d42",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "date": "2026-12-22T15:09:52.701Z",
+ "steps": {
+  "0.ready": {
+   "ok": true,
+   "status": "ready"
+  },
+  "1.lock": {
+   "ok": true
+  },
+  "2.editor": {
+   "ok": true,
+   "lockAfter": false
+  },
+  "3.sound": {
+   "ok": true,
+   "at": [
+    979,
+    76
+   ],
+   "hit": [
+    "sound-toggle"
+   ],
+   "changed": true,
+   "before": {
+    "shown": 120,
+    "fs": false,
+    "cls": "btn icon speaker",
+    "pressed": "false",
+    "label": "Motor sound: on \u2014 turn off",
+    "dialogs": 2,
+    "wins": []
+   },
+   "after": {
+    "shown": 120,
+    "fs": false,
+    "cls": "btn icon speaker muted",
+    "pressed": "true",
+    "label": "Motor sound: off \u2014 turn on",
+    "dialogs": 2,
+    "wins": []
+   },
+   "editorAfter": true,
+   "windowsAfter": []
+  },
+  "3.fullscreen": {
+   "ok": true,
+   "at": [
+    1029,
+    86
+   ],
+   "hit": [
+    "fullscreen-toggle"
+   ],
+   "changed": true,
+   "before": {
+    "shown": 120,
+    "fs": false,
+    "cls": "btn icon fullscreen",
+    "pressed": "false",
+    "label": "Full screen (F)",
+    "dialogs": 2,
+    "wins": []
+   },
+   "after": {
+    "shown": 120,
+    "fs": true,
+    "cls": "btn icon fullscreen",
+    "pressed": "true",
+    "label": "Exit full screen (F)",
+    "dialogs": 2,
+    "wins": []
+   },
+   "editorAfter": true,
+   "windowsAfter": []
+  },
+  "3.mail": {
+   "ok": true,
+   "at": [
+    1080,
+    86
+   ],
+   "hit": [
+    "messages-open"
+   ],
+   "changed": true,
+   "before": {
+    "shown": 120,
+    "fs": false,
+    "cls": "btn icon msg-top",
+    "pressed": null,
+    "label": "Messages (Shift+J)",
+    "dialogs": 2,
+    "wins": []
+   },
+   "after": {
+    "shown": 130,
+    "fs": false,
+    "cls": "btn icon msg-top",
+    "pressed": null,
+    "label": "Messages (Shift+J)",
+    "dialogs": 3,
+    "wins": [
+     "panel interactive messages-panel"
+    ]
+   },
+   "closedBy": "cross",
+   "editorAfter": true,
+   "windowsAfter": []
+  },
+  "3.share": {
+   "ok": true,
+   "at": [
+    1155,
+    86
+   ],
+   "hit": [
+    "share-top"
+   ],
+   "changed": true,
+   "before": {
+    "shown": 120,
+    "fs": false,
+    "cls": "btn share-top",
+    "pressed": null,
+    "label": "Share this scene (L)",
+    "dialogs": 2,
+    "wins": []
+   },
+   "after": {
+    "shown": 140,
+    "fs": false,
+    "cls": "btn share-top",
+    "pressed": null,
+    "label": "Share this scene (L)",
+    "dialogs": 3,
+    "wins": [
+     "panel interactive share"
+    ]
+   },
+   "closedBy": "cross",
+   "editorAfter": true,
+   "windowsAfter": []
+  },
+  "4.exit": {
+   "ok": true,
+   "closed": true,
+   "asked": false,
+   "hit": [
+    "exit"
+   ]
+  }
+ },
+ "blocked": [
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/share"
+ ],
+ "log": [],
+ "ok": true,
+ "fails": []
+}

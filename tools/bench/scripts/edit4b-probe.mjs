@@ -145,6 +145,8 @@ try {
     await sleep(1500);
     // the test flight ends by itself only on the pilot's word: a drone still armed is put back by Back to editing
     if (op.v.open && op.v.mode === 'fly') await press('[data-top="fly"]', 1200);
+    // no graphics card (.github/workflows/pages.yml): the page's note about it takes the clicks meant for the floor; Got it, as a pilot
+    if (env.NO_CARD === '1') { await page.waitForSelector('[data-action="gpu-hint-ok"]', { timeout: 8000, state: 'visible' }).catch(() => null); await press('[data-action="gpu-hint-ok"]', 400); }
 
     // 1 open: numbers in the hook and the same on screen
     let s = await until(snap, (x) => x.open && x.mode === 'edit' && shownNumbers(x.b?.numbers).length > 0, 4000);

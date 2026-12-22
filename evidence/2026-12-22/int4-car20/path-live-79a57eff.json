@@ -1,0 +1,83 @@
+{
+ "what": "car 20: the pilot's path (int4-c20-path.mjs)",
+ "site": "https://gsfpv.flyreelstudio.eu",
+ "local": false,
+ "scene": "d752c7bd",
+ "link": "d752c7bd-ca576231",
+ "other": "d752c7bd-82adfc8d",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "date": "2026-12-22T13:51:22.225Z",
+ "steps": [
+  {
+   "name": "early: a click into the scene locks the pointer, the course list is still on its way",
+   "pass": true,
+   "at": 14,
+   "lock": true,
+   "list": -1
+  },
+  {
+   "name": "early: key Shift+B waits for the course with a line",
+   "pass": true,
+   "at": 14,
+   "press": "waits",
+   "lines": [
+    "The course is on its way: the editor opens as soon as it is here."
+   ]
+  },
+  {
+   "name": "early: key B opens the form, the pointer is free, the text has the focus",
+   "pass": false,
+   "at": 17,
+   "focus": "fb-kind-bug",
+   "lock": false,
+   "text": ""
+  },
+  {
+   "name": "early, before the course: every letter is in the text, nothing behind it moved",
+   "pass": false,
+   "at": 18,
+   "focus": "fb-kind-bug",
+   "got": null,
+   "changed": [
+    "dialog: 0 -> 1",
+    "windows: panel.interactive -> panel.interactive,panel.interactive"
+   ]
+  },
+  {
+   "name": "early: the editor opens behind the form on the link course",
+   "pass": false,
+   "at": 21,
+   "open": true,
+   "track": "d752c7bd-ca576231",
+   "windows": [
+    "panel.interactive",
+    "panel.interactive"
+   ]
+  },
+  {
+   "name": "early, the editor behind the form: every letter is in the text, nothing behind it moved",
+   "pass": false,
+   "at": 24,
+   "focus": "rooms-nick",
+   "got": null,
+   "changed": [
+    "cam: [[5.329378128051758,6.192147731781006,4.221189022064209],2.5 -> [[5.511327075897727,6.392947731781009,4.014550738153035],2.5"
+   ]
+  }
+ ],
+ "errors": [],
+ "blocked": 4,
+ "error": "locator.focus: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-testid=fb-consent]')\n\n    at besideTheField (/home/runner/work/ShramkoGSFPV/ShramkoGSFPV/tools/bench/scripts/int4-c20-path.mjs:145:56)\n    at async file:///home/runner/work/ShramkoGSFPV/ShramkoGSFPV/tools/bench/scripts/int4-c20-path.mjs:179:5",
+ "failed": [
+  "early: key B opens the form, the pointer is free, the text has the focus",
+  "early, before the course: every letter is in the text, nothing behind it moved",
+  "early: the editor opens behind the form on the link course",
+  "early, the editor behind the form: every letter is in the text, nothing behind it moved"
+ ],
+ "pass": false,
+ "seconds": 62
+}

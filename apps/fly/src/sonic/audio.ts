@@ -8,11 +8,12 @@
 //
 // Nothing here makes sound by itself: the frames (the lesson host, the feature) call engine.update(). A browser
 // with no Web Audio gets no context: `available` is false and everything else still runs, captions and all.
-import { createSonicEngine } from '@shramko/sonic-fpv/audio';
+import { createBrowserSpeech, createSonicEngine } from '@shramko/sonic-fpv/audio';
 import type { FlyBySoundEngine } from '@shramko/sonic-fpv/audio';
 import { defaultPrefs, resolveTheme } from '@shramko/sonic-fpv';
 import type { AudioContextLike, Locale, SonicPrefs, SpeechLine, SpeechOut, ThemeDef } from '@shramko/sonic-fpv';
 import { engineDicts } from './host-lines';
+import { SpeechTurns } from './speech-turns';
 
 /** What the engine host needs of the engine (FlyBySoundEngine; a fake in tests). */
 export type PageEngine = Pick<FlyBySoundEngine, 'state' | 'start' | 'suspend' | 'resume' | 'close' | 'setTheme' | 'setPrefs' | 'setLocale' | 'setLayers' | 'update' | 'cue' | 'say' | 'activeCues' | 'auxInput' | 'motorInput' | 'plan' | 'onSpeech' | 'reset'>;
@@ -44,8 +45,8 @@ export const browserDeps: AudioDeps = {
             /* no speech in this browser: the captions carry the text */
         }
     },
-    // the package's dictionaries and the page's own spoken lines (host-lines.ts)
-    createEngine: (o) => createSonicEngine({ theme: o.theme, prefs: o.prefs, locale: o.locale, dicts: engineDicts(), ...(o.speech === undefined ? {} : { speech: o.speech }), caption: o.caption })
+    // the package's dictionaries and the page's own spoken lines (host-lines.ts); the browser's voice gets one line at a time (speech-turns.ts)
+    createEngine: (o) => createSonicEngine({ theme: o.theme, prefs: o.prefs, locale: o.locale, dicts: engineDicts(), speech: o.speech === undefined ? new SpeechTurns(createBrowserSpeech()) : o.speech, caption: o.caption })
 };
 
 export interface SonicAudioOptions {

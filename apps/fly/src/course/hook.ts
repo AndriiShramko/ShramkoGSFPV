@@ -27,7 +27,7 @@ export interface CourseHook {
     on: boolean;
     /** lane race, L1: build the room's course here as the pilot's own (a seed of the generator, or a saved course) */
     adopt?: (c: { seed: number } | { seed: number; request: CourseRequest; adds?: readonly CourseRequest[] } | { id: string; version: number }) => void;
-    /** lane m92-start: the last edits of START and FINISH and the last starts of flights (course/start-log.ts); a report carries it */
+    /** lane m92-start: the last edits of START and FINISH and the last starts of flights (course/start-log.ts), for the probes; a report carries it as the trail's section 'start' */
     starts?: () => StartView;
     /** where the course came from; 'none': this scene has no course in this tab */
     /** lane edit4b: 'new', the pilot's own empty course (Course > New empty course), not saved yet */

@@ -12,6 +12,9 @@
 // render 'off' in its evidence, its screenshots end in -render-off, and B17's flash count covers
 // the HUD and overlays only. The visual items B6 (renderer, frame not empty), B7 and B8 (pixel
 // checks, Firefox) always run with the scan drawn. tools/bench/README.md.
+// NO_CARD=1 (.github/workflows/pages.yml, a machine without a graphics card) means ACCEPT_RENDER=off, and B6 judges that the scan
+// opens and is drawn, not that WebGPU draws it (there is none). Exit 1 when an item fails: until car 20 it was 0 always, and the
+// live check said PASS over five items that failed.
 // The run holds the benches' GPU lock (C:/dev/.gpu-lock, gpu-lock.ts) from before the browser starts to the end, also on an error or
 // Ctrl+C (review R10 of v12-optin: frame and timing numbers made while another run drew are that run's too).
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -38,7 +41,8 @@ const cb = () => `cb=${Math.random().toString(36).slice(2)}`;
 // LOCAL_FLY=1: the Vite dev server serves /fly/ only (locale from the NEXT_LOCALE cookie there)
 const fly = (l: string, qs: string) => (process.env.LOCAL_FLY ? `${SITE}/fly/?${qs}&${cb()}` : `${SITE}/${l}/fly/?${qs}&${cb()}`);
 // ACCEPT_RENDER=off: the flight-logic items open the logic-only mode (header); the visual ones never do
-const RENDER_OFF = process.env.ACCEPT_RENDER === 'off';
+const NO_CARD = process.env.NO_CARD === '1';
+const RENDER_OFF = process.env.ACCEPT_RENDER === 'off' || NO_CARD;
 const LOGIC_ITEMS = new Set(['B9', 'B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'B17']);
 const flyLogic = (l: string, qs: string) => fly(l, RENDER_OFF ? `${qs}&render=off` : qs);
 /** a flight-logic item's screenshot: marked when the scan was not drawn, so it never passes for a visual one */
@@ -146,7 +150,8 @@ if (want('B6')) {
             const px = await pixelStats(context, png);
             const info = (h.info ?? {}) as Record<string, unknown>;
             const hosts = [...new Set(requests.map((u) => new URL(u).host))];
-            const outside = hosts.filter((x) => !ALLOWED.has(x));
+            // no host: a blob: or data: address, which never leaves the browser (the drawing without WebGPU makes some)
+            const outside = hosts.filter((x) => x !== '' && !ALLOWED.has(x));
             const run = { id, form, status: h.status, hasCollision: info.hasCollision, renderer: info.currentRenderer, visibility: vis, loadMs: (info.timings as Record<string, number>)?.visibleMs, pixelStd: px.std, pixelMean: px.mean, hosts, outside, pageerrors: [...errors] };
             runs.push(run);
             if (form === id) await page.screenshot({ path: join(SHOTS, `b6-${id}.jpg`) });
@@ -170,9 +175,9 @@ if (want('B6')) {
     await page.goto('about:blank');
     const blank = await pixelStats(context, await page.screenshot());
     const STD_MIN = 0.04;
-    const pass = runs.every((r) => r.status === 'ready' && r.hasCollision === true && r.renderer === 2 && r.visibility === 'visible' && (r.pixelStd as number) > STD_MIN && (r.outside as string[]).length === 0 && (r.pageerrors as string[]).length === 0)
+    const pass = runs.every((r) => r.status === 'ready' && r.hasCollision === true && (r.renderer === 2 || NO_CARD) && r.visibility === 'visible' && (r.pixelStd as number) > STD_MIN && (r.outside as string[]).length === 0 && (r.pageerrors as string[]).length === 0)
         && errs.every((e) => e.ok && (e.pageerrors as string[]).length === 0) && blank.std <= STD_MIN;
-    record('B6', { pass, frameNotEmptyRule: `luminance std > ${STD_MIN}`, runs, errors: errs, control: { blankPageStd: blank.std, fired: blank.std <= STD_MIN } });
+    record('B6', { pass, renderer: NO_CARD ? 'not judged: a machine without a graphics card' : 'WebGPU', frameNotEmptyRule: `luminance std > ${STD_MIN}`, runs, errors: errs, control: { blankPageStd: blank.std, fired: blank.std <= STD_MIN } });
 }
 
 // ------------------------------------------------------------------ B7 scenes without collision
@@ -671,3 +676,4 @@ if (want('B17')) {
 await browser.close();
 writeEvidence('b-fly-summary', { site: SITE, gpuLock: LOCK, items: summary, render: RENDER_OFF ? { off: [...LOGIC_ITEMS].filter(want), on: ['B6', 'B7', 'B8'].filter(want) } : 'on' });
 console.log(JSON.stringify(summary));
+process.exit(Object.values(summary).every((v) => v === true) ? 0 : 1);

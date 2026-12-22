@@ -50,8 +50,11 @@ import { gpuHint } from './builtin/gpu-hint';
 // train 1 (docs/wip/train1-plan.md): one feature file per lane, registered here on the train base so no lane edits this file
 import { course } from './builtin/course-lazy';
 import { rooms } from './builtin/rooms';
+// lane m92-log: the page's trail for bug reports; first in the list, so it hears an event before the feature that answers it
+import { trailFlight } from './trail/flight';
 
 export const FEATURES: readonly Feature[] = [
+    trailFlight,
     scene,
     walls,
     detail,

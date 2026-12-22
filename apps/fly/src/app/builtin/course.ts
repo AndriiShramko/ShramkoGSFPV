@@ -112,6 +112,8 @@ import { AdminClient, ApiError, adminHinted } from '../../admin/api';
 import { startWithoutCourse } from './start-here';
 import { ArmWatch, StartLog, courseEnds, courseStart } from '../../course/start-log';
 import type { StartSource } from '../../course/start-log';
+import { trail } from '../trail/trail';
+import { trailEditor } from '../trail/editor';
 import { TracksAdminClient } from '../../admin/tracks/api';
 
 /** Lane quiet (Q3): the course is ready, said with the narrator off by the short chime (sonic/quiet-cues.ts, the walls ready alike). */
@@ -414,6 +416,7 @@ export const course: Feature = {
         // lane m92-start: where a flight of the course starts, and its record for bug reports (course/start-log.ts)
         const starts = new StartLog();
         hook.starts = () => starts.view();
+        trail.section('start', () => starts.view());
         const startOf = (track: TrackFile): ReturnType<typeof courseStart> => courseStart(track, flownTransform(), ctx.prefs.get('course.level'), craftOf(), ctx.session.collision);
         /** where the course in use came from, for the record: a room's and a link's name themselves (askedBy) */
         const startSource = (): StartSource => (hook.source === 'none' ? 'none' : (askedBy ?? hook.source));
@@ -2063,6 +2066,7 @@ export const course: Feature = {
             bus.provide('frameAll', () => frameAllGates());
             bus.provide('testFlight', (on) => testFlight(on));
             bus.provide('saveFlow', async () => command('save-mine'));
+            trailEditor(makeSeam(bus), gateFlownPose);
             partsOff = installParts(makeSeam(bus));
             chooser = new AddChooser(ctx.ui, {
                 choose: (what) => chooseAdd(what),

@@ -3,7 +3,8 @@
 // run that died with it and is taken over. Shared by tools/bench/src/sonic-garden-pilot.ts (and the sonic page runs) and accept-fly.ts.
 import { mkdirSync, rmdirSync, statSync } from 'node:fs';
 
-export const LOCK = 'C:/dev/.gpu-lock';
+/** GPU_LOCK: another place for it (deploy/live-checks.sh has the same; a machine without C:/dev) */
+export const LOCK = process.env.GPU_LOCK ?? 'C:/dev/.gpu-lock';
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 /** Waits for the lock and takes it. */

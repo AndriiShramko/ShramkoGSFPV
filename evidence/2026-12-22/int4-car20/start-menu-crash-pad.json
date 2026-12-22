@@ -1,0 +1,236 @@
+{
+ "what": "the drone starts at the START gate as edited (m92-start-accept.mjs)",
+ "address": "http://localhost:8800/en",
+ "live": false,
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "date": "2026-12-22T15:10:15.296Z",
+ "cases": [
+  {
+   "scan": "d752c7bd",
+   "source": "menu",
+   "run": 1,
+   "steps": {
+    "cards": {
+     "cards": 5,
+     "ok": true
+    },
+    "drag": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 2.1,
+     "turnedDeg": 0.04,
+     "again": 0,
+     "gate": [
+      -22.62,
+      3.04,
+      4.38
+     ],
+     "drone": [
+      -21.38,
+      3.04,
+      5.21
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.1vyfp3.pc.-24.3.6.m2",
+      "source": "generated",
+      "from": "editor",
+      "gate": [
+       -22.62,
+       3.04,
+       4.38
+      ],
+      "wanted": {
+       "pos": [
+        -21.38,
+        3.04,
+        5.21
+       ],
+       "yawDeg": -56.25
+      },
+      "spawn": [
+       -21.38,
+       3.04,
+       5.21,
+       -56.25
+      ],
+      "was": {
+       "spawn": [
+        -21.38,
+        3.04,
+        5.21,
+        -56.25
+       ],
+       "from": "course",
+       "drone": [
+        -21.38,
+        3.04,
+        5.21
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:11:26.285Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -21.38,
+      3.04,
+      5.21,
+      -56.25
+     ]
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": [],
+   "record": "{\"edits\":[{\"at\":\"2026-12-22T15:11:25.895Z\",\"course\":\"g4.1vyfp3.pc.-24.3.6.m2\",\"source\":\"generated\",\"by\":\"drag\",\"end\":\"start\",\"before\":{\"gate\":1,\"scan\":{\"pos\":[5.5,2.7,4.3],\"quat\":[-0.8819,0,-0.4714,0]},\"world\":{\"pos\":[-23.79,3.04,6.13]}},\"after\":{\"gate\":1,\"scan\":{\"pos\":[6.008,2.7,3.54],\"quat\":[0.8819,0,0.4714,0]},\"world\":{\"pos\":[-22.62,3.04,4.38]}}}],\"flights\":[{\"course\":\"g4.1vyfp3.pc.-24.3.6.m2\",\"source\":\"generated\",\"from\":\"editor\",\"gate\":[-22.62,3.04,4.38],\"wanted\":{\"pos\":[-21.38,3.04,5.21],\"yawDeg\":-56.25},\"spawn\":[-21.38,3.04,5.21,-56.25],\"was\":{\"spawn\":[-21.38,3.04,5.21,-56.25],\"from\":\"course\",\"drone\":[-21.38,3.04,5.21]},\"shortened\":null,\"replaced\":null,\"at\":\"2026-12-22T15:11:26.285Z\",\""
+  },
+  {
+   "scan": "d752c7bd",
+   "source": "crash",
+   "run": 1,
+   "steps": {
+    "crash": {
+     "sound": "scan-free",
+     "offs": 1,
+     "dives": 1,
+     "ownOffStartM": 14.79,
+     "droneOffOwnM": 0,
+     "droneOffStartM": 14.79,
+     "spawnOffStartM": 14.79,
+     "from": "sound",
+     "sets": 1,
+     "replaced": [
+      0,
+      0
+     ],
+     "armed": true,
+     "ok": true
+    },
+    "soundoff": {
+     "off": true,
+     "from": "course",
+     "spawnOffStartM": 0,
+     "droneOffStartM": 0,
+     "ok": true
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": []
+  },
+  {
+   "scan": "d752c7bd",
+   "source": "pad",
+   "run": 1,
+   "steps": {
+    "stopped": {
+     "restM": 0,
+     "hopM": 0.17,
+     "offUntilMs": 214,
+     "seen": "33:0.15 285:0 506:0 726:0 923:0 1121:0 1322:0 1521:0 1719:0 1899:0 2086:0 2269:0 2470:0 2668:0 2869:0",
+     "ok": true
+    },
+    "drag": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.03,
+     "moved": 2.1,
+     "turnedDeg": 0.07,
+     "again": 0,
+     "gate": [
+      -24.96,
+      3.04,
+      4.38
+     ],
+     "drone": [
+      -23.71,
+      3.04,
+      3.55
+     ],
+     "driftM": 0,
+     "page": {
+      "course": "g4.kskjz2.pc.-24.3.6.m2",
+      "source": "generated",
+      "from": "editor",
+      "gate": [
+       -24.96,
+       3.04,
+       4.38
+      ],
+      "wanted": {
+       "pos": [
+        -23.71,
+        3.04,
+        3.55
+       ],
+       "yawDeg": -123.75
+      },
+      "spawn": [
+       -23.71,
+       3.04,
+       3.55,
+       -123.75
+      ],
+      "was": {
+       "spawn": [
+        -23.71,
+        3.04,
+        3.55,
+        -123.75
+       ],
+       "from": "course",
+       "drone": [
+        -23.71,
+        3.04,
+        3.55
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:12:24.379Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -23.71,
+      3.04,
+      3.55,
+      -123.75
+     ]
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": [],
+   "record": "{\"edits\":[{\"at\":\"2026-12-22T15:12:11.741Z\",\"course\":\"g4.kskjz2.pc.-24.3.6.m2\",\"source\":\"generated\",\"by\":\"drag\",\"end\":\"start\",\"before\":{\"gate\":1,\"scan\":{\"pos\":[5.5,2.7,4.3],\"quat\":[-0.4714,0,-0.8819,0]},\"world\":{\"pos\":[-23.79,3.04,6.13]}},\"after\":{\"gate\":1,\"scan\":{\"pos\":[4.992,2.7,3.54],\"quat\":[0.4714,0,0.8819,0]},\"world\":{\"pos\":[-24.96,3.04,4.38]}}}],\"flights\":[{\"course\":\"g4.kskjz2.pc.-24.3.6.m2\",\"source\":\"generated\",\"from\":\"flight\",\"gate\":[-23.79,3.04,6.13],\"wanted\":{\"pos\":[-22.54,3.04,5.29],\"yawDeg\":-123.75},\"spawn\":[-22.54,3.04,5.29,-123.75],\"was\":{\"spawn\":[-22.54,3.04,5.29,-123.75],\"from\":\"course\",\"drone\":[-22.54,3.04,5.29]},\"shortened\":null,\"replaced\":null,\"at\":\"2026-12-22T15:12:04.149Z"
+  }
+ ],
+ "seconds": 130,
+ "failed": [],
+ "repeated": [],
+ "pass": true
+}

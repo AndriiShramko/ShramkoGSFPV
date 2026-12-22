@@ -1,0 +1,308 @@
+{
+ "site": "http://localhost:6180",
+ "course": "d752c7bd-ca576231",
+ "scene": "d752c7bd",
+ "mock": false,
+ "listDelayMs": 0,
+ "date": "2026-12-22T15:09:09.907Z",
+ "runs": [
+  {
+   "lang": "en",
+   "profile": "desktop",
+   "n": 1,
+   "timeline": [
+    {
+     "s": 0.1,
+     "status": "ready",
+     "source": "server",
+     "track": "d752c7bd-ca576231",
+     "serverTracks": 2,
+     "problem": "touches: g9: 6.00 m from a wall; g9: 39.4 deg off the leg; g12: 6.00 m from a wall",
+     "progress": null,
+     "open": true,
+     "bar": true,
+     "walls": "none",
+     "wallsSource": "published",
+     "collision": true,
+     "editPress": "opened",
+     "locked": false,
+     "screens": [],
+     "flash": [
+      "Editor open. Every key is under Keys."
+     ]
+    }
+   ],
+   "listAnsweredMs": 4777,
+   "readyMs": 2396,
+   "atPress": {
+    "status": "ready",
+    "source": "server",
+    "track": "d752c7bd-ca576231",
+    "serverTracks": 2,
+    "problem": "touches: g9: 6.00 m from a wall; g9: 39.4 deg off the leg; g12: 6.00 m from a wall",
+    "progress": null,
+    "open": false,
+    "bar": false,
+    "walls": "none",
+    "wallsSource": "published",
+    "collision": true,
+    "editPress": null,
+    "locked": true,
+    "screens": [],
+    "flash": []
+   },
+   "pressMs": 4418,
+   "openMs": 87,
+   "final": {
+    "status": "ready",
+    "source": "server",
+    "track": "d752c7bd-ca576231",
+    "serverTracks": 2,
+    "problem": "touches: g9: 6.00 m from a wall; g9: 39.4 deg off the leg; g12: 6.00 m from a wall",
+    "progress": null,
+    "open": true,
+    "bar": true,
+    "walls": "none",
+    "wallsSource": "published",
+    "collision": true,
+    "editPress": "opened",
+    "locked": false,
+    "screens": [],
+    "flash": [
+     "Editor open. Every key is under Keys."
+    ]
+   },
+   "answered": false,
+   "ok": true
+  },
+  {
+   "lang": "es",
+   "profile": "desktop",
+   "n": 1,
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "source": "server",
+     "track": "d752c7bd-ca576231",
+     "serverTracks": 2,
+     "problem": "touches: g9: 6.00 m from a wall; g9: 39.4 deg off the leg; g12: 6.00 m from a wall",
+     "progress": null,
+     "open": true,
+     "bar": true,
+     "walls": "none",
+     "wallsSource": "published",
+     "collision": true,
+     "editPress": "opened",
+     "locked": false,
+     "screens": [],
+     "flash": [
+      "Editor abierto. Las teclas, en Teclas."
+     ]
+    }
+   ],
+   "listAnsweredMs": 4687,
+   "readyMs": 2297,
+   "atPress": {
+    "status": "ready",
+    "source": "server",
+    "track": "d752c7bd-ca576231",
+    "serverTracks": 2,
+    "problem": "touches: g9: 6.00 m from a wall; g9: 39.4 deg off the leg; g12: 6.00 m from a wall",
+    "progress": null,
+    "open": false,
+    "bar": false,
+    "walls": "none",
+    "wallsSource": "published",
+    "collision": true,
+    "editPress": null,
+    "locked": true,
+    "screens": [],
+    "flash": []
+   },
+   "pressMs": 4332,
+   "openMs": 17,
+   "final": {
+    "status": "ready",
+    "source": "server",
+    "track": "d752c7bd-ca576231",
+    "serverTracks": 2,
+    "problem": "touches: g9: 6.00 m from a wall; g9: 39.4 deg off the leg; g12: 6.00 m from a wall",
+    "progress": null,
+    "open": true,
+    "bar": true,
+    "walls": "none",
+    "wallsSource": "published",
+    "collision": true,
+    "editPress": "opened",
+    "locked": false,
+    "screens": [],
+    "flash": [
+     "Editor abierto. Las teclas, en Teclas."
+    ]
+   },
+   "answered": false,
+   "ok": true
+  },
+  {
+   "lang": "pl",
+   "profile": "desktop",
+   "n": 1,
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "source": "server",
+     "track": "d752c7bd-ca576231",
+     "serverTracks": 2,
+     "problem": "touches: g9: 6.00 m from a wall; g9: 39.4 deg off the leg; g12: 6.00 m from a wall",
+     "progress": null,
+     "open": true,
+     "bar": true,
+     "walls": "none",
+     "wallsSource": "published",
+     "collision": true,
+     "editPress": "opened",
+     "locked": false,
+     "screens": [],
+     "flash": [
+      "Edytor otwarty. Klawisze s\u0105 pod Klawisze."
+     ]
+    }
+   ],
+   "listAnsweredMs": 4687,
+   "readyMs": 2323,
+   "atPress": {
+    "status": "ready",
+    "source": "server",
+    "track": "d752c7bd-ca576231",
+    "serverTracks": 2,
+    "problem": "touches: g9: 6.00 m from a wall; g9: 39.4 deg off the leg; g12: 6.00 m from a wall",
+    "progress": null,
+    "open": false,
+    "bar": false,
+    "walls": "none",
+    "wallsSource": "published",
+    "collision": true,
+    "editPress": null,
+    "locked": true,
+    "screens": [],
+    "flash": []
+   },
+   "pressMs": 4329,
+   "openMs": 15,
+   "final": {
+    "status": "ready",
+    "source": "server",
+    "track": "d752c7bd-ca576231",
+    "serverTracks": 2,
+    "problem": "touches: g9: 6.00 m from a wall; g9: 39.4 deg off the leg; g12: 6.00 m from a wall",
+    "progress": null,
+    "open": true,
+    "bar": true,
+    "walls": "none",
+    "wallsSource": "published",
+    "collision": true,
+    "editPress": "opened",
+    "locked": false,
+    "screens": [],
+    "flash": [
+     "Edytor otwarty. Klawisze s\u0105 pod Klawisze."
+    ]
+   },
+   "answered": false,
+   "ok": true
+  },
+  {
+   "lang": "ru",
+   "profile": "desktop",
+   "n": 1,
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "source": "server",
+     "track": "d752c7bd-ca576231",
+     "serverTracks": 2,
+     "problem": "touches: g9: 6.00 m from a wall; g9: 39.4 deg off the leg; g12: 6.00 m from a wall",
+     "progress": null,
+     "open": true,
+     "bar": true,
+     "walls": "none",
+     "wallsSource": "published",
+     "collision": true,
+     "editPress": "opened",
+     "locked": false,
+     "screens": [],
+     "flash": [
+      "\u0420\u0435\u0434\u0430\u043a\u0442\u043e\u0440 \u043e\u0442\u043a\u0440\u044b\u0442. \u041a\u043b\u0430\u0432\u0438\u0448\u0438 \u2014 \u043f\u043e\u0434 \u00ab\u041a\u043b\u0430\u0432\u0438\u0448\u0438\u00bb."
+     ]
+    }
+   ],
+   "listAnsweredMs": 4700,
+   "readyMs": 2305,
+   "atPress": {
+    "status": "ready",
+    "source": "server",
+    "track": "d752c7bd-ca576231",
+    "serverTracks": 2,
+    "problem": "touches: g9: 6.00 m from a wall; g9: 39.4 deg off the leg; g12: 6.00 m from a wall",
+    "progress": null,
+    "open": false,
+    "bar": false,
+    "walls": "none",
+    "wallsSource": "published",
+    "collision": true,
+    "editPress": null,
+    "locked": true,
+    "screens": [],
+    "flash": []
+   },
+   "pressMs": 4320,
+   "openMs": 17,
+   "final": {
+    "status": "ready",
+    "source": "server",
+    "track": "d752c7bd-ca576231",
+    "serverTracks": 2,
+    "problem": "touches: g9: 6.00 m from a wall; g9: 39.4 deg off the leg; g12: 6.00 m from a wall",
+    "progress": null,
+    "open": true,
+    "bar": true,
+    "walls": "none",
+    "wallsSource": "published",
+    "collision": true,
+    "editPress": "opened",
+    "locked": false,
+    "screens": [],
+    "flash": [
+     "\u0420\u0435\u0434\u0430\u043a\u0442\u043e\u0440 \u043e\u0442\u043a\u0440\u044b\u0442. \u041a\u043b\u0430\u0432\u0438\u0448\u0438 \u2014 \u043f\u043e\u0434 \u00ab\u041a\u043b\u0430\u0432\u0438\u0448\u0438\u00bb."
+    ]
+   },
+   "answered": false,
+   "ok": true
+  }
+ ],
+ "blocked": [
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e"
+ ],
+ "log": [],
+ "ok": true,
+ "summary": [
+  "en/desktop#1: PASS (press 4418 ms, list 4777 ms, open 87 ms, at press serverTracks 2, walls none, locked true, answered false)",
+  "es/desktop#1: PASS (press 4332 ms, list 4687 ms, open 17 ms, at press serverTracks 2, walls none, locked true, answered false)",
+  "pl/desktop#1: PASS (press 4329 ms, list 4687 ms, open 15 ms, at press serverTracks 2, walls none, locked true, answered false)",
+  "ru/desktop#1: PASS (press 4320 ms, list 4700 ms, open 17 ms, at press serverTracks 2, walls none, locked true, answered false)"
+ ]
+}

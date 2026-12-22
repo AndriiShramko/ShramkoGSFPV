@@ -1,0 +1,158 @@
+{
+ "probe": "tutor-say-accept",
+ "only": "all",
+ "base": "http://localhost:6180",
+ "browser": "system-chrome",
+ "view": "1536x730@1.25",
+ "pass": true,
+ "steps": {
+  "open": {
+   "pass": true,
+   "spoken": [
+    "Fly by Sound. Start flying. Quick: headphones, the sounds of a room, then fly",
+    "All lessons"
+   ],
+   "focus": "button[sonic-start-all]"
+  },
+  "tab": {
+   "pass": true,
+   "spoken": [
+    "All lessons"
+   ],
+   "focus": "button[sonic-start-all]"
+  },
+  "start": {
+   "pass": true,
+   "clicked": true,
+   "lesson": "ears-headphones",
+   "pointerLock": true
+  },
+  "steps": {
+   "pass": true,
+   "lesson": "corridor",
+   "changes": [
+    {
+     "to": "Where is this sound? Press 1 for left, 2 for right, 3 if you are not sure.",
+     "pass": true,
+     "bad": [],
+     "firstKeys": false,
+     "packagePlace": [
+      "Sound 2 of 2."
+     ],
+     "liveButtons": 0,
+     "focus": [
+      "body",
+      "body"
+     ],
+     "screen": {
+      "line": "Where is this sound? Press 1 for left, 2 for right, 3 if you are not sure.",
+      "panel": "Where is this sound? Press 1 for left, 2 for right, 3 if you are not sure."
+     },
+     "spoken": [
+      "Sound 2 of 2."
+     ],
+     "announced": [],
+     "axAdded": []
+    },
+    {
+     "to": "Fly to each wall and stop close to it without touching it.",
+     "pass": true,
+     "bad": [],
+     "firstKeys": false,
+     "packagePlace": [],
+     "liveButtons": 0,
+     "focus": [
+      "body",
+      "div[sonic-flight]"
+     ],
+     "screen": {
+      "line": "Fly to each wall and stop close to it without touching it.",
+      "panel": "Fly to each wall and stop close to it without touching it."
+     },
+     "spoken": [
+      "A small room",
+      "Fly to each wall and stop close to it without touching it.",
+      "Go."
+     ],
+     "announced": [],
+     "axAdded": []
+    },
+    {
+     "to": "Target hum: a low hum from the way ahead or the middle of the next gate.",
+     "pass": true,
+     "bad": [],
+     "firstKeys": false,
+     "packagePlace": [],
+     "liveButtons": 0,
+     "focus": [
+      "div[sonic-flight]",
+      "div[sonic-flight]"
+     ],
+     "screen": {
+      "line": "Target hum: a low hum from the way ahead or the middle of the next gate.",
+      "panel": "Target hum: a low hum from the way ahead or the middle of the next gate."
+     },
+     "spoken": [
+      "The long corridor",
+      "Fly straight along the corridor.",
+      "Target hum: a low hum from the way ahead or the middle of the next gate."
+     ],
+     "announced": [],
+     "axAdded": []
+    }
+   ]
+  },
+  "once": {
+   "pass": true,
+   "keyLines": [],
+   "buttons": [],
+   "spokenCount": 13
+  },
+  "askK": {
+   "pass": true,
+   "wrong": null,
+   "lines": "24 of 24",
+   "listMs": 91159,
+   "cut": "Turn until the hum is straight ahead, then fly to it.",
+   "again": "Turn until the hum is straight ahead, then fly to it.",
+   "goesOn": true,
+   "ms": 91450,
+   "spoken": [
+    "Here are the keys.",
+    "Flying keys on the keyboard.",
+    "Space: up. Hold it to climb.",
+    "Shift: down. Hold it to descend and land.",
+    "W or the Up arrow: forward. S or the Down arrow: back.",
+    "A and D: sideways, left and right.",
+    "Mouse left or right: turn on the spot. Or the Left and Right arrows, or Q and E.",
+    "Let go of all keys and the drone stops and hovers where it is.",
+    "Press Escape for the lesson menu.",
+    "Press N to go to the next step.",
+    "Press Shift and key G for a course of gates in this scene. A new course replaces the old one.",
+    "Press B to go back one step.",
+    "Press Z to hear the task of this step again, with its sounds.",
+    "Press key Shift and key K when the game stops for a new sound you know already.",
+    "Press X to leave the lesson for the main menu. The lesson is saved.",
+    "Press Shift and key V to switch the narrator off or on. Off, you fly by sound alone.",
+    "Press Shift and key H to centre head tracking: face the screen first.",
+    "Press I to hear where you are.",
+    "Press key G to hear what each sound playing now is.",
+    "Press R to go back to the last checkpoint. Hold it to start the lesson again.",
+    "Press T to start or stop recording.",
+    "Press U to send the flight to the author.",
+    "Press L to copy a link to this lesson, to share it.",
+    "Use the number keys to answer a question.",
+    "Turn until the hum is straight ahead, then fly to it."
+   ]
+  },
+  "guide": {
+   "pass": true,
+   "clicked": true,
+   "value": "new",
+   "startButtonsKept": true,
+   "focus": "select#sonic-guide[sonic-guide]",
+   "afterReload": "new"
+  }
+ },
+ "errors": []
+}

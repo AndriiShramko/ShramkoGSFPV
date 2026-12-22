@@ -42,15 +42,28 @@ async function newestVersion(id) {
     return null;
 }
 
+/** a walls file of the live site, or null (the site answers a page of its own for a file it has not) */
+async function served(id, v, name) {
+    const res = await fetch(`${ORIGIN.Origin}/walls/${id}/v${v}/${name}`);
+    if (!res.ok || /text\/html/.test(res.headers.get('content-type') ?? '')) return null;
+    return Buffer.from(await res.arrayBuffer());
+}
+
 async function walls(id, v) {
     let json = await get(`${CDN}/${id}/v${v}/scene.voxel.json`, join(CACHE, `${id}-v${v}.voxel.json`));
     let bin = json && (await get(`${CDN}/${id}/v${v}/scene.voxel.bin`, join(CACHE, `${id}-v${v}.voxel.bin`)));
     let from = 'shipped';
     if (!json || !bin) {
         const dir = join(RELEASE, id, `v${v}`);
-        if (!existsSync(join(dir, 'scene.voxel.json'))) return null;
-        json = readFileSync(join(dir, 'scene.voxel.json'));
-        bin = readFileSync(join(dir, 'scene.voxel.bin'));
+        if (existsSync(join(dir, 'scene.voxel.json'))) {
+            json = readFileSync(join(dir, 'scene.voxel.json'));
+            bin = readFileSync(join(dir, 'scene.voxel.bin'));
+        } else {
+            // a machine without the release's folder (.github/workflows/pages.yml): the same files as the live site serves them
+            json = await served(id, v, 'scene.voxel.json');
+            bin = json && (await served(id, v, 'scene.voxel.bin'));
+            if (!json || !bin) return null;
+        }
         from = 'published';
     }
     if (bin[0] === 0x1f && bin[1] === 0x8b) bin = gunzipSync(bin);

@@ -25,6 +25,7 @@
   "fb.diag.frames": "statystyki czasu klatek",
   "fb.diag.log": "log lotu z twojego obecnego życia, żeby odtworzyć, co się stało",
   "fb.diag.generator": "co generator tras próbował przy twoich ostatnich naciśnięciach (ustawienia, miejsce, odpowiedź)",
+  "fb.diag.trail": "twoje kroki z ostatnich 15 minut: użyte klawisze i przyciski, komunikaty strony i miejsce drona; nigdy to, co wpisujesz",
   "fb.diag.picture": "także mały obrazek obecnego widoku",
   "fb.diag.none": "Nic więcej: żadnych ciasteczek, plików ani danych osobowych.",
   "fb.send": "Wyślij",

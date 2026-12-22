@@ -1,0 +1,1852 @@
+{
+ "lane": "fix-c19-checks",
+ "base": "79a57eff",
+ "page": "cf8421b5",
+ "tutor_old": [
+  {
+   "run": "r/base-tutor1.json",
+   "site": "http://localhost:8940",
+   "only": "lesson",
+   "pass": false,
+   "steps": {
+    "start": true,
+    "steps": true,
+    "once": true,
+    "askK": false
+   },
+   "askK": {
+    "wrong": "another line cut the list after 7 lines: Turn until the hum is straight ahead, then fly to it.",
+    "lines": "8 of 24",
+    "listMs": null,
+    "ms": 17035,
+    "cut": "Turn until the hum is straight ahead, then fly to it.",
+    "again": null
+   },
+   "errors": []
+  },
+  {
+   "run": "r/base-tutor2.json",
+   "site": "http://localhost:8940",
+   "only": "lesson",
+   "pass": false,
+   "steps": {
+    "start": true,
+    "steps": true,
+    "once": true,
+    "askK": false
+   },
+   "askK": {
+    "wrong": "another line cut the list after 7 lines: Turn until the hum is straight ahead, then fly to it.",
+    "lines": "8 of 24",
+    "listMs": null,
+    "ms": 17064,
+    "cut": "Turn until the hum is straight ahead, then fly to it.",
+    "again": null
+   },
+   "errors": []
+  },
+  {
+   "run": "r/diag-8940.json",
+   "site": "http://localhost:8940",
+   "only": "all",
+   "pass": false,
+   "steps": {
+    "open": true,
+    "tab": true,
+    "start": true,
+    "steps": true,
+    "once": true,
+    "askK": false,
+    "guide": true
+   },
+   "askK": {
+    "wrong": "another line cut the list after 7 lines: Turn until the hum is straight ahead, then fly to it.",
+    "lines": "8 of 24",
+    "listMs": null,
+    "ms": 17024,
+    "cut": "Turn until the hum is straight ahead, then fly to it.",
+    "again": null
+   },
+   "errors": []
+  },
+  {
+   "run": "r/live-tutor1.json",
+   "site": "https://gsfpv.flyreelstudio.eu",
+   "only": "lesson",
+   "pass": false,
+   "steps": {
+    "start": true,
+    "steps": true,
+    "once": true,
+    "askK": false
+   },
+   "askK": {
+    "wrong": "another line cut the list after 7 lines: Turn until the hum is straight ahead, then fly to it.",
+    "lines": "8 of 24",
+    "listMs": null,
+    "ms": 17032,
+    "cut": "Turn until the hum is straight ahead, then fly to it.",
+    "again": null
+   },
+   "errors": []
+  },
+  {
+   "run": "r/live-tutor2.json",
+   "site": "https://gsfpv.flyreelstudio.eu",
+   "only": "lesson",
+   "pass": false,
+   "steps": {
+    "start": true,
+    "steps": true,
+    "once": true,
+    "askK": false
+   },
+   "askK": {
+    "wrong": "another line cut the list after 7 lines: Turn until the hum is straight ahead, then fly to it.",
+    "lines": "8 of 24",
+    "listMs": null,
+    "ms": 16998,
+    "cut": "Turn until the hum is straight ahead, then fly to it.",
+    "again": null
+   },
+   "errors": []
+  }
+ ],
+ "tutor_new": [
+  {
+   "run": "p/tutor1.json",
+   "site": "http://localhost:8941",
+   "only": "all",
+   "pass": true,
+   "steps": {
+    "open": true,
+    "tab": true,
+    "start": true,
+    "steps": true,
+    "once": true,
+    "askK": true,
+    "guide": true
+   },
+   "askK": {
+    "wrong": null,
+    "lines": "24 of 24",
+    "listMs": 89216,
+    "ms": 89486,
+    "cut": "Turn until the hum is straight ahead, then fly to it.",
+    "again": "Turn until the hum is straight ahead, then fly to it."
+   },
+   "errors": []
+  },
+  {
+   "run": "p/tutor2.json",
+   "site": "http://localhost:8941",
+   "only": "all",
+   "pass": true,
+   "steps": {
+    "open": true,
+    "tab": true,
+    "start": true,
+    "steps": true,
+    "once": true,
+    "askK": true,
+    "guide": true
+   },
+   "askK": {
+    "wrong": null,
+    "lines": "24 of 24",
+    "listMs": 89232,
+    "ms": 89447,
+    "cut": "Turn until the hum is straight ahead, then fly to it.",
+    "again": "Turn until the hum is straight ahead, then fly to it."
+   },
+   "errors": []
+  },
+  {
+   "run": "p/tutor3.json",
+   "site": "http://localhost:8941",
+   "only": "all",
+   "pass": true,
+   "steps": {
+    "open": true,
+    "tab": true,
+    "start": true,
+    "steps": true,
+    "once": true,
+    "askK": true,
+    "guide": true
+   },
+   "askK": {
+    "wrong": null,
+    "lines": "24 of 24",
+    "listMs": 89354,
+    "ms": 89551,
+    "cut": "Turn until the hum is straight ahead, then fly to it.",
+    "again": "Turn until the hum is straight ahead, then fly to it."
+   },
+   "errors": []
+  },
+  {
+   "run": "p/tutor4.json",
+   "site": "http://localhost:8941",
+   "only": "all",
+   "pass": true,
+   "steps": {
+    "open": true,
+    "tab": true,
+    "start": true,
+    "steps": true,
+    "once": true,
+    "askK": true,
+    "guide": true
+   },
+   "askK": {
+    "wrong": null,
+    "lines": "24 of 24",
+    "listMs": 89314,
+    "ms": 89493,
+    "cut": "Turn until the hum is straight ahead, then fly to it.",
+    "again": "Turn until the hum is straight ahead, then fly to it."
+   },
+   "errors": []
+  },
+  {
+   "run": "p/tutor5.json",
+   "site": "http://localhost:8941",
+   "only": "all",
+   "pass": true,
+   "steps": {
+    "open": true,
+    "tab": true,
+    "start": true,
+    "steps": true,
+    "once": true,
+    "askK": true,
+    "guide": true
+   },
+   "askK": {
+    "wrong": null,
+    "lines": "24 of 24",
+    "listMs": 89390,
+    "ms": 89539,
+    "cut": "Turn until the hum is straight ahead, then fly to it.",
+    "again": "Turn until the hum is straight ahead, then fly to it."
+   },
+   "errors": []
+  }
+ ],
+ "actions_new": [
+  {
+   "run": "g/act1.json",
+   "check": "3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-22T04:27:22.841Z",
+   "finished": true,
+   "pass": true,
+   "measured": "10 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 3008,
+     "pressMs": 4047,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 3
+    },
+    {
+     "name": "gen-key-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1718,
+     "pressMs": 25325,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1845,
+     "pressMs": 28964,
+     "lineMs": null,
+     "boxMs": 3,
+     "doneMs": 3
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 3607,
+     "pressMs": 32796,
+     "lineMs": null,
+     "boxMs": 11,
+     "doneMs": 11
+    },
+    {
+     "name": "adopt-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2353,
+     "pressMs": 3530,
+     "lineMs": 32104,
+     "boxMs": 5,
+     "doneMs": 32104
+    },
+    {
+     "name": "adopt-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2162,
+     "pressMs": 26712,
+     "lineMs": 8813,
+     "boxMs": 20,
+     "doneMs": 8813
+    },
+    {
+     "name": "toggle-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2083,
+     "pressMs": 3184,
+     "lineMs": 2,
+     "boxMs": 8178,
+     "doneMs": 32793
+    },
+    {
+     "name": "load-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1983,
+     "pressMs": 3043,
+     "lineMs": 1,
+     "boxMs": 7659,
+     "doneMs": 32023
+    },
+    {
+     "name": "list-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1804,
+     "pressMs": 2950,
+     "lineMs": 2,
+     "boxMs": 7641,
+     "doneMs": 7641
+    },
+    {
+     "name": "edit-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2083,
+     "pressMs": 3205,
+     "lineMs": 5,
+     "boxMs": 8041,
+     "doneMs": 37085
+    }
+   ]
+  },
+  {
+   "run": "g/act2.json",
+   "check": "3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-22T04:32:26.219Z",
+   "finished": true,
+   "pass": true,
+   "measured": "10 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2617,
+     "pressMs": 3758,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 3
+    },
+    {
+     "name": "gen-key-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1765,
+     "pressMs": 21779,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1733,
+     "pressMs": 24199,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1900,
+     "pressMs": 24399,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "adopt-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1851,
+     "pressMs": 2893,
+     "lineMs": 28890,
+     "boxMs": 4,
+     "doneMs": 28890
+    },
+    {
+     "name": "adopt-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1951,
+     "pressMs": 31368,
+     "lineMs": 12140,
+     "boxMs": 29,
+     "doneMs": 12140
+    },
+    {
+     "name": "toggle-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1838,
+     "pressMs": 2936,
+     "lineMs": 2,
+     "boxMs": 8016,
+     "doneMs": 35545
+    },
+    {
+     "name": "load-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2651,
+     "pressMs": 3688,
+     "lineMs": 2,
+     "boxMs": 7595,
+     "doneMs": 35042
+    },
+    {
+     "name": "list-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2248,
+     "pressMs": 3391,
+     "lineMs": 4,
+     "boxMs": 7614,
+     "doneMs": 7614
+    },
+    {
+     "name": "edit-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2101,
+     "pressMs": 3185,
+     "lineMs": 2,
+     "boxMs": 8167,
+     "doneMs": 34498
+    }
+   ]
+  },
+  {
+   "run": "g/act3.json",
+   "check": "3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-22T04:37:16.719Z",
+   "finished": true,
+   "pass": true,
+   "measured": "10 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 3353,
+     "pressMs": 4775,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 50
+    },
+    {
+     "name": "gen-key-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 7933,
+     "pressMs": 36903,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2167,
+     "pressMs": 25665,
+     "lineMs": null,
+     "boxMs": 11,
+     "doneMs": 11
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1973,
+     "pressMs": 28263,
+     "lineMs": null,
+     "boxMs": 5,
+     "doneMs": 5
+    },
+    {
+     "name": "adopt-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 3333,
+     "pressMs": 4518,
+     "lineMs": 39400,
+     "boxMs": 4,
+     "doneMs": 39400
+    },
+    {
+     "name": "adopt-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 3348,
+     "pressMs": 31107,
+     "lineMs": 10640,
+     "boxMs": 18,
+     "doneMs": 10640
+    },
+    {
+     "name": "toggle-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 3361,
+     "pressMs": 4519,
+     "lineMs": 3,
+     "boxMs": 8185,
+     "doneMs": 38759
+    },
+    {
+     "name": "load-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 4716,
+     "pressMs": 5986,
+     "lineMs": 8,
+     "boxMs": 7209,
+     "doneMs": 39224
+    },
+    {
+     "name": "list-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2872,
+     "pressMs": 4036,
+     "lineMs": 5,
+     "boxMs": 7371,
+     "doneMs": 7371
+    },
+    {
+     "name": "edit-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2508,
+     "pressMs": 3670,
+     "lineMs": 2,
+     "boxMs": 7960,
+     "doneMs": 38680
+    }
+   ]
+  },
+  {
+   "run": "g/act4.json",
+   "check": "3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-22T04:43:03.764Z",
+   "finished": true,
+   "pass": true,
+   "measured": "10 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 3339,
+     "pressMs": 4479,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 3
+    },
+    {
+     "name": "gen-key-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1958,
+     "pressMs": 28348,
+     "lineMs": null,
+     "boxMs": 4,
+     "doneMs": 4
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2207,
+     "pressMs": 29352,
+     "lineMs": null,
+     "boxMs": 4,
+     "doneMs": 4
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2530,
+     "pressMs": 31653,
+     "lineMs": null,
+     "boxMs": 7,
+     "doneMs": 7
+    },
+    {
+     "name": "adopt-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2666,
+     "pressMs": 3810,
+     "lineMs": 37705,
+     "boxMs": 10,
+     "doneMs": 37705
+    },
+    {
+     "name": "adopt-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2406,
+     "pressMs": 31179,
+     "lineMs": 9608,
+     "boxMs": 25,
+     "doneMs": 9608
+    },
+    {
+     "name": "toggle-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1947,
+     "pressMs": 3016,
+     "lineMs": 2,
+     "boxMs": 8209,
+     "doneMs": 34569
+    },
+    {
+     "name": "load-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1802,
+     "pressMs": 2896,
+     "lineMs": 2,
+     "boxMs": 7567,
+     "doneMs": 32802
+    },
+    {
+     "name": "list-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1757,
+     "pressMs": 2886,
+     "lineMs": 2,
+     "boxMs": 7585,
+     "doneMs": 7585
+    },
+    {
+     "name": "edit-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1780,
+     "pressMs": 2907,
+     "lineMs": 2,
+     "boxMs": 8146,
+     "doneMs": 32419
+    }
+   ]
+  },
+  {
+   "run": "g/act5.json",
+   "check": "3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-22T04:43:03.587Z",
+   "finished": true,
+   "pass": true,
+   "measured": "10 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 3251,
+     "pressMs": 4419,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 4
+    },
+    {
+     "name": "gen-key-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1994,
+     "pressMs": 28617,
+     "lineMs": null,
+     "boxMs": 8,
+     "doneMs": 8
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2277,
+     "pressMs": 29211,
+     "lineMs": null,
+     "boxMs": 4,
+     "doneMs": 4
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2653,
+     "pressMs": 31395,
+     "lineMs": null,
+     "boxMs": 5,
+     "doneMs": 5
+    },
+    {
+     "name": "adopt-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2829,
+     "pressMs": 3976,
+     "lineMs": 38622,
+     "boxMs": 7,
+     "doneMs": 38622
+    },
+    {
+     "name": "adopt-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2334,
+     "pressMs": 31319,
+     "lineMs": 9552,
+     "boxMs": 18,
+     "doneMs": 9552
+    },
+    {
+     "name": "toggle-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1655,
+     "pressMs": 2751,
+     "lineMs": 2,
+     "boxMs": 8131,
+     "doneMs": 34521
+    },
+    {
+     "name": "load-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1796,
+     "pressMs": 2815,
+     "lineMs": 2,
+     "boxMs": 7597,
+     "doneMs": 32974
+    },
+    {
+     "name": "list-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1762,
+     "pressMs": 2877,
+     "lineMs": 2,
+     "boxMs": 7590,
+     "doneMs": 7590
+    },
+    {
+     "name": "edit-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1647,
+     "pressMs": 2746,
+     "lineMs": 1,
+     "boxMs": 7887,
+     "doneMs": 32600
+    }
+   ]
+  }
+ ],
+ "actions_live": [
+  {
+   "run": "r/live-act1.json",
+   "check": "before 3fbd875c",
+   "site": "https://gsfpv.flyreelstudio.eu",
+   "date": "2026-12-21T17:48:09.614Z",
+   "finished": true,
+   "pass": true,
+   "measured": "10 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 26045,
+     "pressMs": 27110,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-key-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 58695,
+     "pressMs": 60032,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 4450,
+     "pressMs": 5819,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 1
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 49881,
+     "pressMs": 51236,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 2
+    },
+    {
+     "name": "adopt-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 43308,
+     "pressMs": 44324,
+     "lineMs": 9159,
+     "boxMs": 12,
+     "doneMs": 9159
+    },
+    {
+     "name": "adopt-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 106783,
+     "pressMs": 108119,
+     "lineMs": 6960,
+     "boxMs": 11,
+     "doneMs": 6960
+    },
+    {
+     "name": "toggle-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 179807,
+     "pressMs": 180859,
+     "lineMs": 2,
+     "boxMs": null,
+     "doneMs": 10174
+    },
+    {
+     "name": "load-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 6613,
+     "pressMs": 7626,
+     "lineMs": 3,
+     "boxMs": null,
+     "doneMs": 9298
+    },
+    {
+     "name": "list-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 14482,
+     "pressMs": 15537,
+     "lineMs": 2,
+     "boxMs": null,
+     "doneMs": 7858
+    },
+    {
+     "name": "edit-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 47969,
+     "pressMs": 48999,
+     "lineMs": 2,
+     "boxMs": null,
+     "doneMs": 10098
+    }
+   ]
+  }
+ ],
+ "actions_new_earlier": [
+  {
+   "run": "r/new-act2.json",
+   "check": "before 3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-21T17:59:45.367Z",
+   "finished": true,
+   "pass": true,
+   "measured": "10 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2658,
+     "pressMs": 3772,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 3
+    },
+    {
+     "name": "gen-key-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2036,
+     "pressMs": 23963,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 3354,
+     "pressMs": 32816,
+     "lineMs": null,
+     "boxMs": 3,
+     "doneMs": 3
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1802,
+     "pressMs": 24486,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "adopt-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1768,
+     "pressMs": 2882,
+     "lineMs": 36587,
+     "boxMs": 10,
+     "doneMs": 36587
+    },
+    {
+     "name": "adopt-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1787,
+     "pressMs": 30246,
+     "lineMs": 6944,
+     "boxMs": 21,
+     "doneMs": 6944
+    },
+    {
+     "name": "toggle-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1792,
+     "pressMs": 2877,
+     "lineMs": 1,
+     "boxMs": 8094,
+     "doneMs": 31305
+    },
+    {
+     "name": "load-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1841,
+     "pressMs": 2975,
+     "lineMs": 2,
+     "boxMs": 7593,
+     "doneMs": 30319
+    },
+    {
+     "name": "list-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1821,
+     "pressMs": 2902,
+     "lineMs": 1,
+     "boxMs": 7657,
+     "doneMs": 7657
+    },
+    {
+     "name": "edit-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1757,
+     "pressMs": 2842,
+     "lineMs": 2,
+     "boxMs": 8140,
+     "doneMs": 31770
+    }
+   ]
+  },
+  {
+   "run": "r/new-act3.json",
+   "check": "before 3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-21T18:04:33.073Z",
+   "finished": true,
+   "pass": false,
+   "measured": "10 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2498,
+     "pressMs": 3620,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-key-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2068,
+     "pressMs": 24101,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1746,
+     "pressMs": 23162,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1820,
+     "pressMs": 23416,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "adopt-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2214,
+     "pressMs": 3320,
+     "lineMs": 31841,
+     "boxMs": 5,
+     "doneMs": 31841
+    },
+    {
+     "name": "adopt-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2105,
+     "pressMs": 27805,
+     "lineMs": 9449,
+     "boxMs": 16,
+     "doneMs": 9449
+    },
+    {
+     "name": "toggle-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2384,
+     "pressMs": 3470,
+     "lineMs": 2,
+     "boxMs": 8165,
+     "doneMs": 32165
+    },
+    {
+     "name": "load-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2025,
+     "pressMs": 3124,
+     "lineMs": 2,
+     "boxMs": 7334,
+     "doneMs": 32060
+    },
+    {
+     "name": "list-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1794,
+     "pressMs": 2912,
+     "lineMs": 3,
+     "boxMs": 7592,
+     "doneMs": 7592
+    },
+    {
+     "name": "edit-list",
+     "ok": false,
+     "why": "not done in 60000 ms",
+     "readyMs": 1772,
+     "pressMs": 2862,
+     "lineMs": 2,
+     "boxMs": 8141,
+     "doneMs": null
+    }
+   ]
+  },
+  {
+   "run": "r/new-act5.json",
+   "check": "before 3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-21T17:59:49.225Z",
+   "finished": true,
+   "pass": true,
+   "measured": "10 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 3342,
+     "pressMs": 4469,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-key-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2016,
+     "pressMs": 25123,
+     "lineMs": null,
+     "boxMs": 4,
+     "doneMs": 4
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2477,
+     "pressMs": 30643,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1810,
+     "pressMs": 25116,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "adopt-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1764,
+     "pressMs": 2858,
+     "lineMs": 36117,
+     "boxMs": 7,
+     "doneMs": 36117
+    },
+    {
+     "name": "adopt-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1861,
+     "pressMs": 30206,
+     "lineMs": 7136,
+     "boxMs": 20,
+     "doneMs": 7136
+    },
+    {
+     "name": "toggle-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1592,
+     "pressMs": 2698,
+     "lineMs": 3,
+     "boxMs": 8091,
+     "doneMs": 32457
+    },
+    {
+     "name": "load-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1731,
+     "pressMs": 2837,
+     "lineMs": 2,
+     "boxMs": 7589,
+     "doneMs": 30366
+    },
+    {
+     "name": "list-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2010,
+     "pressMs": 3025,
+     "lineMs": 2,
+     "boxMs": 7658,
+     "doneMs": 7658
+    },
+    {
+     "name": "edit-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1723,
+     "pressMs": 2804,
+     "lineMs": 2,
+     "boxMs": 8148,
+     "doneMs": 34105
+    }
+   ]
+  },
+  {
+   "run": "p/act1.json",
+   "check": "before 3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-21T18:00:04.500Z",
+   "finished": true,
+   "pass": true,
+   "measured": "10 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2893,
+     "pressMs": 4022,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 3
+    },
+    {
+     "name": "gen-key-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2042,
+     "pressMs": 31603,
+     "lineMs": null,
+     "boxMs": 3,
+     "doneMs": 3
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2286,
+     "pressMs": 25432,
+     "lineMs": null,
+     "boxMs": 3,
+     "doneMs": 3
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1718,
+     "pressMs": 27000,
+     "lineMs": null,
+     "boxMs": 3,
+     "doneMs": 3
+    },
+    {
+     "name": "adopt-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1859,
+     "pressMs": 2985,
+     "lineMs": 36402,
+     "boxMs": 5,
+     "doneMs": 36402
+    },
+    {
+     "name": "adopt-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2120,
+     "pressMs": 26121,
+     "lineMs": 6584,
+     "boxMs": 11,
+     "doneMs": 6584
+    },
+    {
+     "name": "toggle-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1844,
+     "pressMs": 2932,
+     "lineMs": 2,
+     "boxMs": 8103,
+     "doneMs": 32364
+    },
+    {
+     "name": "load-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1797,
+     "pressMs": 2859,
+     "lineMs": 2,
+     "boxMs": 7647,
+     "doneMs": 29173
+    },
+    {
+     "name": "list-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1750,
+     "pressMs": 2764,
+     "lineMs": 2,
+     "boxMs": 7622,
+     "doneMs": 7622
+    },
+    {
+     "name": "edit-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1759,
+     "pressMs": 2820,
+     "lineMs": 1,
+     "boxMs": 8182,
+     "doneMs": 34929
+    }
+   ]
+  },
+  {
+   "run": "p/act4.json",
+   "check": "before 3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-21T18:04:52.733Z",
+   "finished": false,
+   "pass": null,
+   "measured": null,
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2658,
+     "pressMs": 3839,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-key-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1766,
+     "pressMs": 23292,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1743,
+     "pressMs": 22881,
+     "lineMs": null,
+     "boxMs": 3,
+     "doneMs": 3
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 1892,
+     "pressMs": 25917,
+     "lineMs": null,
+     "boxMs": 2,
+     "doneMs": 2
+    },
+    {
+     "name": "adopt-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2111,
+     "pressMs": 3221,
+     "lineMs": 32972,
+     "boxMs": 5,
+     "doneMs": 32972
+    },
+    {
+     "name": "adopt-load",
+     "ok": true,
+     "why": null,
+     "readyMs": 2102,
+     "pressMs": 28390,
+     "lineMs": 6887,
+     "boxMs": 20,
+     "doneMs": 6887
+    },
+    {
+     "name": "toggle-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 2143,
+     "pressMs": 3285,
+     "lineMs": 2,
+     "boxMs": 8153,
+     "doneMs": 32963
+    },
+    {
+     "name": "load-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1853,
+     "pressMs": 2965,
+     "lineMs": 4,
+     "boxMs": 7310,
+     "doneMs": 32497
+    },
+    {
+     "name": "list-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 1716,
+     "pressMs": 2811,
+     "lineMs": 2,
+     "boxMs": 7638,
+     "doneMs": 7638
+    },
+    {
+     "name": "edit-list",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 304126,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    }
+   ]
+  }
+ ],
+ "actions_new_loaded_machine": [
+  {
+   "run": "f/act1.json",
+   "check": "3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-21T18:14:31.086Z",
+   "finished": false,
+   "pass": null,
+   "measured": null,
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 210801,
+     "pressMs": 211953,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-key-load",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 361258,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 373666,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": false,
+     "why": "page.goto: Timeout 120000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:8941/en/fly/?scene=d752c7bd&nowarn=1&render=off&set.input.howToFly=false&course=d752c7bd-ca576231\", waiting unti",
+     "readyMs": null,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "adopt-list",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 329974,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "adopt-load",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 809464,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "toggle-list",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 359991,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    }
+   ]
+  },
+  {
+   "run": "f/act2.json",
+   "check": "3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-21T18:14:33.080Z",
+   "finished": true,
+   "pass": false,
+   "measured": "0 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 300076,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-key-load",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 407963,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 318634,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": false,
+     "why": "page.goto: Timeout 120000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:8941/en/fly/?scene=d752c7bd&nowarn=1&render=off&set.input.howToFly=false&course=d752c7bd-ca576231\", waiting unti",
+     "readyMs": null,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "adopt-list",
+     "ok": false,
+     "why": "not the simulator: http://localhost:8941/en/fly/?scene=d752c7bd&nowarn=1&render=off&set.input.howToFly=false&course=d752c7bd-ca576231 (title 'ShramkoGSFPV \u2014 fly')",
+     "readyMs": null,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    }
+   ]
+  },
+  {
+   "run": "f/act3.json",
+   "check": "3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-21T18:14:35.080Z",
+   "finished": false,
+   "pass": null,
+   "measured": null,
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": true,
+     "why": null,
+     "readyMs": 267093,
+     "pressMs": 268201,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": 2
+    },
+    {
+     "name": "gen-key-load",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 300994,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 373668,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": false,
+     "why": "page.goto: Timeout 120000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:8941/en/fly/?scene=d752c7bd&nowarn=1&render=off&set.input.howToFly=false&course=d752c7bd-ca576231\", waiting unti",
+     "readyMs": null,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "adopt-list",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 329992,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "adopt-load",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 1080991,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "toggle-list",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 359788,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    }
+   ]
+  },
+  {
+   "run": "f/act4.json",
+   "check": "3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-21T18:14:37.098Z",
+   "finished": true,
+   "pass": false,
+   "measured": "0 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 300141,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-key-load",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 403908,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 318640,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": false,
+     "why": "page.goto: Timeout 120000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:8941/en/fly/?scene=d752c7bd&nowarn=1&render=off&set.input.howToFly=false&course=d752c7bd-ca576231\", waiting unti",
+     "readyMs": null,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "adopt-list",
+     "ok": false,
+     "why": "not the simulator: http://localhost:8941/en/fly/?scene=d752c7bd&nowarn=1&render=off&set.input.howToFly=false&course=d752c7bd-ca576231 (title 'ShramkoGSFPV \u2014 fly')",
+     "readyMs": null,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    }
+   ]
+  },
+  {
+   "run": "f/act5.json",
+   "check": "3fbd875c",
+   "site": "http://localhost:8941",
+   "date": "2026-12-21T18:14:39.135Z",
+   "finished": true,
+   "pass": false,
+   "measured": "0 of 10",
+   "cases": [
+    {
+     "name": "gen-key-list",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 300076,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-key-load",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 401800,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-ctrl-load",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 318673,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "gen-menu-load",
+     "ok": false,
+     "why": "page.goto: Timeout 120000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:8941/en/fly/?scene=d752c7bd&nowarn=1&render=off&set.input.howToFly=false&course=d752c7bd-ca576231\", waiting unti",
+     "readyMs": null,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "adopt-list",
+     "ok": false,
+     "why": "not the simulator: http://localhost:8941/en/fly/?scene=d752c7bd&nowarn=1&render=off&set.input.howToFly=false&course=d752c7bd-ca576231 (title 'ShramkoGSFPV \u2014 fly')",
+     "readyMs": null,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    }
+   ]
+  },
+  {
+   "run": "f/act6.json",
+   "check": "3fbd875c",
+   "site": "http://localhost:8940",
+   "date": "2026-12-21T18:14:41.153Z",
+   "finished": true,
+   "pass": false,
+   "measured": "0 of 3",
+   "cases": [
+    {
+     "name": "adopt-list",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 300070,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "edit-list",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 399866,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    },
+    {
+     "name": "load-list",
+     "ok": false,
+     "why": "page status loading",
+     "readyMs": 318639,
+     "pressMs": null,
+     "lineMs": null,
+     "boxMs": null,
+     "doneMs": null
+    }
+   ]
+  }
+ ]
+}

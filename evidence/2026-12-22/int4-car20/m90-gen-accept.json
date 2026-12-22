@@ -1,0 +1,165 @@
+{
+ "probe": "m90-gen-accept",
+ "base": "http://localhost:6180/en",
+ "scene": "d752c7bd",
+ "live": false,
+ "render": false,
+ "viewport": "1536x730@1.25",
+ "date": "2026-12-22T15:13:57.047Z",
+ "steps": [
+  {
+   "step": 1,
+   "name": "a click into the scene takes the pointer lock",
+   "pass": true,
+   "detail": {
+    "lock": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ]
+   }
+  },
+  {
+   "step": 2,
+   "name": "the craft flies at speed",
+   "pass": true,
+   "detail": {
+    "from": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "to": [
+     15.32,
+     10.19,
+     4.22
+    ],
+    "mPerS": 10
+   }
+  },
+  {
+   "step": 3,
+   "name": "key Ctrl+Shift+G in flight opens the Generate dialog",
+   "pass": true,
+   "detail": {
+    "dialog": true,
+    "hint": "The course is laid where the drone was when you pressed key Shift+G or opened this window. The drone waits there until the course is ready. For another place, fly there and press key Shift+G"
+   }
+  },
+  {
+   "step": 4,
+   "name": "Shift+G, Here, Build: the course is laid at the pressed place",
+   "pass": true,
+   "detail": {
+    "before": [
+     23.73,
+     10.19,
+     4.22
+    ],
+    "pressed": [
+     23.73,
+     10.19,
+     4.22
+    ],
+    "open": true,
+    "afterDialog1500ms": [
+     23.73,
+     10.19,
+     4.22
+    ],
+    "clicks": [
+     true,
+     true
+    ],
+    "appearedAt": [
+     23.74,
+     10.19,
+     4.22
+    ],
+    "anchor": [
+     24,
+     10,
+     4
+    ],
+    "gate1": [
+     23.9,
+     10.3,
+     3.9
+    ],
+    "gates": 11,
+    "box": null,
+    "ms": 4362,
+    "movedWhileOpen": 0,
+    "movedUntilCourse": 0.01,
+    "anchorFromPressed": 0.35,
+    "gate1FromPressed": 0.36,
+    "hint": "The course is laid where the drone was when you pressed key Shift+G or opened this window. The drone waits there until the course is ready. For another place, fly there and press key Shift+G"
+   }
+  },
+  {
+   "step": 5,
+   "name": "x2, the dialog's row 'Distance between gates' shows the level's values",
+   "pass": true,
+   "detail": {
+    "size": 2,
+    "row": {
+     "text": "Distance between gates:frommtomReset",
+     "min": "5",
+     "max": "21"
+    }
+   }
+  },
+  {
+   "step": 6,
+   "name": "distances 10 to 20 m: every gap within, every two gates >= 10 m, the link carries them",
+   "pass": true,
+   "detail": {
+    "typed": {
+     "text": "Distance between gates:frommtomReset",
+     "min": "10",
+     "max": "20"
+    },
+    "request": {
+     "seed": 13915085,
+     "level": "beginner",
+     "spread": "compact",
+     "anyQuality": false,
+     "generation": 4,
+     "gaps": {
+      "minM": 10,
+      "maxM": 20
+     },
+     "anchor": [
+      26,
+      14,
+      3
+     ],
+     "forbid": "mass"
+    },
+    "link": "g4.8a8y5.bc.26.14.3.m2.d10-20",
+    "gates": 7,
+    "legs": [
+     10.01,
+     12.21,
+     10.01,
+     12.21,
+     12.21,
+     11.16
+    ],
+    "least": 10.01,
+    "closed": false,
+    "box": null,
+    "ms": 23361,
+    "gate1FromPressed": 0.46
+   }
+  }
+ ],
+ "blocked": [
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e"
+ ],
+ "errors": [],
+ "pass": true
+}

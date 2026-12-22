@@ -1,0 +1,183 @@
+{
+ "site": "http://localhost:8856",
+ "scene": "887f27aa",
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "render": false,
+ "date": "2026-12-21T18:17:09.127Z",
+ "steps": {
+  "path.open": "PASS",
+  "path.fly": "PASS",
+  "path.generateFromMenu": "PASS",
+  "path.shiftG": "PASS",
+  "path.editorAdd": "FAIL",
+  "path.moveStart": "PASS",
+  "path.flyCourse": "PASS",
+  "path.report": "FAIL",
+  "trail.steps": "FAIL",
+  "trail.places": "FAIL",
+  "trail.lines": "FAIL",
+  "trail.poses": "FAIL",
+  "trail.endState": "FAIL",
+  "privacy": "PASS",
+  "trail.cost": "FAIL",
+  "size": "PASS"
+ },
+ "facts": {
+  "path.open": {
+   "status": "ready"
+  },
+  "path.fly": {
+   "from": [
+    0,
+    2,
+    0
+   ],
+   "to": [
+    2.630976847977825,
+    5.852292589701164,
+    2.1999479032559033
+   ],
+   "seconds": 4
+  },
+  "path.generateFromMenu": {
+   "ok": true,
+   "tries": 1,
+   "id": "g4.uinbo2.bc.3.6.2.m2.d5-25",
+   "gates": 5,
+   "open": false,
+   "flying": false,
+   "box": false,
+   "problem": null
+  },
+  "path.shiftG": {
+   "ok": true,
+   "tries": 1,
+   "id": "g4.jyd2p6.bc.3.11.8.m2.d5-25",
+   "gates": 5,
+   "open": false,
+   "flying": false,
+   "box": false,
+   "problem": null
+  },
+  "path.editorAdd": {
+   "ok": false,
+   "tries": 3,
+   "id": "g4.jyd2p6.bc.3.11.8.m2.d5-25",
+   "gates": 5,
+   "open": true,
+   "flying": false,
+   "box": false,
+   "problem": "cancelled"
+  },
+  "path.moveStart": {
+   "grip": [
+    917,
+    477,
+    "y"
+   ],
+   "from": [
+    3.1,
+    10.5,
+    8.1
+   ],
+   "to": {
+    "at": [
+     3.1,
+     12,
+     8.1
+    ],
+    "selected": 0
+   }
+  },
+  "path.flyCourse": {
+   "id": "g4.jyd2p6.bc.3.11.8.m2.d5-25",
+   "gates": 5,
+   "open": true,
+   "flying": true,
+   "box": false,
+   "problem": "cancelled"
+  },
+  "path.report": {
+   "sent": true,
+   "listed": 8,
+   "wireBytes": [
+    7820
+   ],
+   "message": null
+  },
+  "trail.steps": {
+   "wanted": 28,
+   "missing": [
+    "page opened",
+    "the card pressed",
+    "the scene opened",
+    "armed",
+    "flying keys",
+    "key P",
+    "the menu opened",
+    "Generate in the menu",
+    "the dialog opened",
+    "Build pressed",
+    "its settings",
+    "the course asked",
+    "key Shift+G",
+    "the level pressed",
+    "asked again",
+    "the course on screen",
+    "key Shift+B",
+    "the editor opened",
+    "Generate in the editor",
+    "Add here pressed",
+    "Build in the editor",
+    "the start moved",
+    "Fly pressed",
+    "the editor flies",
+    "the form opened",
+    "the text field",
+    "the e-mail field",
+    "Send pressed"
+   ],
+   "events": 0
+  },
+  "trail.places": {
+   "noPlace": []
+  },
+  "trail.lines": {
+   "lines": 0,
+   "last": []
+  },
+  "trail.poses": {
+   "poses": 0
+  },
+  "trail.endState": {},
+  "privacy": {
+   "inside": []
+  },
+  "trail.cost": null,
+  "size": {
+   "storedBytes": 39763,
+   "wireBytes": 7820,
+   "gzipOfTrail": 24,
+   "trailBytes": 4
+  }
+ },
+ "errors": [],
+ "pageErrors": 0,
+ "fails": [
+  "path.editorAdd",
+  "path.report",
+  "trail.steps",
+  "trail.places",
+  "trail.lines",
+  "trail.poses",
+  "trail.endState",
+  "trail.cost",
+  "deadline"
+ ],
+ "seconds": 330,
+ "verdict": "FAIL"
+}

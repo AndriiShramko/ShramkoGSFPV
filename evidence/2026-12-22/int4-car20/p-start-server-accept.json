@@ -1,0 +1,216 @@
+{
+  "probe": "p-start-server-accept",
+  "site": "http://127.0.0.1:8240",
+  "api": "http://127.0.0.1:8241",
+  "scan": "2f1ddf5f",
+  "view": "1536x730@1.25",
+  "at": "2026-12-22T15:09:01.213Z",
+  "steps": {
+    "setup": {
+      "ok": true,
+      "emptyAtStart": true,
+      "liveCopy": null,
+      "status": 200,
+      "found": true,
+      "version": 1,
+      "defaultStart": null,
+      "walls": true
+    },
+    "lock": {
+      "ok": true
+    },
+    "offer": {
+      "ok": true,
+      "flight": {
+        "metres": 26.34,
+        "crashed": false,
+        "to": [
+          66.05,
+          18.27,
+          -102.46,
+          -93.37
+        ]
+      },
+      "kept": {
+        "p": [
+          66.05400314611076,
+          18.265551030720996,
+          -102.46289310968851
+        ],
+        "yawDeg": -93.37044947828716,
+        "v": 1
+      },
+      "row": {
+        "text": "Offer this start to everyone",
+        "disabled": false
+      },
+      "answer": {
+        "status": 201,
+        "body": {
+          "ok": true,
+          "id": "c8ace8b05423"
+        }
+      },
+      "said": [
+        "Sent. The author of the site will look at it; once accepted, every pilot starts here. Your own start already works for you.",
+        "Sending your start...",
+        "Your start on this scan is here now. Key R and your next visit start here. To undo: pause menu, Use the scan's own start."
+      ]
+    },
+    "secondToday": {
+      "ok": true,
+      "ownLabel": "Use the scan's own start",
+      "flight": {
+        "metres": 16.24,
+        "crashed": false,
+        "to": [
+          76.14,
+          15.7,
+          -103.06,
+          -93.37
+        ]
+      },
+      "kept": {
+        "p": [
+          76.14129621273509,
+          15.701332291226677,
+          -103.05811068748419
+        ],
+        "yawDeg": -93.37044259409139,
+        "v": 1
+      },
+      "sentByPage": 0,
+      "said": [
+        "You offered a start on this scan today. You can offer another one tomorrow; your own start already works for you.",
+        "Your start on this scan is here now. Key R and your next visit start here. To undo: pause menu, Use the scan's own start."
+      ],
+      "server": {
+        "status": 429,
+        "body": {
+          "ok": false,
+          "error": "today"
+        },
+        "retry": "86360"
+      }
+    },
+    "adminOffer": {
+      "ok": true,
+      "tab": "Starts (1)",
+      "place": "Place: x 66.1, y 18.3, z -102.5 m",
+      "height": "No ground under it",
+      "heading": "Heading -93 degrees",
+      "distance": "26.7 m from the scan's own start",
+      "meta": "Offered 12/22/26, 03:09 PM, release cd8c78b0, scan version 1",
+      "health": "Clear of the walls",
+      "live": "Live: the scan's own start.",
+      "colours": 56,
+      "yellow": 105,
+      "accept": true
+    },
+    "editAccept": {
+      "ok": true,
+      "newYaw": -3.4,
+      "keptYaw": -93.37044947828716,
+      "answer": 200,
+      "draft": "In the draft: an accepted start at x 66.0, y 18.3, z -102.5, heading -3 degrees. Publish in the Scenes tab to make it live."
+    },
+    "publish": {
+      "ok": true,
+      "publish": 200,
+      "defaultStart": {
+        "p": [
+          66.05,
+          18.27,
+          -102.46
+        ],
+        "yawDeg": -3.4,
+        "v": 1,
+        "offer": "c8ace8b05423"
+      }
+    },
+    "freshAccepted": {
+      "ok": true,
+      "spawnFrom": "accepted",
+      "start": [
+        66.05,
+        18.27,
+        -102.46,
+        -3.4
+      ],
+      "craft": [
+        66.05,
+        18.27,
+        -102.46,
+        -3.4
+      ],
+      "pilotPlace": [
+        66.05,
+        18.27,
+        -102.46,
+        -93.37
+      ],
+      "wantYaw": -3.4,
+      "scanStart": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ]
+    },
+    "ownBack": {
+      "ok": true,
+      "asked": "Sure? Click again",
+      "own": 200,
+      "publish": 200,
+      "defaultStart": null
+    },
+    "freshOwn": {
+      "ok": true,
+      "spawnFrom": "scan",
+      "start": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ],
+      "scanStart": [
+        92.35,
+        13.7,
+        -104.01,
+        -93.37
+      ]
+    },
+    "negative": {
+      "ok": true,
+      "wallPoint": [
+        92.3,
+        12.1,
+        -104.1
+      ],
+      "inWall": {
+        "status": 422,
+        "body": {
+          "ok": false,
+          "error": "wall"
+        },
+        "retry": null
+      },
+      "unknown": {
+        "status": 404,
+        "body": {
+          "ok": false,
+          "error": "unknown-scene"
+        },
+        "retry": null
+      },
+      "storedOffers": 0
+    },
+    "noErrors": {
+      "ok": true,
+      "errors": []
+    }
+  },
+  "errors": [],
+  "pass": true,
+  "fails": []
+}

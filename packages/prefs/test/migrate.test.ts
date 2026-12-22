@@ -53,6 +53,8 @@ const V02: Record<string, string> = {
     'gsfpv.sonicrec.profile': JSON.stringify({ id: 'p_3vN8qL2kW9', nickname: null, minor: false, guardianConfirmed: false, headphones: 'yes', surveysSeen: [] }),
     'gsfpv.library.merged.v1': '1',
     'gsfpv.superspl.failed.v1': JSON.stringify(['0badc0de']),
+    // train 7 lane m92-log: the trail's end for the page after a reload (session storage, never migrated)
+    'gsfpv.trail': JSON.stringify({ openedAt: '2026-12-21T16:00:00.000Z', nowMs: 1000, events: [] }),
     'gsfpv.superspl.filters.v1': JSON.stringify({ sort: 'views', time: 'all', walkable: true, downloadable: false }),
     'gsfpv.startOffers.v1': JSON.stringify({ '39e63ce9': { p: [1, 2, 3], yawDeg: 45, v: 1, at: 1 } }),
     'gsfpv.rooms.host.r7Kq2': 'hk_9f8e7d6c5b4a',

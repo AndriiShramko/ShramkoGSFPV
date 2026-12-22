@@ -29,12 +29,15 @@ LOCK="${GPU_LOCK:-C:/dev/.gpu-lock}"
 HELD=0
 trap '[ "$HELD" = 1 ] && rmdir "$LOCK" 2>/dev/null' EXIT
 FAILED=0
+UNJUDGED=0
 
 # run <name> <command...>: the whole output into <outdir>/<name>.log, one line on the terminal
+# NO_CARD=1: a machine without a graphics card (.github/workflows/pages.yml): a check of the drawing itself says NOT JUDGED
 # LIVE_ONLY=name1,name2: only the named checks run (a repaired check is run again without the other twenty)
 run() {
   local name=$1; shift
   if [ -n "${LIVE_ONLY:-}" ]; then case ",$LIVE_ONLY," in *",$name,"*) ;; *) return 0;; esac; fi
+  if [ "${NO_CARD:-}" = 1 ]; then case "$name" in lod-view-*|gate-hitch) echo "$name NOT JUDGED (needs a graphics card)"; UNJUDGED=$((UNJUDGED + 1)); return 0;; esac; fi
   "$@" > "$OUT/$name.log" 2>&1
   local rc=$?
   if [ $rc -eq 0 ]; then echo "$name PASS"; else echo "$name FAIL (exit $rc, see $OUT/$name.log)"; FAILED=1; fi
@@ -429,7 +432,9 @@ run gap-sound-start node scripts/gap-sound-accept.mjs "$SITE" "$OUT/gap-sound-st
 # a new throwaway browser profile; read-only on any site (nothing is saved, sent or created on the site; n-share-accept
 # aborts every request to /api/ other than GET and lists it). Each exits non-zero on a failed step.
 # tutor-say-accept.mjs: the sound start screen says the title and its main button once (no list, no "Item n of N"), Tab
-# says only "All lessons", Start flying starts a lesson, a step says only its instruction, K says the keys when asked,
+# says only "All lessons", Start flying starts a lesson, a step says only its instruction, K pressed into a lesson's line says
+# the WHOLE list of keys (24 lines, about 90 s, nothing between them, the lesson held to its end; train 7, fix-c19-checks:
+# before, the lesson's line cut the list after 7 lines and the step failed only by chance), then that line again,
 # the Guide row keeps the buttons and is remembered over a reload.
 run tutor-say-start node scripts/tutor-say-accept.mjs "$SITE" "$OUT/tutor-say-start.json"
 # tutor-air-accept.mjs: the tutorial's first steps by the mouse - Start flying, the headphone check, moving within 60 s
@@ -490,7 +495,7 @@ run w1-forbid-map node scripts/w1-forbid-map.mjs "$SITE/en" "$OUT/w1-forbid-map.
 forbidaccept() {
   local c="${FORBID_CACHE:-U:/Temp/gsfpv-train4/w1-forbid/cache}"
   for f in "$c/forbid-v2-eb5f51dc.json" "$c/density-eb5f51dc.json"; do
-    [ -s "$f" ] || { echo "missing $f (run tools/bench/src/gen-quality.ts once to make it)"; return 2; }
+    [ -s "$f" ] || npx tsx scripts/forbid-cache.ts "$c" eb5f51dc || return 2
   done
   node scripts/w1-forbid-accept.mjs "$SITE/en" "$OUT/w1-forbid-accept.json" "$c/forbid-v2-eb5f51dc.json" "$c/density-eb5f51dc.json"
 }
@@ -523,7 +528,7 @@ nroute2() {
   local c="${FORBID_CACHE:-U:/Temp/gsfpv-train4/w1-forbid/cache}" s
   for s in eb5f51dc 887f27aa; do
     for f in "$c/forbid-v2-$s.json" "$c/density-$s.json"; do
-      [ -s "$f" ] || { echo "missing $f (run tools/bench/src/gen-quality.ts once to make it)"; return 2; }
+      [ -s "$f" ] || npx tsx scripts/forbid-cache.ts "$c" $s || return 2
     done
   done
   local rc=0
@@ -662,6 +667,8 @@ run int4-c18-press-20s env LANGS=en,es,pl,ru PROFILES=desktop REQUIRE_LOCK=1 PRE
 # random or the link course in place of the asked one. Read-only (every request but GET, HEAD and OPTIONS aborted).
 # Before the lane: FAIL 8 of 10 on 73e3b096's page (a local release build: dropped, disabled items, the link course over
 # the room's course) and 3 of 3 cases run on live 2026-12-21 (gen-key-load, adopt-list, load-list).
+# The page's language is PAGE_LANG (en), never the shell's LANG: car 19's release measured the site's 404 page ten times. The
+# verdict says `measured: 10 of 10`; a page that is not the simulator ends the run at once.
 run actions-press-early env LIST_DELAY_MS=8000 COURSE_DELAY_MS=8000 WAIT_MS=60000 node scripts/actions-press-early.mjs "$SITE" "$OUT/actions-press-early.json"
 # Train 6 car 19 (the pilot's path of fix-early-keys by the MOUSE at 1536x730 x1.25): scene d752c7bd without a course link,
 # a fresh profile per case in each of en, es, pl, ru, the scene's list held till 8 s after the press (a probe-side hold: the
@@ -672,6 +679,19 @@ run actions-press-early env LIST_DELAY_MS=8000 COURSE_DELAY_MS=8000 WAIT_MS=6000
 # stays. Read-only (every request but GET, HEAD and OPTIONS aborted; Build makes a course in the page, nothing is saved).
 # Before the lane (live 1dc97357, 2026-12-21): FAIL (the negative control, see docs/wip/train4-int.md, Live checks, Car 19).
 run int4-c19-path env LANGS=en,es,pl,ru LIST_DELAY_MS=8000 WAIT_MS=60000 REQUIRE_LOCK=1 node scripts/int4-c19-path.mjs "$SITE" "$OUT/int4-c19-path.json"
+# Train 7 car 20 (the owner's message 92), all three read-only: every request but GET, HEAD and OPTIONS is aborted, no report
+# is sent, nothing is saved; render off, no GPU lock.
+# m92-type: the report form by the top button, by key B in the air (pointer locked, W held), by the pause menu, over the course
+# editor with a stubbed gamepad, and the site's own Feedback form: a sentence with every letter, digit and hotkey lands in the
+# text, the drone, the edit camera, the gates and the windows stay as they were. Before the lane: FAIL.
+run m92-type env node scripts/m92-type-accept.mjs "$SITE" "$OUT/m92-type.json"
+# m92-start: on the owner's scan d752c7bd the START gate edited by the mouse, then Fly: the drone at START, facing through it,
+# for a generated, a link and a controller's course, over the pause menu's drone card, and after a crash in Fly by Sound.
+run m92-start env PAGES=1 CASE_MS=600000 node scripts/m92-start-accept.mjs "$SITE/en" "$OUT/m92-start.json"
+# int4-c20-path: one pilot, one page on d752c7bd: key Shift+B while the course list is held in the browser, key B and a sentence
+# typed while the editor opens behind the form, then START dragged and flown on the link's, a loaded and a generated course, the
+# form again by the menu and by the button, closed without sending.
+run int4-c20-path node scripts/int4-c20-path.mjs "$SITE" "$OUT/int4-c20-path.json"
 # Train 5 car 14 (the pilot's path of fix-editor-bar by the MOUSE at 1536x730 x1.25): the pointer locked by a click in the
 # scene of 70b50d42, Shift+B opens the course editor, then a mouse click on Motor sound, Full screen, Messages, Share and
 # the editor's Exit: each click lands on that very button and the page answers. Read-only (every request but GET, HEAD
@@ -708,15 +728,18 @@ run p-start-server-routes startroutes
 # (v1516-admin-copy, p-start-server-accept LIVE_COPY) before the pin was written.
 # Car 19 moved the pin to its build 62910b4d (evidence/2026-12-21/int4-car19/dist-admin.sha256): fix-early-keys' texts sit
 # in the same shared chunk; v1516-admin-copy 17/17 and p-start-server-accept LIVE_COPY 12/12 ran on that very dist first.
+# Car 20 moved the pin to its build a9beefc0 (evidence/2026-12-22/int4-car20/dist-admin.sha256): one text of the report form
+# sits in the same shared chunk; no file of apps/fly/src/admin changed; p-start-server-accept (the admin's own steps) 12/12.
 adminfile() {
   local want got
-  want=$(cut -d' ' -f1 "$REPO/evidence/2026-12-21/int4-car19/dist-admin.sha256")
+  want=$(cut -d' ' -f1 "$REPO/evidence/2026-12-22/int4-car20/dist-admin.sha256")
   got=$(curl -s -m 30 "$SITE/admin/" | sha256sum | cut -d' ' -f1)
   echo "admin/index.html sha256 live $got, checked $want"
   [ -n "$want" ] && [ "$got" = "$want" ]
 }
 run int4-c17-admin-file adminfile
 
-if [ "$FAILED" = 0 ]; then echo "LIVE CHECKS: PASS"; exit 0; fi
-echo "LIVE CHECKS: FAIL"
+NOTE=""; [ "$UNJUDGED" = 0 ] || NOTE=" ($UNJUDGED not judged: no graphics card)"
+if [ "$FAILED" = 0 ]; then echo "LIVE CHECKS: PASS$NOTE"; exit 0; fi
+echo "LIVE CHECKS: FAIL$NOTE"
 exit 1

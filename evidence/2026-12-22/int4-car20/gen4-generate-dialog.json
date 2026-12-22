@@ -1,0 +1,245 @@
+{
+ "base": "http://localhost:6180/en",
+ "scene": "5dfeb49b",
+ "lublin": "2f1ddf5f",
+ "render": false,
+ "viewport": "1536x730@1.25",
+ "steps": [
+  {
+   "step": 1,
+   "name": "open the scene at x1",
+   "pass": true,
+   "detail": {
+    "scale": 1,
+    "gates": 0
+   }
+  },
+  {
+   "step": 2,
+   "name": "menu -> dialog in view, cross 44 px, Here pressed and Whole scan, the hint, nothing built",
+   "pass": true,
+   "detail": {
+    "how": {
+     "lock": true,
+     "menu": true,
+     "item": true
+    },
+    "dialog": {
+     "rect": {
+      "x": 488,
+      "y": 152,
+      "w": 560,
+      "h": 426
+     },
+     "x": {
+      "x": 987,
+      "y": 169,
+      "w": 44,
+      "h": 44
+     },
+     "replaces": null
+    },
+    "where": {
+     "wheres": "here*,scan",
+     "hint": true
+    },
+    "gates": 0,
+    "W": 1536,
+    "H": 730
+   }
+  },
+  {
+   "step": 3,
+   "name": "click Beginner, Here, Build",
+   "pass": true,
+   "detail": {
+    "pressed": [
+     true,
+     true,
+     true
+    ],
+    "dialogGone": true,
+    "request": {
+     "seed": 2016050418,
+     "level": "beginner",
+     "spread": "compact",
+     "anyQuality": false,
+     "generation": 4,
+     "anchor": [
+      2,
+      1,
+      3
+     ],
+     "forbid": "mass"
+    }
+   }
+  },
+  {
+   "step": 4,
+   "name": "progress box: 16 px, in view, never back, until the answer",
+   "pass": true,
+   "detail": {
+    "samples": 136,
+    "withBox": 136,
+    "pcts": [
+     0,
+     3,
+     6,
+     9,
+     12,
+     16,
+     19,
+     22,
+     25,
+     28,
+     32,
+     35,
+     64,
+     67,
+     70,
+     73
+    ],
+    "minFont": 16,
+    "inView": true,
+    "steps": [
+     "reading where the scan holds the most detail",
+     "finding the best scanned part"
+    ],
+    "lastText": {
+     "kind": "progress",
+     "title": "Building the course",
+     "step": "finding the best scanned part",
+     "pct": 73,
+     "stepOf": "Step 2 of 4",
+     "left": "About 0:10 left",
+     "cancel": "Cancel",
+     "note": null
+    },
+    "ms": 15030
+   }
+  },
+  {
+   "step": 5,
+   "name": "course shown: gates >= 1, outside 0, closed",
+   "pass": true,
+   "detail": {
+    "gates": 12,
+    "drawn": 33,
+    "plan": {
+     "ok": true,
+     "stats": {
+      "kind": "room",
+      "gates": 12,
+      "closed": true,
+      "startFinishM": 0,
+      "startToCoreM": 52.670296445544814,
+      "finishToCoreM": 52.670296445544814,
+      "underTopShare": 0.6666666666666666,
+      "goodShare": 0.3333333333333333,
+      "outside": 0,
+      "underGround": 0,
+      "nearGroundShare": 1,
+      "openingM": 1.536
+     },
+     "shrunk": false
+    }
+   }
+  },
+  {
+   "step": 6,
+   "name": "start line visible >= 8 s",
+   "pass": true,
+   "detail": {
+    "line": "Gates: 12. The start gate is 2 m away: follow the arrow. Key Shift+T hides the course",
+    "shownMs": 8754,
+    "lastNote": null
+   }
+  },
+  {
+   "step": 7,
+   "name": "dialog again: 'Replaces' line, Cancel keeps the course",
+   "pass": true,
+   "detail": {
+    "replaces": "Here and Whole scan replace the current course (12 gates). Add here keeps it",
+    "cancelled": true,
+    "same": true,
+    "gates": 12
+   }
+  },
+  {
+   "step": 8,
+   "name": "again: Replace -> a new course",
+   "pass": true,
+   "detail": {
+    "built": true,
+    "seed": [
+     2016050418,
+     1299657758
+    ],
+    "gates": 13,
+    "ms": 5537
+   }
+  },
+  {
+   "step": 11,
+   "name": "Shift+G, Tab to Cancel, Enter: nothing replaced",
+   "pass": true,
+   "detail": {
+    "opened": true,
+    "focused": "gen-cancel",
+    "dialogGone": true,
+    "same": true,
+    "box": null
+   }
+  },
+  {
+   "step": 10,
+   "name": "dialog at 844x390: no overlap, in view, buttons >= 44 px",
+   "pass": true,
+   "detail": {
+    "parts": 16,
+    "dialog": {
+     "x": 22,
+     "y": 8.671875,
+     "w": 800,
+     "h": 372.65625
+    },
+    "scrolls": false,
+    "overlaps": [],
+    "outside": [],
+    "small": []
+   }
+  },
+  {
+   "step": 9,
+   "name": "Lublin: underGround 0, nearGroundShare <= 0.2",
+   "pass": true,
+   "detail": {
+    "built": true,
+    "gates": 12,
+    "stats": {
+     "kind": "cityAbove",
+     "gates": 12,
+     "closed": true,
+     "startFinishM": 0,
+     "startToCoreM": 454.04102481824,
+     "finishToCoreM": 454.04102481824,
+     "underTopShare": 1,
+     "goodShare": 0,
+     "outside": 0,
+     "underGround": 0,
+     "nearGroundShare": 0,
+     "openingM": 1.536
+    },
+    "measured": true,
+    "note": null
+   }
+  }
+ ],
+ "errors": [],
+ "verdict": {
+  "pass": true,
+  "failed": [],
+  "pending": []
+ }
+}

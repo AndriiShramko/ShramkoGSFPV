@@ -223,6 +223,7 @@ const LISTENERS: Record<string, string> = {
     'app/builtin/video-export.ts': 'rule',
     'app/scene-host.ts': 'Escape only, of its own window',
     'app/test-modes.ts': 'the latency harness keys F13 to F24',
+    'app/trail/page.ts': 'reads only: the trail notes which key it was, and in a field only how many',
     'course/editor/exit-dialog.ts': 'a question with no field, on top',
     'course/editor/parts/life-ask.ts': 'a question with no field, on top',
     'course/editor/top-bar.ts': 'reads only (a held line), and Escape of its own menu',

@@ -86,7 +86,9 @@ export const MACHINE_LOCAL_KEYS: Readonly<Record<string, string>> = {
     'gsfpv.superspl.filters.v1': "the SuperSplat tab's last sort and filters in this browser, a view state the settings schema holds no setting for yet",
     // apps/fly app/builtin/start-offer.ts (lane p-start-server): the starts this browser offered to everyone, so that the same
     // pose is not sent twice and one scan gets one offer a day. A record of what was sent from here, not a pilot's choice.
-    'gsfpv.startOffers.v1': "the starts this browser offered to every pilot (scan, pose, time), so the same one is not sent twice; a record of this browser, not a choice"
+    'gsfpv.startOffers.v1': "the starts this browser offered to every pilot (scan, pose, time), so the same one is not sent twice; a record of this browser, not a choice",
+    // apps/fly app/trail/page.ts (sessionStorage): the end of the page's trail for the same tab after a reload.
+    'gsfpv.trail': "the last steps of the page before a reload, kept in this tab's session storage only until the next page reads them for a bug report; a fact about this visit"
 };
 
 /**

@@ -72,6 +72,35 @@ document.documentElement.lang = locale;
 
 export function t(key: string, vars?: Record<string, string | number>): string {
     let s = DICTS[locale][key] ?? DICTS.en[key] ?? key;
-    if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+    if (vars) {
+        for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+        remember(s, key, vars);
+    }
     return s;
+}
+
+/** Which text of the dictionaries a line on the page is (the page's trail, app/trail/page.ts). */
+export interface TextSource { key: string; vars?: Record<string, string | number> }
+
+const SAID_KEPT = 600;
+/** the last texts t() filled in, by their words: a filled text cannot be found in the dictionary */
+const filled = new Map<string, TextSource>();
+let keysByText: { locale: Locale; size: number; map: Map<string, string> } | null = null;
+
+function remember(text: string, key: string, vars: Record<string, string | number>): void {
+    filled.delete(text);
+    filled.set(text, { key, vars });
+    if (filled.size > SAID_KEPT) filled.delete(filled.keys().next().value!);
+}
+
+/** The key (and arguments) `text` came from, null for words that are not a text of the dictionaries. */
+export function textSource(text: string): TextSource | null {
+    const f = filled.get(text);
+    if (f) return f;
+    const size = Object.keys(DICTS[locale]).length; // a lazy chunk adds its dictionaries later (addDictionaries)
+    if (!keysByText || keysByText.locale !== locale || keysByText.size !== size) {
+        keysByText = { locale, size, map: new Map(Object.entries({ ...DICTS.en, ...DICTS[locale] }).map(([k, v]) => [v, k])) };
+    }
+    const key = keysByText.map.get(text);
+    return key === undefined ? null : { key };
 }

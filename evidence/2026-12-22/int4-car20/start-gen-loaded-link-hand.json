@@ -1,0 +1,1786 @@
+{
+ "what": "the drone starts at the START gate as edited (m92-start-accept.mjs)",
+ "address": "http://localhost:8800/en",
+ "live": false,
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "date": "2026-12-22T15:09:16.025Z",
+ "cases": [
+  {
+   "scan": "d752c7bd",
+   "source": "gen",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 2.1,
+     "turnedDeg": 0,
+     "again": 0,
+     "gate": [
+      -21.73,
+      3.04,
+      5.72
+     ],
+     "drone": [
+      -21.44,
+      3.04,
+      7.19
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.hvx7qg.pc.-24.3.6.m2",
+      "source": "generated",
+      "from": "editor",
+      "gate": [
+       -21.73,
+       3.04,
+       5.72
+      ],
+      "wanted": {
+       "pos": [
+        -21.44,
+        3.04,
+        7.19
+       ],
+       "yawDeg": -11.25
+      },
+      "spawn": [
+       -21.44,
+       3.04,
+       7.19,
+       -11.25
+      ],
+      "was": {
+       "spawn": [
+        -21.44,
+        3.04,
+        7.19,
+        -11.25
+       ],
+       "from": "course",
+       "drone": [
+        -21.44,
+        3.04,
+        7.19
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:09:34.996Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -21.44,
+      3.04,
+      7.19,
+      -11.25
+     ]
+    },
+    "height": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 0.3,
+     "turnedDeg": 0,
+     "again": 0,
+     "gate": [
+      -21.73,
+      3.34,
+      5.72
+     ],
+     "drone": [
+      -21.44,
+      3.34,
+      7.19
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.hvx7qg.pc.-24.3.6.m2",
+      "source": "generated",
+      "from": "editor",
+      "gate": [
+       -21.73,
+       3.34,
+       5.72
+      ],
+      "wanted": {
+       "pos": [
+        -21.44,
+        3.34,
+        7.19
+       ],
+       "yawDeg": -11.25
+      },
+      "spawn": [
+       -21.44,
+       3.34,
+       7.19,
+       -11.25
+      ],
+      "was": {
+       "spawn": [
+        -21.44,
+        3.34,
+        7.19,
+        -11.25
+       ],
+       "from": "course",
+       "drone": [
+        -21.44,
+        3.34,
+        7.19
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:09:38.812Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -21.44,
+      3.34,
+      7.19,
+      -11.25
+     ]
+    },
+    "turn": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.09,
+     "moved": 0,
+     "turnedDeg": 30,
+     "again": 0,
+     "gate": [
+      -21.73,
+      3.34,
+      5.72
+     ],
+     "drone": [
+      -20.74,
+      3.34,
+      6.84
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.hvx7qg.pc.-24.3.6.m2",
+      "source": "generated",
+      "from": "editor",
+      "gate": [
+       -21.73,
+       3.34,
+       5.72
+      ],
+      "wanted": {
+       "pos": [
+        -20.74,
+        3.34,
+        6.84
+       ],
+       "yawDeg": -41.25
+      },
+      "spawn": [
+       -20.74,
+       3.34,
+       6.84,
+       -41.25
+      ],
+      "was": {
+       "spawn": [
+        -20.74,
+        3.34,
+        6.84,
+        -41.25
+       ],
+       "from": "course",
+       "drone": [
+        -20.74,
+        3.34,
+        6.84
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:09:41.888Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -20.74,
+      3.34,
+      6.84,
+      -41.25
+     ]
+    },
+    "far": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 32.1,
+     "turnedDeg": 0,
+     "again": 0,
+     "gate": [
+      2.4,
+      3.34,
+      -15.45
+     ],
+     "drone": [
+      3.39,
+      3.34,
+      -14.32
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.hvx7qg.pc.-24.3.6.m2",
+      "source": "generated",
+      "from": "editor",
+      "gate": [
+       2.4,
+       3.34,
+       -15.45
+      ],
+      "wanted": {
+       "pos": [
+        3.39,
+        3.34,
+        -14.32
+       ],
+       "yawDeg": -41.25
+      },
+      "spawn": [
+       3.39,
+       3.34,
+       -14.32,
+       -41.25
+      ],
+      "was": {
+       "spawn": [
+        3.39,
+        3.34,
+        -14.32,
+        -41.25
+       ],
+       "from": "course",
+       "drone": [
+        3.39,
+        3.34,
+        -14.32
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:09:49.227Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      3.39,
+      3.34,
+      -14.32,
+      -41.25
+     ]
+    },
+    "near": {
+     "flew": true,
+     "ok": true,
+     "far": 0.25,
+     "before": 0.25,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 30.4,
+     "toGate2": 0.56,
+     "turnedDeg": 0,
+     "again": 0,
+     "gate": [
+      -24.21,
+      3.34,
+      -0.75
+     ],
+     "drone": [
+      -24.05,
+      3.34,
+      -0.57
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.hvx7qg.pc.-24.3.6.m2",
+      "source": "generated",
+      "from": "editor",
+      "gate": [
+       -24.21,
+       3.34,
+       -0.75
+      ],
+      "wanted": {
+       "pos": [
+        -24.05,
+        3.34,
+        -0.57
+       ],
+       "yawDeg": -41.25
+      },
+      "spawn": [
+       -24.05,
+       3.34,
+       -0.57,
+       -41.25
+      ],
+      "was": {
+       "spawn": [
+        -24.05,
+        3.34,
+        -0.57,
+        -41.25
+       ],
+       "from": "course",
+       "drone": [
+        -24.05,
+        3.34,
+        -0.57
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:09:59.110Z",
+      "spawnToGateM": 0.25
+     },
+     "spawnNow": [
+      -24.05,
+      3.34,
+      -0.57,
+      -41.25
+     ]
+    },
+    "undo": {
+     "flew": true,
+     "ok": true,
+     "far": 0.25,
+     "before": 0.25,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 0,
+     "undone": true,
+     "turnedDeg": 0,
+     "again": 0,
+     "gate": [
+      -24.21,
+      3.34,
+      -0.75
+     ],
+     "drone": [
+      -24.05,
+      3.34,
+      -0.57
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.hvx7qg.pc.-24.3.6.m2",
+      "source": "generated",
+      "from": "editor",
+      "gate": [
+       -24.21,
+       3.34,
+       -0.75
+      ],
+      "wanted": {
+       "pos": [
+        -24.05,
+        3.34,
+        -0.57
+       ],
+       "yawDeg": -41.25
+      },
+      "spawn": [
+       -24.05,
+       3.34,
+       -0.57,
+       -41.25
+      ],
+      "was": {
+       "spawn": [
+        -24.05,
+        3.34,
+        -0.57,
+        -41.25
+       ],
+       "from": "course",
+       "drone": [
+        -24.05,
+        3.34,
+        -0.57
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:10:04.794Z",
+      "spawnToGateM": 0.25
+     },
+     "spawnNow": [
+      -24.05,
+      3.34,
+      -0.57,
+      -41.25
+     ]
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": [],
+   "record": "{\"edits\":[{\"at\":\"2026-12-22T15:09:34.595Z\",\"course\":\"g4.hvx7qg.pc.-24.3.6.m2\",\"source\":\"generated\",\"by\":\"drag\",\"end\":\"start\",\"before\":{\"gate\":1,\"scan\":{\"pos\":[5.5,2.7,4.3],\"quat\":[-0.9952,0,-0.098,0]},\"world\":{\"pos\":[-23.79,3.04,6.13]}},\"after\":{\"gate\":1,\"scan\":{\"pos\":[6.397,2.7,4.122],\"quat\":[0.9952,0,0.098,0]},\"world\":{\"pos\":[-21.73,3.04,5.72]}}},{\"at\":\"2026-12-22T15:09:38.339Z\",\"course\":\"g4.hvx7qg.pc.-24.3.6.m2\",\"source\":\"generated\",\"by\":\"drag\",\"end\":\"start\",\"before\":{\"gate\":1,\"scan\":{\"pos\":[6.397,2.7,4.122],\"quat\":[0.9952,0,0.098,0]},\"world\":{\"pos\":[-21.73,3.04,5.72]}},\"after\":{\"gate\":1,\"scan\":{\"pos\":[6.397,2.831,4.122],\"quat\":[0.9952,0,0.098,0]},\"world\":{\"pos\":[-21.73,3.34,5.72]}}},{\"at"
+  },
+  {
+   "scan": "d752c7bd",
+   "source": "loaded",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 1.7,
+     "turnedDeg": 0.04,
+     "again": 0,
+     "gate": [
+      -18.25,
+      2.12,
+      20.79
+     ],
+     "drone": [
+      -17.01,
+      2.12,
+      21.63
+     ],
+     "driftM": null,
+     "page": {
+      "course": "d752c7bd-82adfc8d",
+      "source": "server",
+      "from": "editor",
+      "gate": [
+       -18.25,
+       2.12,
+       20.79
+      ],
+      "wanted": {
+       "pos": [
+        -17.01,
+        2.12,
+        21.63
+       ],
+       "yawDeg": -56.25
+      },
+      "spawn": [
+       -17.01,
+       2.12,
+       21.63,
+       -56.25
+      ],
+      "was": {
+       "spawn": [
+        -17.01,
+        2.12,
+        21.63,
+        -56.25
+       ],
+       "from": "course",
+       "drone": [
+        -17.01,
+        2.12,
+        21.63
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:10:28.612Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -17.01,
+      2.12,
+      21.63,
+      -56.25
+     ]
+    },
+    "height": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.14,
+     "moved": 0.6,
+     "turnedDeg": 0.04,
+     "again": 0,
+     "gate": [
+      -18.25,
+      2.72,
+      20.79
+     ],
+     "drone": [
+      -17.01,
+      2.72,
+      21.63
+     ],
+     "driftM": null,
+     "page": {
+      "course": "d752c7bd-82adfc8d",
+      "source": "server",
+      "from": "editor",
+      "gate": [
+       -18.25,
+       2.72,
+       20.79
+      ],
+      "wanted": {
+       "pos": [
+        -17.01,
+        2.72,
+        21.63
+       ],
+       "yawDeg": -56.25
+      },
+      "spawn": [
+       -17.01,
+       2.72,
+       21.63,
+       -56.25
+      ],
+      "was": {
+       "spawn": [
+        -17.01,
+        2.72,
+        21.63,
+        -56.25
+       ],
+       "from": "course",
+       "drone": [
+        -17.01,
+        2.72,
+        21.63
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:10:32.693Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -17.01,
+      2.72,
+      21.63,
+      -56.25
+     ]
+    },
+    "turn": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0,
+     "moved": 0,
+     "turnedDeg": 30,
+     "again": 0,
+     "gate": [
+      -18.25,
+      2.72,
+      20.79
+     ],
+     "drone": [
+      -16.76,
+      2.72,
+      20.89
+     ],
+     "driftM": null,
+     "page": {
+      "course": "d752c7bd-82adfc8d",
+      "source": "server",
+      "from": "editor",
+      "gate": [
+       -18.25,
+       2.72,
+       20.79
+      ],
+      "wanted": {
+       "pos": [
+        -16.76,
+        2.72,
+        20.89
+       ],
+       "yawDeg": -86.25
+      },
+      "spawn": [
+       -16.76,
+       2.72,
+       20.89,
+       -86.25
+      ],
+      "was": {
+       "spawn": [
+        -16.76,
+        2.72,
+        20.89,
+        -86.25
+       ],
+       "from": "course",
+       "drone": [
+        -16.76,
+        2.72,
+        20.89
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:10:35.810Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -16.76,
+      2.72,
+      20.89,
+      -86.25
+     ]
+    },
+    "far": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.03,
+     "moved": 31,
+     "turnedDeg": 0,
+     "again": 0,
+     "gate": [
+      -20.28,
+      2.72,
+      51.73
+     ],
+     "drone": [
+      -18.78,
+      2.72,
+      51.82
+     ],
+     "driftM": null,
+     "page": {
+      "course": "d752c7bd-82adfc8d",
+      "source": "server",
+      "from": "editor",
+      "gate": [
+       -20.28,
+       2.72,
+       51.73
+      ],
+      "wanted": {
+       "pos": [
+        -18.78,
+        2.72,
+        51.82
+       ],
+       "yawDeg": -86.25
+      },
+      "spawn": [
+       -18.78,
+       2.72,
+       51.82,
+       -86.25
+      ],
+      "was": {
+       "spawn": [
+        -18.78,
+        2.72,
+        51.82,
+        -86.25
+       ],
+       "from": "course",
+       "drone": [
+        -18.78,
+        2.72,
+        51.82
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:10:48.741Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -18.78,
+      2.72,
+      51.82,
+      -86.25
+     ]
+    },
+    "near": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 32.07,
+     "toGate2": 0.18,
+     "turnedDeg": 0.09,
+     "again": 0,
+     "gate": [
+      -21.49,
+      2.32,
+      19.68
+     ],
+     "drone": [
+      -19.99,
+      2.32,
+      19.78
+     ],
+     "driftM": null,
+     "page": {
+      "course": "d752c7bd-82adfc8d",
+      "source": "server",
+      "from": "editor",
+      "gate": [
+       -21.49,
+       2.32,
+       19.68
+      ],
+      "wanted": {
+       "pos": [
+        -19.99,
+        2.32,
+        19.78
+       ],
+       "yawDeg": -86.25
+      },
+      "spawn": [
+       -19.99,
+       2.32,
+       19.78,
+       -86.25
+      ],
+      "was": {
+       "spawn": [
+        -19.99,
+        2.32,
+        19.78,
+        -86.25
+       ],
+       "from": "course",
+       "drone": [
+        -19.99,
+        2.32,
+        19.78
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:11:07.474Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -19.99,
+      2.32,
+      19.78,
+      -86.25
+     ]
+    },
+    "undo": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 0,
+     "undone": true,
+     "turnedDeg": 0.09,
+     "again": 0,
+     "gate": [
+      -21.49,
+      2.32,
+      19.68
+     ],
+     "drone": [
+      -19.99,
+      2.32,
+      19.78
+     ],
+     "driftM": null,
+     "page": {
+      "course": "d752c7bd-82adfc8d",
+      "source": "server",
+      "from": "editor",
+      "gate": [
+       -21.49,
+       2.32,
+       19.68
+      ],
+      "wanted": {
+       "pos": [
+        -19.99,
+        2.32,
+        19.78
+       ],
+       "yawDeg": -86.25
+      },
+      "spawn": [
+       -19.99,
+       2.32,
+       19.78,
+       -86.25
+      ],
+      "was": {
+       "spawn": [
+        -19.99,
+        2.32,
+        19.78,
+        -86.25
+       ],
+       "from": "course",
+       "drone": [
+        -19.99,
+        2.32,
+        19.78
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:11:13.158Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -19.99,
+      2.32,
+      19.78,
+      -86.25
+     ]
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": [],
+   "record": "{\"edits\":[{\"at\":\"2026-12-22T15:10:27.711Z\",\"course\":\"d752c7bd-82adfc8d\",\"source\":\"server\",\"by\":\"drag\",\"end\":\"start\",\"before\":{\"gate\":1,\"scan\":{\"pos\":[7.5,2.3,11.3],\"quat\":[-0.8819,0,-0.4714,0]},\"world\":{\"pos\":[-19.2,2.12,22.21]}},\"after\":{\"gate\":1,\"scan\":{\"pos\":[7.911,2.3,10.685],\"quat\":[0.8819,0,0.4714,0]},\"world\":{\"pos\":[-18.25,2.12,20.79]}}},{\"at\":\"2026-12-22T15:10:31.898Z\",\"course\":\"d752c7bd-82adfc8d\",\"source\":\"server\",\"by\":\"drag\",\"end\":\"start\",\"before\":{\"gate\":1,\"scan\":{\"pos\":[7.911,2.3,10.685],\"quat\":[0.8819,0,0.4714,0]},\"world\":{\"pos\":[-18.25,2.12,20.79]}},\"after\":{\"gate\":1,\"scan\":{\"pos\":[7.911,2.561,10.685],\"quat\":[0.8819,0,0.4714,0]},\"world\":{\"pos\":[-18.25,2.72,20.79]}}},{\"at\":\"2026"
+  },
+  {
+   "scan": "d752c7bd",
+   "source": "link",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.03,
+     "moved": 2.1,
+     "turnedDeg": 0.04,
+     "again": 0,
+     "gate": [
+      -18.03,
+      2.12,
+      20.46
+     ],
+     "drone": [
+      -16.78,
+      2.12,
+      21.29
+     ],
+     "driftM": null,
+     "page": {
+      "course": "d752c7bd-82adfc8d",
+      "source": "link",
+      "from": "editor",
+      "gate": [
+       -18.03,
+       2.12,
+       20.46
+      ],
+      "wanted": {
+       "pos": [
+        -16.78,
+        2.12,
+        21.29
+       ],
+       "yawDeg": -56.25
+      },
+      "spawn": [
+       -16.78,
+       2.12,
+       21.29,
+       -56.25
+      ],
+      "was": {
+       "spawn": [
+        -16.78,
+        2.12,
+        21.29,
+        -56.25
+       ],
+       "from": "course",
+       "drone": [
+        -16.78,
+        2.12,
+        21.29
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:11:23.127Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -16.78,
+      2.12,
+      21.29,
+      -56.25
+     ]
+    },
+    "height": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.09,
+     "moved": 0.6,
+     "turnedDeg": 0.04,
+     "again": 0,
+     "gate": [
+      -18.03,
+      2.72,
+      20.46
+     ],
+     "drone": [
+      -16.78,
+      2.72,
+      21.29
+     ],
+     "driftM": null,
+     "page": {
+      "course": "d752c7bd-82adfc8d",
+      "source": "link",
+      "from": "editor",
+      "gate": [
+       -18.03,
+       2.72,
+       20.46
+      ],
+      "wanted": {
+       "pos": [
+        -16.78,
+        2.72,
+        21.29
+       ],
+       "yawDeg": -56.25
+      },
+      "spawn": [
+       -16.78,
+       2.72,
+       21.29,
+       -56.25
+      ],
+      "was": {
+       "spawn": [
+        -16.78,
+        2.72,
+        21.29,
+        -56.25
+       ],
+       "from": "course",
+       "drone": [
+        -16.78,
+        2.72,
+        21.29
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:11:27.156Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -16.78,
+      2.72,
+      21.29,
+      -56.25
+     ]
+    },
+    "turn": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 0,
+     "turnedDeg": 30,
+     "again": 0,
+     "gate": [
+      -18.03,
+      2.72,
+      20.46
+     ],
+     "drone": [
+      -16.53,
+      2.72,
+      20.56
+     ],
+     "driftM": null,
+     "page": {
+      "course": "d752c7bd-82adfc8d",
+      "source": "link",
+      "from": "editor",
+      "gate": [
+       -18.03,
+       2.72,
+       20.46
+      ],
+      "wanted": {
+       "pos": [
+        -16.53,
+        2.72,
+        20.56
+       ],
+       "yawDeg": -86.25
+      },
+      "spawn": [
+       -16.53,
+       2.72,
+       20.56,
+       -86.25
+      ],
+      "was": {
+       "spawn": [
+        -16.53,
+        2.72,
+        20.56,
+        -86.25
+       ],
+       "from": "course",
+       "drone": [
+        -16.53,
+        2.72,
+        20.56
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:11:30.312Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -16.53,
+      2.72,
+      20.56,
+      -86.25
+     ]
+    },
+    "far": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 31.6,
+     "turnedDeg": 0,
+     "again": 0,
+     "gate": [
+      -15.96,
+      2.72,
+      -11.07
+     ],
+     "drone": [
+      -14.47,
+      2.72,
+      -10.98
+     ],
+     "driftM": null,
+     "page": {
+      "course": "d752c7bd-82adfc8d",
+      "source": "link",
+      "from": "editor",
+      "gate": [
+       -15.96,
+       2.72,
+       -11.07
+      ],
+      "wanted": {
+       "pos": [
+        -14.47,
+        2.72,
+        -10.98
+       ],
+       "yawDeg": -86.25
+      },
+      "spawn": [
+       -14.47,
+       2.72,
+       -10.98,
+       -86.25
+      ],
+      "was": {
+       "spawn": [
+        -14.47,
+        2.72,
+        -10.98,
+        -86.25
+       ],
+       "from": "course",
+       "drone": [
+        -14.47,
+        2.72,
+        -10.98
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:11:37.773Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -14.47,
+      2.72,
+      -10.98,
+      -86.25
+     ]
+    },
+    "near": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 31.79,
+     "toGate2": 0.65,
+     "turnedDeg": 0.09,
+     "again": 0,
+     "gate": [
+      -21.52,
+      2.72,
+      20.23
+     ],
+     "drone": [
+      -20.03,
+      2.72,
+      20.33
+     ],
+     "driftM": null,
+     "page": {
+      "course": "d752c7bd-82adfc8d",
+      "source": "link",
+      "from": "editor",
+      "gate": [
+       -21.52,
+       2.72,
+       20.23
+      ],
+      "wanted": {
+       "pos": [
+        -20.03,
+        2.72,
+        20.33
+       ],
+       "yawDeg": -86.25
+      },
+      "spawn": [
+       -20.03,
+       2.72,
+       20.33,
+       -86.25
+      ],
+      "was": {
+       "spawn": [
+        -20.03,
+        2.72,
+        20.33,
+        -86.25
+       ],
+       "from": "course",
+       "drone": [
+        -20.03,
+        2.72,
+        20.33
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:11:44.939Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -20.03,
+      2.72,
+      20.33,
+      -86.25
+     ]
+    },
+    "undo": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.03,
+     "moved": 0,
+     "undone": true,
+     "turnedDeg": 0.09,
+     "again": 0,
+     "gate": [
+      -21.52,
+      2.72,
+      20.23
+     ],
+     "drone": [
+      -20.03,
+      2.72,
+      20.33
+     ],
+     "driftM": null,
+     "page": {
+      "course": "d752c7bd-82adfc8d",
+      "source": "link",
+      "from": "editor",
+      "gate": [
+       -21.52,
+       2.72,
+       20.23
+      ],
+      "wanted": {
+       "pos": [
+        -20.03,
+        2.72,
+        20.33
+       ],
+       "yawDeg": -86.25
+      },
+      "spawn": [
+       -20.03,
+       2.72,
+       20.33,
+       -86.25
+      ],
+      "was": {
+       "spawn": [
+        -20.03,
+        2.72,
+        20.33,
+        -86.25
+       ],
+       "from": "course",
+       "drone": [
+        -20.03,
+        2.72,
+        20.33
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:11:50.556Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -20.03,
+      2.72,
+      20.33,
+      -86.25
+     ]
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": [],
+   "record": "{\"edits\":[{\"at\":\"2026-12-22T15:11:22.335Z\",\"course\":\"d752c7bd-82adfc8d\",\"source\":\"link\",\"by\":\"drag\",\"end\":\"start\",\"before\":{\"gate\":1,\"scan\":{\"pos\":[7.5,2.3,11.3],\"quat\":[-0.8819,0,-0.4714,0]},\"world\":{\"pos\":[-19.2,2.12,22.21]}},\"after\":{\"gate\":1,\"scan\":{\"pos\":[8.008,2.3,10.54],\"quat\":[0.8819,0,0.4714,0]},\"world\":{\"pos\":[-18.03,2.12,20.46]}}},{\"at\":\"2026-12-22T15:11:26.366Z\",\"course\":\"d752c7bd-82adfc8d\",\"source\":\"link\",\"by\":\"drag\",\"end\":\"start\",\"before\":{\"gate\":1,\"scan\":{\"pos\":[8.008,2.3,10.54],\"quat\":[0.8819,0,0.4714,0]},\"world\":{\"pos\":[-18.03,2.12,20.46]}},\"after\":{\"gate\":1,\"scan\":{\"pos\":[8.008,2.561,10.54],\"quat\":[0.8819,0,0.4714,0]},\"world\":{\"pos\":[-18.03,2.72,20.46]}}},{\"at\":\"2026-12-22T"
+  },
+  {
+   "scan": "d752c7bd",
+   "source": "hand",
+   "run": 1,
+   "steps": {
+    "drag": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 2,
+     "turnedDeg": 0.01,
+     "again": 0,
+     "gate": [
+      -23.39,
+      3.88,
+      -4.52
+     ],
+     "drone": [
+      -23.23,
+      3.88,
+      -3.03
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.wiotir.pc.-a8b072e8",
+      "source": "new",
+      "from": "editor",
+      "gate": [
+       -23.39,
+       3.88,
+       -4.52
+      ],
+      "wanted": {
+       "pos": [
+        -23.23,
+        3.88,
+        -3.03
+       ],
+       "yawDeg": -6.22
+      },
+      "spawn": [
+       -23.23,
+       3.88,
+       -3.03,
+       -6.22
+      ],
+      "was": {
+       "spawn": [
+        -23.23,
+        3.88,
+        -3.03,
+        -6.22
+       ],
+       "from": "course",
+       "drone": [
+        -23.23,
+        3.88,
+        -3.03
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:12:42.523Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -23.23,
+      3.88,
+      -3.03,
+      -6.22
+     ]
+    },
+    "height": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 0.8,
+     "turnedDeg": 0.01,
+     "again": 0,
+     "gate": [
+      -23.39,
+      4.68,
+      -4.52
+     ],
+     "drone": [
+      -23.23,
+      4.68,
+      -3.03
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.wiotir.pc.-a8b072e8",
+      "source": "new",
+      "from": "editor",
+      "gate": [
+       -23.39,
+       4.68,
+       -4.52
+      ],
+      "wanted": {
+       "pos": [
+        -23.23,
+        4.68,
+        -3.03
+       ],
+       "yawDeg": -6.22
+      },
+      "spawn": [
+       -23.23,
+       4.68,
+       -3.03,
+       -6.22
+      ],
+      "was": {
+       "spawn": [
+        -23.23,
+        4.68,
+        -3.03,
+        -6.22
+       ],
+       "from": "course",
+       "drone": [
+        -23.23,
+        4.68,
+        -3.03
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:12:45.837Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -23.23,
+      4.68,
+      -3.03,
+      -6.22
+     ]
+    },
+    "turn": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 0,
+     "turnedDeg": 30,
+     "again": 0,
+     "gate": [
+      -23.39,
+      4.68,
+      -4.52
+     ],
+     "drone": [
+      -22.51,
+      4.68,
+      -3.31
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.wiotir.pc.-a8b072e8",
+      "source": "new",
+      "from": "editor",
+      "gate": [
+       -23.39,
+       4.68,
+       -4.52
+      ],
+      "wanted": {
+       "pos": [
+        -22.51,
+        4.68,
+        -3.31
+       ],
+       "yawDeg": -36.22
+      },
+      "spawn": [
+       -22.51,
+       4.68,
+       -3.31,
+       -36.22
+      ],
+      "was": {
+       "spawn": [
+        -22.51,
+        4.68,
+        -3.31,
+        -36.22
+       ],
+       "from": "course",
+       "drone": [
+        -22.51,
+        4.68,
+        -3.31
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:12:48.388Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      -22.51,
+      4.68,
+      -3.31,
+      -36.22
+     ]
+    },
+    "far": {
+     "flew": true,
+     "ok": true,
+     "far": 1.5,
+     "before": 1.5,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 32.2,
+     "turnedDeg": 0.01,
+     "again": 0,
+     "gate": [
+      2.58,
+      4.68,
+      -23.55
+     ],
+     "drone": [
+      3.47,
+      4.68,
+      -22.34
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.wiotir.pc.-a8b072e8",
+      "source": "new",
+      "from": "editor",
+      "gate": [
+       2.58,
+       4.68,
+       -23.55
+      ],
+      "wanted": {
+       "pos": [
+        3.47,
+        4.68,
+        -22.34
+       ],
+       "yawDeg": -36.22
+      },
+      "spawn": [
+       3.47,
+       4.68,
+       -22.34,
+       -36.22
+      ],
+      "was": {
+       "spawn": [
+        3.47,
+        4.68,
+        -22.34,
+        -36.22
+       ],
+       "from": "course",
+       "drone": [
+        3.47,
+        4.68,
+        -22.34
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:12:54.104Z",
+      "spawnToGateM": 1.5
+     },
+     "spawnNow": [
+      3.47,
+      4.68,
+      -22.34,
+      -36.22
+     ]
+    },
+    "near": {
+     "flew": true,
+     "ok": true,
+     "far": 0.38,
+     "before": 0.38,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 36.91,
+     "toGate2": 0.46,
+     "turnedDeg": 0.01,
+     "again": 0,
+     "gate": [
+      -21.09,
+      2.78,
+      4.71
+     ],
+     "drone": [
+      -20.87,
+      2.78,
+      5.01
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.wiotir.pc.-a8b072e8",
+      "source": "new",
+      "from": "editor",
+      "gate": [
+       -21.09,
+       2.78,
+       4.71
+      ],
+      "wanted": {
+       "pos": [
+        -20.87,
+        2.78,
+        5.01
+       ],
+       "yawDeg": -36.22
+      },
+      "spawn": [
+       -20.87,
+       2.78,
+       5.01,
+       -36.22
+      ],
+      "was": {
+       "spawn": [
+        -20.87,
+        2.78,
+        5.01,
+        -36.22
+       ],
+       "from": "course",
+       "drone": [
+        -20.87,
+        2.78,
+        5.01
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:13:12.469Z",
+      "spawnToGateM": 0.37
+     },
+     "spawnNow": [
+      -20.87,
+      2.78,
+      5.01,
+      -36.22
+     ]
+    },
+    "undo": {
+     "flew": true,
+     "ok": true,
+     "far": 0.38,
+     "before": 0.38,
+     "beside": 0,
+     "offDeg": 0.04,
+     "moved": 0,
+     "undone": true,
+     "turnedDeg": 0.01,
+     "again": 0,
+     "gate": [
+      -21.09,
+      2.78,
+      4.71
+     ],
+     "drone": [
+      -20.87,
+      2.78,
+      5.01
+     ],
+     "driftM": null,
+     "page": {
+      "course": "g4.wiotir.pc.-a8b072e8",
+      "source": "new",
+      "from": "editor",
+      "gate": [
+       -21.09,
+       2.78,
+       4.71
+      ],
+      "wanted": {
+       "pos": [
+        -20.87,
+        2.78,
+        5.01
+       ],
+       "yawDeg": -36.22
+      },
+      "spawn": [
+       -20.87,
+       2.78,
+       5.01,
+       -36.22
+      ],
+      "was": {
+       "spawn": [
+        -20.87,
+        2.78,
+        5.01,
+        -36.22
+       ],
+       "from": "course",
+       "drone": [
+        -20.87,
+        2.78,
+        5.01
+       ]
+      },
+      "shortened": null,
+      "replaced": null,
+      "at": "2026-12-22T15:13:16.718Z",
+      "spawnToGateM": 0.37
+     },
+     "spawnNow": [
+      -20.87,
+      2.78,
+      5.01,
+      -36.22
+     ]
+    },
+    "saved": {
+     "id": "d752c7bd-a50320d8",
+     "posts": [
+      201
+     ],
+     "said": "Saved as your course: m92 d752c7bd 1, version 1. It is in Courses on the top bar",
+     "track": "d752c7bd-a50320d8",
+     "ok": true,
+     "far": 0.38,
+     "before": 0.38,
+     "beside": 0,
+     "offDeg": 0
+    },
+    "errors": {
+     "first": null,
+     "n": 0,
+     "ok": true
+    }
+   },
+   "errors": [],
+   "posts": [
+    201
+   ],
+   "record": "{\"edits\":[{\"at\":\"2026-12-22T15:12:37.533Z\",\"course\":\"g4.wiotir.pc.-a8b072e8\",\"source\":\"new\",\"by\":\"new\",\"end\":\"start\",\"before\":{\"gate\":1,\"scan\":{\"pos\":[5.5,2.7,4.3],\"quat\":[0.9952,0,-0.098,0]},\"world\":{\"pos\":[-23.79,3.04,6.13]}},\"after\":null},{\"at\":\"2026-12-22T15:12:38.220Z\",\"course\":\"g4.wiotir.pc.-a8b072e8\",\"source\":\"new\",\"by\":\"add\",\"end\":\"start\",\"before\":null,\"after\":{\"gate\":1,\"scan\":{\"pos\":[4.808,3.066,-0.24],\"quat\":[0.9985,0,0.0543,0]},\"world\":{\"pos\":[-25.38,3.88,-4.3]}}},{\"at\":\"2026-12-22T15:12:38.812Z\",\"course\":\"g4.wiotir.pc.-a8b072e8\",\"source\":\"new\",\"by\":\"add\",\"end\":\"finish\",\"before\":null,\"after\":{\"gate\":2,\"scan\":{\"pos\":[4.963,2.742,4.132],\"quat\":[0.0177,0,-0.9998,0]},\"world\":{\"pos\":[-",
+   "first": {
+    "why": "by hand only 1 gates: [{\"x\":768,\"y\":402,\"over\":\"div.gpu-hint\"},{\"x\":492,\"y\":453,\"over\":\"div.gpu-hint\"},{\"x\":1044,\"y\":453,\"over\":\"div.gpu-hint\"},{\"x\":768,\"y\":548,\"over\":\"div.gh-body\"},{\"x\":614,\"y\":329,\"put\":true,\"said\":\"Add gate. Gate 1 of 1: square, 1.5 m\",\"legM\":0},{\"x\":645,\"y\":496,\"over\":\"p.\"},{\"x",
+    "errors": []
+   }
+  }
+ ],
+ "seconds": 262,
+ "failed": [],
+ "repeated": [
+  "1:d752c7bd:hand: by hand only 1 gates: [{\"x\":768,\"y\":402,\"over\":\"div.gpu-hint\"},{\"x\":492,\"y\":453,\"over\":\"div.gpu-hint\"},{\"x\":1044,\"y\":453,\"over\":\"div.gpu-hint\"},{\"x\":768,\"y\":548,\"over\":\"div.gh-body\"},"
+ ],
+ "pass": true
+}

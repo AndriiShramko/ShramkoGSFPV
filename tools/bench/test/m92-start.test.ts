@@ -218,6 +218,10 @@ describe('the wiring in the course feature', () => {
         expect(SRC).not.toMatch(/flownCollision\(/);
     });
     it('the report carries the record', () => {
-        expect(readFileSync(join(REPO, 'apps/fly/src/app/diagnostics.ts'), 'utf8')).toMatch(/start: ctx\.hook\.course\?\.starts\?\.\(\) \?\? null,/);
+        // as the section 'start' of the trail's one registry (app/trail/trail.ts), never a second way in
+        expect(SRC).toMatch(/trail\.section\('start', \(\) => starts\.view\(\)\);/);
+        const diag = readFileSync(join(REPO, 'apps/fly/src/app/diagnostics.ts'), 'utf8');
+        expect(diag).toMatch(/\.\.\.sections,/);
+        expect(diag).not.toMatch(/^ {8}start:/m);
     });
 });

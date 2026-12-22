@@ -1,0 +1,2020 @@
+{
+ "site": "http://localhost:6180",
+ "scene": "d752c7bd",
+ "listDelayMs": 8000,
+ "size": [
+  1536,
+  730
+ ],
+ "dsf": 1.25,
+ "requireEarly": true,
+ "requireLock": true,
+ "date": "2026-12-22T15:13:34.111Z",
+ "runs": [
+  {
+   "lang": "en",
+   "case": "pause-gen",
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": true,
+     "menu": false,
+     "locked": false,
+     "box": false
+    }
+   ],
+   "listAskedMs": 407,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 2091,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2660,
+   "early": true,
+   "item": {
+    "id": "pause.course",
+    "found": true,
+    "enabled": true,
+    "label": "Course: a new random courseShift+G",
+    "clickedMs": 6252
+   },
+   "dialogMs": 13,
+   "doneMs": 13,
+   "final": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": true,
+    "menu": false,
+    "locked": false,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false,
+    "lines": []
+   },
+   "answered": true,
+   "ok": true,
+   "listAnsweredMs": 10660
+  },
+  {
+   "lang": "en",
+   "case": "shift-g",
+   "timeline": [
+    {
+     "s": 0.6,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": {
+      "seed": 1849933726,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": false,
+     "box": true
+    },
+    {
+     "s": 3.9,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": "g4.ulehzy.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 13,
+     "request": {
+      "seed": 1849933726,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": false,
+     "box": false
+    },
+    {
+     "s": 4.1,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": "g4.ulehzy.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 13,
+     "request": {
+      "seed": 1849933726,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 8.2,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g4.ulehzy.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 13,
+     "request": {
+      "seed": 1849933726,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 12.1,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g4.ulehzy.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 13,
+     "request": {
+      "seed": 1849933726,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    }
+   ],
+   "listAskedMs": 317,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1971,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2532,
+   "early": true,
+   "dialogMs": 3,
+   "clicks": [
+    true,
+    true
+   ],
+   "builtMs": 564,
+   "boxMs": 566,
+   "doneMs": 3916,
+   "lineMs": 3916,
+   "line": "Gates: 13. You are at the start gate: fly through START to start the clock",
+   "listAnsweredMs": 10532,
+   "final": {
+    "status": "ready",
+    "serverTracks": 2,
+    "track": "g4.ulehzy.bc.5.6.4.m2",
+    "source": "generated",
+    "gates": 13,
+    "request": {
+     "seed": 1849933726,
+     "level": "beginner",
+     "spread": "compact",
+     "anchor": [
+      5,
+      6,
+      4
+     ]
+    },
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     2.34,
+     6.1,
+     3.9
+    ],
+    "box": false,
+    "lines": []
+   },
+   "anchor": [
+    5,
+    6,
+    4
+   ],
+   "anchorFromPressed": 0.4,
+   "answered": true,
+   "ok": true
+  },
+  {
+   "lang": "en",
+   "case": "load",
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": false,
+     "box": false
+    },
+    {
+     "s": 0.2,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 4.7,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 5.6,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "d752c7bd-ca576231",
+     "source": "server",
+     "gates": 24,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    }
+   ],
+   "listAskedMs": 311,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1939,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2499,
+   "early": true,
+   "item": {
+    "id": "pause.course.load",
+    "found": true,
+    "enabled": true,
+    "label": "Course: fly the course saved for this scene",
+    "clickedMs": 5868
+   },
+   "lineMs": 3,
+   "line": "The list of this scene's courses is on its way: what you pressed happens as soon as it is here.",
+   "doneMs": 5646,
+   "listAnsweredMs": 10499,
+   "final": {
+    "status": "ready",
+    "serverTracks": 2,
+    "track": "d752c7bd-ca576231",
+    "source": "server",
+    "gates": 24,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     9.56,
+     4.3,
+     11.36
+    ],
+    "box": false,
+    "lines": [
+     "Course for everyone, gates: 24. Here some gates or the lines between them touch a wall: fly with care. Shift+G builds a new one",
+     "Loading the course saved for this scene...",
+     "The list of this scene's courses is on its way: what you pressed happens as soon as it is here."
+    ]
+   },
+   "answered": true,
+   "ok": true
+  },
+  {
+   "lang": "en",
+   "case": "adopt",
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": true
+    },
+    {
+     "s": 2.7,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": "g2.39u.pw",
+     "source": "generated",
+     "gates": 1,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 8,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g2.39u.pw",
+     "source": "generated",
+     "gates": 1,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 11.7,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g2.39u.pw",
+     "source": "generated",
+     "gates": 1,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    }
+   ],
+   "listAskedMs": 299,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1911,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2469,
+   "early": true,
+   "adoptHook": true,
+   "boxMs": 10,
+   "doneMs": 2747,
+   "lineMs": 2747,
+   "line": "Gates: 1. The start gate is 42 m away: follow the arrow. Key Shift+T hides the course",
+   "listAnsweredMs": 10470,
+   "final": {
+    "status": "ready",
+    "serverTracks": 2,
+    "track": "g2.39u.pw",
+    "source": "generated",
+    "gates": 1,
+    "request": {
+     "seed": 4242,
+     "level": "pro",
+     "spread": "wide",
+     "anchor": null
+    },
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     36.7,
+     3.4,
+     30.6
+    ],
+    "box": false,
+    "lines": []
+   },
+   "answered": true,
+   "ok": true
+  },
+  {
+   "lang": "es",
+   "case": "pause-gen",
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": true,
+     "menu": false,
+     "locked": false,
+     "box": false
+    }
+   ],
+   "listAskedMs": 356,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1980,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2540,
+   "early": true,
+   "item": {
+    "id": "pause.course",
+    "found": true,
+    "enabled": true,
+    "label": "Circuito: un circuito aleatorio nuevoShift+G",
+    "clickedMs": 6128
+   },
+   "dialogMs": 12,
+   "doneMs": 12,
+   "final": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": true,
+    "menu": false,
+    "locked": false,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false,
+    "lines": []
+   },
+   "answered": true,
+   "ok": true,
+   "listAnsweredMs": 10539
+  },
+  {
+   "lang": "es",
+   "case": "shift-g",
+   "timeline": [
+    {
+     "s": 0.6,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": {
+      "seed": 795946107,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": false,
+     "box": true
+    },
+    {
+     "s": 3.8,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": "g4.d5vvy3.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 12,
+     "request": {
+      "seed": 795946107,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": false,
+     "box": false
+    },
+    {
+     "s": 4,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": "g4.d5vvy3.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 12,
+     "request": {
+      "seed": 795946107,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 8.1,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g4.d5vvy3.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 12,
+     "request": {
+      "seed": 795946107,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    }
+   ],
+   "listAskedMs": 337,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1955,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2519,
+   "early": true,
+   "dialogMs": 3,
+   "clicks": [
+    true,
+    true
+   ],
+   "builtMs": 566,
+   "boxMs": 568,
+   "doneMs": 3843,
+   "lineMs": 3843,
+   "line": "Puertas: 12. Est\u00e1s en la puerta de salida: pasa por START para iniciar el reloj",
+   "listAnsweredMs": 10520,
+   "final": {
+    "status": "ready",
+    "serverTracks": 2,
+    "track": "g4.d5vvy3.bc.5.6.4.m2",
+    "source": "generated",
+    "gates": 12,
+    "request": {
+     "seed": 795946107,
+     "level": "beginner",
+     "spread": "compact",
+     "anchor": [
+      5,
+      6,
+      4
+     ]
+    },
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.1,
+     5.5,
+     6.66
+    ],
+    "box": false,
+    "lines": [
+     "Puertas: 12. Est\u00e1s en la puerta de salida: pasa por START para iniciar el reloj"
+    ]
+   },
+   "anchor": [
+    5,
+    6,
+    4
+   ],
+   "anchorFromPressed": 0.4,
+   "answered": true,
+   "ok": true
+  },
+  {
+   "lang": "es",
+   "case": "load",
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": false,
+     "box": false
+    },
+    {
+     "s": 0.2,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 4.7,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 5.5,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "d752c7bd-ca576231",
+     "source": "server",
+     "gates": 24,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    }
+   ],
+   "listAskedMs": 296,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1952,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2537,
+   "early": true,
+   "item": {
+    "id": "pause.course.load",
+    "found": true,
+    "enabled": true,
+    "label": "Circuito: volar el circuito guardado de esta escena",
+    "clickedMs": 5980
+   },
+   "lineMs": 6,
+   "line": "La lista de circuitos de esta escena est\u00e1 en camino: lo que pulsaste se hace en cuanto llegue.",
+   "doneMs": 5492,
+   "listAnsweredMs": 10536,
+   "final": {
+    "status": "ready",
+    "serverTracks": 2,
+    "track": "d752c7bd-ca576231",
+    "source": "server",
+    "gates": 24,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     9.56,
+     4.3,
+     11.36
+    ],
+    "box": false,
+    "lines": [
+     "Circuito para todos: 24 puertas. Aqu\u00ed algunas puertas o las l\u00edneas entre ellas tocan una pared: vuela con cuidado. Shift+G crea uno nuevo",
+     "Cargando el circuito guardado de esta escena...",
+     "La lista de circuitos de esta escena est\u00e1 en camino: lo que pulsaste se hace en cuanto llegue."
+    ]
+   },
+   "answered": true,
+   "ok": true
+  },
+  {
+   "lang": "es",
+   "case": "adopt",
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": true
+    },
+    {
+     "s": 2.7,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": "g2.39u.pw",
+     "source": "generated",
+     "gates": 1,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 8,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g2.39u.pw",
+     "source": "generated",
+     "gates": 1,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    }
+   ],
+   "listAskedMs": 311,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1880,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2470,
+   "early": true,
+   "adoptHook": true,
+   "boxMs": 9,
+   "doneMs": 2717,
+   "lineMs": 2717,
+   "line": "Puertas: 1. La puerta de salida est\u00e1 a 42 m: sigue la flecha. La tecla Shift+T oculta el circuito",
+   "listAnsweredMs": 10469,
+   "final": {
+    "status": "ready",
+    "serverTracks": 2,
+    "track": "g2.39u.pw",
+    "source": "generated",
+    "gates": 1,
+    "request": {
+     "seed": 4242,
+     "level": "pro",
+     "spread": "wide",
+     "anchor": null
+    },
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     36.7,
+     3.4,
+     30.6
+    ],
+    "box": false,
+    "lines": [
+     "Puertas: 1. La puerta de salida est\u00e1 a 42 m: sigue la flecha. La tecla Shift+T oculta el circuito"
+    ]
+   },
+   "answered": true,
+   "ok": true
+  },
+  {
+   "lang": "pl",
+   "case": "pause-gen",
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": true,
+     "menu": false,
+     "locked": false,
+     "box": false
+    }
+   ],
+   "listAskedMs": 298,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1907,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2476,
+   "early": true,
+   "item": {
+    "id": "pause.course",
+    "found": true,
+    "enabled": true,
+    "label": "Trasa: nowa losowa trasaShift+G",
+    "clickedMs": 5812
+   },
+   "dialogMs": 2,
+   "doneMs": 2,
+   "final": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": true,
+    "menu": false,
+    "locked": false,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false,
+    "lines": []
+   },
+   "answered": true,
+   "ok": true,
+   "listAnsweredMs": 10475
+  },
+  {
+   "lang": "pl",
+   "case": "shift-g",
+   "timeline": [
+    {
+     "s": 0.6,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": {
+      "seed": 1678276158,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": false,
+     "box": true
+    },
+    {
+     "s": 3.8,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": "g4.rr7a66.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 12,
+     "request": {
+      "seed": 1678276158,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": false,
+     "box": false
+    },
+    {
+     "s": 4,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": "g4.rr7a66.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 12,
+     "request": {
+      "seed": 1678276158,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 8.1,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g4.rr7a66.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 12,
+     "request": {
+      "seed": 1678276158,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    }
+   ],
+   "listAskedMs": 295,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1866,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2444,
+   "early": true,
+   "dialogMs": 3,
+   "clicks": [
+    true,
+    true
+   ],
+   "builtMs": 565,
+   "boxMs": 566,
+   "doneMs": 3794,
+   "lineMs": 3794,
+   "line": "Bramki: 12. Jeste\u015b przy bramce startowej: przele\u0107 przez START, aby w\u0142\u0105czy\u0107 zegar",
+   "listAnsweredMs": 10444,
+   "final": {
+    "status": "ready",
+    "serverTracks": 2,
+    "track": "g4.rr7a66.bc.5.6.4.m2",
+    "source": "generated",
+    "gates": 12,
+    "request": {
+     "seed": 1678276158,
+     "level": "beginner",
+     "spread": "compact",
+     "anchor": [
+      5,
+      6,
+      4
+     ]
+    },
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     3.13,
+     6.1,
+     2.92
+    ],
+    "box": false,
+    "lines": [
+     "Bramki: 12. Jeste\u015b przy bramce startowej: przele\u0107 przez START, aby w\u0142\u0105czy\u0107 zegar"
+    ]
+   },
+   "anchor": [
+    5,
+    6,
+    4
+   ],
+   "anchorFromPressed": 0.4,
+   "answered": true,
+   "ok": true
+  },
+  {
+   "lang": "pl",
+   "case": "load",
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 4.9,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 5.7,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "d752c7bd-ca576231",
+     "source": "server",
+     "gates": 24,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    }
+   ],
+   "listAskedMs": 322,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1897,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2461,
+   "early": true,
+   "item": {
+    "id": "pause.course.load",
+    "found": true,
+    "enabled": true,
+    "label": "Trasa: le\u0107 tras\u0105 zapisan\u0105 dla tej sceny",
+    "clickedMs": 5739
+   },
+   "lineMs": 1,
+   "line": "Lista tras tej sceny jest w drodze: naci\u015bni\u0119cie zadzia\u0142a, gdy tylko dotrze.",
+   "doneMs": 5657,
+   "listAnsweredMs": 10461,
+   "final": {
+    "status": "ready",
+    "serverTracks": 2,
+    "track": "d752c7bd-ca576231",
+    "source": "server",
+    "gates": 24,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     9.56,
+     4.3,
+     11.36
+    ],
+    "box": false,
+    "lines": [
+     "Trasa dla wszystkich: bramek 24. Tutaj niekt\u00f3re bramki lub linie mi\u0119dzy nimi dotykaj\u0105 \u015bciany: le\u0107 ostro\u017cnie. Shift+G tworzy now\u0105",
+     "Wczytuj\u0119 tras\u0119 zapisan\u0105 dla tej sceny...",
+     "Lista tras tej sceny jest w drodze: naci\u015bni\u0119cie zadzia\u0142a, gdy tylko dotrze."
+    ]
+   },
+   "answered": true,
+   "ok": true
+  },
+  {
+   "lang": "pl",
+   "case": "adopt",
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": true
+    },
+    {
+     "s": 2.6,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": "g2.39u.pw",
+     "source": "generated",
+     "gates": 1,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 8.1,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g2.39u.pw",
+     "source": "generated",
+     "gates": 1,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 11.7,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g2.39u.pw",
+     "source": "generated",
+     "gates": 1,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    }
+   ],
+   "listAskedMs": 305,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1903,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2469,
+   "early": true,
+   "adoptHook": true,
+   "boxMs": 8,
+   "doneMs": 2598,
+   "lineMs": 2598,
+   "line": "Bramki: 1. Bramka startowa jest 42 m dalej: le\u0107 za strza\u0142k\u0105. Klawisz Shift+T ukrywa tor",
+   "listAnsweredMs": 10469,
+   "final": {
+    "status": "ready",
+    "serverTracks": 2,
+    "track": "g2.39u.pw",
+    "source": "generated",
+    "gates": 1,
+    "request": {
+     "seed": 4242,
+     "level": "pro",
+     "spread": "wide",
+     "anchor": null
+    },
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     36.7,
+     3.4,
+     30.6
+    ],
+    "box": false,
+    "lines": []
+   },
+   "answered": true,
+   "ok": true
+  },
+  {
+   "lang": "ru",
+   "case": "pause-gen",
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": true,
+     "menu": false,
+     "locked": false,
+     "box": false
+    }
+   ],
+   "listAskedMs": 307,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1916,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2474,
+   "early": true,
+   "item": {
+    "id": "pause.course",
+    "found": true,
+    "enabled": true,
+    "label": "\u0422\u0440\u0430\u0441\u0441\u0430: \u043d\u043e\u0432\u0430\u044f \u0441\u043b\u0443\u0447\u0430\u0439\u043d\u0430\u044f \u0442\u0440\u0430\u0441\u0441\u0430Shift+G",
+    "clickedMs": 5840
+   },
+   "dialogMs": 7,
+   "doneMs": 7,
+   "final": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": true,
+    "menu": false,
+    "locked": false,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false,
+    "lines": []
+   },
+   "answered": true,
+   "ok": true,
+   "listAnsweredMs": 10475
+  },
+  {
+   "lang": "ru",
+   "case": "shift-g",
+   "timeline": [
+    {
+     "s": 0.6,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": {
+      "seed": 462525614,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": false,
+     "box": true
+    },
+    {
+     "s": 3.7,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": "g4.7ndj1q.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 11,
+     "request": {
+      "seed": 462525614,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": false,
+     "box": false
+    },
+    {
+     "s": 3.9,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": "g4.7ndj1q.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 11,
+     "request": {
+      "seed": 462525614,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 8.2,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g4.7ndj1q.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 11,
+     "request": {
+      "seed": 462525614,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 11.8,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g4.7ndj1q.bc.5.6.4.m2",
+     "source": "generated",
+     "gates": 11,
+     "request": {
+      "seed": 462525614,
+      "level": "beginner",
+      "spread": "compact",
+      "anchor": [
+       5,
+       6,
+       4
+      ]
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    }
+   ],
+   "listAskedMs": 300,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1923,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2474,
+   "early": true,
+   "dialogMs": 2,
+   "clicks": [
+    true,
+    true
+   ],
+   "builtMs": 560,
+   "boxMs": 564,
+   "doneMs": 3703,
+   "lineMs": 3703,
+   "line": "\u0412\u043e\u0440\u043e\u0442: 11. \u0412\u044b \u0443 \u0441\u0442\u0430\u0440\u0442\u043e\u0432\u044b\u0445 \u0432\u043e\u0440\u043e\u0442: \u043f\u0440\u043e\u043b\u0435\u0442\u0438\u0442\u0435 START, \u0447\u0442\u043e\u0431\u044b \u043f\u043e\u0448\u043b\u043e \u0432\u0440\u0435\u043c\u044f",
+   "listAnsweredMs": 10474,
+   "final": {
+    "status": "ready",
+    "serverTracks": 2,
+    "track": "g4.7ndj1q.bc.5.6.4.m2",
+    "source": "generated",
+    "gates": 11,
+    "request": {
+     "seed": 462525614,
+     "level": "beginner",
+     "spread": "compact",
+     "anchor": [
+      5,
+      6,
+      4
+     ]
+    },
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     2.54,
+     6.1,
+     4.1
+    ],
+    "box": false,
+    "lines": []
+   },
+   "anchor": [
+    5,
+    6,
+    4
+   ],
+   "anchorFromPressed": 0.4,
+   "answered": true,
+   "ok": true
+  },
+  {
+   "lang": "ru",
+   "case": "load",
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": false,
+     "box": false
+    },
+    {
+     "s": 0.2,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 4.7,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 5.6,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "d752c7bd-ca576231",
+     "source": "server",
+     "gates": 24,
+     "request": null,
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    }
+   ],
+   "listAskedMs": 305,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1902,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2455,
+   "early": true,
+   "item": {
+    "id": "pause.course.load",
+    "found": true,
+    "enabled": true,
+    "label": "\u0422\u0440\u0430\u0441\u0441\u0430: \u043b\u0435\u0442\u0435\u0442\u044c \u0442\u0440\u0430\u0441\u0441\u0443, \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u0443\u044e \u0434\u043b\u044f \u044d\u0442\u043e\u0439 \u0441\u0446\u0435\u043d\u044b",
+    "clickedMs": 5833
+   },
+   "lineMs": 4,
+   "line": "\u0421\u043f\u0438\u0441\u043e\u043a \u0442\u0440\u0430\u0441\u0441 \u044d\u0442\u043e\u0439 \u0441\u0446\u0435\u043d\u044b \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u0442\u0441\u044f: \u043d\u0430\u0436\u0430\u0442\u043e\u0435 \u0432\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u0441\u044f, \u043a\u0430\u043a \u0442\u043e\u043b\u044c\u043a\u043e \u043e\u043d \u043f\u0440\u0438\u0434\u0451\u0442.",
+   "doneMs": 5596,
+   "listAnsweredMs": 10456,
+   "final": {
+    "status": "ready",
+    "serverTracks": 2,
+    "track": "d752c7bd-ca576231",
+    "source": "server",
+    "gates": 24,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     9.56,
+     4.3,
+     11.36
+    ],
+    "box": false,
+    "lines": [
+     "\u0422\u0440\u0430\u0441\u0441\u0430 \u0434\u043b\u044f \u0432\u0441\u0435\u0445: \u0432\u043e\u0440\u043e\u0442 24. \u0417\u0434\u0435\u0441\u044c \u043d\u0435\u043a\u043e\u0442\u043e\u0440\u044b\u0435 \u0432\u043e\u0440\u043e\u0442\u0430 \u0438\u043b\u0438 \u043b\u0438\u043d\u0438\u0438 \u043c\u0435\u0436\u0434\u0443 \u043d\u0438\u043c\u0438 \u043a\u0430\u0441\u0430\u044e\u0442\u0441\u044f \u0441\u0442\u0435\u043d\u044b: \u043b\u0435\u0442\u0438\u0442\u0435 \u043e\u0441\u0442\u043e\u0440\u043e\u0436\u043d\u043e. Shift+G \u0441\u0442\u0440\u043e\u0438\u0442 \u043d\u043e\u0432\u0443\u044e",
+     "\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u044e \u0442\u0440\u0430\u0441\u0441\u0443, \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u0443\u044e \u0434\u043b\u044f \u044d\u0442\u043e\u0439 \u0441\u0446\u0435\u043d\u044b...",
+     "\u0421\u043f\u0438\u0441\u043e\u043a \u0442\u0440\u0430\u0441\u0441 \u044d\u0442\u043e\u0439 \u0441\u0446\u0435\u043d\u044b \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u0442\u0441\u044f: \u043d\u0430\u0436\u0430\u0442\u043e\u0435 \u0432\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u0441\u044f, \u043a\u0430\u043a \u0442\u043e\u043b\u044c\u043a\u043e \u043e\u043d \u043f\u0440\u0438\u0434\u0451\u0442."
+    ]
+   },
+   "answered": true,
+   "ok": true
+  },
+  {
+   "lang": "ru",
+   "case": "adopt",
+   "timeline": [
+    {
+     "s": 0,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": null,
+     "source": "none",
+     "gates": 0,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": true
+    },
+    {
+     "s": 2.7,
+     "status": "ready",
+     "serverTracks": -1,
+     "track": "g2.39u.pw",
+     "source": "generated",
+     "gates": 1,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 8.1,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g2.39u.pw",
+     "source": "generated",
+     "gates": 1,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    },
+    {
+     "s": 11.8,
+     "status": "ready",
+     "serverTracks": 2,
+     "track": "g2.39u.pw",
+     "source": "generated",
+     "gates": 1,
+     "request": {
+      "seed": 4242,
+      "level": "pro",
+      "spread": "wide",
+      "anchor": null
+     },
+     "dialog": false,
+     "menu": false,
+     "locked": true,
+     "box": false
+    }
+   ],
+   "listAskedMs": 338,
+   "listFirst": "d752c7bd-ca576231",
+   "readyMs": 1974,
+   "atPress": {
+    "status": "ready",
+    "serverTracks": -1,
+    "track": null,
+    "source": "none",
+    "gates": 0,
+    "request": null,
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     5.33,
+     6.19,
+     4.22
+    ],
+    "box": false
+   },
+   "pressMs": 2531,
+   "early": true,
+   "adoptHook": true,
+   "boxMs": 9,
+   "doneMs": 2680,
+   "lineMs": 2680,
+   "line": "\u0412\u043e\u0440\u043e\u0442: 1. \u0421\u0442\u0430\u0440\u0442\u043e\u0432\u044b\u0435 \u0432\u043e\u0440\u043e\u0442\u0430 \u0432 42 \u043c: \u043b\u0435\u0442\u0438\u0442\u0435 \u043f\u043e \u0441\u0442\u0440\u0435\u043b\u043a\u0435. \u041a\u043b\u0430\u0432\u0438\u0448\u0430 Shift+T \u0441\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u0442\u0440\u0430\u0441\u0441\u0443",
+   "listAnsweredMs": 10531,
+   "final": {
+    "status": "ready",
+    "serverTracks": 2,
+    "track": "g2.39u.pw",
+    "source": "generated",
+    "gates": 1,
+    "request": {
+     "seed": 4242,
+     "level": "pro",
+     "spread": "wide",
+     "anchor": null
+    },
+    "dialog": false,
+    "menu": false,
+    "locked": true,
+    "drone": [
+     36.7,
+     3.4,
+     30.6
+    ],
+    "box": false,
+    "lines": []
+   },
+   "answered": true,
+   "ok": true
+  }
+ ],
+ "blocked": [
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e"
+ ],
+ "log": [],
+ "ok": true,
+ "summary": [
+  "en/pause-gen: PASS (press 2660 ms, list in 10660 ms, locked true, line - ms '', dialog 13 ms, done 13 ms, final -)",
+  "en/shift-g: PASS (press 2532 ms, list in 10532 ms, locked true, line 3916 ms 'Gates: 13. You are at the start gate: fly through START to s', dialog 3 ms, done 3916 ms, final g4.ulehzy.bc.5.6.4.m2, anchor 0.4 m from the press)",
+  "en/load: PASS (press 2499 ms, list in 10499 ms, locked true, line 3 ms 'The list of this scene's courses is on its way: what you pre', dialog - ms, done 5646 ms, final d752c7bd-ca576231)",
+  "en/adopt: PASS (press 2469 ms, list in 10470 ms, locked true, line 2747 ms 'Gates: 1. The start gate is 42 m away: follow the arrow. Key', dialog - ms, done 2747 ms, final g2.39u.pw)",
+  "es/pause-gen: PASS (press 2540 ms, list in 10539 ms, locked true, line - ms '', dialog 12 ms, done 12 ms, final -)",
+  "es/shift-g: PASS (press 2519 ms, list in 10520 ms, locked true, line 3843 ms 'Puertas: 12. Est\u00e1s en la puerta de salida: pasa por START pa', dialog 3 ms, done 3843 ms, final g4.d5vvy3.bc.5.6.4.m2, anchor 0.4 m from the press)",
+  "es/load: PASS (press 2537 ms, list in 10536 ms, locked true, line 6 ms 'La lista de circuitos de esta escena est\u00e1 en camino: lo que ', dialog - ms, done 5492 ms, final d752c7bd-ca576231)",
+  "es/adopt: PASS (press 2470 ms, list in 10469 ms, locked true, line 2717 ms 'Puertas: 1. La puerta de salida est\u00e1 a 42 m: sigue la flecha', dialog - ms, done 2717 ms, final g2.39u.pw)",
+  "pl/pause-gen: PASS (press 2476 ms, list in 10475 ms, locked true, line - ms '', dialog 2 ms, done 2 ms, final -)",
+  "pl/shift-g: PASS (press 2444 ms, list in 10444 ms, locked true, line 3794 ms 'Bramki: 12. Jeste\u015b przy bramce startowej: przele\u0107 przez STAR', dialog 3 ms, done 3794 ms, final g4.rr7a66.bc.5.6.4.m2, anchor 0.4 m from the press)",
+  "pl/load: PASS (press 2461 ms, list in 10461 ms, locked true, line 1 ms 'Lista tras tej sceny jest w drodze: naci\u015bni\u0119cie zadzia\u0142a, gd', dialog - ms, done 5657 ms, final d752c7bd-ca576231)",
+  "pl/adopt: PASS (press 2469 ms, list in 10469 ms, locked true, line 2598 ms 'Bramki: 1. Bramka startowa jest 42 m dalej: le\u0107 za strza\u0142k\u0105.', dialog - ms, done 2598 ms, final g2.39u.pw)",
+  "ru/pause-gen: PASS (press 2474 ms, list in 10475 ms, locked true, line - ms '', dialog 7 ms, done 7 ms, final -)",
+  "ru/shift-g: PASS (press 2474 ms, list in 10474 ms, locked true, line 3703 ms '\u0412\u043e\u0440\u043e\u0442: 11. \u0412\u044b \u0443 \u0441\u0442\u0430\u0440\u0442\u043e\u0432\u044b\u0445 \u0432\u043e\u0440\u043e\u0442: \u043f\u0440\u043e\u043b\u0435\u0442\u0438\u0442\u0435 START, \u0447\u0442\u043e\u0431\u044b \u043f\u043e\u0448\u043b', dialog 2 ms, done 3703 ms, final g4.7ndj1q.bc.5.6.4.m2, anchor 0.4 m from the press)",
+  "ru/load: PASS (press 2455 ms, list in 10456 ms, locked true, line 4 ms '\u0421\u043f\u0438\u0441\u043e\u043a \u0442\u0440\u0430\u0441\u0441 \u044d\u0442\u043e\u0439 \u0441\u0446\u0435\u043d\u044b \u0437\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u0442\u0441\u044f: \u043d\u0430\u0436\u0430\u0442\u043e\u0435 \u0432\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u0441\u044f, \u043a\u0430\u043a', dialog - ms, done 5596 ms, final d752c7bd-ca576231)",
+  "ru/adopt: PASS (press 2531 ms, list in 10531 ms, locked true, line 2680 ms '\u0412\u043e\u0440\u043e\u0442: 1. \u0421\u0442\u0430\u0440\u0442\u043e\u0432\u044b\u0435 \u0432\u043e\u0440\u043e\u0442\u0430 \u0432 42 \u043c: \u043b\u0435\u0442\u0438\u0442\u0435 \u043f\u043e \u0441\u0442\u0440\u0435\u043b\u043a\u0435. \u041a\u043b\u0430\u0432\u0438\u0448', dialog - ms, done 2680 ms, final g2.39u.pw)"
+ ]
+}

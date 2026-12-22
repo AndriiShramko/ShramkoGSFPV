@@ -599,7 +599,7 @@ async function limited(s, source, run) {
 async function steady(s, source, run) {
     const a = await limited(s, source, run);
     const wrong = Object.entries(a.steps).filter(([k, v]) => !v.ok && k !== 'run' && k !== 'errors');
-    if (LIVE || !a.steps.run || wrong.length || a.errors.some((e) => !DEVICE.test(e))) return a;
+    if (!a.steps.run || wrong.length || a.errors.some((e) => !DEVICE.test(e))) return a;
     const first = { why: a.steps.run.error, errors: a.errors };
     console.log(`${run} ${s.scan} ${source} is run once more: ${JSON.stringify(first).slice(0, 400)}`);
     return { ...(await limited(s, source, run)), first };

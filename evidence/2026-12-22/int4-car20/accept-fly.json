@@ -1,0 +1,41 @@
+{
+ "what": "accept-fly B6 to B16 on GitHub's machines, NO_CARD=1, run 51099475665: twice on this car's build 9e686f4a, once on the live page 79a57eff",
+ "items": {
+  "fly-1": {
+   "B6": true,
+   "B7": true,
+   "B9": true,
+   "B10": true,
+   "B11": true,
+   "B12": true,
+   "B13": true,
+   "B14": true,
+   "B15": true,
+   "B16": true
+  },
+  "fly-2": {
+   "B6": true,
+   "B7": true,
+   "B9": true,
+   "B10": true,
+   "B11": true,
+   "B12": true,
+   "B13": true,
+   "B14": true,
+   "B15": true,
+   "B16": true
+  },
+  "fly-live": {
+   "B6": true,
+   "B7": true,
+   "B9": true,
+   "B10": true,
+   "B11": true,
+   "B12": true,
+   "B13": true,
+   "B14": true,
+   "B15": true,
+   "B16": true
+  }
+ }
+}

@@ -1,0 +1,552 @@
+{
+ "probe": "m92-type-accept",
+ "where": "http://localhost:6180",
+ "live": true,
+ "scene": "d10c5638",
+ "viewport": "1536x730@1.25",
+ "date": "2026-12-22T15:27:54.628Z",
+ "parts": [
+  "flight",
+  "editor",
+  "site"
+ ],
+ "steps": [
+  {
+   "part": "site",
+   "name": "landing: field 0",
+   "pass": true,
+   "at": 13,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "site",
+   "name": "landing: field 1",
+   "pass": true,
+   "at": 13,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "site",
+   "name": "landing: field 2",
+   "pass": true,
+   "at": 14,
+   "field": "input search",
+   "leaks": []
+  },
+  {
+   "part": "site",
+   "name": "landing: field 3",
+   "pass": true,
+   "at": 14,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "site",
+   "name": "landing: field 4",
+   "pass": true,
+   "at": 14,
+   "field": "input email",
+   "leaks": []
+  },
+  {
+   "part": "site",
+   "name": "the site's Feedback button opens its form",
+   "pass": true,
+   "at": 14
+  },
+  {
+   "part": "flight",
+   "name": "the top button opens the form",
+   "pass": true,
+   "at": 15
+  },
+  {
+   "part": "flight",
+   "name": "top button: text",
+   "pass": true,
+   "at": 16,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "site",
+   "name": "site form: feedback-message 0",
+   "pass": true,
+   "at": 16,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "top button: e-mail",
+   "pass": true,
+   "at": 16,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "tab idea: fb-message 0",
+   "pass": true,
+   "at": 17,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "site",
+   "name": "site form: field 1",
+   "pass": true,
+   "at": 17,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "site",
+   "name": "fields were found",
+   "pass": true,
+   "at": 17,
+   "landing": 5,
+   "form": 2
+  },
+  {
+   "part": "flight",
+   "name": "tab idea: fb-contact 1",
+   "pass": true,
+   "at": 17,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "tab drone: fb-drone 0",
+   "pass": true,
+   "at": 17,
+   "field": "select",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "tab drone: fb-message 1",
+   "pass": true,
+   "at": 17,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "tab drone: fb-betaflight 2",
+   "pass": true,
+   "at": 18,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "tab drone: fb-log 3",
+   "pass": true,
+   "at": 18,
+   "field": "input url",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "tab drone: fb-contact 4",
+   "pass": true,
+   "at": 18,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "tab coop: fb-text 0",
+   "pass": true,
+   "at": 19,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "a gamepad in the air: the drone flew, and holds while the form is open and the sticks move",
+   "pass": true,
+   "at": 19,
+   "flew": 0.23060008673025156,
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "tab coop: fb-field 1",
+   "pass": true,
+   "at": 19,
+   "field": "input email",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "top button: Escape closes the window and nothing else",
+   "pass": true,
+   "at": 19,
+   "closed": true,
+   "editor": [
+    null,
+    null
+   ]
+  },
+  {
+   "part": "editor",
+   "name": "gamepad: text",
+   "pass": true,
+   "at": 19,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "gamepad: e-mail",
+   "pass": true,
+   "at": 20,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "gamepad: Escape closes the window and nothing else",
+   "pass": true,
+   "at": 20,
+   "closed": true,
+   "editor": [
+    null,
+    null
+   ]
+  },
+  {
+   "part": "editor",
+   "name": "Generate dialog: gen-gap-min 0",
+   "pass": true,
+   "at": 20,
+   "field": "input number",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "Generate dialog: gen-gap-max 1",
+   "pass": true,
+   "at": 21,
+   "field": "input number",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "key B in the air opens the form, the pointer is free, the drone holds with W down",
+   "pass": true,
+   "at": 22,
+   "lock": false,
+   "text": "",
+   "focus": "fb-message",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "key B: the text field has the focus and no b in it",
+   "pass": true,
+   "at": 22,
+   "lock": false,
+   "text": "",
+   "focus": "fb-message"
+  },
+  {
+   "part": "flight",
+   "name": "key B: text",
+   "pass": true,
+   "at": 25,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "key B: e-mail",
+   "pass": true,
+   "at": 25,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "key B: focus on a tick box, 20 hotkeys and W held: nothing behind",
+   "pass": true,
+   "at": 26,
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "key B: Escape closes the window and nothing else",
+   "pass": true,
+   "at": 26,
+   "closed": true,
+   "editor": [
+    null,
+    null
+   ]
+  },
+  {
+   "part": "flight",
+   "name": "a click into the scene takes the pointer lock back",
+   "pass": true,
+   "at": 27
+  },
+  {
+   "part": "flight",
+   "name": "the pause menu opens the form",
+   "pass": true,
+   "at": 33
+  },
+  {
+   "part": "editor",
+   "name": "the top button opens the form over the course editor",
+   "pass": true,
+   "at": 33
+  },
+  {
+   "part": "editor",
+   "name": "over the editor: nothing lies over the window",
+   "pass": true,
+   "at": 33,
+   "over": 0,
+   "by": []
+  },
+  {
+   "part": "flight",
+   "name": "pause menu: text",
+   "pass": true,
+   "at": 34,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "pause menu: e-mail",
+   "pass": true,
+   "at": 34,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "flight",
+   "name": "pause menu: Escape closes the window and nothing else",
+   "pass": true,
+   "at": 34,
+   "closed": true,
+   "editor": [
+    null,
+    null
+   ]
+  },
+  {
+   "part": "editor",
+   "name": "over the editor: the key held when the form opened is let go",
+   "pass": true,
+   "at": 34,
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "over the editor: text",
+   "pass": true,
+   "at": 37,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "over the editor: e-mail",
+   "pass": true,
+   "at": 38,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "over the editor: the sticks and the arm button move nothing",
+   "pass": true,
+   "at": 39,
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "over the editor: focus on a tick box, 20 hotkeys and W held: nothing behind",
+   "pass": true,
+   "at": 40,
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "over the editor, tab idea: fb-message 0",
+   "pass": true,
+   "at": 40,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "over the editor, tab idea: fb-contact 1",
+   "pass": true,
+   "at": 41,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "over the editor, tab drone: fb-drone 0",
+   "pass": true,
+   "at": 41,
+   "field": "select",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "over the editor, tab drone: fb-message 1",
+   "pass": true,
+   "at": 41,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "over the editor, tab drone: fb-betaflight 2",
+   "pass": true,
+   "at": 42,
+   "field": "textarea",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "over the editor, tab drone: fb-log 3",
+   "pass": true,
+   "at": 42,
+   "field": "input url",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "over the editor, tab drone: fb-contact 4",
+   "pass": true,
+   "at": 42,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "over the editor: Escape closes the window and nothing else",
+   "pass": true,
+   "at": 43,
+   "closed": true,
+   "editor": [
+    "edit gate 0",
+    "edit gate 0"
+   ]
+  },
+  {
+   "part": "editor",
+   "name": "the form closed: key W moves the edit camera again",
+   "pass": true,
+   "at": 43
+  },
+  {
+   "part": "editor",
+   "name": "editor window: ce-name 0",
+   "pass": true,
+   "at": 43,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "editor window: ce-course-title 1",
+   "pass": true,
+   "at": 44,
+   "field": "input text",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "the editor shows its name and title fields",
+   "pass": true,
+   "at": 44
+  },
+  {
+   "part": "editor",
+   "name": "open-settings over the editor: nothing lies over the window",
+   "pass": true,
+   "at": 44,
+   "over": 0,
+   "by": []
+  },
+  {
+   "part": "editor",
+   "name": "open-settings over the editor",
+   "pass": true,
+   "at": 44,
+   "field": "input search",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "open-settings over the editor: Escape closes the window and nothing else",
+   "pass": true,
+   "at": 44,
+   "closed": true,
+   "editor": [
+    "edit gate 0",
+    "edit gate 0"
+   ]
+  },
+  {
+   "part": "editor",
+   "name": "share-top over the editor: nothing lies over the window",
+   "pass": true,
+   "at": 45,
+   "over": 0,
+   "by": []
+  },
+  {
+   "part": "editor",
+   "name": "share-top over the editor",
+   "pass": true,
+   "at": 45,
+   "field": "input text (read only)",
+   "leaks": []
+  },
+  {
+   "part": "editor",
+   "name": "share-top over the editor: Escape closes the window and nothing else",
+   "pass": true,
+   "at": 45,
+   "closed": true,
+   "editor": [
+    "edit gate 0",
+    "edit gate 0"
+   ]
+  }
+ ],
+ "blocked": [
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/e",
+  "POST http://localhost:6180/api/share"
+ ],
+ "errors": [],
+ "pass": true,
+ "seconds": 45
+}
