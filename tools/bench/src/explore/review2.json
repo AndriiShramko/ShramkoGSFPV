@@ -1,0 +1,10 @@
+{
+ "about": "Second review of lane m93-paths, a control branch only. KB, BS, BH: presses the lane did not use in its own control (key B; two buttons of the settings, judged by what comes). R1, R3: read-only through the rooms panel.",
+ "paths": [
+  {"id": "KB", "name": "I3:nothing:KeyB@hotkey", "scene": "eb5f51dc", "note": "key B, the report form", "steps": [{"op": "hotkey", "key": "KeyB"}]},
+  {"id": "BS", "name": "I3:nothing:action=settings-show-all@press", "scene": "eb5f51dc", "note": "Settings, Show all", "steps": [{"op": "press", "button": "action=open-settings"}, {"op": "press", "button": "action=settings-show-all"}]},
+  {"id": "BH", "name": "I3:nothing:action=help@press", "scene": "eb5f51dc", "note": "Settings, the first question mark", "steps": [{"op": "press", "button": "action=open-settings"}, {"op": "press", "button": "action=help"}]},
+  {"id": "R1", "name": "X:none", "scene": "eb5f51dc", "note": "key 9, Join of a listed room", "steps": [{"op": "hotkey", "key": "Digit9"}, {"op": "press", "button": "action=rooms-join"}]},
+  {"id": "R3", "name": "X:none", "scene": "eb5f51dc", "note": "the pause menu, its rooms line, save the name, make a room, Join", "steps": [{"op": "press", "button": "action=pause"}, {"op": "press", "button": "action=menu-more"}, {"op": "press", "button": "action=pause.rooms"}, {"op": "press", "button": "action=rooms-nick-save"}, {"op": "press", "button": "action=rooms-create"}, {"op": "press", "button": "action=rooms-join"}]}
+ ]
+}
