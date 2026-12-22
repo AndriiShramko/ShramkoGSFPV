@@ -312,6 +312,7 @@
   "lang.ru": "Русский",
   "wizard.needFourAxes": "Potrzebujemy czterech osi, które się ruszają. Wychyl oba drążki do oporu w każdą stronę.",
   "top.pause": "Pauza",
+  "top.pause.editing": "Trwa edycja, więc nie ma lotu do zatrzymania. Aby przelecieć tor, naciśnij klawisz Spacja, aby wyjść z edytora, naciśnij klawisz Esc.",
   "top.controls": "Sterowanie",
   "banner.noHid": "Aparatura przez USB działa w Chrome i Edge. Tutaj: gamepad albo dotykowe drążki.",
   "banner.noWebgpu": "Ta przeglądarka nie ma WebGPU. Możesz obejrzeć skan, ale do latania potrzebny jest Chrome lub Edge na komputerze.",

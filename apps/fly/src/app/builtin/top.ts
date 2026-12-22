@@ -5,6 +5,7 @@ import { openSettings } from './settings';
 import { openFeedback } from './feedback';
 import { messagesButton } from '../../ui/messages-panel';
 import { fullscreenAvailable, isFullscreen, onFullscreenChange, toggleFullscreen } from '../../play/fullscreen';
+import { pressPause, pressTop } from '../top-press';
 import type { Feature } from '../context';
 
 /** A gear drawn as SVG: a glyph such as U+2699 turns into a colour emoji on some systems. */
@@ -61,7 +62,7 @@ export const topActions: Feature = {
         // W2-1: the gear opens Settings; its key-cap (O) is in its name and tooltip, like the menu's
         const caps = ctx.keys.caps('settings.open');
         const name = `${t('settings.title')}${caps.length ? ` (${caps.map((c) => c.cap).join(', ')})` : ''}`;
-        const settingsBtn = h('button', { type: 'button', class: 'btn gear', 'data-action': 'open-settings', 'aria-label': name, title: name, 'aria-keyshortcuts': caps.map((c) => c.aria).join(' ') || undefined, onclick: () => openSettings(ctx) });
+        const settingsBtn = h('button', { type: 'button', class: 'btn gear', 'data-action': 'open-settings', 'aria-label': name, title: name, 'aria-keyshortcuts': caps.map((c) => c.aria).join(' ') || undefined, onclick: () => pressTop(ctx.ui, '.settings', () => openSettings(ctx)) });
         settingsBtn.append(gear());
         const fbCaps = ctx.keys.caps('feedback.open');
         const fbName = `${t('fb.menu')}${fbCaps.length ? ` (${fbCaps.map((c) => c.cap).join(', ')})` : ''}`;
@@ -70,9 +71,9 @@ export const topActions: Feature = {
             // lane ux4a: the Messages list (ui/messages-panel.ts), with the count of problems not read yet
             messagesButton({ parent: ctx.ui, pause: () => ctx.pause('panel'), resume: () => ctx.resume('panel') }, ctx.keys.caps('messages.open')),
             settingsBtn,
-            h('button', { type: 'button', class: 'btn', 'data-action': 'open-feedback', title: fbName, 'aria-keyshortcuts': fbCaps.map((c) => c.aria).join(' ') || undefined, onclick: () => openFeedback(ctx) }, t('fb.button')),
-            h('button', { type: 'button', class: 'btn', 'data-action': 'open-controls', onclick: () => ctx.input.openRadio() }, t('top.controls')),
-            h('button', { type: 'button', class: 'btn', 'data-action': 'pause', onclick: () => ctx.menu.open() }, t('top.pause'))));
+            h('button', { type: 'button', class: 'btn', 'data-action': 'open-feedback', title: fbName, 'aria-keyshortcuts': fbCaps.map((c) => c.aria).join(' ') || undefined, onclick: () => pressTop(ctx.ui, '.feedback', () => openFeedback(ctx), { over: true }) }, t('fb.button')),
+            h('button', { type: 'button', class: 'btn', 'data-action': 'open-controls', onclick: () => pressTop(ctx.ui, '.screen.radio', () => ctx.input.openRadio()) }, t('top.controls')),
+            h('button', { type: 'button', class: 'btn', 'data-action': 'pause', onclick: () => pressPause(ctx) }, t('top.pause'))));
         return () => offFullscreen();
     }
 };

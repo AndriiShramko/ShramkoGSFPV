@@ -67,6 +67,21 @@ function check(id: string, label: string, extra: Record<string, string | boolean
     return { row: h('label', { class: 'fb-check', for: id }, box, h('span', {}, label)), box };
 }
 
+/** What the pilot wrote and has not sent: the form closed by its cross, Escape or a second press of its button opens with it again
+ *  (lane m93-fix; until the page is left, the cooperation's consent is asked anew). */
+interface Draft {
+    kind: FeedbackKind;
+    message: string;
+    contact: string;
+    drone: string;
+    betaflight: string;
+    logUrl: string;
+    settings: boolean;
+    coop: { role: string; message: string; email: string };
+}
+let kept: Draft | null = null;
+const written = (d: Draft): boolean => [d.message, d.contact, d.betaflight, d.logUrl, d.coop.role, d.coop.message, d.coop.email].some((x) => x.trim() !== '');
+
 /**
  * The feedback dialog over the paused flight, open on `first`. `o.drone`: the drone the Drone physics
  * kind starts on (a preset id or DRONE_NEW; default the drone flown). `o.onClose`: called once the dialog
@@ -80,7 +95,7 @@ export function openFeedback(ctx: FlightContext, first: FeedbackKind = 'bug', o:
         for (let left = MIN_MS - (performance.now() - openedAt); left > 0; left = MIN_MS - (performance.now() - openedAt)) await sleep(Math.ceil(left) + 1);
         return Math.round(performance.now() - openedAt);
     };
-    const leave = (): void => { p.close(); ctx.resume('panel'); o.onClose?.(); };
+    const leave = (): void => { kept = written(draft) ? draft : null; p.close(); ctx.resume('panel'); o.onClose?.(); };
     const p = panel(t('fb.title'), leave);
     p.root.classList.add('feedback');
     p.root.dataset.testid = 'feedback';
@@ -88,7 +103,9 @@ export function openFeedback(ctx: FlightContext, first: FeedbackKind = 'bug', o:
     const hp = h('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off' }) as HTMLInputElement;
     // what the pilot wrote stays when they switch between the kinds
     const startDrone = o.drone === DRONE_NEW || (o.drone && Object.hasOwn(PRESETS, o.drone)) ? o.drone : ctx.session.presetId;
-    const draft = { message: o.message ?? '', contact: '', drone: startDrone, betaflight: '', logUrl: '', settings: true };
+    // a report about a line or a drone starts with that; the plain form goes on with what was written
+    const back = o.message === undefined && o.drone === undefined ? kept : null;
+    const draft: Draft = back ?? { kind: first, message: o.message ?? '', contact: '', drone: startDrone, betaflight: '', logUrl: '', settings: true, coop: { role: '', message: '', email: '' } };
     const body = h('div', { class: 'fb-body' });
     const tabs = h('div', { class: 'fb-kinds', role: 'radiogroup', 'aria-label': t('fb.kind.label') });
     const status = (): HTMLParagraphElement => h('p', { class: 'fb-status', role: 'status', 'aria-live': 'polite', 'data-testid': 'fb-status' });
@@ -257,9 +274,9 @@ export function openFeedback(ctx: FlightContext, first: FeedbackKind = 'bug', o:
     // the landing's contact form, field for field (apps/site/src/components/LeadForm.tsx)
     const coopForm = (): HTMLElement => {
         const f = LEAD;
-        let role = '';
+        const mine = draft.coop;
         const chips = h('div', { class: 'fb-roles' }, ...LEAD_ROLES.map((r) => {
-            const radio = h('input', { type: 'radio', name: 'fb-role', value: r, id: `fb-role-${r}`, class: 'fb-radio', onchange: () => { role = r; ready(); } });
+            const radio = h('input', { type: 'radio', name: 'fb-role', value: r, id: `fb-role-${r}`, class: 'fb-radio', checked: mine.role === r, onchange: () => { mine.role = r; ready(); } });
             return h('label', { class: 'fb-chip', for: `fb-role-${r}` }, radio, h('span', {}, f.role[r]));
         }));
         const msg = h('textarea', { id: 'fb-lead-message', class: 'fb-text', rows: 3, maxlength: LEAD_MESSAGE_MAX, placeholder: f.message.placeholder }) as HTMLTextAreaElement;
@@ -269,13 +286,16 @@ export function openFeedback(ctx: FlightContext, first: FeedbackKind = 'bug', o:
         const out = status();
         const send = h('button', { type: 'submit', class: 'btn primary', 'data-action': 'feedback-lead-send' }, f.submit);
         const list = new Intl.ListFormat(locale, { type: 'conjunction' });
-        const missing = (): string[] => [...(role ? [] : [f.missing.role]), ...(emailOk(email.value) ? [] : [f.missing.email]), ...(c.box.checked ? [] : [f.missing.consent])];
+        const missing = (): string[] => [...(mine.role ? [] : [f.missing.role]), ...(emailOk(email.value) ? [] : [f.missing.email]), ...(c.box.checked ? [] : [f.missing.consent])];
         const ready = (): void => {
             const m = missing();
             send.disabled = m.length > 0;
             out.textContent = m.length ? `${f.missing.prefix} ${list.format(m)}.` : f.ready;
         };
-        email.addEventListener('input', ready);
+        msg.value = mine.message;
+        msg.addEventListener('input', () => { mine.message = msg.value; });
+        email.value = mine.email;
+        email.addEventListener('input', () => { mine.email = email.value; ready(); });
         c.box.addEventListener('change', ready);
         const form = h('form', { class: 'fb-form', novalidate: true },
             h('p', { class: 'fb-label' }, f.role.label), chips,
@@ -290,10 +310,11 @@ export function openFeedback(ctx: FlightContext, first: FeedbackKind = 'bug', o:
                 const ms = await wait();
                 gaEvent('form_submit', { form_id: 'fly_lead' });
                 try {
-                    const r = await post('/api/lead', { role, message: msg.value.trim().slice(0, LEAD_MESSAGE_MAX), email: email.value.trim(), locale, consent: true, t: ms, hp: hp.value, scene: ctx.scene.id });
+                    const r = await post('/api/lead', { role: mine.role, message: msg.value.trim().slice(0, LEAD_MESSAGE_MAX), email: email.value.trim(), locale, consent: true, t: ms, hp: hp.value, scene: ctx.scene.id });
                     if (!r.ok) throw new Error(`lead ${r.status}`);
                     // stored by the server (2xx): a lead for GA4, the role only (app/analytics.ts)
-                    gaEvent('generate_lead', { form_id: 'fly_lead', lead_type: role || 'other' });
+                    gaEvent('generate_lead', { form_id: 'fly_lead', lead_type: mine.role || 'other' });
+                    draft.coop = { role: '', message: '', email: '' };
                     done(f.done.title, f.done.text);
                 } catch {
                     out.textContent = f.error;
@@ -308,6 +329,7 @@ export function openFeedback(ctx: FlightContext, first: FeedbackKind = 'bug', o:
 
     const tabButtons = KINDS.map((k) => h('button', { type: 'button', role: 'radio', class: 'fb-kind', 'data-kind': k, 'data-testid': `fb-kind-${k}`, onclick: () => show(k) }, t(`fb.kind.${k}`)));
     const show = (k: FeedbackKind): void => {
+        draft.kind = k;
         tabButtons.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.kind === k)));
         clear(body);
         body.append(k === 'coop' ? coopForm() : k === 'drone' ? droneForm() : reportForm(k));
@@ -324,11 +346,11 @@ export function openFeedback(ctx: FlightContext, first: FeedbackKind = 'bug', o:
     });
     p.body.append(h('p', { class: 'muted' }, t('fb.lead')), tabs, body, h('div', { class: 'fb-hp', 'aria-hidden': 'true' }, h('label', {}, 'Website', hp)));
     ctx.ui.append(p.root);
-    show(first);
+    show(draft.kind);
     // lane m92-type: the pilot came to write: the text has the focus at once (a phone's keyboard would cover the form, so there
     // the choice of the kind has it)
     const text = matchMedia('(pointer: coarse)').matches ? null : body.querySelector<HTMLElement>('textarea');
-    (text ?? tabButtons[KINDS.indexOf(first)]).focus();
+    (text ?? tabButtons[KINDS.indexOf(draft.kind)]).focus();
 }
 
 export const feedback: Feature = {

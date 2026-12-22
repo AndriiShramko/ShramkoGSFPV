@@ -11,6 +11,7 @@
 //    on the flight once, when it closes: one new flight model where the craft is (A.7), not the spawn.
 // Opening and closing the screen changes nothing by itself (D-b); FOV and uptilt never touch the
 // flight model (D-h).
+import { closeWindows } from '../top-press';
 import type { PrefChange, PrefsStore } from '@gsfpv/prefs';
 import { SettingsScreen } from '../../ui/settings/screen';
 import { dialogOpen } from '../../devices/keyboard';
@@ -84,23 +85,15 @@ function applyToFlight(ctx: FlightContext): boolean {
     return changed;
 }
 
-/**
- * One screen at a time: the drone picker and the panels opened from the pause menu share the
- * 'panel' pause with Settings, so one of them closing would start the flight under the other. The
- * gear reaches Settings from over them: they close first (each keeps what it had), then Settings opens.
- */
-function makeRoom(ctx: FlightContext): void {
-    ctx.ui.querySelector<HTMLButtonElement>('[data-action="drone-close"]')?.click();
-    for (const x of Array.from(ctx.ui.querySelectorAll<HTMLButtonElement>('.panel:not(.pause-menu):not(.settings) .panel-x'))) x.click();
-}
-
 /** Opens the screen in flight (paused while it is up); `focus`: the setting whose row gets the focus; `scope` 'drone': only the rows of scope 'drone' (the Drones page's 'All settings of this drone'). */
 export function openSettings(ctx: FlightContext, focus: string | null = null, scope?: 'drone'): void {
     if (current?.isOpen) {
         if (focus) current.focusRow(focus);
         return;
     }
-    makeRoom(ctx);
+    // One screen at a time: the drone picker and the panels opened from the pause menu share the 'panel' pause with Settings, so
+    // one of them closing would start the flight under the other. They close first (each keeps what it had), then Settings opens.
+    closeWindows(ctx.ui, '.settings');
     const menuUp = ctx.menu.isOpen;
     ctx.pause('panel');
     // the gear over the pause menu: Settings takes the pause over, the menu goes

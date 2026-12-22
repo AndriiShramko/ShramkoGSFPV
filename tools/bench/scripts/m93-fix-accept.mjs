@@ -15,6 +15,14 @@
 //   m7p  the same in the pilot scheme with the throttle up
 //   m8   a course made, the scene made larger, the page loaded again: the same course; and behind Share's link in a fresh browser
 //        (the link part only on a dist folder: it stores a share record in the probe's own server)
+// The repair after the lane's review:
+//   t1   the top row: a second press on Share, Settings, Feedback, Messages, Pause closes the window of the first
+//   t2   Pause over the course editor says why there is nothing to pause; over a window in the editor it closes the window
+//   t3   every one of these buttons beside every other window does something, and what was written in the report form is kept
+//   k... one press of the SYSTEM's Escape with the mouse captured (m93-fix-keys.mjs: xdotool, a plain Chrome; not in the default list):
+//        kfly kmaket kmakeb kmakeg kstand kaway klink kwin kedit kbox kload kroom (kroom: run with `npx tsx`)
+//        xvfb-run -a -s "-screen 0 1600x900x24" bash -c 'openbox & sleep 2; exec node tools/bench/scripts/m93-fix-accept.mjs <dist> <out.json> kmaket'
+// Playwright's keys (every case without a k) go to the page past the browser: they prove nothing about a captured mouse.
 // Usage: node tools/bench/scripts/m93-fix-accept.mjs <dist folder | https address> <out.json> [case,case]
 // With a dist folder the probe serves it (serve-csp.mjs, PORT or 8860) and starts apps/api/server.py (API_PORT or 8861) on an
 // empty DATA_DIR. With an address (the live site) it is READ ONLY: every request that is not a GET, HEAD or OPTIONS is aborted.
@@ -27,6 +35,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pickBrowser } from '../src/chrome.mjs';
+import { keyCases } from './m93-fix-keys.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -495,9 +504,91 @@ async function m8() {
     await page.context().close();
 }
 
+// ------------------------------------------------------------------ the top row (the walker's N5 and N6)
+const TOP = { share: ['[data-action=share-top]', '.panel.share'], settings: ['[data-action=open-settings]', '.panel.settings'], feedback: ['[data-action=open-feedback]', '.panel.feedback'], messages: ['[data-action=messages-open]', '.messages-panel'], pause: ['.top-actions [data-action=pause]', '.pause-menu'] };
+/** a press of the mouse on a button of the row where the pilot sees it; false: a window lies over the whole of it */
+async function press(page, name) {
+    const at = await page.evaluate((sel) => {
+        const b = document.querySelector(sel);
+        const q = b.getBoundingClientRect();
+        for (const k of [0.5, 0.15, 0.85]) for (const m of [0.5, 0.2, 0.8]) {
+            const p = [q.left + q.width * k, q.top + q.height * m];
+            if (b.contains(document.elementFromPoint(p[0], p[1]))) return p;
+        }
+        return null;
+    }, TOP[name][0]);
+    if (!at) return false;
+    await page.mouse.click(at[0], at[1]);
+    await sleep(500);
+    return true;
+}
+/** the windows in sight, and the one on top at the middle of each */
+const tops = (page) => page.evaluate((all) => {
+    const up = Object.entries(all).filter(([, [, w]]) => document.querySelector(w));
+    const seen = up.filter(([, [, w]]) => { const e = document.querySelector(w); const q = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(q.left + q.width / 2, q.top + 12)); });
+    return { up: up.map(([n]) => n).join(' '), seen: seen.map(([n]) => n).join(' ') };
+}, TOP);
+async function t1() {
+    const part = 't1', page = await open(part, { play: 'pilot' }); // the scheme that captures no mouse
+    for (const name of Object.keys(TOP)) {
+        await press(page, name);
+        const a = await tops(page);
+        const again = await press(page, name);
+        const b = await tops(page), s = await snap(page);
+        check(part, `${name}: the first press opens, the second closes, the flight goes on`, a.seen === name && again && b.up === '' && !s.paused, { first: a, second: b, inSight: again });
+        for (let i = 0; i < 3 && (await snap(page)).windows.length; i++) { await page.keyboard.press('Escape'); await sleep(300); }
+    }
+    await page.context().close();
+}
+async function t2() {
+    const part = 't2', page = await open(part);
+    await page.keyboard.press('Shift+KeyB');
+    const e = await until(page, COURSE_MS, (x) => x.editor);
+    await sleep(1000);
+    if (check(part, 'the editor opens', e.editor, e)) {
+        const line = () => page.evaluate(() => /no flight to pause/.test(document.querySelector('.msg-stack')?.innerText ?? ''));
+        await press(page, 'pause');
+        let s = await snap(page), said = await line();
+        check(part, 'Pause over the editor says why there is nothing to pause and which keys lead on', said && s.editor && s.windows.length === 0, { said, ...s });
+        await press(page, 'feedback');
+        const form = await tops(page);
+        await press(page, 'pause');
+        s = await snap(page);
+        check(part, 'Pause beside the report form over the editor: the form goes, the editor stays', form.seen === 'feedback' && s.windows.length === 0 && s.editor, { form, ...s });
+        await press(page, 'feedback');
+        await press(page, 'feedback');
+        s = await snap(page);
+        check(part, 'Feedback pressed twice over the editor: the form is gone, the editor stays', s.windows.length === 0 && s.editor, s);
+    }
+    await page.context().close();
+}
+async function t3() {
+    const part = 't3', page = await open(part, { play: 'pilot' });
+    const names = Object.keys(TOP);
+    for (const first of names) for (const second of names.filter((n) => n !== first)) {
+        await press(page, first);
+        const a = await tops(page);
+        const did = await press(page, second);
+        const b = await tops(page);
+        check(part, `${second} beside the open ${first}: it opens in sight`, a.seen === first && (!did || b.seen.split(' ').includes(second)), { before: a, after: b, inSight: did });
+        for (let i = 0; i < 4 && (await snap(page)).windows.length; i++) { await page.keyboard.press('Escape'); await sleep(250); }
+    }
+    await press(page, 'feedback');
+    await page.locator('[data-testid=fb-message]').fill('three gates are in the wall');
+    await press(page, 'pause');
+    const menu = await tops(page);
+    await page.keyboard.press('Escape');
+    await sleep(300);
+    await press(page, 'feedback');
+    const text = await page.locator('[data-testid=fb-message]').inputValue().catch(() => null);
+    check(part, 'Pause beside the report form opens the pause menu, and the text is there when the form opens again', menu.seen === 'pause' && text === 'three gates are in the wall', { menu, text });
+    await page.context().close();
+}
+
 // ------------------------------------------------------------------ run
-const CASES = { m3b, m3t, m3g, m4, m6, n1, n2, n3, m7, m7p, m8 };
-const CHOSEN = (caseArg ?? Object.keys(CASES).join(',')).split(',');
+const KEYS = keyCases({ check, origin: () => ORIGIN, scene: () => SCENE, executable: pick.executable, errors: out.errors, dist: resolve(where) });
+const CASES = { m3b, m3t, m3g, m4, m6, n1, n2, n3, m7, m7p, m8, t1, t2, t3, ...KEYS };
+const CHOSEN = (caseArg ?? Object.keys(CASES).filter((c) => !KEYS[c]).join(',')).split(',');
 for (const c of CHOSEN) if (!CASES[c]) { console.error(`no case ${c}: ${Object.keys(CASES).join(' ')}`); process.exit(2); }
 const kids = [];
 try {

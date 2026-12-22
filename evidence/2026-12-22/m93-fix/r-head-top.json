@@ -1,0 +1,1518 @@
+{
+ "probe": "m93-fix-accept",
+ "where": "local build",
+ "live": false,
+ "scene": "d10c5638",
+ "viewport": "1536x730@1.25",
+ "date": "2026-12-22T16:29:58.450Z",
+ "runs": 3,
+ "steps": [
+  {
+   "run": 1,
+   "part": "t1",
+   "name": "share: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 13,
+   "first": {
+    "up": "share",
+    "seen": "share"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t1",
+   "name": "settings: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 14,
+   "first": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t1",
+   "name": "feedback: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 15,
+   "first": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t1",
+   "name": "messages: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 16,
+   "first": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t1",
+   "name": "pause: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 18,
+   "first": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t2",
+   "name": "the editor opens",
+   "pass": true,
+   "at": 37,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.5 10.7 -1.58"
+  },
+  {
+   "run": 1,
+   "part": "t2",
+   "name": "Pause over the editor says why there is nothing to pause and which keys lead on",
+   "pass": true,
+   "at": 37,
+   "said": true,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.5 10.7 -1.58"
+  },
+  {
+   "run": 1,
+   "part": "t2",
+   "name": "Pause beside the report form over the editor: the form goes, the editor stays",
+   "pass": true,
+   "at": 38,
+   "form": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.5 10.7 -1.58"
+  },
+  {
+   "run": 1,
+   "part": "t2",
+   "name": "Feedback pressed twice over the editor: the form is gone, the editor stays",
+   "pass": true,
+   "at": 39,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.5 10.7 -1.58"
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "settings beside the open share: it opens in sight",
+   "pass": true,
+   "at": 43,
+   "before": {
+    "up": "share",
+    "seen": "share"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "feedback beside the open share: it opens in sight",
+   "pass": true,
+   "at": 44,
+   "before": {
+    "up": "share",
+    "seen": "share"
+   },
+   "after": {
+    "up": "share feedback",
+    "seen": "feedback"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "messages beside the open share: it opens in sight",
+   "pass": true,
+   "at": 46,
+   "before": {
+    "up": "share",
+    "seen": "share"
+   },
+   "after": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "pause beside the open share: it opens in sight",
+   "pass": true,
+   "at": 48,
+   "before": {
+    "up": "share",
+    "seen": "share"
+   },
+   "after": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "share beside the open settings: it opens in sight",
+   "pass": true,
+   "at": 49,
+   "before": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": false
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "feedback beside the open settings: it opens in sight",
+   "pass": true,
+   "at": 50,
+   "before": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "after": {
+    "up": "settings feedback",
+    "seen": "feedback"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "messages beside the open settings: it opens in sight",
+   "pass": true,
+   "at": 51,
+   "before": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": false
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "pause beside the open settings: it opens in sight",
+   "pass": true,
+   "at": 53,
+   "before": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "after": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "share beside the open feedback: it opens in sight",
+   "pass": true,
+   "at": 54,
+   "before": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "after": {
+    "up": "share",
+    "seen": "share"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "settings beside the open feedback: it opens in sight",
+   "pass": true,
+   "at": 56,
+   "before": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "messages beside the open feedback: it opens in sight",
+   "pass": true,
+   "at": 57,
+   "before": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "after": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "pause beside the open feedback: it opens in sight",
+   "pass": true,
+   "at": 59,
+   "before": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "after": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "share beside the open messages: it opens in sight",
+   "pass": true,
+   "at": 60,
+   "before": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "after": {
+    "up": "share",
+    "seen": "share"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "settings beside the open messages: it opens in sight",
+   "pass": true,
+   "at": 61,
+   "before": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "feedback beside the open messages: it opens in sight",
+   "pass": true,
+   "at": 63,
+   "before": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "after": {
+    "up": "feedback messages",
+    "seen": "feedback"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "pause beside the open messages: it opens in sight",
+   "pass": true,
+   "at": 65,
+   "before": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "after": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "share beside the open pause: it opens in sight",
+   "pass": true,
+   "at": 69,
+   "before": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "after": {
+    "up": "share",
+    "seen": "share"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "settings beside the open pause: it opens in sight",
+   "pass": true,
+   "at": 70,
+   "before": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "feedback beside the open pause: it opens in sight",
+   "pass": true,
+   "at": 72,
+   "before": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "after": {
+    "up": "feedback pause",
+    "seen": "feedback"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "messages beside the open pause: it opens in sight",
+   "pass": true,
+   "at": 76,
+   "before": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "after": {
+    "up": "messages pause",
+    "seen": "messages pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 1,
+   "part": "t3",
+   "name": "Pause beside the report form opens the pause menu, and the text is there when the form opens again",
+   "pass": true,
+   "at": 81,
+   "menu": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "text": "three gates are in the wall"
+  },
+  {
+   "run": 2,
+   "part": "t1",
+   "name": "share: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 87,
+   "first": {
+    "up": "share",
+    "seen": "share"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t1",
+   "name": "settings: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 88,
+   "first": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t1",
+   "name": "feedback: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 89,
+   "first": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t1",
+   "name": "messages: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 90,
+   "first": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t1",
+   "name": "pause: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 91,
+   "first": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t2",
+   "name": "the editor opens",
+   "pass": true,
+   "at": 109,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 2,
+   "part": "t2",
+   "name": "Pause over the editor says why there is nothing to pause and which keys lead on",
+   "pass": true,
+   "at": 109,
+   "said": true,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 2,
+   "part": "t2",
+   "name": "Pause beside the report form over the editor: the form goes, the editor stays",
+   "pass": true,
+   "at": 110,
+   "form": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 2,
+   "part": "t2",
+   "name": "Feedback pressed twice over the editor: the form is gone, the editor stays",
+   "pass": true,
+   "at": 111,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "settings beside the open share: it opens in sight",
+   "pass": true,
+   "at": 115,
+   "before": {
+    "up": "share",
+    "seen": "share"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "feedback beside the open share: it opens in sight",
+   "pass": true,
+   "at": 116,
+   "before": {
+    "up": "share",
+    "seen": "share"
+   },
+   "after": {
+    "up": "share feedback",
+    "seen": "feedback"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "messages beside the open share: it opens in sight",
+   "pass": true,
+   "at": 118,
+   "before": {
+    "up": "share",
+    "seen": "share"
+   },
+   "after": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "pause beside the open share: it opens in sight",
+   "pass": true,
+   "at": 119,
+   "before": {
+    "up": "share",
+    "seen": "share"
+   },
+   "after": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "share beside the open settings: it opens in sight",
+   "pass": true,
+   "at": 120,
+   "before": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": false
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "feedback beside the open settings: it opens in sight",
+   "pass": true,
+   "at": 122,
+   "before": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "after": {
+    "up": "settings feedback",
+    "seen": "feedback"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "messages beside the open settings: it opens in sight",
+   "pass": true,
+   "at": 123,
+   "before": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": false
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "pause beside the open settings: it opens in sight",
+   "pass": true,
+   "at": 124,
+   "before": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "after": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "share beside the open feedback: it opens in sight",
+   "pass": true,
+   "at": 126,
+   "before": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "after": {
+    "up": "share",
+    "seen": "share"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "settings beside the open feedback: it opens in sight",
+   "pass": true,
+   "at": 127,
+   "before": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "messages beside the open feedback: it opens in sight",
+   "pass": true,
+   "at": 128,
+   "before": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "after": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "pause beside the open feedback: it opens in sight",
+   "pass": true,
+   "at": 130,
+   "before": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "after": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "share beside the open messages: it opens in sight",
+   "pass": true,
+   "at": 132,
+   "before": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "after": {
+    "up": "share",
+    "seen": "share"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "settings beside the open messages: it opens in sight",
+   "pass": true,
+   "at": 133,
+   "before": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "feedback beside the open messages: it opens in sight",
+   "pass": true,
+   "at": 134,
+   "before": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "after": {
+    "up": "feedback messages",
+    "seen": "feedback"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "pause beside the open messages: it opens in sight",
+   "pass": true,
+   "at": 137,
+   "before": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "after": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "share beside the open pause: it opens in sight",
+   "pass": true,
+   "at": 138,
+   "before": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "after": {
+    "up": "share",
+    "seen": "share"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "settings beside the open pause: it opens in sight",
+   "pass": true,
+   "at": 141,
+   "before": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "feedback beside the open pause: it opens in sight",
+   "pass": true,
+   "at": 146,
+   "before": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "after": {
+    "up": "feedback pause",
+    "seen": "feedback"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "messages beside the open pause: it opens in sight",
+   "pass": true,
+   "at": 148,
+   "before": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "after": {
+    "up": "messages pause",
+    "seen": "messages pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 2,
+   "part": "t3",
+   "name": "Pause beside the report form opens the pause menu, and the text is there when the form opens again",
+   "pass": true,
+   "at": 151,
+   "menu": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "text": "three gates are in the wall"
+  },
+  {
+   "run": 3,
+   "part": "t1",
+   "name": "share: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 155,
+   "first": {
+    "up": "share",
+    "seen": "share"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t1",
+   "name": "settings: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 156,
+   "first": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t1",
+   "name": "feedback: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 157,
+   "first": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t1",
+   "name": "messages: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 158,
+   "first": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t1",
+   "name": "pause: the first press opens, the second closes, the flight goes on",
+   "pass": true,
+   "at": 160,
+   "first": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "second": {
+    "up": "",
+    "seen": ""
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t2",
+   "name": "the editor opens",
+   "pass": true,
+   "at": 177,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 3,
+   "part": "t2",
+   "name": "Pause over the editor says why there is nothing to pause and which keys lead on",
+   "pass": true,
+   "at": 177,
+   "said": true,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 3,
+   "part": "t2",
+   "name": "Pause beside the report form over the editor: the form goes, the editor stays",
+   "pass": true,
+   "at": 178,
+   "form": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 3,
+   "part": "t2",
+   "name": "Feedback pressed twice over the editor: the form is gone, the editor stays",
+   "pass": true,
+   "at": 179,
+   "windows": [],
+   "course": "generated",
+   "on": true,
+   "flying": false,
+   "gates": 5,
+   "progress": null,
+   "box": null,
+   "editor": true,
+   "paused": false,
+   "size": 1,
+   "walls": false,
+   "hudOff": false,
+   "chip": "ANGLE",
+   "pos": "10.7 12.5 -0.38"
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "settings beside the open share: it opens in sight",
+   "pass": true,
+   "at": 183,
+   "before": {
+    "up": "share",
+    "seen": "share"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "feedback beside the open share: it opens in sight",
+   "pass": true,
+   "at": 184,
+   "before": {
+    "up": "share",
+    "seen": "share"
+   },
+   "after": {
+    "up": "share feedback",
+    "seen": "feedback"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "messages beside the open share: it opens in sight",
+   "pass": true,
+   "at": 186,
+   "before": {
+    "up": "share",
+    "seen": "share"
+   },
+   "after": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "pause beside the open share: it opens in sight",
+   "pass": true,
+   "at": 188,
+   "before": {
+    "up": "share",
+    "seen": "share"
+   },
+   "after": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "share beside the open settings: it opens in sight",
+   "pass": true,
+   "at": 189,
+   "before": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": false
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "feedback beside the open settings: it opens in sight",
+   "pass": true,
+   "at": 190,
+   "before": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "after": {
+    "up": "settings feedback",
+    "seen": "feedback"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "messages beside the open settings: it opens in sight",
+   "pass": true,
+   "at": 191,
+   "before": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": false
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "pause beside the open settings: it opens in sight",
+   "pass": true,
+   "at": 193,
+   "before": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "after": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "share beside the open feedback: it opens in sight",
+   "pass": true,
+   "at": 194,
+   "before": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "after": {
+    "up": "share",
+    "seen": "share"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "settings beside the open feedback: it opens in sight",
+   "pass": true,
+   "at": 195,
+   "before": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "messages beside the open feedback: it opens in sight",
+   "pass": true,
+   "at": 197,
+   "before": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "after": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "pause beside the open feedback: it opens in sight",
+   "pass": true,
+   "at": 198,
+   "before": {
+    "up": "feedback",
+    "seen": "feedback"
+   },
+   "after": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "share beside the open messages: it opens in sight",
+   "pass": true,
+   "at": 200,
+   "before": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "after": {
+    "up": "share",
+    "seen": "share"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "settings beside the open messages: it opens in sight",
+   "pass": true,
+   "at": 201,
+   "before": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "feedback beside the open messages: it opens in sight",
+   "pass": true,
+   "at": 202,
+   "before": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "after": {
+    "up": "feedback messages",
+    "seen": "feedback"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "pause beside the open messages: it opens in sight",
+   "pass": true,
+   "at": 204,
+   "before": {
+    "up": "messages",
+    "seen": "messages"
+   },
+   "after": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "share beside the open pause: it opens in sight",
+   "pass": true,
+   "at": 206,
+   "before": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "after": {
+    "up": "share",
+    "seen": "share"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "settings beside the open pause: it opens in sight",
+   "pass": true,
+   "at": 207,
+   "before": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "after": {
+    "up": "settings",
+    "seen": "settings"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "feedback beside the open pause: it opens in sight",
+   "pass": true,
+   "at": 214,
+   "before": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "after": {
+    "up": "feedback pause",
+    "seen": "feedback"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "messages beside the open pause: it opens in sight",
+   "pass": true,
+   "at": 216,
+   "before": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "after": {
+    "up": "messages pause",
+    "seen": "messages pause"
+   },
+   "inSight": true
+  },
+  {
+   "run": 3,
+   "part": "t3",
+   "name": "Pause beside the report form opens the pause menu, and the text is there when the form opens again",
+   "pass": true,
+   "at": 218,
+   "menu": {
+    "up": "pause",
+    "seen": "pause"
+   },
+   "text": "three gates are in the wall"
+  }
+ ],
+ "errors": [],
+ "failedCases": [],
+ "pass": true,
+ "seconds": 219
+}

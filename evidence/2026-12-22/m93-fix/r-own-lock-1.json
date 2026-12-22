@@ -1,0 +1,279 @@
+{
+ "probe": "r-m93-fix",
+ "cases": "lock",
+ "scene": "d10c5638",
+ "steps": [
+  {
+   "part": "lock",
+   "name": "control: a click in the scene captures the mouse",
+   "pass": true,
+   "layers": [],
+   "course": "none",
+   "on": false,
+   "gates": 0,
+   "progress": false,
+   "problem": null,
+   "editor": false,
+   "flying": false,
+   "paused": false,
+   "lock": true,
+   "pos": [
+    10.18,
+    19.75,
+    0.331
+   ],
+   "size": 1,
+   "escSeen": 0
+  },
+  {
+   "part": "lock",
+   "name": "control: Escape in the flight frees the mouse and opens the pause menu",
+   "pass": true,
+   "layers": [
+    "panel pause-menu summary has-stats"
+   ],
+   "progress": false,
+   "paused": true,
+   "lock": false,
+   "course": "none",
+   "keysThePageSaw": 1,
+   "show": 1
+  },
+  {
+   "part": "lock",
+   "name": "Shift+T: a click in the scene captures the mouse",
+   "pass": true,
+   "layers": [],
+   "course": "none",
+   "on": false,
+   "gates": 0,
+   "progress": false,
+   "problem": null,
+   "editor": false,
+   "flying": false,
+   "paused": false,
+   "lock": true,
+   "pos": [
+    10.18,
+    19.75,
+    0.331
+   ],
+   "size": 1,
+   "escSeen": 0
+  },
+  {
+   "part": "lock",
+   "name": "Shift+T: the making is on",
+   "pass": true,
+   "layers": [
+    "gen-progress"
+   ],
+   "progress": true,
+   "paused": true,
+   "lock": false,
+   "course": "none",
+   "show": 1
+  },
+  {
+   "part": "lock",
+   "name": "Shift+T: ONE Escape of the system ends the making",
+   "pass": true,
+   "before": {
+    "layers": [
+     "gen-progress"
+    ],
+    "progress": true,
+    "paused": true,
+    "lock": false,
+    "course": "none"
+   },
+   "after": {
+    "layers": [],
+    "progress": false,
+    "paused": false,
+    "lock": true,
+    "course": "none"
+   },
+   "keysThePageSaw": 1
+  },
+  {
+   "part": "lock",
+   "name": "Shift+B: a click in the scene captures the mouse",
+   "pass": true,
+   "layers": [],
+   "course": "none",
+   "on": false,
+   "gates": 0,
+   "progress": false,
+   "problem": null,
+   "editor": false,
+   "flying": false,
+   "paused": false,
+   "lock": true,
+   "pos": [
+    10.18,
+    19.75,
+    0.331
+   ],
+   "size": 1,
+   "escSeen": 0
+  },
+  {
+   "part": "lock",
+   "name": "Shift+B: the making is on",
+   "pass": true,
+   "layers": [
+    "gen-progress"
+   ],
+   "progress": true,
+   "paused": true,
+   "lock": false,
+   "course": "none",
+   "show": 1
+  },
+  {
+   "part": "lock",
+   "name": "Shift+B: ONE Escape of the system ends the making",
+   "pass": true,
+   "before": {
+    "layers": [
+     "gen-progress"
+    ],
+    "progress": true,
+    "paused": true,
+    "lock": false,
+    "course": "none"
+   },
+   "after": {
+    "layers": [],
+    "progress": false,
+    "paused": false,
+    "lock": true,
+    "course": "none"
+   },
+   "keysThePageSaw": 1
+  },
+  {
+   "part": "lock",
+   "name": "box: a click in the scene captures the mouse",
+   "pass": true,
+   "layers": [],
+   "course": "none",
+   "on": false,
+   "gates": 0,
+   "progress": false,
+   "problem": null,
+   "editor": false,
+   "flying": false,
+   "paused": false,
+   "lock": true,
+   "pos": [
+    10.18,
+    19.75,
+    0.331
+   ],
+   "size": 1,
+   "escSeen": 0
+  },
+  {
+   "part": "lock",
+   "name": "the box of no course came and the mouse is free for it",
+   "pass": true,
+   "layers": [
+    "gen-noroom"
+   ],
+   "progress": false,
+   "paused": false,
+   "lock": false,
+   "course": "none"
+  },
+  {
+   "part": "lock",
+   "name": "one Escape closes the box, no menu",
+   "pass": true,
+   "layers": [],
+   "progress": false,
+   "paused": false,
+   "lock": false,
+   "course": "none"
+  },
+  {
+   "part": "lock",
+   "name": "editor: a click in the scene captures the mouse",
+   "pass": true,
+   "layers": [],
+   "course": "none",
+   "on": false,
+   "gates": 0,
+   "progress": false,
+   "problem": null,
+   "editor": false,
+   "flying": false,
+   "paused": false,
+   "lock": true,
+   "pos": [
+    10.18,
+    19.75,
+    0.331
+   ],
+   "size": 1,
+   "escSeen": 0
+  },
+  {
+   "part": "lock",
+   "name": "the editor opens",
+   "pass": true,
+   "layers": [
+    "EDITOR"
+   ],
+   "progress": false,
+   "paused": false,
+   "lock": false,
+   "course": "generated"
+  },
+  {
+   "part": "lock",
+   "name": "Space flies the course",
+   "pass": true,
+   "layers": [
+    "EDITOR",
+    "TEST-FLIGHT"
+   ],
+   "progress": false,
+   "paused": false,
+   "lock": false,
+   "course": "generated"
+  },
+  {
+   "part": "lock",
+   "name": "one Escape leads from the test flight to the editor",
+   "pass": true,
+   "lock": false,
+   "before": {
+    "layers": [
+     "EDITOR",
+     "TEST-FLIGHT"
+    ],
+    "progress": false,
+    "paused": false,
+    "lock": false,
+    "course": "generated"
+   },
+   "after": {
+    "layers": [
+     "EDITOR"
+    ],
+    "progress": false,
+    "paused": false,
+    "lock": false,
+    "course": "generated"
+   },
+   "keysThePageSaw": 1
+  }
+ ],
+ "notes": [
+  "the mouse is captured by a click in the test flight: false"
+ ],
+ "errors": [],
+ "pass": true
+}

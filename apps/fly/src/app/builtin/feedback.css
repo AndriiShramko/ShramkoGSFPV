@@ -1,5 +1,5 @@
 /* The feedback dialog (builtin/feedback.ts) and the top bar's Feedback button. */
-.panel.feedback { width: min(600px, calc(100vw - 32px)); }
+.panel.feedback { width: min(600px, calc(100vw - 32px)); z-index: 51; } /* it opens over every window, the messages (50) too: app/top-press.ts */
 .fb-kinds { display: flex; gap: 6px; margin: 12px 0; }
 .fb-kinds[hidden] { display: none; }
 .fb-kind { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); color: var(--fg); font: inherit; cursor: pointer; }

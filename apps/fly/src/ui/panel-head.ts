@@ -112,13 +112,30 @@ function onScreen(b: HTMLElement): boolean {
     return b.getClientRects().length > 0 && (typeof b.checkVisibility !== 'function' || b.checkVisibility());
 }
 
+/** The cross of the window that lies over the others among `btns`; null when there is none. */
+function topCross(btns: readonly HTMLButtonElement[]): HTMLButtonElement | null {
+    const layers = btns.map((b, order) => {
+        const host = b.closest<HTMLElement>('.panel, [data-panel]');
+        const z = host ? Number.parseInt(getComputedStyle(host).zIndex, 10) : 0;
+        return { z: Number.isFinite(z) ? z : 0, order };
+    });
+    return btns[topLayer(layers)] ?? null;
+}
+
+const crosses = (scope: ParentNode, sel: string): HTMLButtonElement[] =>
+    Array.from(scope.querySelectorAll<HTMLButtonElement>(sel)).filter((b) => onScreen(b) && !b.disabled);
+
+/** The window (.panel) that lies over the others now, or null (the top row's buttons ask: app/top-press.ts). */
+export function topPanel(scope: ParentNode): HTMLElement | null {
+    return topCross(crosses(scope, '.panel .panel-x'))?.closest<HTMLElement>('.panel') ?? null;
+}
+
 /**
  * Esc over the page: clicks the close button of the top open panel among `closers` (buttons with the
  * class panel-x inside a .panel or a [data-panel] element). Returns false when none is open.
  */
 export function closeTop(scope: ParentNode): boolean {
-    const btns = Array.from(scope.querySelectorAll<HTMLButtonElement>('.panel .panel-x, [data-panel] .panel-x'))
-        .filter((b) => onScreen(b) && !b.disabled);
+    const btns = crosses(scope, '.panel .panel-x, [data-panel] .panel-x');
     // lane m92-type: the pilot who types in a window closes that window, whatever lies beside it
     const focus = document.activeElement;
     const own = typing(focus) ? btns.find((b) => b.closest('.panel, [data-panel]')?.contains(focus)) : undefined;
@@ -126,13 +143,7 @@ export function closeTop(scope: ParentNode): boolean {
         own.click();
         return true;
     }
-    const layers = btns.map((b, order) => {
-        const host = b.closest<HTMLElement>('.panel, [data-panel]');
-        const z = host ? Number.parseInt(getComputedStyle(host).zIndex, 10) : 0;
-        return { z: Number.isFinite(z) ? z : 0, order };
-    });
-    const i = topLayer(layers);
-    if (i < 0) return false;
-    btns[i]!.click();
-    return true;
+    const top = topCross(btns);
+    top?.click();
+    return top !== null;
 }

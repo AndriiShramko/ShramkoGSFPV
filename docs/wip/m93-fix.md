@@ -51,6 +51,8 @@ because the video export's size list in the menu made it a window with a field. 
 1. A course is being made: by Shift+G, by Shift+B or Shift+T with no course, or by the box's 'Build with the level's distances'. The
    drone waits where he pressed. One Escape: the line goes, 'Course building cancelled' is said, he flies on. No course and no
    editor come later. The next Shift+B makes a course and the editor opens on it.
+   It is the same with the mouse captured by a click in the scene. While the course is made the mouse is free, so the box's Cancel can
+   be pressed; after it the mouse is captured again, or the page says to click.
 2. In the Generate window he types 15 over 'from' and 30 over 'to'. Nothing changes under his hands; 15 to 30 is kept. When he
    leaves both fields, or presses Build, with a pair that cannot be, the page names what it changed: 'to' is now 40 m: it
    must be at least 'from'.
@@ -68,6 +70,8 @@ because the video export's size list in the menu made it a window with a field. 
    top row he clicked last. The editor always opens on its edit view, also when Shift+B comes right after Space.
 10. He makes a course, makes the scene larger with Shift+], and loads the page again: the same gates at the same places of the scan.
     Whoever opens his Share link has the same course.
+11. In the top row a second press on a button closes its window. Pause beside any window closes it and opens the pause menu; over the
+    editor a line says which keys lead on. A report he began is still there when he opens the form again.
 
 ## Claims
 
@@ -136,9 +140,123 @@ because the video export's size list in the menu made it a window with a field. 
   `course.gen.gapsNow.*`).
 - Branches on GitHub: lane/m93-fix, lane/ctl-m93-fix (the start with the walker; work copy U:/dev/gsfpv-m93-fix-ctl).
 
+## Review
+
+Independent check of ea1914bc, 2026-12-22: HOLD, one major. Full text: U:/Temp/gsfpv-train4/reviews/m93-fix.md. Runs 51090074826 and 51093920087;
+the probe is on branch lane/ctl-m93-fix-review (`tools/bench/scripts/r-m93-fix.mjs`).
+
+- MAJOR: with the mouse captured by a click in the scene, one Escape does not end a making started by Shift+B or Shift+T: Chrome keeps that
+  Escape, the mouse is freed and the making goes on; the second Escape ends it. `app/builtin/play.ts:162` does not let the mouse go for the
+  hold 'course' of `makeHere`. Seen only with keys of the system in a visible Chrome (job own-lock): Playwright's keys go past the browser.
+- minor, on the start too: Pause in the top row over the editor does nothing (`app/menu.ts:68`).
+- minor: the typecheck log was older than the last code commit; run again on the head, exit 0.
+- Holds: M3 with the mouse free, M4, one Escape one thing over every window walked, the keys behind windows, the acceptance 2 of 2 on
+  the head and FAIL in all 12 cases on the start, the gates, the a6 hash, the gitlink.
+
+## Fix after review
+
+- [x] findings 1 and 2 repaired, unit tests `tools/bench/test/m93-fix-lock.test.ts` (10; NEG OK on 9c48a53d) (9a6ba5a8, 089b387e)
+- [x] the page check: k cases with the system's own keys (`tools/bench/scripts/m93-fix-keys.mjs`), t cases of the top row, both run by
+  `m93-fix-accept.mjs` (7719c77e, f3f48cf9, 0665827b)
+- [x] cloud runs, 4 of 5 used: 51106074701 and 51108438180 (finding out), 51109591853 and 51114495847 (the proof)
+- [x] the gates; this section
+
+### What was wrong and what holds now
+
+- Chrome keeps the Escape that frees a captured mouse. The page now takes that loss of the mouse as the press it was
+  (`app/escape.ts` lockLost), so Escape goes through the one order with a captured mouse as with a free one.
+- A making, and a scene being loaded, let the mouse go at their start (`app/builtin/play.ts` CURSOR_PAUSES): their Cancel can be pressed.
+- The mouse is asked for again when the Escape has come up (`afterPress`). On 9c48a53d it was asked for while the key was down, and
+  the same press then closed a window AND opened the pause menu.
+- Alt+Tab or another window is no Escape: the page has no focus then. The flight waits in the pause menu, as before, and a making goes on.
+- When the course stands Chrome gives the mouse back without a click only shortly after the pilot's last key (seen: yes after 1 to 3 s, no after 16 s). Later it
+  refuses, and the page says so as always: 'Click to fly' on the ground, the pill in the air.
+- An Escape held down is one press; it opened and closed the pause menu as long as it was held.
+
+### One press of the system's Escape, by place
+
+Each row was tried with xdotool in a visible Chrome with the mouse captured first; "after" 3 times, "before" (9c48a53d) at least once.
+
+| Where | Before | After | Case |
+|---|---|---|---|
+| Flight | pause menu | the same | kfly |
+| Flight, Escape held 1.4 s | the menu opened and closed again and again | pause menu | kfly |
+| Flight in full screen | pause menu | the same | kfly |
+| A making by Shift+T, Shift+B | only the mouse was freed, the course came | the making ends, he flies on | kmaket, kmakeb |
+| A making by the window of Shift+G | the making ended AND the pause menu opened | the making ends, he flies on | kmakeg |
+| A link's course being made while he flies | pause menu, the making went on | the making ends, he flies on | klink |
+| Windows by key: Shift+G, B, O, L, Shift+J, 9, K | often the window closed AND the pause menu opened | the window closes | kwin |
+| Pause menu by key P | closes | the same | kwin |
+| The box of no course | closes | the same | kbox |
+| The editor's test flight, then the editor | back to editing, then out of the editor | the same | kedit |
+| Another scan being loaded (Shift+N) | the mouse was captured under the card, its Cancel out of reach | the load ends, the list of scans opens, as after Cancel | kload |
+| In a room; the panel of the room | pause menu; the panel closed AND the pause menu opened | pause menu; the panel closes | kroom |
+| A race's countdown | none in the release: `rooms/race.ts` RACE_ON is false | the same | - |
+| Key F | full screen, no window; the mouse stays usable | the same | kfly |
+
+### The top row (`app/top-press.ts`, one rule)
+
+- A second press on Share, Settings, Feedback, Messages or Pause closes its own window.
+- Beside another window the button closes that one and opens its own. The report form alone opens over the others.
+- Pause beside a window closes it and opens the pause menu. Over the editor one line says there is no flight to pause and names keys
+  Space and Esc.
+- What was written in the report form is kept when the form goes, by any way, and is there when it opens again (until the page is
+  left; the consent of the cooperation form is asked anew). Before, the cross, Escape and the gear threw it away.
+
+### Claims
+
+1. `node tools/bench/scripts/m93-fix-accept.mjs <dist> <out.json> <k cases>` under `xvfb-run` with openbox (kroom with `npx tsx`): 12 cases
+   on the head, 3 runs each, 249 steps, all PASS (`evidence/2026-12-22/m93-fix/r-head-k1..k4.json`, `r-head-kroom.json`).
+2. The same on 9c48a53d (`r-start-k1.json`, `r-start-k2.json`, `r-start-kroom.json`): kfly, kmaket, kmakeb, kmakeg, kstand, klink, kwin, kload and
+   kroom FAIL. kaway, kedit and kbox pass there too: they held before and are here so that they stay.
+3. t1, t2, t3: 3 runs, 90 steps, all PASS (`r-head-top.json`); on 9c48a53d 16 of 30 steps FAIL, some in each case (`r-start-top.json`).
+4. The review's own probe, job own-lock: PASS, 15 of 15, on two machines (`r-own-lock-1.json`, `r-own-lock-2.json`).
+5. The old cases m3b, m3t, m3g, m4, m6, n1, n2, n3, m7, m7p, m8: PASS once, 80 steps (`r-head-old1.json`, `r-head-old2.json`).
+6. Gates by gates.py: typecheck, vitest, architecture, i18n, b18 PASS. After vitest only the page check and this file changed; the 16
+   test files that read scripts ran again: 137 of 137.
+7. Older claims that rest on Playwright's keys, which go to the page past the browser: 2, 3, 4, 8 and 9 of `## Claims`. They are true for a
+   free mouse only. For a captured one claims 1 and 4 here are the proof.
+
+### Not verified
+
+- No person, phone or real controller took part. The captured mouse was tried in Chrome on Linux only: not on Windows, not in Edge,
+  Firefox or Safari. Safari may send the key too; that is covered by a unit test only.
+- Fly by Sound: with a captured mouse Escape now does there what it does with a free one (in a lesson the lesson menu, before it the
+  pause menu). Read from the code, not walked.
+- The controller's pilot: the capture belongs to the game keys alone (`gameOn`). Read from the code, no page run with a controller.
+- The pill in the air after a making: the drone stood on the ground in these runs, so the line on the ground was seen.
+- The case krace in `r-start-k2.json` is an earlier form of the check: it looked for a race, which the release does not offer.
+- Run 51109591853 was cancelled by this lane when all but own-lock had ended: that machine hung before the probe printed a line. It
+  ran again in 51114495847.
+
+### For the lead
+
+- Deploy: the page only. New text `top.pause.editing` in the four languages.
+- Merge: `app/builtin/settings.ts` makeRoom moved to `app/top-press.ts` closeWindows; `MouseLook` itself is unchanged.
+- Live check after the release, read only: `RUNS=1 node tools/bench/scripts/m93-fix-accept.mjs https://gsfpv.flyreelstudio.eu <out.json> t1,t2,t3`.
+  The k cases need a dist folder or an address and an X display; kroom needs the dist folder.
+
+## Review of the repair
+
+Independent check of c689e853, 2026-12-22: SHIP, no blocker, no major. Full text: U:/Temp/gsfpv-train4/reviews/m93-fix.md. Runs 51117263817,
+51118899415, 51119305463 and 51120624494; the probe is on branch lane/ctl-m93-fix-review (`tools/bench/scripts/r2-m93-fix.mjs`).
+
+- Holds: with the mouse captured one Escape ends a making begun in any of five ways, and closes one window; he flies on with keys and mouse;
+  Alt+Tab, the test flight, a simulated controller: 114 of 114 steps of its own. The acceptance: head 386 of 386, the start fails.
+- minor: `app/escape.ts:87` and `:95`: a keyup of Escape lost to another window keeps the page from asking for the mouse until the next Escape;
+  a click still captures it. Read from the code.
+- minor, older: in flight the Settings window covers the gear, so its second press cannot be made there.
+- minor, older: a page exception in the engine's addComponent, seen once; the full screen button did not hear the mouse in flight (key F works).
+
 ## Cost notes
 
 - S1: most replies went to reading course.ts, 2800 lines in one function; the replays cost one command and no wait.
   Cheaper: read app/key-owner.ts, app/escape.ts and the `presses` lines first; start Chrome there with WebGL only.
 - S2: the reading of the code took most of it, and four waits of 10 minutes for vitest. Cheaper: always `--exclude '**/fix-gen4-here.test.ts'`
   with `--reporter=verbose`, and run the tests that read source text (walls-first, int4-*) in the stage that changes course.ts.
+- Review: two cloud runs; the first counted the walls box, which is always on the page, as a window. Cheaper: print the windows of an idle
+  page before the first case, and test Escape with keys of the system from the start.
+- Fix after review: four cloud runs, two of them to learn how Chrome gives a captured mouse back. Cheaper: put a log of the captures
+  asked for and refused into the page from the first run, and give the setup of a machine (apt-get) a time limit.
+- Review of the repair: four cloud runs, two of them for clicks of its own probe that missed a moving top row. Cheaper: read back what each
+  click of the system hit from the first run, and give the top row its own job a button.

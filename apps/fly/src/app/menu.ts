@@ -83,7 +83,7 @@ export class PauseMenu implements MenuRegistry {
         this.closeUi = pauseMenu(this.ui, entries, (i) => this.pick(items[i], true), () => this.close(), this.summary?.() ?? null, rows, { showAll: () => this.showAll(more), focus });
         // with the menu up, a key shown beside an item is that item (P / Esc continue, R restarts); so is
         // a radio switch's action (KeyRouter.trigger), which is no user activation
-        for (const it of items) if (it.action && this.keys.routes(it.action)) this.unbind.push(this.keys.on(it.action, (_e, source) => this.pick(it, isUserGesture(source))));
+        for (const it of items) if (it.action && this.keys.routes(it.action)) this.unbind.push(this.keys.on(it.action, (e, source) => { if (!e.repeat) this.pick(it, isUserGesture(source)); }));
     }
 
     /** "Always show everything": the level becomes expert, and the menu is drawn again with every item in its list. */

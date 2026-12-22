@@ -7,6 +7,7 @@ import { h } from './dom';
 import { t, locale } from '../i18n';
 import { dialogOpen } from '../devices/keyboard';
 import { messages, type MessageCenter } from './messages';
+import { pressTop } from '../app/top-press';
 import type { LoggedMessage, MessageKind } from '../messages-logic';
 import type { KeyHint } from '@gsfpv/prefs';
 
@@ -77,7 +78,7 @@ export function messagesOpen(host: MessagesHost): boolean {
     return host.parent.querySelector(SELECTOR) !== null;
 }
 
-/** Shift+J and the top-row button: a second press closes the list; over another window it does nothing (that window has the keys). */
+/** Shift+J (the top-row button: app/top-press.ts): a second press closes the list; over another window it does nothing (that window has the keys). */
 export function toggleMessages(host: MessagesHost, center: MessageCenter = messages): boolean {
     const open = host.parent.querySelector<HTMLElement>(SELECTOR);
     if (open) { open.querySelector<HTMLButtonElement>('.panel-x')?.click(); return true; }
@@ -89,7 +90,7 @@ export function toggleMessages(host: MessagesHost, center: MessageCenter = messa
 /** The top-row button: an icon with the count of problems not read yet; its name says the key. */
 export function messagesButton(host: MessagesHost, caps: readonly KeyHint[], center: MessageCenter = messages): HTMLButtonElement {
     const count = h('span', { class: 'msg-count', 'data-testid': 'messages-unread', hidden: true });
-    const btn = h('button', { type: 'button', class: 'btn icon msg-top', 'data-action': 'messages-open', 'aria-keyshortcuts': caps.map((c) => c.aria).join(' ') || undefined, onclick: () => openMessages(host, center) },
+    const btn = h('button', { type: 'button', class: 'btn icon msg-top', 'data-action': 'messages-open', 'aria-keyshortcuts': caps.map((c) => c.aria).join(' ') || undefined, onclick: () => pressTop(host.parent, SELECTOR, () => openMessages(host, center)) },
         h('span', { class: 'msg-top-icon', 'aria-hidden': 'true' }, '✉'), count);
     const paint = (): void => {
         const n = center.log.unreadProblems();
