@@ -21,7 +21,7 @@ import { openVoxelCollision, placeStart, sphereOverlaps } from '@gsfpv/collision
 import type { VoxelCollision, VoxelMetadata } from '@gsfpv/collision';
 import { compileParams } from '@gsfpv/sim-core';
 // the head generator and the page's path: what the page lays and shows (the judge below never reads them)
-import { ROUTE_GENERATION, analyzeScan, coursePath, courseStartPose, densityFromJson, frameRadiusOf, massAt as genMassAt, planCourse, routeGround } from '@gsfpv/tracks';
+import { ROUTE_GENERATION, analyzeScan, coursePath, courseStartPose, densityFromJson, frameRadiusOf, layCourse, massAt as genMassAt, planCourse, routeGround } from '@gsfpv/tracks';
 import type { CourseGeneration, CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
 import { loadScene, sceneSettings } from './scenes';
 import { REPO } from './evidence';
@@ -34,6 +34,7 @@ import { doneKeys, pool, runChild } from './job-runner';
 import type { Density } from './splat-rank';
 import { levelChecks, measureRoute } from './route-measure';
 import { hereCells, hereKey, hereSeeds, judgeHereCells } from './gen-quality-here';
+import { pressPlan } from './gen-quality-press';
 import type { HereCell, HereRow } from './gen-quality-here';
 
 function arg(name: string): string | null {
@@ -82,7 +83,7 @@ async function openWalls(id: string): Promise<Walls> {
 
 /** a version of the generator: 'head' the work tree, 'ref:<sha>' packages/tracks of a commit, 'old' the 2026-11-16 flow
  *  (efd17add), 'dir:<path>' a scratch copy holding packages/tracks/src (a negative control) */
-interface Version { name: string; file: string; src: string | null; flow: 'plan' | 'old' }
+interface Version { name: string; file: string; src: string | null; flow: 'plan' | 'old'; /** asked as a pilot's press (gen-quality-press.ts), not as planCourse */ press?: boolean }
 
 /** packages/tracks of a commit as a scratch copy under the temp folder (git show per file: the repository is only read);
  *  its node_modules holds one junction a dependency, to the work tree's package (Node's ESM resolver does not follow a
@@ -112,7 +113,8 @@ function extractTracks(sha: string, cache: string): string {
 function resolveVersion(v: string, cache: string): Version {
     if (v === 'head') return { name: 'head', file: 'head', src: null, flow: 'plan' };
     // lane fix-m92-gen: a pilot's press (layCourse within the page's limit), what the page really lays
-    if (v === 'press') return { name: 'press', file: 'press', src: join(REPO, 'tools/bench/src/gen-quality-press.ts'), flow: 'plan' };
+    if (v === 'press') return { name: 'press', file: 'press', src: null, flow: 'plan', press: true };
+    if (v.startsWith('press:')) return { ...resolveVersion(`ref:${v.slice(6)}`, cache), name: v, file: v.replace(':', '-'), press: true };
     if (v === 'old') return { name: 'old', file: 'old', src: join(extractTracks(OLD_SHA, cache), 'packages/tracks/src/index.ts'), flow: 'old' };
     if (v.startsWith('ref:')) {
         const root = extractTracks(v.slice(4), cache);
@@ -131,7 +133,7 @@ function resolveVersion(v: string, cache: string): Version {
         if (!existsSync(src)) throw new Error(`no control ${name} (${readdirSync(dirname(src)).join(', ')})`);
         return { name: v, file: `control-${name}`, src, flow: 'plan' };
     }
-    throw new Error(`unknown version ${v} (head, press, old, ref:<sha>, dir:<path>, control:<name>)`);
+    throw new Error(`unknown version ${v} (head, press, press:<sha>, old, ref:<sha>, dir:<path>, control:<name>)`);
 }
 
 // ------------------------------------------------------------------------------------------------------- the child
@@ -199,7 +201,7 @@ async function child(jobsFile: string): Promise<void> {
     if (J.jobs.every((j) => done.has(j.key))) return;
     const w = await openWalls(J.scan);
     const mod = J.version.src ? await import(pathToFileURL(J.version.src).href) : null;
-    const plan: PlanFn = (mod?.planCourse ?? planCourse) as PlanFn;
+    const plan: PlanFn = (J.version.press ? pressPlan((mod?.layCourse ?? layCourse) as typeof layCourse) : mod?.planCourse ?? planCourse) as PlanFn;
     const density = J.density ? densityFromJson((JSON.parse(readFileSync(J.density, 'utf8')) as { density: Parameters<typeof densityFromJson>[0] }).density) : null;
     // the Here sweep: the anchor the generator grows a course from (anchorOf at the map's first step), once a place
     const grounds = new Map<string, V3 | null>();

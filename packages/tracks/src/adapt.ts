@@ -14,9 +14,9 @@
 // The first course is grown (grow.ts) in a second or two by step counts and handed over at once (hooks.onCourse), so the page
 // has it if the rest is cut. Then, when the pilot asked no number of gates, the route planner (planCourse, generation 4) has
 // the time that is left: its closed lap is the better course, and a plain ask gets the same course it always got. The lap takes
-// the grown course's place only when it is whole (lapBeats): a press never ends with fewer gates than it had already found.
+// the grown course's place only when it is no smaller (lapBeats): a press never ends with fewer gates than it had already found.
 // What was laid is named by its own request (LaidCourse.request): the link and a room's guest lay the same course, whatever the
-// clock said here; a lap its time cut short is not such a course, so it is laid only where nothing was grown.
+// clock said here; a lap whose search the clock ended carries where it ended (CourseRequest.cut).
 import { flownStart } from './check';
 import { joinPart } from './bridge';
 import { addRoom, occupiedOf } from './extend';
@@ -222,10 +222,10 @@ function legsOf(track: TrackFile, transform: PlanInput['transform']): CourseGaps
 
 type Laid = LaidCourse & { readonly made: number };
 
-/** The planner's lap takes the place of the grown course: whole (the level's least gates, no search of it ended by the time, so
- *  its request lays it again), no fewer gates than the grown one, and by the drone where the grown one is. */
-export function lapBeats(lap: { readonly gates: number; readonly cut: boolean; readonly here: boolean }, grown: { readonly gates: number; readonly here: boolean }, least: number): boolean {
-    return !lap.cut && lap.gates >= least && lap.gates >= grown.gates && (lap.here || !grown.here);
+/** The planner's lap takes the place of the grown course: it has the level's least gates, no fewer than the grown one, and stands
+ *  by the drone where the grown one does. */
+export function lapBeats(lap: { readonly gates: number; readonly here: boolean }, grown: { readonly gates: number; readonly here: boolean }, least: number): boolean {
+    return lap.gates >= least && lap.gates >= grown.gates && (lap.here || !grown.here);
 }
 
 /** The course the pilot asks for now, fitted to the place (the file's head). `input.request`: the level, spread and place,
@@ -235,7 +235,7 @@ export function layCourse(input: PlanInput, hooks: LayHooks): LayAnswer {
     const asked = input.request;
     const askedGaps = gapsValid(asked.gaps) ? asked.gaps : null, askedCount = countValid(asked.count) ? asked.count : null;
     // a press after a grown course came by link: its generation is the link's, never a new ask's
-    const { gaps: _gaps, count: _count, ...named } = asked, bare: CourseRequest = named.generation === 5 ? { ...named, generation: ROUTE_GENERATION } : named;
+    const { gaps: _gaps, count: _count, cut: _cut, ...named } = asked, bare: CourseRequest = named.generation === 5 ? { ...named, generation: ROUTE_GENERATION } : named;
     hooks.onStep?.('analyse');
     const a = input.analysis ?? analyzeScan(input.walls, input.transform);
     const at: CourseAnchor = asked.anchor ?? courseAnchor(input.spawn);
@@ -391,8 +391,8 @@ export function layCourse(input: PlanInput, hooks: LayHooks): LayAnswer {
             // a lap that is not by the drone does not replace a course that is (a lap on the roof 30 m over the drone, no gate in sight)
             const isHere = !compact || awayOf(r.track.gates[0]!.pos) <= HERE_M;
             const gaps = askedGaps && !gapsHold(r.track, askedGaps) ? legsOf(r.track, input.transform) : askedGaps;
-            const lap: LaidCourse = { ok: true, track: r.track, request, changed: changeOf(made, gaps, false, asked.spread === 'compact' ? r.track.gates[0]!.pos : here.map((v, i) => (v - input.transform[i + 1]!) / input.transform[0])), stats: r.stats, start: r.start, shrunk: r.shrunk };
-            if (grown ? lapBeats({ gates: made, cut: r.cut === true, here: isHere }, { gates: grown.made, here: grown.changed?.movedM === undefined }, least) : made >= COUNT_MIN) return { ...lap, tries };
+            const lap: LaidCourse = { ok: true, track: r.track, request: r.cut ? { ...request, cut: r.cut } : request, changed: changeOf(made, gaps, false, asked.spread === 'compact' ? r.track.gates[0]!.pos : here.map((v, i) => (v - input.transform[i + 1]!) / input.transform[0])), stats: r.stats, start: r.start, shrunk: r.shrunk };
+            if (grown ? lapBeats({ gates: made, here: isHere }, { gates: grown.made, here: grown.changed?.movedM === undefined }, least) : made >= COUNT_MIN) return { ...lap, tries };
             few = lap;
         }
     }

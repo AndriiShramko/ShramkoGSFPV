@@ -49,14 +49,14 @@ const field = fringeField();
 
 describe('fix-m92-gen 1: a press never ends with fewer gates than it had found', () => {
     /** the real lap with only its first `n` gates (as the walk hands over what it has when its time is up) */
-    const cutTo = (n: number, cut: boolean) => planBy((real, i) => {
+    const cutTo = (n: number) => planBy((real, i) => {
         const r = real(i);
         if (!r.ok) throw new Error('the field has a lap');
-        return { ...r, track: { ...r.track, laps: 1, gates: r.track.gates.slice(0, n) }, ...(cut ? { cut } : {}) };
+        return { ...r, track: { ...r.track, laps: 1, gates: r.track.gates.slice(0, n) } };
     });
 
     it.each([1, 4, 7])('a lap cut short at %i gates does not take the place of the grown course', (n) => {
-        cutTo(n, true);
+        cutTo(n);
         const r = lay(ask(AT));
         expect(r.tries.at(-1)).toMatchObject({ how: 'plan', got: n });
         expect(grownOf(r)).toBeGreaterThan(n);
@@ -67,7 +67,7 @@ describe('fix-m92-gen 1: a press never ends with fewer gates than it had found',
     });
 
     it('nor does a whole lap of fewer gates; a whole lap of as many does (the plain ask keeps its closed lap)', () => {
-        cutTo(7, false);
+        cutTo(7);
         const short = lay(ask(AT));
         expect(laid(short).track.gates).toHaveLength(most(short));
         stand.plan = null;
@@ -76,16 +76,38 @@ describe('fix-m92-gen 1: a press never ends with fewer gates than it had found',
         expect(whole.request.generation).toBe(4);
     });
 
-    it('a lap cut by the time is known as such, and is laid only where nothing was grown: its link would lay another', () => {
-        // the clock of a busy machine: every look at it is 400 ms later
-        let ms = 0;
-        const cut = planCourse(input(field, ask(AT), FRINGE_MOVED), { deadline: { at: 3000, now: () => (ms += 400) } });
-        expect(cut.ok ? cut.cut : true).toBe(true);
+    it('a lap whose search the clock ended stays, and its link lays the very same one without a clock', () => {
+        // machines so busy that the clock is over after a few looks at it
+        for (const [level, spread, looks] of [['beginner', 'wide', 12], ['medium', 'wide', 5], ['pro', 'compact', 12], ['pro', 'wide', 5]] as const) {
+            let n = 0;
+            const req = ask(AT, { level, spread });
+            const r = planCourse(input(field, req, FRINGE_MOVED), { deadline: { at: looks * 100, now: () => 40 * n++ } });
+            if (!r.ok || !r.cut) throw new Error(`${level} ${spread}: the clock ended nothing`);
+            const id = courseLinkId({ ...req, cut: r.cut }), link = parseCourseLink(id);
+            if (link?.kind !== 'request') throw new Error(`no link ${id}`);
+            expect(id).toMatch(/\.t[0-9a-z-]+$/);
+            expect(link.request).toEqual({ ...req, cut: r.cut });
+            const again = planCourse(input(field, link.request, FRINGE_MOVED));
+            expect(again.ok && again.track, id).toEqual(r.track);
+            // the same ask with all the time lays another course: without the marks the link would too
+            if (level === 'medium') {
+                const long = planCourse(input(field, req, FRINGE_MOVED));
+                expect(long.ok && long.track.gates.length).toBeGreaterThan(r.track.gates.length);
+            }
+        }
+        // a plan that had its time has no marks, and a link before this lane reads as it did
         const free = planCourse(input(field, ask(AT), FRINGE_MOVED), { deadline: NEVER });
-        expect(free.ok && !free.cut).toBe(true);
-        planBy((real, i) => ({ ...(real(i) as PlanAnswer & { ok: true }), cut: true }));
-        const l = laid(lay(ask(AT)));
-        const again = layGrown(input(field, (parseCourseLink(courseLinkId(l.request)) as { request: CourseRequest }).request));
+        expect(free.ok && free.cut).toBeUndefined();
+        for (const bad of ['g4.5.bc.42.3.42.t1-zzzzz', 'g5.5.bc.42.3.42.d5-9.c8.t3', 'g4.5.bc.t3']) expect(parseCourseLink(bad)).toBeNull();
+    });
+
+    it('a press on a busy machine keeps the lap of more gates, and names it whole', () => {
+        let ms = 0;
+        const r = layCourse(input(field, ask(AT, { spread: 'wide' }), FRINGE_MOVED), { deadline: { at: 12_000, now: () => (ms += 60) } });
+        const l = laid(r), lap = r.tries.find((x) => x.how === 'plan');
+        expect(l.track.gates.length).toBeGreaterThanOrEqual(Math.max(grownOf(r), Number(lap?.got) || 0));
+        const named = (parseCourseLink(courseLinkId(l.request)) as { request: CourseRequest }).request;
+        const again = named.generation === 5 ? layGrown(input(field, named)) : planCourse(input(field, named));
         expect(again.ok && again.track.gates).toEqual(l.track.gates);
     });
 
@@ -165,5 +187,9 @@ describe.skipIf(!ready)('fix-m92-gen 1: the review\'s place b [-23.3, 27.8, 109]
         });
         expect(laid(r).track.gates.length, JSON.stringify(r.tries.map((x) => [x.how, x.got, x.ms]))).toBeGreaterThanOrEqual(Math.max(COUNT_MIN, most(r)));
         expect(leastGates(ask(at))).toBeGreaterThanOrEqual(COUNT_MIN);
+        // the lap this machine's clock left the planner with is laid again by its marks
+        const world = { ...input(walls, ask(at, { seed: parseInt(seed36, 36), forbid: 'mass' })), transform: [s, ...o] as PlanInput['transform'], density, craftRadiusM }, t0 = performance.now();
+        const lap = planCourse(world, { deadline: { at: t0 + 6500, now: () => performance.now() } });
+        if (lap.ok) expect((planCourse({ ...world, request: { ...world.request, ...(lap.cut ? { cut: lap.cut } : {}) } }) as { track?: TrackFile }).track?.gates).toEqual(lap.track.gates);
     }, 60_000);
 });

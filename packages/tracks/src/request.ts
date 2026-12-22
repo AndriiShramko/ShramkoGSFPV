@@ -37,6 +37,16 @@ export interface CourseRequest {
     /** lane m92-gen (the owner's message 92): the number of gates the pilot asked for. Absent: the level's own. A link of
      *  generation 5 carries it as '.c<n>', last; a generation 5 request always holds gaps and count (grow.ts) */
     readonly count?: number;
+    /** lane m92-gen: where the clock ended the searches of the plan this course came from (CourseCut), so that its link and a
+     *  room's guest lay the same course whatever time they have. Absent: no search was ended by the clock, or a new ask. */
+    readonly cut?: CourseCut;
+}
+/** lane m92-gen: one number a part of the plan (plan.ts nextPart): the looks at the clock before it was over, CUT_NEVER where it was
+ *  not. A link carries them as '.t<n>-<n>', base 36, last, an empty one for CUT_NEVER */
+export type CourseCut = readonly number[];
+export const CUT_NEVER = 0xffffff;
+function cutMark(c: CourseCut | undefined): string {
+    return c?.length ? `.t${c.map((n) => (n >= CUT_NEVER ? '' : n.toString(36))).join('-')}` : '';
 }
 /** lane m92-gen: the number of gates a pilot may ask for (the least course; the voxels-only view's most, VOXEL_VIEW_GATES) */
 export const COUNT_MIN = 4;
@@ -176,7 +186,7 @@ const CODE_LEVEL: Readonly<Record<string, CourseLevel>> = { b: 'beginner', m: 'm
 const LEGACY_RE = /^g1\.([0-9a-z]{1,7})$/;
 /** 'g2.' the walk, 'g3.' path first (lane n-route), 'g4.' path first by the pilot (lane fix-gen3): one codec for all, the
  *  generation is the link's first digit */
-const REQUEST_RE = /^g([2345])\.([0-9a-z]{1,7})\.([bmp])([cwv])(?:\.(-?\d{1,6})\.(-?\d{1,6})\.(-?\d{1,6})(?:\.(m\d{1,3}|n))?(?:\.d(\d{1,2})-(\d{1,2}))?(?:\.c(\d{1,2}))?)?$/;
+const REQUEST_RE = /^g([2345])\.([0-9a-z]{1,7})\.([bmp])([cwv])(?:\.(-?\d{1,6})\.(-?\d{1,6})\.(-?\d{1,6})(?:\.(m\d{1,3}|n))?(?:\.d(\d{1,2})-(\d{1,2}))?(?:\.c(\d{1,2}))?(?:\.t([0-9a-z]{0,4}(?:-[0-9a-z]{0,4}){0,9}))?)?$/;
 /** lane m92-gen: a link's marker of the number of gates (generation 5 alone: every other course has the count it lays) */
 function countMark(r: CourseRequest): string {
     return r.generation === 5 && countValid(r.count) ? `.c${r.count}` : '';
@@ -207,7 +217,7 @@ function seedOf(s36: string): number | null {
  *  that version / without a map (lane w1-forbid; neither: 'rough') */
 export function courseLinkId(r: CourseRequest): string {
     const spread = r.anyQuality ? 'v' : r.spread === 'wide' ? 'w' : 'c';
-    const at = r.anchor ? `.${courseAnchor(r.anchor).join('.')}${forbidMark(r.forbid)}${gapsMark(r.gaps)}${countMark(r)}` : '';
+    const at = r.anchor ? `.${courseAnchor(r.anchor).join('.')}${forbidMark(r.forbid)}${gapsMark(r.gaps)}${countMark(r)}${cutMark(r.cut)}` : '';
     return `g${r.generation ?? 2}.${(r.seed >>> 0).toString(36)}.${LEVEL_CODE[r.level]}${spread}${at}`;
 }
 
@@ -257,6 +267,10 @@ export function parseCourseLink(id: string): CourseLink | null {
     const gen = (r: CourseRequest): CourseRequest => (r.generation === 5 || g === 2 ? r : { ...r, generation: g === 5 ? 4 : g });
     const request = requestOf(m, 2);
     if (!request || (g === 5) !== (request.generation === 5)) return null;
+    // lane m92-gen: the marks of a plan its time ended (a planner's lap alone: a grown course is ended by its own count)
+    const t = m[12];
+    if (t !== undefined && g === 5) return null;
+    const cut = t === undefined ? {} : { cut: t.split('-').map((n) => (n === '' ? CUT_NEVER : parseInt(n, 36))) };
     const adds: CourseRequest[] = [];
     for (const part of rest) {
         const a = ADD_RE.exec(part);
@@ -264,7 +278,7 @@ export function parseCourseLink(id: string): CourseLink | null {
         if (!r) return null;
         adds.push(gen(r));
     }
-    return { kind: 'request', request: gen(request), adds };
+    return { kind: 'request', request: { ...gen(request), ...cut }, adds };
 }
 
 /** 'analyse': the scan analysis; 'free': the free space; 'lay': one try of the gates */
@@ -324,9 +338,9 @@ export interface PlanStats {
 /** shrunk: the level's opening did not fit and a smaller one (down to 4 D) was used; eased: the asked request laid no
  *  course at all and the course is the one of an easier ask (compact, then one level easier: plan.ts fallbackAsks);
  *  fitSize: the Scene size at which the 4 D gate fits, or null when none does; cut (lane m92-gen): the deadline ended a
- *  search on the way, so the same request may lay another course when it has more time (a link's, a room guest's) */
+ *  search on the way: with these marks in the request (CourseRequest.cut) the same course is laid again, whatever the time */
 export type PlanAnswer =
-    | { readonly ok: true; readonly track: TrackFile; readonly stats: PlanStats; readonly start: { readonly pos: Vec3; readonly yawDeg: number }; readonly shrunk: boolean; readonly eased: boolean; readonly cut?: boolean }
+    | { readonly ok: true; readonly track: TrackFile; readonly stats: PlanStats; readonly start: { readonly pos: Vec3; readonly yawDeg: number }; readonly shrunk: boolean; readonly eased: boolean; readonly cut?: CourseCut }
     | { readonly ok: false; readonly reason: 'no-room'; readonly kind: ScanKind; readonly fitSize: number | null }
     /** Add here: no course laid round the anchor joined the kept ring (or the kept course has SERVER_MAX_GATES already) */
     | { readonly ok: false; readonly reason: 'no-join'; readonly kind: ScanKind; readonly fitSize: null }

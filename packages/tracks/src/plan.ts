@@ -27,9 +27,9 @@ import { analyzeScan, scanTile } from './scan';
 import { massAt } from './splat-density';
 import type { SplatDensity } from './splat-density';
 import type { ScanAnalysis } from './scan';
-import { LEVELS, VOXEL_VIEW_GATES, addedLinkId, courseLinkId, gapsRange, gapsValid } from './request';
+import { CUT_NEVER, LEVELS, VOXEL_VIEW_GATES, addedLinkId, courseLinkId, gapsRange, gapsValid } from './request';
 import { addRoom, joinCourses, occupiedOf } from './extend';
-import type { CourseForbid, CourseGaps, CourseLevel, CourseRequest, LevelRules, PlanAnswer, PlanHooks, PlanInput, PlanStats, ScanKind } from './request';
+import type { CourseCut, CourseForbid, CourseGaps, CourseLevel, CourseRequest, LevelRules, PlanAnswer, PlanHooks, PlanInput, PlanStats, ScanKind } from './request';
 import type { Quat, SceneTransform, TrackFile, TrackGate, Vec3, VoxelCollision } from './types';
 
 /** a tile is well scanned from this share of the scan's best tenth (ESTIMATE, design section 3). Lane w1-forbid: read only
@@ -587,12 +587,29 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
      *  the whole opening ladder to the 120 s deadline and the pilot got a refusal); after the ladder, the request's own */
     let stepAt = hooks.deadline?.at ?? Infinity;
     const begun = hooks.deadline ? hooks.deadline.now() : 0;
-    /** lane m92-gen: a search was ended by the time: with more time the same request may lay another course (PlanAnswer.cut) */
-    let cut = false;
+    /** lane m92-gen: where the clock ended each part of the plan, counted in looks at it (CourseRequest.cut). A request that names
+     *  them is planned by them, without a clock: the same course as when they were counted, on any machine */
+    const replay = request.cut;
+    const cut: number[] = [];
+    let part = 0, looks = 0;
     const late = (): boolean => {
-        const over = !!hooks.deadline && hooks.deadline.now() + longest >= stepAt;
-        if (over) cut = true;
+        const over = replay ? looks >= (replay[part] ?? CUT_NEVER) : !!hooks.deadline && hooks.deadline.now() + longest >= stepAt;
+        if (over && cut[part] === undefined) cut[part] = looks;
+        looks++;
         return over;
+    };
+    /** the next part of the plan, its own deadline */
+    const nextPart = (at: number): void => {
+        cut[part] ??= CUT_NEVER;
+        stepAt = at;
+        part++;
+        looks = 0;
+    };
+    /** the marks of this plan for its request and its link (none: no part was ended by the clock) */
+    const marks = (): { cut?: CourseCut } => {
+        let n = cut.length;
+        while (n > 0 && (cut[n - 1] ?? CUT_NEVER) === CUT_NEVER) n--;
+        return n ? { cut: cut.slice(0, n) } : {};
     };
     hooks.onStep?.('analyse', 0);
     const a = input.analysis ?? analyzeScan(walls, transform);
@@ -766,14 +783,14 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
         const overScan = request.spread === 'compact' && !request.anyQuality;
         const ground: RouteGround = here ? { anchor, filter, here } : { anchor, filter };
         // the route's own slice of the deadline (the share ladder below sets stepAt again for the walk)
-        stepAt = routeStepAt(begun, hooks.deadline?.at ?? Infinity, ROUTE_SHARE - OPEN_SHARE);
+        nextPart(routeStepAt(begun, hooks.deadline?.at ?? Infinity, ROUTE_SHARE - OPEN_SHARE));
         // lane fix-m90-gen: with the pilot's distances layByRoute lays a compact and a wide ask alike (GAP_SIZES, the box of
         // the wide ask, no compact pre-lay), so the over-scan ask would repeat the same search to the same nothing (2 of
         // the 5 layByRoute runs of a 'gaps' answer on 2f1ddf5f x1, 10-20 m): it is not run then
         let laid = layByRoute(input, a, craftR, late, ground) ?? (overScan && !gaps && !late() ? routeOverScan(input, a, craftR, late, ground) : null);
         // lane n-route2 S4: no closed lap of the level fits (a room, an object, a small yard): the level's open course,
         // grown from the anchor, before the walk (whose turns of 112-157 deg a beginner must never get)
-        stepAt = routeStepAt(begun, hooks.deadline?.at ?? Infinity);
+        nextPart(routeStepAt(begun, hooks.deadline?.at ?? Infinity));
         if (!laid && !late()) laid = layByRoute(input, a, craftR, late, ground, undefined, true);
         // lane n-route2 S4 run 2: then the open course at the map's looser steps (never its last, 'no map'), each with its
         // own anchor, as the walk steps down the shares: on the plant tray ab5efa0e the map's first step left the open
@@ -784,11 +801,11 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
             laid = layByRoute(input, a, craftR, late, here ? { ...g, here } : g, undefined, true);
         }
         if (laid) {
-            const named: CourseRequest = forbid === 'rough' ? request : { ...request, forbid };
+            const named: CourseRequest = { ...(forbid === 'rough' ? request : { ...request, forbid }), ...marks() };
             const track = startOnStraight({ ...laid.track, id: courseLinkId(named), title: courseTitle(request.seed) }, walls, transform, request.level, craftR, lapTurn);
             const start = flownStart(track, transform) ?? { pos: anchor, yawDeg: 0 };
             if (!gapsHold(track, gaps)) return { ok: false, reason: 'gaps', kind: a.kind, fitSize: null, gaps: gaps! };
-            return { ok: true, track, stats: placementStats(track, a, transform), start, shrunk: laid.opening < rules.openings[0]! - 1e-9, eased: false, ...(cut ? { cut } : {}) };
+            return { ok: true, track, stats: placementStats(track, a, transform), start, shrunk: laid.opening < rules.openings[0]! - 1e-9, eased: false, ...marks() };
         }
         // lane m90-gen: with the pilot's distances no loop fits: said so now, never walked (the walk laid 1 gate in the page's
         // whole 120 s at d752c7bd x1, 10-20 m); the box offers the level's own distances
@@ -807,18 +824,15 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
             walked.clear();
         }
         // this step's slice: what is left but the reserve of the last step ('no map' alone may use it)
-        stepAt = shareStepAt(si, shares.length, begun, deadlineAt);
-        if (late()) {
-            if (hooks.deadline!.now() >= deadlineAt) break;
-            continue;
-        }
+        nextPart(shareStepAt(si, shares.length, begun, deadlineAt));
+        if (late()) continue;
         for (let i = 0; i < chain.length && !best && !late(); i++) {
             const asks = asksOf(chain[i]!.req, chain[i]!.walk).filter((x) => !walked.has(keyOf(x)));
             for (const x of asks) walked.add(keyOf(x));
             if (asks.length) ladder(asks, need);
         }
     }
-    stepAt = deadlineAt;
+    nextPart(deadlineAt);
     // a course under gatesMin is walked once more by the next harder walk (walkedBy) down the asked level's openings, in the
     // passes a course already laid skips too, but in no tier looser than the short course's own (G3: a short course in the
     // good part is kept over a full one beside it); it is kept only with more gates
@@ -839,13 +853,13 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     // lane n-route: a new course starts on the level's straight before gate 1; a joined one keeps the kept course's start
     const track: TrackFile = keep
         ? { ...best.track, id: addedLinkId(keep.id, laid) ?? keep.id, title: keep.title }
-        : startOnStraight({ ...best.track, id: courseLinkId(laid), title: courseTitle(request.seed) }, walls, transform, request.level, craftR, lapTurn);
+        : startOnStraight({ ...best.track, id: courseLinkId({ ...laid, ...marks() }), title: courseTitle(request.seed) }, walls, transform, request.level, craftR, lapTurn);
     const start = flownStart(track, transform) ?? { pos: anchor, yawDeg: 0 };
     if (!keep && !gapsHold(track, gaps)) return { ok: false, reason: 'gaps', kind: a.kind, fitSize: null, gaps: gaps! };
     // eased: laid nearer the core than asked or by a sharper walk than the level's (fallbackAsks, the short course's walk)
     const b = best.ask;
     const eased = b.walk !== request.level || b.req.anyQuality !== request.anyQuality || (request.spread === 'wide' && b.req.spread === 'compact');
-    return { ok: true, track, stats: placementStats(track, a, transform), start, shrunk: best.opening < rules.openings[0]! - 1e-9, eased, ...(cut ? { cut } : {}) };
+    return { ok: true, track, stats: placementStats(track, a, transform), start, shrunk: best.opening < rules.openings[0]! - 1e-9, eased, ...marks() };
 }
 
 /** a gate's opening and its reach above and below its centre, flown m */
