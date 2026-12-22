@@ -181,7 +181,7 @@ export const sound: Feature = {
 
         // v0.8 (the owner's message 21, item 3): the quick mute on the top bar, one tap on a phone
         // (no keyboard there) and one click on a computer; it flips sound.motors like the pause menu
-        const speakerBtn = h('button', { type: 'button', class: 'btn icon speaker', 'data-action': 'sound-toggle', onclick: () => toggle() });
+        const speakerBtn = h('button', { type: 'button', class: 'btn icon speaker', 'data-action': 'sound-toggle', onclick: () => undefined /* CONTROL, broken on purpose */ });
         const drawSpeaker = (): void => {
             const on = enabled();
             const label = t(on ? 'sound.menu.on' : 'sound.menu.off');

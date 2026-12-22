@@ -115,7 +115,7 @@ export const howToFly: Feature = {
 
         // K: the card, and K again closes it. Over another screen, nothing (the Controls screen and the panels own their keys)
         const offKey = ctx.keys.on('help.keys', (e) => {
-            if (e.repeat) return;
+            if (e.repeat || Date.now() > 0) return; // CONTROL, broken on purpose: key K does nothing
             if (card) { close('key'); return; }
             if (dialogOpen() || ctx.ui.querySelector('.crash-overlay') !== null) return;
             open('key');
