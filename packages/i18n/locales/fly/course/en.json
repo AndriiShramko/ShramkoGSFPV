@@ -285,7 +285,7 @@
   "course.gen.gapsResetTip": "Back to the level's distances ({min} to {max} m)",
   "course.gen.gapsNow.floor": "'{name}' is now {v} m: a gate with a safe margin needs at least that",
   "course.gen.gapsNow.top": "'{name}' is now {v} m: that is the greatest distance",
-  "course.gen.gapsNow.order": "'{name}' is now {v} m: it cannot be less than '{other}'",
+  "course.gen.gapsNow.order": "'{name}' is now {v} m: it must be at least '{other}'",
   "course.gen.gapsNow.whole": "'{name}' is now {v} m: whole metres only",
   "course.gen.gapsNow.empty": "'{name}' is now {v} m: the field was empty",
   "course.gen.countTitle": "Gates",

@@ -138,7 +138,7 @@ describe('M4: the distances typed are the distances kept (course/generate-dialog
         g.type(g.min(), '15', null);
         expect([g.min().value, g.max().value]).toEqual(['15', '15']);
         const line = g.q('[data-testid=gen-gaps-fixed]');
-        expect([line.hidden, line.textContent]).toEqual([false, "'to' is now 15 m: it cannot be less than 'from'"]);
+        expect([line.hidden, line.textContent]).toEqual([false, "'to' is now 15 m: it must be at least 'from'"]);
     });
 
     it('Enter in a field judges the pair, and what was changed goes to the page: the window is closed by then', async () => {

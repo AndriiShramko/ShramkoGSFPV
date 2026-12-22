@@ -56,7 +56,7 @@ because the video export's size list in the menu made it a window with a field. 
    editor come later. The next Shift+B makes a course and the editor opens on it.
 2. In the Generate window he types 15 over 'from' and 30 over 'to'. Nothing changes under his hands; 15 to 30 is kept. When he
    leaves both fields, or presses Build, with a pair that cannot be, the page names what it changed: 'to' is now 40 m: it cannot
-   be less than 'from'.
+   be at least 'from'.
 3. With the messages, the key list, Share or Settings open no hotkey does anything behind the window. Escape closes the window, and
    so does the key that opened it.
 4. In the pause menu the keys beside the items work: P goes on with the flight, O opens the settings.
