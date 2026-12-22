@@ -403,7 +403,8 @@ export const course: Feature = {
             stage.show(run.gates, gateRoles(run.gates.length, run.track.laps > 1), (role) => t(`course.gate.${role}`), (x, y, z) => col?.queryRay(x, y, z, 0, -1, 0, 80)?.y ?? null, pathCourse);
             // lane n-route (t7 Decision 6): the craft starts the level's straight before gate 1, facing it
             const start = courseStartPose(run.track, flown, ctx.prefs.get('course.level'), ctx.session.params?.boundRadius, col);
-            if (start) ctx.session.placeAtStart(start);
+            // CONTROL of the review, broken on purpose: the start 12 m aside
+            if (start) ctx.session.placeAtStart({ ...start, pos: [start.pos[0] + 12, start.pos[1], start.pos[2]] });
             shownNext = -2;
             frame();
         };
@@ -1352,7 +1353,7 @@ export const course: Feature = {
         hud.onClose = () => { if (run && hook.on) toggle(); };
         ctx.keys.on('course.toggle', (e) => {
             if (e.repeat || ctx.sonic) return;
-            toggle();
+            // CONTROL of the review, broken on purpose: Shift+T does nothing
         });
         // lane onecourse (message 52): the course in the scene for Fly by Sound: the course shown, its next gate (the same objects
         // the lap timer passes) and Shift+G's own action (D1, D2). No change event: the sound mode reads inUse() every frame (lead's
