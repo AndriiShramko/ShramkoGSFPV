@@ -1,7 +1,7 @@
 // Lane m92-gen S1/S2 (the owner's message 92): what planCourse answers on scan d752c7bd at the owner's size (x2.297, his
 // offset) at six places, with the page's own budget, so a repair is judged by numbers. One child process a place, in parallel.
 // Usage: npx tsx tools/bench/scripts/m92-gen-fit.ts <out.jsonl> [--levels beginner,medium,pro] [--gaps none,10-17] [--places p1,open1]
-//        [--count 20] [--ms 120000] [--seed 7] [--keep] (Add here: joined to the first saved course) [--map none]
+//        [--count 20] [--ms 120000] [--seed 7,8] [--keep] (Add here: joined to the first saved course) [--map none]
 // Run from the repository root; the walls and the splat map are cached under .cache (read from the public CDN once).
 // A row: { place, level, gaps, count, ok, reason, gates, asked, ms, steps, firstM (gate 1 from the drone), note }.
 import { spawn } from 'node:child_process';
@@ -22,11 +22,13 @@ const outFile = args[0]!;
 const saved = (id: string): TrackFile => JSON.parse(readFileSync(`.cache/m92/${id}.json`, 'utf8')) as TrackFile;
 const flown = (p: readonly number[]): [number, number, number] => [p[0]! * S + OFF[0], p[1]! * S + OFF[1], p[2]! * S + OFF[2]];
 
+/** the places of the review of 58caa18b: b, where a lap cut short left a course of 1 gate, and two off the scan (asked by name) */
+const REVIEW: Record<string, [number, number, number]> = { b: [-23.3, 27.8, 109], out150: [220, 40, 20], out: [420, 40, 20] };
 /** the places the drone stands at: by two saved courses' gates, and four of the scan's own openest cells (found by `--find`) */
 const PLACES = (): Record<string, [number, number, number]> => {
     const a = saved('d752c7bd-ca576231'), b = saved('d752c7bd-82adfc8d');
     const open = existsSync('.cache/m92/open.json') ? (JSON.parse(readFileSync('.cache/m92/open.json', 'utf8')) as Record<string, [number, number, number]>) : {};
-    return { savedA: flown(a.gates[0]!.pos), savedB: flown(b.gates[0]!.pos), ...open };
+    return { savedA: flown(a.gates[0]!.pos), savedB: flown(b.gates[0]!.pos), ...open, ...REVIEW };
 };
 
 async function world(): Promise<{ walls: VoxelCollision }> {
@@ -95,7 +97,7 @@ if (opt('place', '') === '') {
     const { walls } = await world();
     await forbidMap(SCENE, '.cache/m92', walls);
     if (!existsSync('.cache/m92/open.json')) findOpen(walls);
-    const all = Object.keys(PLACES());
+    const all = Object.keys(PLACES()).filter((k) => !(k in REVIEW));
     const places = opt('places', all.join(',')).split(',');
     await Promise.all(places.map((p) => new Promise<void>((res) => {
         const c = spawn(process.execPath, ['--import', 'tsx', process.argv[1]!, outFile, ...args.slice(1), '--place', p], { stdio: 'inherit' });
@@ -135,10 +137,10 @@ if (opt('place', '') === '') {
     const ms = Number(opt('ms', '120000'));
     const count = Number(opt('count', '0'));
     for (const level of opt('levels', 'beginner,medium,pro').split(',') as CourseLevel[])
-        for (const g of opt('gaps', 'none').split(',')) {
+        for (const g of opt('gaps', 'none').split(',')) for (const seed of opt('seed', '7').split(',').map(Number)) {
             const [minM, maxM] = g === 'none' ? [0, 0] : g.split('-').map(Number) as [number, number];
             const request = {
-                seed: Number(opt('seed', '7')), level, spread: opt('spread', 'compact'), anyQuality: false, generation: 4,
+                seed, level, spread: opt('spread', 'compact'), anyQuality: false, generation: 4,
                 anchor: at.map((v) => Math.round(v) + 0), forbid: map ? 'mass' : 'none',
                 ...(g === 'none' ? {} : { gaps: { minM, maxM } }), ...(count > 0 ? { count } : {})
             };
@@ -148,9 +150,9 @@ if (opt('place', '') === '') {
             const hooks = { onStep: (s: string) => { steps[s] = (steps[s] ?? 0) + 1; }, deadline: { at: t0 + ms, now: () => performance.now() } };
             // S2 --lay: what a press now does (adapt.ts layCourse): a course or the one line, what was changed, the tries
             const lay = args.includes('--lay') ? layCourse(input, hooks) : null;
-            const r = (lay ? (lay.ok ? lay : { ok: false, reason: `near ${lay.nearM}` }) : planCourse(input, hooks)) as { ok: boolean; reason?: string; track?: TrackFile; adapted?: unknown };
+            const r = (lay ? (lay.ok ? lay : { ok: false, reason: lay.near ? `far ${lay.nearM} ${lay.near.join()}` : lay.noJoin ? 'no-join' : 'nothing' }) : planCourse(input, hooks)) as { ok: boolean; reason?: string; track?: TrackFile; adapted?: unknown };
             if (lay) Object.assign(r, { adapted: lay.ok ? lay.changed : null, tries: lay.tries.map((t) => `${t.how}:${t.got}:${t.ms}`).join(' ') });
-            const row: Record<string, unknown> = { place, level, gaps: g, count, ok: r.ok, reason: r.reason ?? null, ms: Math.round(performance.now() - t0), steps };
+            const row: Record<string, unknown> = { place, level, gaps: g, count, seed, ok: r.ok, reason: r.reason ?? null, ms: Math.round(performance.now() - t0), steps };
             if (r.track) {
                 const p = r.track.gates.map((x) => flown(x.pos));
                 const legs = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i]![0], q[1] - p[i]![1], q[2] - p[i]![2]));

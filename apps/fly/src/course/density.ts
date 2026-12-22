@@ -28,6 +28,14 @@ export function withMap(r: CourseRequest, map: SceneDensity | null): CourseReque
     return r.forbid === 'mass' && !map ? { ...r, forbid: 'none' } : r;
 }
 
+/** lane fix-m92-gen: the map if it is read within `ms`, else null (a press's course is then laid without it, and its link says so) */
+export function mapWithin(map: Promise<SceneDensity | null>, ms: number): Promise<SceneDensity | null> {
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => resolve(null), ms);
+        map.then((m) => { clearTimeout(timer); resolve(m); }, (e) => { clearTimeout(timer); reject(e as Error); });
+    });
+}
+
 /** the progress steps of a course that waits for the map first */
 export function densitySteps(steps: readonly Step[]): Step[] {
     return [{ key: 'density', estMs: DENSITY_MS }, ...steps];

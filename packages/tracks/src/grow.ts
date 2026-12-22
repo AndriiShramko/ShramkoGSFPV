@@ -272,8 +272,9 @@ const MAP_STEPS: readonly number[] = [1, 0];
  * The course of `req` (generation 5: its anchor, distances and `req.count` gates) grown on `w`; when that many do not fit,
  * the longest one of at least `least` gates, its `request` naming its own number, so the link lays the very same gates
  * (test/m92-adapt.test.ts holds the two equal). Null: not even `least`. A link's request is laid with `least` = its count.
+ * `late`: asked before each restart; true ends the search with the longest chain it has (its link meets that chain first too).
  */
-export function growCourse(w: GrowWorld, req: CourseRequest, least: number = req.count ?? 0, restarts: number = GROW_RESTARTS): Grown | null {
+export function growCourse(w: GrowWorld, req: CourseRequest, least: number = req.count ?? 0, restarts: number = GROW_RESTARTS, late: () => boolean = () => false): Grown | null {
     if (!req.anchor || !countValid(req.count)) return null;
     const at: Vec3 = [req.anchor[0], req.anchor[1], req.anchor[2]];
     const count = req.count, forbid = forbidOf(w.input);
@@ -281,15 +282,18 @@ export function growCourse(w: GrowWorld, req: CourseRequest, least: number = req
     const first = all[0]!, small = all[all.length - 1]!;
     /** the longest chain so far, the first found of its length: the search a shorter request makes meets it first too */
     const top: { gates: readonly GrownGate[]; rules: GrowRules | null } = { gates: [], rules: null };
+    let used = 0;
     const longest = (): Grown | null => {
         const n = top.gates.length;
         if (!top.rules || n >= count || n < Math.max(COUNT_MIN, least)) return null;
         const request: CourseRequest = { ...req, count: n };
         const track = prove(w, request, top.rules, top.gates);
         if (track) return { track, request, opening: top.rules.opening };
+        // past the time as many restarts more as were made: the chain is there, only its proof is wanted
+        let left = used;
         // the longest chain breaks a rule of the page: what a request for as many lays, else for one or two fewer
         for (let m = n; m >= Math.max(COUNT_MIN, least, n - 2); m--) {
-            const own = growCourse(w, { ...req, count: m }, m, restarts);
+            const own = growCourse(w, { ...req, count: m }, m, restarts, () => late() && left-- <= 0);
             if (own) return own;
         }
         return null;
@@ -299,7 +303,8 @@ export function growCourse(w: GrowWorld, req: CourseRequest, least: number = req
             const r = rulesOf(w, req, o, filterFor(w.input, w.a, forbid === 'rough' ? 'none' : forbid, share));
             if (!r) continue;
             const starts = firstPlaces(w, r, at);
-            for (let i = 0; i < restarts && starts.length > 0; i++) {
+            for (let i = 0; i < restarts && starts.length > 0 && !late(); i++) {
+                used++;
                 const seed = (Math.imul(req.seed ^ (oi * 977 + share * 131 + i + 1), 0x9e3779b1) + i) >>> 0;
                 let track: TrackFile | null = null;
                 // which place a restart begins at does not read `restarts`: a link searches longer than a near place's try did

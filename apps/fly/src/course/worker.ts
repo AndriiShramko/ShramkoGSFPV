@@ -72,8 +72,9 @@ export type FromCourseWorker =
     /** stage G1-progress: a step starts ('free': the free space; 'lay': one try of the obstacles), with its expected ms */
     | { t: 'progress'; job: number; step: PlanStep; estMs: number }
     | { t: 'track'; job: number; track: TrackFile | null; short?: boolean; proven?: boolean; ms: number; plan?: PlanNote; late?: boolean }
-    /** lane m92-gen: a press's first course (and a better one later), before the answer; the answer replaces it */
-    | { t: 'early'; job: number; track: TrackFile; plan: PlanNote }
+    /** lane m92-gen: a press's first course (and a better one later), before the answer; the answer replaces it. Track null: no
+     *  course within reach so far, `plan` names the nearest place that holds one */
+    | { t: 'early'; job: number; track: TrackFile | null; plan: PlanNote }
     | { t: 'checked'; job: number; verdict: FitVerdict; issues: string[]; ms: number }
     | { t: 'error'; job: number; message: string };
 
@@ -113,11 +114,12 @@ scope.onmessage = (e) => {
                 const p = layCourse(input, {
                     onStep: (step) => scope.postMessage({ t: 'progress', job: m.job, step: LAY_STEP[step], estMs: step === 'analyse' ? ANALYSE_MS : step === 'grow' ? Math.min(left(), GROW_EST_MS) : left() }),
                     onCourse: (c) => scope.postMessage({ t: 'early', job: m.job, track: c.track, plan: { ok: true, stats: c.stats, shrunk: c.shrunk, request: c.request, changed: c.changed } }),
+                    onFar: (f) => scope.postMessage({ t: 'early', job: m.job, track: null, plan: { ok: false, kind: f.kind, fitSize: null, reason: 'far', near: f.near, nearM: f.nearM } }),
                     deadline: { at, now: () => performance.now() }
                 });
                 const ms = Math.round(performance.now() - t0);
                 if (p.ok) scope.postMessage({ t: 'track', job: m.job, track: p.track, ms, plan: { ok: true, stats: p.stats, shrunk: p.shrunk, request: p.request, changed: p.changed, tries: p.tries } });
-                else scope.postMessage({ t: 'track', job: m.job, track: null, ms, plan: { ok: false, kind: p.kind, fitSize: null, reason: 'far', near: p.near, nearM: p.nearM, tries: p.tries } });
+                else scope.postMessage({ t: 'track', job: m.job, track: null, ms, plan: { ok: false, kind: p.kind, fitSize: null, reason: p.noJoin ? 'no-join' : 'far', near: p.near, nearM: p.nearM, tries: p.tries } });
                 return;
             }
             const deadline = { at: t0 + FIT_BUDGET_MS, now: () => performance.now() };

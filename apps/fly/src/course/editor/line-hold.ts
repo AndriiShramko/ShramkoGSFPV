@@ -10,6 +10,7 @@ export class LineHold {
     private timer: ReturnType<typeof setTimeout> | null = null;
     private holding = false;
     private toldAt = -Infinity;
+    private leastMs = 0;
 
     /** show(text, refused): the line's text; null: the standing hint */
     constructor(private readonly show: (text: string | null, refused: boolean) => void) {}
@@ -17,19 +18,21 @@ export class LineHold {
     /**
      * `now`: the page time of the telling (performance.now(), the clock of Event.timeStamp). `stay`: the line stays until the
      * pilot's next action (a refusal always; review of p-save-msg: also a calm answer to a press, such as 'This course is saved
-     * already', too long to read in DONE_MS), else it goes back after DONE_MS.
+     * already', too long to read in DONE_MS), else it goes back after DONE_MS. `leastMs`: an action sooner than this does not
+     * clear it (lane m92-gen: a line that comes seconds after the press meets a pilot who is doing something already).
      */
-    tell(text: string, refused: boolean, now: number, stay: boolean = refused): void {
+    tell(text: string, refused: boolean, now: number, stay: boolean = refused, leastMs = 0): void {
         this.stop();
         this.show(text, refused);
         this.holding = stay;
         this.toldAt = now;
+        this.leastMs = leastMs;
         if (!stay) this.timer = setTimeout(() => { this.timer = null; this.show(null, false); }, DONE_MS);
     }
 
     /** the pilot acted (a key down, a press) at `eventTime`; a refusal told after that event started stays */
     acted(eventTime: number): void {
-        if (!this.holding || eventTime <= this.toldAt) return;
+        if (!this.holding || eventTime <= this.toldAt + this.leastMs) return;
         this.holding = false;
         this.show(null, false);
     }

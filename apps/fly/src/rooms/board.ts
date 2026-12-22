@@ -3,7 +3,7 @@
 // feature says about itself (ctx.hook.course, read through CourseLook only: the course chunk is not imported here), and
 // sends what it answers. A course made on this page (Shift+G) becomes the room's; the room's course is built here when the
 // page flies another one; each lap the course feature counts on the room's course goes to the service.
-import { courseFor, parseCourse } from './race';
+import { courseFor, generatedId, parseCourse } from './race';
 import type { CourseRef } from './race';
 
 /** What the board reads from the course feature's hook (apps/fly/src/course/hook.ts). */
@@ -26,7 +26,7 @@ export type BoardStep = { kind: 'course'; course: string } | { kind: 'lap'; cour
 /** The id the course feature's course has in a room ('g1.<seed>' or '<id>.v<n>'), null without a course. */
 export function courseId(c: CourseLook | null | undefined): string | null {
     if (!c?.on || !c.track) return null;
-    if (c.source === 'generated' && c.seed === null) return null;
+    if (c.source === 'generated') return c.seed === null ? null : generatedId(c);
     return courseFor(c, [], 0);
 }
 

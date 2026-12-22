@@ -188,6 +188,10 @@
     max-height: 2.5em;
 }
 .ce-topbar .ce-tb-line.refused { color: #ffb347; }
+/* lane m92-gen: what the page changed from the pilot's ask, whole (top-bar.ts tellWhole); the bar grows and the page's top row goes
+   under it (moveRow) */
+.ce-topbar .ce-tb-line.whole { color: #f2f4f7; -webkit-line-clamp: none; line-clamp: none; max-height: none; }
+.ce-topbar .ce-tb-line.whole.refused { color: #ffb347; }
 /* fix-editor-bar (the acceptance of cars 15 and 16: at 1536x730 the hint lay over Motor sound, Full screen, Messages and
    Share): the page's top-row buttons go under this bar when it reaches into their columns (top-bar.ts moveRow,
    bar-place.ts rowUnderBar); at once, not eased, so they never pass under it */
@@ -227,6 +231,10 @@
     /* H2-look: every button of the two bars is a 44 px target on a phone */
     .ce-topbar .ce-tb { min-height: 44px; min-width: 44px; padding: 3px 5px; }
     .ce-topbar .ce-tb-line { display: none; }
+    /* lane m92-gen: what the page changed from the ask is said here too, in a row of its own under the buttons (its text does
+       not widen the bar: no width of its own, the bar's row as its least) */
+    .ce-topbar:has(> .ce-tb-line.whole) { flex-wrap: wrap; }
+    .ce-topbar .ce-tb-line.whole { display: block; flex: none; width: 0; min-width: 100%; max-width: none; box-sizing: border-box; }
     .ce-gatebar .ce-gb { width: 44px; height: 44px; padding: 11px; }
     /* int4: since edit4b the bar's seven buttons reach past x 400 at 844, where the window began beside it. top-bar.ts
        place() writes the room right of the bar (--ce-beside): the window narrows to it and stays at the top right; with

@@ -128,7 +128,7 @@ export class RacePage {
             else this.h.problem = got.problem;
         } else if (ref?.kind === 'seed') {
             track = await this.generate(ref.seed);
-        } else if (ref?.kind === 'request') {
+        } else if (ref?.kind === 'request' && !ref.adds) {
             // lane gap-gen S2: the asker's level and spread from the g2 link, never this pilot's own dialog choice
             track = await this.generate(ref.request.seed, ref.request);
         } else this.h.problem = 'course';

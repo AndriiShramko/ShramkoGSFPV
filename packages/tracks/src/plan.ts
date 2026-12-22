@@ -587,7 +587,13 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
      *  the whole opening ladder to the 120 s deadline and the pilot got a refusal); after the ladder, the request's own */
     let stepAt = hooks.deadline?.at ?? Infinity;
     const begun = hooks.deadline ? hooks.deadline.now() : 0;
-    const late = (): boolean => !!hooks.deadline && hooks.deadline.now() + longest >= stepAt;
+    /** lane m92-gen: a search was ended by the time: with more time the same request may lay another course (PlanAnswer.cut) */
+    let cut = false;
+    const late = (): boolean => {
+        const over = !!hooks.deadline && hooks.deadline.now() + longest >= stepAt;
+        if (over) cut = true;
+        return over;
+    };
     hooks.onStep?.('analyse', 0);
     const a = input.analysis ?? analyzeScan(walls, transform);
     // lane w1-forbid: what keeps the gates off the poorly scanned part. An old link keeps the roughness filter; a request with the
@@ -782,7 +788,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
             const track = startOnStraight({ ...laid.track, id: courseLinkId(named), title: courseTitle(request.seed) }, walls, transform, request.level, craftR, lapTurn);
             const start = flownStart(track, transform) ?? { pos: anchor, yawDeg: 0 };
             if (!gapsHold(track, gaps)) return { ok: false, reason: 'gaps', kind: a.kind, fitSize: null, gaps: gaps! };
-            return { ok: true, track, stats: placementStats(track, a, transform), start, shrunk: laid.opening < rules.openings[0]! - 1e-9, eased: false };
+            return { ok: true, track, stats: placementStats(track, a, transform), start, shrunk: laid.opening < rules.openings[0]! - 1e-9, eased: false, ...(cut ? { cut } : {}) };
         }
         // lane m90-gen: with the pilot's distances no loop fits: said so now, never walked (the walk laid 1 gate in the page's
         // whole 120 s at d752c7bd x1, 10-20 m); the box offers the level's own distances
@@ -839,7 +845,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     // eased: laid nearer the core than asked or by a sharper walk than the level's (fallbackAsks, the short course's walk)
     const b = best.ask;
     const eased = b.walk !== request.level || b.req.anyQuality !== request.anyQuality || (request.spread === 'wide' && b.req.spread === 'compact');
-    return { ok: true, track, stats: placementStats(track, a, transform), start, shrunk: best.opening < rules.openings[0]! - 1e-9, eased };
+    return { ok: true, track, stats: placementStats(track, a, transform), start, shrunk: best.opening < rules.openings[0]! - 1e-9, eased, ...(cut ? { cut } : {}) };
 }
 
 /** a gate's opening and its reach above and below its centre, flown m */

@@ -202,6 +202,7 @@ export class TopBar {
     private setLine(text: string, refused = false): void {
         this.line.textContent = text;
         this.line.title = text;
+        this.line.classList.toggle('whole', text === this.whole);
         // int4 car 18 (editor-bar-overlap at 1280x720, en: measured in the frame the held 'Editor open' gave way to the
         // two-row hint): a line of another row count changes the bar's height; the bar and the top row under it are placed
         // in this task, not one frame later by the ResizeObserver, so the bar never lies over the row's buttons
@@ -223,7 +224,18 @@ export class TopBar {
     /** lane editor3 H1: the window opens closed, so what an edit did (or why it did not) is said on the bar's line for a while */
     tell(text: string, refused: boolean, stay: boolean = refused): void {
         // I2 (D6): a refusal (and a calm note, `stay`) stays until the pilot's next action (line-hold.ts), what an edit did for DONE_MS
+        this.whole = null;
         this.hold.tell(text, refused, performance.now(), stay);
+    }
+
+    /** the text the line shows whole, in as many rows as it needs */
+    private whole: string | null = null;
+
+    /** lane m92-gen: what the page changed from the pilot's ask (or why it made nothing), on every size of view: the flight's
+     * note is hidden in the edit view, and two rows cut this text. It stays `leastMs` at least, then to the next action. */
+    tellWhole(text: string, refused: boolean, leastMs: number): void {
+        this.whole = text;
+        this.hold.tell(text, refused, performance.now(), true, leastMs);
     }
 
     /** whether the Course menu is open (the editor's keys wait while it is: keys.ts KeyAt.overlay) */

@@ -111,6 +111,8 @@ function extractTracks(sha: string, cache: string): string {
 
 function resolveVersion(v: string, cache: string): Version {
     if (v === 'head') return { name: 'head', file: 'head', src: null, flow: 'plan' };
+    // lane fix-m92-gen: a pilot's press (layCourse within the page's limit), what the page really lays
+    if (v === 'press') return { name: 'press', file: 'press', src: join(REPO, 'tools/bench/src/gen-quality-press.ts'), flow: 'plan' };
     if (v === 'old') return { name: 'old', file: 'old', src: join(extractTracks(OLD_SHA, cache), 'packages/tracks/src/index.ts'), flow: 'old' };
     if (v.startsWith('ref:')) {
         const root = extractTracks(v.slice(4), cache);
@@ -129,7 +131,7 @@ function resolveVersion(v: string, cache: string): Version {
         if (!existsSync(src)) throw new Error(`no control ${name} (${readdirSync(dirname(src)).join(', ')})`);
         return { name: v, file: `control-${name}`, src, flow: 'plan' };
     }
-    throw new Error(`unknown version ${v} (head, old, ref:<sha>, dir:<path>, control:<name>)`);
+    throw new Error(`unknown version ${v} (head, press, old, ref:<sha>, dir:<path>, control:<name>)`);
 }
 
 // ------------------------------------------------------------------------------------------------------- the child

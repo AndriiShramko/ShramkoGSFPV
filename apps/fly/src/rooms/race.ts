@@ -38,22 +38,33 @@ export interface CourseNow {
     on: boolean; source: 'none' | 'generated' | 'server'; track: { id: string; version: number } | null; seed: number | null;
     /** lane gen4b: what the generated course asked for (the dialog's level and spread); absent for a 'g1.' course */
     request?: CourseRequest;
+    /** lane m92-gen: the link id of the course on the screen, Add here parts with it; null: no link lays it; absent: as `request` */
+    link?: string | null;
 }
 
 /** 'seed': the old generator ('g1.<seed>'); 'request': the asked course ('g2.' or 'g3.' link); 'saved': a course on the server */
-export type CourseRef = { kind: 'seed'; seed: number } | { kind: 'request'; request: CourseRequest } | { kind: 'saved'; id: string; version: number };
+export type CourseRef = { kind: 'seed'; seed: number } | { kind: 'request'; request: CourseRequest; adds?: readonly CourseRequest[] } | { kind: 'saved'; id: string; version: number };
 
 /** What the course feature's hook.adopt is handed for a room's course (apps/fly/src/app/builtin/course.ts). */
-export type AdoptRef = { seed: number } | { seed: number; request: CourseRequest } | { id: string; version: number };
+export type AdoptRef = { seed: number } | { seed: number; request: CourseRequest; adds?: readonly CourseRequest[] } | { id: string; version: number };
 
 /** The room's course as the course feature builds it here: an asked course keeps the asker's level and spread. */
 export function adoptOf(ref: CourseRef): AdoptRef {
     if (ref.kind === 'seed') return { seed: ref.seed };
-    if (ref.kind === 'request') return { seed: ref.request.seed, request: { ...ref.request } };
+    if (ref.kind === 'request') return { seed: ref.request.seed, request: { ...ref.request }, ...(ref.adds ? { adds: ref.adds } : {}) };
     return { id: ref.id, version: ref.version };
 }
 
 const COURSE_RE = /^[0-9A-Za-z._-]{1,64}$/;
+
+/** The id a room knows the generated course on the screen by: the link that lays it again, gate for gate. Null: it has none, or
+ *  the room service takes no id so long (COURSE_RE: a course of several Add here parts); the room then keeps its course, and
+ *  never gets another one under this name. */
+export function generatedId(now: CourseNow): string | null {
+    if (!now.request) return now.seed !== null ? `g1.${now.seed >>> 0}` : null;
+    const id = now.link !== undefined ? now.link : courseLinkId(now.request);
+    return id !== null && COURSE_RE.test(id) ? id : null;
+}
 
 /**
  * The course a proposal names (the owner's rule: the press needs no course on screen, it finds one): the course this pilot
@@ -62,8 +73,8 @@ const COURSE_RE = /^[0-9A-Za-z._-]{1,64}$/;
 export function courseFor(now: CourseNow | null | undefined, saved: readonly { id: string; version: number }[], newSeed: number): string {
     if (now?.on && now.track) {
         if (now.source === 'server') return `${now.track.id}.v${now.track.version}`;
-        if (now.source === 'generated' && now.request) return courseLinkId(now.request);
-        if (now.source === 'generated' && now.seed !== null) return `g1.${now.seed >>> 0}`;
+        const id = now.source === 'generated' ? generatedId(now) : null;
+        if (id !== null) return id;
     }
     const s = saved[0];
     if (s && COURSE_RE.test(`${s.id}.v${s.version}`)) return `${s.id}.v${s.version}`;
@@ -80,9 +91,10 @@ export function parseCourse(id: string): CourseRef | null {
     }
     // int4 car 10: 'g3.' too (lane n-route2: every course the page asks is path first), so every racer lays the host's course;
     // lane fix-gen3: 'g4.' (the Here bound), the generation every new course of the page has
-    if (/^g[234]\./.test(id)) {
+    // lane m92-gen: 'g5.' (a course fitted to the host's place), and the Add here parts an id names
+    if (/^g[2345]\./.test(id)) {
         const l = parseCourseLink(id);
-        return l?.kind === 'request' ? { kind: 'request', request: l.request } : null;
+        return l?.kind === 'request' ? { kind: 'request', request: l.request, ...(l.adds.length ? { adds: l.adds } : {}) } : null;
     }
     const v = /^(.+)\.v(\d{1,9})$/.exec(id);
     return v ? { kind: 'saved', id: v[1]!, version: Number(v[2]) } : null;

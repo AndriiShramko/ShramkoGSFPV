@@ -323,9 +323,10 @@ export interface PlanStats {
 }
 /** shrunk: the level's opening did not fit and a smaller one (down to 4 D) was used; eased: the asked request laid no
  *  course at all and the course is the one of an easier ask (compact, then one level easier: plan.ts fallbackAsks);
- *  fitSize: the Scene size at which the 4 D gate fits, or null when none does */
+ *  fitSize: the Scene size at which the 4 D gate fits, or null when none does; cut (lane m92-gen): the deadline ended a
+ *  search on the way, so the same request may lay another course when it has more time (a link's, a room guest's) */
 export type PlanAnswer =
-    | { readonly ok: true; readonly track: TrackFile; readonly stats: PlanStats; readonly start: { readonly pos: Vec3; readonly yawDeg: number }; readonly shrunk: boolean; readonly eased: boolean }
+    | { readonly ok: true; readonly track: TrackFile; readonly stats: PlanStats; readonly start: { readonly pos: Vec3; readonly yawDeg: number }; readonly shrunk: boolean; readonly eased: boolean; readonly cut?: boolean }
     | { readonly ok: false; readonly reason: 'no-room'; readonly kind: ScanKind; readonly fitSize: number | null }
     /** Add here: no course laid round the anchor joined the kept ring (or the kept course has SERVER_MAX_GATES already) */
     | { readonly ok: false; readonly reason: 'no-join'; readonly kind: ScanKind; readonly fitSize: null }

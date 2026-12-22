@@ -52,6 +52,26 @@ const answers = (msgs: Msg[]): Msg[] => msgs.filter((m) => m.t === 'track' || m.
 const OVER_MS = 5000;
 
 describe('m92-gen S3: a press ends, once, in time', () => {
+    it('a press does not wait for a map that is slow to read: the course is laid without it, in time', async () => {
+        const { mapWithin, withMap } = await import('../../../apps/fly/src/course/density');
+        const { COURSE_WARN_MS, PRESS_LIMIT_MS, PRESS_MAP_MS, PRESS_WORK_MS } = await import('../../../apps/fly/src/course/progress');
+        vi.useFakeTimers();
+        try {
+            let got: unknown = 'waiting';
+            void mapWithin(new Promise(() => undefined), PRESS_MAP_MS).then((m) => { got = m; });
+            await vi.advanceTimersByTimeAsync(PRESS_MAP_MS - 1);
+            expect(got).toBe('waiting');
+            await vi.advanceTimersByTimeAsync(1);
+            expect(got).toBeNull();
+            expect(withMap(ask([1, 1, 1], { forbid: 'mass' }), null).forbid).toBe('none');
+            const map = { hash: 'x' } as never;
+            expect(await mapWithin(Promise.resolve(map), PRESS_MAP_MS)).toBe(map);
+        } finally { vi.useRealTimers(); }
+        // the search keeps a real part of the time, and a flying pilot's warning still ends within 20 s of the press
+        expect(PRESS_WORK_MS - PRESS_MAP_MS).toBeGreaterThanOrEqual(5000);
+        expect(PRESS_LIMIT_MS + COURSE_WARN_MS).toBeLessThan(20_000);
+    });
+
     it('a place that is never free: one answer in time, no step twice, and the answer says so', async () => {
         const { msgs, ms } = await press(crowdedPocket(), [1, 0.6, 1], ask([1, 1, 1], { level: 'pro', gaps: { minM: 10, maxM: 17 } }));
         expect(answers(msgs)).toHaveLength(1);
