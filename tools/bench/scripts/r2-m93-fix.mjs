@@ -522,7 +522,31 @@ async function tops() {
     await c.close();
 }
 
-const CASES = { topm, topx, tops, ...Object.fromEntries(Object.keys(ways).map((k) => [k, making(k)])), stand, win, away, pad, topf, tope, topb };
+async function fsx() {
+    const part = 'fsx', c = await start(part, 0, false);
+    const shot = async (n) => { const r = await c.send('Page.captureScreenshot', { format: 'png' }).catch(() => null); if (r) writeFileSync(outFile.replace('.json', `-${n}.png`), Buffer.from(r.data, 'base64')); };
+    const state = async (n) => note(`${n}: ${JSON.stringify({ ...(await c.eval(() => ({ full: !!document.fullscreenElement, lock: !!document.pointerLockElement, focus: document.hasFocus(), view: [innerWidth, innerHeight], at: window.__at, heard: window.__ev, log: window.__log.slice(-8), hits: window.__hits?.slice(-3) }))), mouse: x('getmouselocation'), active: x('getactivewindow', 'getwindowname') })}`);
+    for (const how of ['button', 'key F']) {
+        await c.go(URL0);
+        await c.eval(LISTEN);
+        await c.eval(() => { window.__ev = {}; for (const t of ['mousemove', 'pointermove', 'mousedown', 'click']) addEventListener(t, () => { window.__ev[t] = (window.__ev[t] ?? 0) + 1; }, true); });
+        if (how === 'button') await told(c, 'fullscreen-toggle'); else { await press('f'); await sleep(1500); }
+        await state(`${how}: full screen`);
+        for (let i = 0; i < 4; i++) { x('mousemove', 400 + 20 * i, 500 + 10 * i); await sleep(400); }
+        await state(`${how}: after four movements`);
+        await shot(how === 'button' ? 'button' : 'key');
+        const b = (await c.eval(ROW)).find((y) => y.id === 'fullscreen-toggle');
+        note(`${how}: the button is at ${JSON.stringify(b?.at)}`);
+        if (b?.at) { x('mousemove', Math.round(b.at[0]), Math.round(b.at[1])); await sleep(400); x('click', 1); await sleep(1500); }
+        await state(`${how}: after a click on the button`);
+        const left = await c.eval(() => !document.fullscreenElement);
+        check(part, `${how}: a press on the button leaves the full screen`, left, { show: 1 });
+        if (!left) { await press('f'); await sleep(1500); check(part, `${how}: key F leaves it`, await c.eval(() => !document.fullscreenElement), {}); }
+    }
+    await c.close();
+}
+
+const CASES = { fsx, topm, topx, tops, ...Object.fromEntries(Object.keys(ways).map((k) => [k, making(k)])), stand, win, away, pad, topf, tope, topb };
 const kids = [];
 try {
     const data = mkdtempSync(join(env.TEMP_DIR ?? tmpdir(), 'r2-m93-'));
