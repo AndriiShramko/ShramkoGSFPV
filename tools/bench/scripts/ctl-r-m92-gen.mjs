@@ -71,6 +71,7 @@ for (const [n, scene] of [['m39', '39e63ce9'], ['m7a', '7a475d38'], ['md1', 'd10
     CASES[`${n}-${level}-esc`] = { at: 'home', scene, level, home: true, esc: 2500 };
     CASES[`${n}-${level}-esc0`] = { at: 'home', scene, level, home: true, esc: 700, lateMs: 9000 };
 }
+for (const [n, scene] of [['p7a', '7a475d38'], ['pab', 'ab5efa0e'], ['pb1', 'b11e45d1']]) for (const level of ['beginner', 'medium', 'pro']) CASES[`${n}-${level}`] = { at: 'home', scene, level, home: true };
 // a course by its link: old:<scene>:<link>
 for (const n of only.split(',')) if (n.startsWith('old:')) CASES[n] = { at: 'home', scene: n.split(':')[1], old: n.split(':')[2] };
 const names = only === 'all' ? Object.keys(CASES) : only.split(',');
