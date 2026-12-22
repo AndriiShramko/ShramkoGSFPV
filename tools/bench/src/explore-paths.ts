@@ -30,7 +30,7 @@ import { pickBrowser } from './chrome.mjs';
 import { install } from './explore/page';
 import { errorName, faultName, LIMITS, rng, shrink, verdict, weighted } from './explore/rules';
 import type { Fault, Met, Step } from './explore/rules';
-import { ACTS, byCross, draw, LOADS, looks, probe, read, sleep, until } from './explore/steps';
+import { ACTS, byCross, draw, LOADS, looks, probe, read, sleep, SLOW, SOFTWARE, until } from './explore/steps';
 import type { Walk } from './explore/steps';
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url));
@@ -53,8 +53,6 @@ const READ_ONLY = has('read-only') || GATE === 'quick' || (!!SITE && !/localhost
 const PORT = Number(opt('port', '8890'));
 const PAGES = Math.min(2, Number(opt('pages', '2')));
 const STEPS = range(opt('steps', plan.steps));
-/** GitHub's machines have no graphics card and nobody works on them; a frame's time there says nothing about a pilot's computer */
-const SOFTWARE = process.env.WALK_SOFTWARE === '1' || process.env.GITHUB_ACTIONS === 'true';
 const PARAMS = 'nowarn=1&set.input.howToFly=false&set.input.play=easy&render=off';
 if (!BUILD && !SITE) { console.error('explore-paths: --build <dist> or --site <url>'); process.exit(2); }
 
@@ -185,7 +183,7 @@ async function openBrowser(w: Worker, scene: string): Promise<{ ctx: BrowserCont
 }
 
 async function settle(page: Page): Promise<void> {
-    await page.waitForFunction(() => ['ready', 'error'].includes((window as any).__gsfpv?.status), null, { timeout: 90_000 });
+    await page.waitForFunction(() => ['ready', 'error'].includes((window as any).__gsfpv?.status), null, { timeout: 90_000 * SLOW });
     const radio = page.locator('.screen.radio [data-action=radio-keyboard]');
     if (await radio.first().waitFor({ state: 'visible', timeout: 1500 }).then(() => true, () => false)) await radio.first().click();
     await page.waitForFunction(() => { const g = (window as any).__gsfpv; return g.walls?.state !== 'checking' && (!!g.session?.baseCollision || g.walls?.state === 'offer' || g.walls?.state === 'none'); }, null, { timeout: 40_000 }).catch(() => undefined);
@@ -217,7 +215,7 @@ async function walk(w: Worker, seed: number, scene: string, given: Step[] | null
     };
     const flush = async (): Promise<void> => { for (const f of queue.splice(0)) await onFault?.(f, res, page, lines).catch((e) => log(`  could not save ${f.name}: ${String(e).slice(0, 120)}`)); };
     const page = ctx.pages()[0] ?? await ctx.newPage();
-    page.setDefaultTimeout(8000);
+    page.setDefaultTimeout(8000 * SLOW);
     // where a page that answers nothing stands: only an open debugger can stop code that runs without an end
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Debugger.enable');
@@ -253,7 +251,7 @@ async function walk(w: Worker, seed: number, scene: string, given: Step[] | null
             try {
                 const p = b.ctx.pages()[0] ?? await b.ctx.newPage();
                 p.on('dialog', (d) => void d.accept().catch(() => undefined));
-                p.setDefaultTimeout(8000);
+                p.setDefaultTimeout(8000 * SLOW);
                 await p.goto(url.replace(/^https?:\/\/[^/]+/, w.site) + (url.includes('?') ? '&' : '?') + PARAMS, { waitUntil: 'load', timeout: 60_000 });
                 await settle(p);
                 const s = await until(p, 20_000, (x) => x.gates > 0 && !x.progress, 200);
@@ -286,8 +284,8 @@ async function walk(w: Worker, seed: number, scene: string, given: Step[] | null
             let hung = false;
             const ran = await Promise.race([act(ground, st, s), new Promise<boolean>((ok) => { timer = setTimeout(() => {
                 hung = true;
-                void within(page.evaluate(() => 1), 3000).then(async (alive) => { add('I3', alive ? 'step-hangs' : 'page-stands', { step: st, waitedMs: 90_000, ...(alive ? {} : { standsAt: await standsAt() }) }); ok(true); });
-            }, 90_000); })]);
+                void within(page.evaluate(() => 1), 3000).then(async (alive) => { add('I3', alive ? 'step-hangs' : 'page-stands', { step: st, waitedMs: 90_000 * SLOW, ...(alive ? {} : { standsAt: await standsAt() }) }); ok(true); });
+            }, 90_000 * SLOW); })]);
             clearTimeout(timer);
             if (ran !== false) res.done++;
             if (has('verbose')) log(`  ${seed}#${at} ${s.kind} ${JSON.stringify({ ...st, draws: undefined }).slice(0, 130)} ${ran === false ? 'not done' : ''} ${Date.now() - t1} ms`);
@@ -301,7 +299,7 @@ async function walk(w: Worker, seed: number, scene: string, given: Step[] | null
                 op = st.op;
             }
             await flush();
-            if (hung || Date.now() - t0 > 330_000) break; // a hung step still runs: what comes after it would be judged with it
+            if (hung || Date.now() - t0 > 330_000 * SLOW) break; // a hung step still runs: what comes after it would be judged with it
         }
     } catch (e) {
         const m = String((e as Error).message ?? e);

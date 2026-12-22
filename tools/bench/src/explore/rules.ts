@@ -58,7 +58,8 @@ export function progressStep(text: string | null | undefined): string {
 export interface ProgressSample { t: number; text: string | null }
 
 /** I2: how long the line stood and whether its steps went round. */
-export function judgeProgress(samples: readonly ProgressSample[]): { ms: number; rounds: number; step: string; steps: string[]; code: 'circle' | 'long' | null } {
+/** `slow`: how many times longer the machine may take (steps.ts SLOW); a circle is one on every machine. */
+export function judgeProgress(samples: readonly ProgressSample[], slow = 1): { ms: number; rounds: number; step: string; steps: string[]; code: 'circle' | 'long' | null } {
     const on = samples.filter((s) => s.text);
     const steps: string[] = [];
     for (const s of on) {
@@ -71,7 +72,7 @@ export function judgeProgress(samples: readonly ProgressSample[]): { ms: number;
     let rounds = 0;
     for (const [s, n] of seen) if (n > rounds) [step, rounds] = [s, n];
     const ms = on.length ? on[on.length - 1]!.t - on[0]!.t : 0;
-    return { ms, rounds, step, steps, code: rounds >= LIMITS.rounds ? 'circle' : ms > LIMITS.progressMs ? 'long' : null };
+    return { ms, rounds, step, steps, code: rounds >= LIMITS.rounds ? 'circle' : ms > LIMITS.progressMs * slow ? 'long' : null };
 }
 
 /** The way a pose looks: -z turned by its quaternion (w, x, y, z). Gates and the drone share it. */

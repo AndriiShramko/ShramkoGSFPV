@@ -27,6 +27,10 @@ export interface Walk {
 
 declare global { interface Window { __walk: { look(): string[]; read(): PageState; begin(): void; watchStart(): void; probe(): Probe; buttons(): string[]; at(n: string): { x: number; y: number; hit: string | null; covered: boolean; window: boolean } | null; cross(): { x: number; y: number; seen: boolean } | null; place(d: number[][]): number[] | null } } }
 
+/** GitHub's machines have no graphics card and nobody works on them: the page draws on the processor and answers later there */
+export const SOFTWARE = process.env.WALK_SOFTWARE === '1' || process.env.GITHUB_ACTIONS === 'true';
+export const SLOW = SOFTWARE ? 3 : 1;
+
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 export const read = (p: Page): Promise<PageState> => p.evaluate(() => window.__walk.read());
 export const probe = (p: Page): Promise<Probe> => p.evaluate(() => window.__walk.probe());
@@ -35,7 +39,7 @@ export async function until(p: Page, ms: number, ok: (s: PageState) => boolean, 
     const t0 = Date.now();
     for (;;) {
         const s = await read(p);
-        if (ok(s) || Date.now() - t0 > ms) return s;
+        if (ok(s) || Date.now() - t0 > ms * SLOW) return s;
         await sleep(each);
     }
 }
@@ -67,7 +71,7 @@ async function answers(w: Walk, press: () => Promise<unknown>): Promise<{ ms: nu
     const before = quiet(b);
     const t0 = Date.now();
     await press();
-    while (Date.now() - t0 < LIMITS.answerMs) {
+    while (Date.now() - t0 < LIMITS.answerMs * SLOW) {
         const now = await look().catch(() => null); // the page is loading another scene: that is an answer
         if (now === null || quiet(now) !== before) return { ms: Date.now() - t0 };
         await sleep(80);
@@ -77,7 +81,7 @@ async function answers(w: Walk, press: () => Promise<unknown>): Promise<{ ms: nu
 
 /** A key or a button that must do something. */
 async function pressed(w: Walk, what: string, press: () => Promise<unknown>): Promise<void> {
-    if ((await answers(w, press)).ms === null) w.fault('I3', `nothing:${what}`, { waitedMs: LIMITS.answerMs });
+    if ((await answers(w, press)).ms === null) w.fault('I3', `nothing:${what}`, { waitedMs: LIMITS.answerMs * SLOW });
 }
 
 /** Waits for a making to end, judges its line (I2) and its end (I4); a making over the limit is cancelled as a pilot would. */
@@ -86,7 +90,8 @@ async function making(w: Walk, before: PageState, asked: Record<string, unknown>
     await until(w.page, 4000, (s) => !!s.progress || s.kind === 'noroom' || s.kind === 'question' || s.id !== before.id, 60);
     const ended = (s: PageState): boolean => !s.progress && s.kind !== 'making';
     let s = await until(w.page, LIMITS.progressMs + 6000, ended, 200);
-    const j = judgeProgress((await probe(w.page)).progress);
+    const j = judgeProgress((await probe(w.page)).progress, SLOW);
+    if (s.wallsBusy) return; // the walls come first, and their box says so
     if (j.code) w.fault('I2', `${j.code}`, { ...j, asked });
     if (!ended(s)) {
         await w.page.keyboard.press('Escape');
@@ -297,7 +302,7 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
         if (st.by === 'menu') { if (!(await menuItem(w, 'pause.course.edit'))) return false; } else await w.page.keyboard.press('Shift+KeyB');
         if (none) await making(w, s, { by: 'edit with no course' });
         const e = await until(w.page, 5000, (x) => x.editor?.open === true || x.kind === 'noroom');
-        if (!e.editor?.open && !none) w.fault('I3', 'editor-not-open', { messages: e.messages, progress: e.progress, problem: e.problem });
+        if (!e.editor?.open && !none && !e.wallsBusy) w.fault('I3', 'editor-not-open', { messages: e.messages, progress: e.progress, problem: e.problem });
     },
     pick: async (w, st, s) => {
         if (s.kind !== 'editor' || !s.gates) return false;
@@ -373,7 +378,7 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
             await w.page.keyboard.type('Walker');
             return true;
         };
-        const posted = w.page.waitForResponse((r) => /\/api\/tracks/.test(r.url()) && r.request().method() === 'POST', { timeout: 7000 }).then((r) => r.status(), () => null);
+        const posted = w.page.waitForResponse((r) => /\/api\/tracks/.test(r.url()) && r.request().method() === 'POST', { timeout: 7000 * SLOW }).then((r) => r.status(), () => null);
         await click(w, 'top=save');
         await sleep(500);
         if (await name()) await click(w, 'top=save');
@@ -407,7 +412,7 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
     },
     save: async (w, _st, s) => {
         if ((s.kind !== 'flying' && s.kind !== 'menu') || !s.gates || s.source !== 'generated') return false;
-        const posted = w.page.waitForResponse((r) => /\/api\/tracks$/.test(r.url()) && r.request().method() === 'POST', { timeout: 7000 }).then(async (r) => ({ status: r.status(), body: await r.json().catch(() => null) as { id?: string; version?: number } | null }), () => null);
+        const posted = w.page.waitForResponse((r) => /\/api\/tracks$/.test(r.url()) && r.request().method() === 'POST', { timeout: 7000 * SLOW }).then(async (r) => ({ status: r.status(), body: await r.json().catch(() => null) as { id?: string; version?: number } | null }), () => null);
         if (!(await menuItem(w, 'pause.course.save'))) return false;
         const r = await posted;
         if (!r) return void w.fault('I3', 'nothing:pause.course.save', { messages: (await read(w.page)).messages });
@@ -421,8 +426,13 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
         const rows = w.page.locator('[data-action="course-list-pick"]:visible');
         const n = await rows.count();
         if (!n) return void w.fault('I3', 'empty-course-list', { serverTracks: s.serverTracks });
-        await rows.nth(Math.floor((st.n as number) * n)).click({ timeout: 3000 }).catch(() => null);
+        // a press that did not land says nothing about the page's loading
+        const row = rows.nth(Math.floor((st.n as number) * n));
+        let landed = false;
+        for (let i = 0; i < 3 && !landed; i++) landed = await row.click({ timeout: 3000 * SLOW }).then(() => true, () => false);
+        if (!landed) return void w.fault('I3', 'course-row-not-pressed', { rows: n });
         const e = await until(w.page, 12_000, (x) => x.source === 'server' && x.gates > 0 && x.kind === 'flying' && !x.progress);
+        if (e.wallsBusy) return; // the walls come first, and their box says so
         if (e.source !== 'server' || !e.gates) return void w.fault('I3', 'course-not-loaded', { problem: e.problem, messages: e.messages, kind: e.kind, progress: e.progress });
         const [id, v] = await w.page.evaluate(() => { const t = (window as unknown as { __gsfpv: { course: { track: { id: string; version: number } } } }).__gsfpv.course.track; return [t.id, t.version] as const; });
         same(w, 'load', await stored(w, id, v), e.scan, { id });
@@ -463,7 +473,7 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
     send: async (w, _st, s) => {
         if (s.kind !== 'form' || !(await w.page.locator('[data-action=feedback-send]').count())) return false; // sent already: the thanks stand there
         const text = await w.page.evaluate(() => (document.querySelector('#fb-message') as HTMLTextAreaElement | null)?.value ?? '');
-        const got = w.page.waitForRequest((r) => /\/api\/report/.test(r.url()) && r.method() === 'POST', { timeout: 15_000 }).then((r) => r.postData() ?? '', () => null);
+        const got = w.page.waitForRequest((r) => /\/api\/report/.test(r.url()) && r.method() === 'POST', { timeout: 15_000 * SLOW }).then((r) => r.postData() ?? '', () => null);
         const button = w.page.locator('[data-action=feedback-send]');
         if (await button.isDisabled().catch(() => true)) return false; // on its way already
         await click(w, 'action=feedback-send');

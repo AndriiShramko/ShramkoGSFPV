@@ -11,6 +11,8 @@ export interface PageState {
     editor: { open: boolean; flying: boolean; selected: number; changed: boolean; said: string; eye: number[] | null } | null;
     on: boolean; source: string; id: string | null; seed: number | null; gates: number; serverTracks: number; saved: string | null;
     problem: string | null; progress: string | null; box: string | null;
+    /** the scan has no walls yet and the page builds them: a course asked for now waits behind the walls box, which shows it */
+    wallsBusy: boolean;
     /** gates as drawn (flown frame) and as the course file holds them (scan frame) */
     flown: Pose[]; scan: Pose[] | null;
     drone: Pose | null; spawn: number[] | null; size: number | null;
@@ -127,6 +129,7 @@ export function install(): void {
                 text: !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/checkbox|radio|range|button/.test((a as HTMLInputElement).type))),
                 editor: ed ? { open: !!ed.open, flying: !!ed.flying, selected: ed.selected, changed: !!ed.changed, said: ed.said ?? '', eye: ed.view?.eye ? [...ed.view.eye] : null } : null,
                 on: !!c.on, source: c.source ?? 'none', id: c.track?.id ?? null, seed: c.seed ?? null, gates: c.gates ?? 0, serverTracks: c.serverTracks ?? -1, saved: c.saved ?? null,
+                wallsBusy: !s.session?.baseCollision && ['checking', 'baking', 'queued'].includes(s.walls?.state),
                 problem: c.problem ?? null, progress: c.progress ?? null, box: box ? (box.innerText || '').replace(/\s+/g, ' ').slice(0, 300) : null,
                 flown, scan: scan(), drone: drone(), spawn: s.session?.spawn ? [...s.session.spawn] : null, size: s.session?.transform?.s ?? null, bounds: bounds(),
                 link: new URL(location.href).searchParams.get('course'), url: location.href, messages: all('.msg-text').map((e) => (e.textContent ?? '').slice(0, 160)),

@@ -31,6 +31,9 @@ describe('I2, the progress line', () => {
         const circle = judgeProgress(run(['free space', 'placing', 'free space', 'placing', 'free space'], 1000));
         expect(circle).toMatchObject({ code: 'circle', step: 'free space', rounds: 3 });
         expect(judgeProgress(run(['free space'], 31_000)).code).toBe('long');
+        // a machine without a card has three times the time, and a circle is still a circle there
+        expect(judgeProgress(run(['free space'], 31_000), 3).code).toBe(null);
+        expect(judgeProgress(run(['free space', 'placing', 'free space', 'placing', 'free space'], 1000), 3).code).toBe('circle');
         expect(judgeProgress([]).code).toBe(null);
     });
 });
