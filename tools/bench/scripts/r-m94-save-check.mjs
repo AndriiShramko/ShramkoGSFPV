@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
 const [dist, outFile, list] = process.argv.slice(2), env = process.env;
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const PORT = Number(env.PORT || 8940), API = `http://127.0.0.1:${PORT + 1}`, ORIGIN = `http://localhost:${PORT}`;
-const CACHE = env.CACHE, TEMP = env.TEMP_DIR, CASE_S = Number(env.CASE_S || 900), LOAD_MS = 180000;
+const CACHE = env.CACHE, TEMP = env.TEMP_DIR, CASE_S = Number(env.CASE_S || 900), LOAD_MS = Number(env.LOAD_MS || 180000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(fn, ok, ms, step = 150) {
     const t0 = Date.now();
@@ -54,6 +54,22 @@ async function serve() {
         mkdirSync(d, { recursive: true });
         writeFileSync(join(d, `v${v}.json`), readFileSync(join(CACHE, `${id}.v${v}.json`)));
     }
+    const meta = `import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import tracks
+root = Path(sys.argv[2])
+st = tracks.TrackStore(lambda: root, free_bytes=lambda: 10 ** 12, min_free_bytes=lambda: 0)
+for d in sorted((root / 'tracks').glob('*/*')):
+    m = st._meta(d.name)
+    got = {int(f.stem[1:]): json.loads(f.read_bytes()) for f in d.glob('v*.json')}
+    m['versions'] = [{'n': n, 'created': t.get('created'), 'editor': tracks._mark(t.get('author')), **tracks._summary(t)} for n, t in sorted(got.items())]
+    st._put(m)
+`;
+    writeFileSync(join(TEMP, `meta-${PORT}.py`), meta);
+    const { spawnSync } = require('node:child_process');
+    const m = spawnSync('python', ['-X', 'utf8', join(TEMP, `meta-${PORT}.py`), join(REPO, 'apps', 'api'), data], { encoding: 'utf8' });
+    if (m.status !== 0) throw new Error(`the API's copy: ${m.stderr.slice(-300)}`);
     kids.push(spawn('python', ['-X', 'utf8', join(REPO, 'apps', 'api', 'server.py')], { env: { ...env, DATA_DIR: data, PORT: String(PORT + 1), TG_BOT_TOKEN: '', TG_CHAT_ID: '', MIN_FREE_GB: '0' }, stdio: 'ignore' }));
     kids.push(spawn(process.execPath, [join(REPO, 'tools', 'bench', 'scripts', 'serve-csp.mjs'), resolve(dist), String(PORT)], { env: { ...env, API_PROXY: API }, stdio: 'ignore' }));
     const up = (u) => fetch(u).then((r) => r.ok, () => false);
@@ -185,6 +201,13 @@ class Page {
         const link = r.fly ?? r.url, post = this.posts.slice(from).find((x) => x.to === '/api/share');
         return { link, course: link ? new URL(link).searchParams.get('course') : null, note: r.note, post: post ? `${post.status} ${post.course}` : null };
     }
+    /** 'Leave without saving' of the exit question */
+    async without() {
+        const b = await until(() => this.p.evaluate(() => { const all = [...document.querySelectorAll('button')].filter((e) => e.getClientRects().length), e = all.find((x) => /without saving/i.test(x.textContent)); if (!e) return { no: all.map((x) => x.textContent.trim().slice(0, 24)).slice(-8) }; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }), (v) => !v.no, 4000);
+        if (b.no) throw new Error(`no Leave without saving: ${JSON.stringify(b.no)}`);
+        await this.p.mouse.click(b.x, b.y);
+        if ((await this.until((s) => !s.editor, 6000)).editor) throw new Error('the editor stayed');
+    }
     async leave() { await this.key('Escape'); await this.until((s) => !s.editor, 6000); return !(await this.read()).editor; }
 }
 
@@ -295,11 +318,7 @@ const CASES = {
                 await a.moveGate();
                 if (what === 'edited') took(res, 'saved', await a.saveInEditor());
                 if (!(await a.leave())) {
-                    const names = await a.p.evaluate(() => [...document.querySelectorAll('[role=dialog] button, [role=alertdialog] button')].filter((e) => e.getClientRects().length).map((e) => [e.dataset.exit ?? e.dataset.action ?? '', e.textContent.trim()]));
-                    const i = names.findIndex(([, t]) => /without/i.test(t));
-                    if (i < 0) throw new Error(`Exit asked with ${JSON.stringify(names)}`);
-                    await a.p.locator('[role=dialog] button:visible, [role=alertdialog] button:visible').nth(i).click();
-                    if ((await a.until((s) => !s.editor, 6000)).editor) throw new Error('the editor stayed');
+                    await a.without();
                 }
             }
             if (what === 'shared') {
@@ -351,12 +370,46 @@ const CASES = {
             if (made && later.id !== s.id) res.why.push('the picked course was taken away again');
         } finally { await rig?.stop(); }
     },
+    async roomlong({ browser, res }, scan) {
+        const { tsImport } = await import('tsx/esm/api');
+        const rig = await (await tsImport('../src/rooms-serve.ts', import.meta.url)).startRoomsRig(resolve(dist));
+        try {
+            const a = await new Page(res, rig.origin).start(browser);
+            await a.open(`/en/fly/?scene=${scan}&rooms=1`);
+            if (!(await a.menu('pause.rooms')) || !(await a.click('[data-action="rooms-create"]', 8000))) throw new Error('no room to open from the pause menu');
+            const link = (await a.until((s) => s.rooms?.state === 'joined' && !!s.rooms.link, 25000)).rooms?.link;
+            if (!link) throw new Error('no room');
+            if ((await a.read()).menu) await a.key('KeyP');
+            await sleep(500);
+            await a.build(GAPS[0], false);
+            await a.add(GAPS[1]);
+            await a.add(GAPS[2]);
+            const line = await until(async () => (await a.read()).lines.find((l) => /others in the room do not have/i.test(l)) ?? null, (v) => !!v, 6000);
+            res.room = { line, board: (await a.read()).rooms.board };
+            if (!line) res.why.push('no line on the screen says the room lacks the course');
+            const p = await a.saveInMenu();
+            took(res, 'saved for the room', p);
+            const was = await a.until((s) => s.rooms?.board === `${p.id}.v1`, 15000);
+            res.room.after = was.rooms.board;
+            const u = new URL(link);
+            await (await same(browser, res, 'the guest', u.pathname + u.search + u.hash, was, rig.origin)).ctx.close();
+        } finally { await rig.stop(); }
+    },
     async upright({ browser, res }, frame) {
         const id = live.find((x) => x.id.startsWith('eb5f51dc')).id, a = await new Page(res).start(browser);
         await a.open(`/en/fly/?scene=eb5f51dc&course=${id}.v${newest(id)}`);
         await a.until((s) => s.source === 'server' && s.gates.length > 0, 90000);
         await a.editor();
-        const fly = async () => { await a.click('.ce-topbar [data-top="fly"]'); return (await a.until((s) => s.mode === 'fly', 9000)).mode === 'fly'; };
+        const state = () => a.p.evaluate(() => { const s = window.__gsfpv.session.sim.s, b = document.querySelector('.ce-topbar [data-top="fly"]'); return { armed: s[34], crashed: s[35], sw: s[36], button: b?.textContent.trim().slice(0, 24) ?? null, line: (document.querySelector('.ce-topbar')?.textContent ?? '').replace(/\\s+/g, ' ').slice(-120) }; });
+        const fly = async () => {
+            const before = await state();
+            await a.click('.ce-topbar [data-top="fly"]');
+            if ((await a.until((s) => s.mode === 'fly', 9000)).mode === 'fly') return true;
+            const lost = { before, after: await state(), again: [] };
+            for (let i = 0; i < 3; i++) { await a.click('.ce-topbar [data-top="fly"]'); const f = (await a.until((s) => s.mode === 'fly', 5000)).mode === 'fly'; lost.again.push(f); if (f) break; }
+            (res.lost ??= []).push(lost);
+            return lost.again.at(-1);
+        };
         res.up = [];
         await a.p.evaluate((ms) => { const slow = () => { const t = performance.now(); while (performance.now() - t < ms); requestAnimationFrame(slow); }; requestAnimationFrame(slow); }, Number(frame));
         for (const [k, wait] of [['ArrowRight', 100], ['ArrowUp', 900], ['ArrowLeft', 2500]]) {
@@ -376,6 +429,7 @@ const CASES = {
             await a.until((s) => s.mode === 'edit', 8000);
             await sleep(500);
         }
+        if (res.lost) res.why.push(`${res.lost.length} Fly presses were lost`);
     },
     async notice({ browser, res }, view) {
         const id = live.find((x) => x.id.startsWith('d752c7bd')).id, a = await new Page(res, ORIGIN, view.split('x').map(Number)).start(browser);
@@ -424,8 +478,7 @@ const CASES = {
         res.notice.taken = ok;
         if (!ok) res.why.push('no gate under the old place could be taken');
         if (!(await a.leave())) {
-            await a.p.locator('[role=dialog] button:visible, [role=alertdialog] button:visible').filter({ hasText: /without/i }).first().click({ timeout: 4000 });
-            await a.until((s) => !s.editor, 6000);
+            await a.without();
         }
         await sleep(800);
         const after = await until(note, (v) => !!v, 5000);
