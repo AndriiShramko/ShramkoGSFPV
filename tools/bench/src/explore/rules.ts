@@ -75,6 +75,13 @@ export function judgeProgress(samples: readonly ProgressSample[], slow = 1): { m
     return { ms, rounds, step, steps, code: rounds >= LIMITS.rounds ? 'circle' : ms > LIMITS.progressMs * slow ? 'long' : null };
 }
 
+/**
+ * I4: a refusal that names a place or a size with room and builds there at one press ('Fly there and build', 'Make the scene x2 and
+ * build') leads the pilot on, as the owner's rule asks. Gaps or a level taken back ('Build with the level's distances') do not:
+ * he set out to have those.
+ */
+export const leadsOn = (box: string): boolean => /Fly there and build|Make the scene x[\d.]+ and build/.test(box);
+
 /** The way a pose looks: -z turned by its quaternion (w, x, y, z). Gates and the drone share it. */
 export function forward(q: readonly number[]): Vec3 {
     const [w, x, y, z] = q as [number, number, number, number];

@@ -3,7 +3,7 @@
 // saved course) is written back into the step, so a replay presses the same thing though the page around it changed.
 import type { Page } from 'playwright';
 import type { PageState, Probe } from './page';
-import { courseDiff, judgeStart, LIMITS, moved, judgeProgress, weighted } from './rules';
+import { courseDiff, judgeStart, LIMITS, moved, judgeProgress, leadsOn, weighted } from './rules';
 import type { Fault, Pose, Step } from './rules';
 
 export interface Walk {
@@ -44,8 +44,24 @@ export async function until(p: Page, ms: number, ok: (s: PageState) => boolean, 
     }
 }
 
+/** While the mouse is locked to the scene a pilot has no pointer: his Escape lets it go (the browser's own, a driver's key does not)
+ *  and brings the pause menu, a second one closes that. False when the page keeps the mouse. */
+async function freeMouse(w: Walk): Promise<boolean> {
+    if (!(await read(w.page)).lock) return true;
+    await w.page.evaluate(() => document.exitPointerLock());
+    if ((await until(w.page, 700, (s) => s.kind === 'menu')).kind === 'menu') {
+        await w.page.keyboard.press('Escape');
+        await until(w.page, 1500, (s) => s.kind !== 'menu');
+    }
+    return !(await read(w.page)).lock;
+}
+
+/** The scan's walls come first: they are being built and their box says so, or this machine cannot build them (no WebGPU, one line says it). */
+const noWallsYet = (s: PageState): boolean => s.wallsBusy || (SOFTWARE && s.problem === 'walls not built');
+
 /** A click with the mouse where the button is; false when it is not on the page. Something over it is a fault. */
 async function click(w: Walk, name: string, times = 1): Promise<boolean> {
+    if (!(await freeMouse(w))) return false;
     const at = await w.page.evaluate((n) => window.__walk.at(n), name);
     if (!at) return false;
     if (at.covered && !at.window) w.fault('I3', `covered:${name}`, { over: at.hit });
@@ -91,7 +107,7 @@ async function making(w: Walk, before: PageState, asked: Record<string, unknown>
     const ended = (s: PageState): boolean => !s.progress && s.kind !== 'making';
     let s = await until(w.page, LIMITS.progressMs + 6000, ended, 200);
     const j = judgeProgress((await probe(w.page)).progress, SLOW);
-    if (s.wallsBusy) return; // the walls come first, and their box says so
+    if (noWallsYet(s)) return;
     if (j.code) w.fault('I2', `${j.code}`, { ...j, asked });
     if (!ended(s)) {
         await w.page.keyboard.press('Escape');
@@ -102,6 +118,7 @@ async function making(w: Walk, before: PageState, asked: Record<string, unknown>
     s = await until(w.page, 1200, (x) => x.kind === 'noroom' || (x.id !== before.id && x.gates > 0));
     if (s.kind === 'question') return;
     if (!s.box && s.gates > 0) await spawnCheck(w);
+    if (s.box && leadsOn(s.box)) return;
     if (s.box) w.fault('I4', 'refused', { text: s.box, asked, ms: Date.now() - t0 });
     else if (s.gates === 0 || (s.id === before.id && s.gates === before.gates)) w.fault('I4', 'no-course', { problem: s.problem, said: s.editor?.said, messages: s.messages, asked, gates: s.gates });
 }
@@ -193,6 +210,7 @@ async function typeText(w: Walk, field: string | null): Promise<void> {
     await sleep(500);
     await w.page.keyboard.up('w');
     const b = await read(w.page);
+    if (!field && a.windows.length && !b.windows.length) return; // the window closed by itself (the thanks after a send): the last keys were the flight's
     const now = await value();
     if (field && a.text && !((now ?? '').includes(TEXT) && (now ?? '').length === (was ?? '').length + TEXT.length + 1)) w.fault('I6', 'text-lost', { typed: TEXT, field: now });
     const drone = moved(a.drone?.pos, b.drone?.pos);
@@ -302,7 +320,7 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
         if (st.by === 'menu') { if (!(await menuItem(w, 'pause.course.edit'))) return false; } else await w.page.keyboard.press('Shift+KeyB');
         if (none) await making(w, s, { by: 'edit with no course' });
         const e = await until(w.page, 5000, (x) => x.editor?.open === true || x.kind === 'noroom');
-        if (!e.editor?.open && !none && !e.wallsBusy) w.fault('I3', 'editor-not-open', { messages: e.messages, progress: e.progress, problem: e.problem });
+        if (!e.editor?.open && !none && !noWallsYet(e)) w.fault('I3', 'editor-not-open', { messages: e.messages, progress: e.progress, problem: e.problem });
     },
     pick: async (w, st, s) => {
         if (s.kind !== 'editor' || !s.gates) return false;
@@ -364,8 +382,13 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
     },
     edBack: async (w, _st, s) => {
         if (s.kind !== 'edfly') return false;
+        const seen = await looks(w);
         await w.page.keyboard.press('Escape');
-        const e = await until(w.page, LIMITS.closeMs + 500, (x) => x.kind !== 'edfly');
+        let e = await until(w.page, LIMITS.closeMs + 500, (x) => x.kind !== 'edfly');
+        if (e.kind === 'edfly' && (await looks(w)) !== seen) { // one Escape closes one thing: the opened walls box first
+            await w.page.keyboard.press('Escape');
+            e = await until(w.page, LIMITS.closeMs + 500, (x) => x.kind !== 'edfly');
+        }
         if (e.kind === 'edfly') w.fault('I7', 'editor-flight-not-left', {});
     },
     edSave: async (w, _st, s) => {
@@ -399,7 +422,10 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
     edExit: async (w, st, s) => {
         if (s.kind !== 'editor') return false;
         if (st.by === 'key') await w.page.keyboard.press('Escape'); else await click(w, 'top=exit');
-        let e = await until(w.page, LIMITS.closeMs, (x) => x.kind === 'question' || !x.editor?.open);
+        const out = (x: PageState): boolean => x.kind === 'question' || !x.editor?.open;
+        let e = await until(w.page, LIMITS.closeMs, out);
+        // one Escape does one thing: out of the name's field, the warning away, the gate given up, then the editor
+        for (let i = 0; i < 3 && st.by === 'key' && !out(e); i++) { await w.page.keyboard.press('Escape'); e = await until(w.page, LIMITS.closeMs, out); }
         if (e.kind === 'question') {
             await click(w, 'exit=leave');
             e = await until(w.page, LIMITS.closeMs, (x) => !x.editor?.open);
@@ -426,13 +452,13 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
         const rows = w.page.locator('[data-action="course-list-pick"]:visible');
         const n = await rows.count();
         if (!n) return void w.fault('I3', 'empty-course-list', { serverTracks: s.serverTracks });
-        // a press that did not land says nothing about the page's loading
-        const row = rows.nth(Math.floor((st.n as number) * n));
-        let landed = false;
-        for (let i = 0; i < 3 && !landed; i++) landed = await row.click({ timeout: 3000 * SLOW }).then(() => true, () => false);
-        if (!landed) return void w.fault('I3', 'course-row-not-pressed', { rows: n });
+        // by the mouse where the row is, as a pilot does: the driver's own click waits for a page that stands still and gives up
+        const at = await rows.nth(Math.floor((st.n as number) * n)).boundingBox().catch(() => null);
+        if (!at) return void w.fault('I3', 'course-row-gone', { rows: n });
+        await w.page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+        if ((await until(w.page, LIMITS.closeMs, (x) => !x.windows.includes('course-list'))).windows.includes('course-list')) return void w.fault('I3', 'nothing:course-list-pick', { rows: n, at });
         const e = await until(w.page, 12_000, (x) => x.source === 'server' && x.gates > 0 && x.kind === 'flying' && !x.progress);
-        if (e.wallsBusy) return; // the walls come first, and their box says so
+        if (noWallsYet(e)) return;
         if (e.source !== 'server' || !e.gates) return void w.fault('I3', 'course-not-loaded', { problem: e.problem, messages: e.messages, kind: e.kind, progress: e.progress });
         const [id, v] = await w.page.evaluate(() => { const t = (window as unknown as { __gsfpv: { course: { track: { id: string; version: number } } } }).__gsfpv.course.track; return [t.id, t.version] as const; });
         same(w, 'load', await stored(w, id, v), e.scan, { id });
@@ -471,6 +497,7 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
         await typeText(w, (st.field as string | null) ?? null);
     },
     send: async (w, _st, s) => {
+        if (s.windows[s.windows.length - 1] !== 'feedback') return false; // another window lies over the form
         if (s.kind !== 'form' || !(await w.page.locator('[data-action=feedback-send]').count())) return false; // sent already: the thanks stand there
         const text = await w.page.evaluate(() => (document.querySelector('#fb-message') as HTMLTextAreaElement | null)?.value ?? '');
         const got = w.page.waitForRequest((r) => /\/api\/report/.test(r.url()) && r.method() === 'POST', { timeout: 15_000 * SLOW }).then((r) => r.postData() ?? '', () => null);
@@ -495,11 +522,15 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
             w.fault('I6', `behind-window:${st.key}`, { over: s.windows, editor: e.editor?.open, progress: e.progress, on: [s.on, e.on], size: [s.size, e.size] });
         }
     },
-    press: async (w, st) => {
+    press: async (w, st, s) => {
+        if (!(await freeMouse(w))) return false;
         const all = await w.page.evaluate(() => window.__walk.buttons());
         const name = (st.button as string | undefined) ?? all[Math.floor((st.n as number) * all.length)];
         if (!name || !all.includes(name)) return false;
         st.button = name;
+        if (name === 'button.btn' && s.windows.includes('radio')) return false; // asks the browser for a USB device: no chooser in a headless one
+        const at = await w.page.evaluate((n) => window.__walk.at(n), name);
+        if (at?.covered && at.window) return false; // behind a window: not there for a pilot
         const chosen = await w.page.evaluate((n) => { const e = [...document.querySelectorAll<HTMLElement>('button')].find((x) => Object.entries(x.dataset).some(([k, v]) => `${k}=${v}` === n)); return !!e && (e.getAttribute('aria-pressed') === 'true' || e.getAttribute('aria-checked') === 'true' || e.classList.contains('active') || e.classList.contains('on')); }, name);
         const r = await answers(w, () => click(w, name));
         if (r.ms === null && !chosen) w.fault('I3', `nothing:${name}`, { waitedMs: LIMITS.answerMs });

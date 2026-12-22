@@ -1,7 +1,7 @@
 // Lane m93-paths: the path walker's judges and its shrinker. Each judge must pass a right case and fail a wrong one, or the
 // walker is blind there.
 import { describe, expect, it } from 'vitest';
-import { courseDiff, errorName, faultName, forward, judgeProgress, judgeStart, progressStep, rng, shrink, verdict, weighted } from '../src/explore/rules';
+import { courseDiff, errorName, faultName, forward, judgeProgress, judgeStart, leadsOn, progressStep, rng, shrink, verdict, weighted } from '../src/explore/rules';
 
 const line = (step: string, s: number): string => `Course: ${step}, 0:0${s % 10} on this step. Step 2 of 4, ${s} %. 0:14 so far, about 0:15 left.`;
 
@@ -35,6 +35,13 @@ describe('I2, the progress line', () => {
         expect(judgeProgress(run(['free space'], 31_000), 3).code).toBe(null);
         expect(judgeProgress(run(['free space', 'placing', 'free space', 'placing', 'free space'], 1000), 3).code).toBe('circle');
         expect(judgeProgress([]).code).toBe(null);
+    });
+
+    it('a refusal leads on only when one press builds what was asked somewhere else', () => {
+        expect(leadsOn('Not even a course of 4 gates fits within 60 m of the drone. The nearest place with room is 64 m away. Close Fly there and build (64 m)')).toBe(true);
+        expect(leadsOn('No gate your drone passes fits at Scene size x1. Close Make the scene x2 and build')).toBe(true);
+        expect(leadsOn("No course with 10 to 17 m between gates fits here. Close Build with the level's distances (6 to 9 m)")).toBe(false);
+        expect(leadsOn('No course of this level fits round the drone here. Close Build over the whole scan')).toBe(false);
     });
 });
 
