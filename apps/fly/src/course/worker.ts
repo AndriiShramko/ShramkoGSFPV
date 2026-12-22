@@ -43,7 +43,7 @@ export interface CourseJob {
      *  fitted to the place (adapt.ts layCourse) and answered by `limitMs` after the job came; the first course found is sent
      *  at once ('early') so the page has one if the answer comes late. Lane fix2-m92-gen: `work`, what of the press this worker does
      *  (press-parts.ts): all of it (absent), or the planner's or the grown part, answered as 'planned' or 'grew' */
-    press?: { limitMs: number; work?: PressWork; /** sinceOrigin() when the job was posted: the time it waited for this worker counts */ postedAt?: number };
+    press?: { limitMs: number; /** lane fix3-m92-gen: how long it goes on without a course, from the same moment (absent: it does not) */ moreMs?: number; work?: PressWork; /** sinceOrigin() when the job was posted: the time it waited for this worker counts */ postedAt?: number };
     /** lane fix2-m92-gen: the walls came before by a ScanJob of the same job (`nodes` and `leaf` are empty) */
     read?: true;
 }
@@ -64,7 +64,7 @@ export interface ScanJob {
  *  'far': no course within reach, `near` the nearest place that holds one (null: none found) */
 export type PlanNote =
     | { readonly ok: true; readonly stats: PlanStats; readonly shrunk: boolean; readonly request?: CourseRequest; readonly changed?: CourseChange | null; readonly tries?: readonly LayTry[] }
-    | { readonly ok: false; readonly kind: ScanKind; readonly fitSize: number | null; readonly reason: 'no-room' | 'no-join' | 'not-here' | 'gaps' | 'not-grown' | 'far'; readonly gaps?: CourseGaps; readonly near?: CourseAnchor | null; readonly nearM?: number; readonly tries?: readonly LayTry[] };
+    | { readonly ok: false; readonly kind: ScanKind; readonly fitSize: number | null; readonly reason: 'no-room' | 'no-join' | 'not-here' | 'gaps' | 'not-grown' | 'far'; readonly gaps?: CourseGaps; readonly near?: CourseAnchor | null; readonly nearM?: number; readonly tries?: readonly LayTry[]; /** the time ended the search: no proof that nothing fits */ readonly timeOut?: true };
 
 /** lane m92-gen: a press's steps as the progress box names them, each entered once: the scan, the free space round the place
  *  (the course grown), the level's own lap */
@@ -93,7 +93,10 @@ export type FromCourseWorker =
     | { t: 'early'; job: number; answer: LayAnswer }
     /** lane fix2-m92-gen: one part of a press made by two workers (press-parts.ts PressParts joins them) */
     | { t: 'planned'; job: number; part: PressPart }
-    | { t: 'grew'; job: number; answer: LayAnswer }
+    /** lane fix3-m92-gen: the planner has nothing at the press's limit and goes on; its 'planned' follows */
+    | { t: 'planning'; job: number }
+    /** `rounds`: no course yet, and other searches follow in this worker; a second 'grew' ends them */
+    | { t: 'grew'; job: number; answer: LayAnswer; rounds?: true }
     | { t: 'checked'; job: number; verdict: FitVerdict; issues: string[]; ms: number }
     | { t: 'error'; job: number; message: string };
 
@@ -145,7 +148,7 @@ scope.onmessage = (e) => {
             const input = { walls, transform: m.transform, spawn: m.spawn, scene: m.scene, created: m.created, craftRadiusM: m.craftRadiusM ?? SMALLEST_DRONE_RADIUS_M, request: m.request, elements: m.elements === true, keep: m.keep ?? null, density: m.density ?? null, ...(had ? { analysis: had.analysis } : {}) };
             if (m.press) {
                 // lane m92-gen: what a pilot asks for is made, here and now: a course within the limit, or the one line
-                const at = t0 + m.press.limitMs - (m.press.postedAt === undefined ? 0 : Math.max(0, sinceOrigin() - m.press.postedAt));
+                const from = t0 - (m.press.postedAt === undefined ? 0 : Math.max(0, sinceOrigin() - m.press.postedAt)), at = from + m.press.limitMs;
                 const left = (): number => Math.max(500, at - performance.now());
                 const work = m.press.work ?? 'whole';
                 const hooks = {
@@ -153,7 +156,8 @@ scope.onmessage = (e) => {
                     onStep: work === 'grow' ? undefined : (step: LayStep) => scope.postMessage({ t: 'progress', job: m.job, step: LAY_STEP[step], estMs: step === 'analyse' ? ANALYSE_MS : step === 'grow' ? Math.min(left(), GROW_EST_MS) : left() }),
                     onCourse: (c: LaidCourse) => scope.postMessage({ t: 'early', job: m.job, answer: { ...c, tries: [] } }),
                     onFar: (f: LayAnswer) => scope.postMessage({ t: 'early', job: m.job, answer: f }),
-                    deadline: { at, now: () => performance.now() }
+                    onRounds: (f: LayAnswer) => scope.postMessage({ t: 'grew', job: m.job, answer: f, rounds: true }),
+                    deadline: { at, now: () => performance.now(), ...(m.press.moreMs === undefined ? {} : { more: { at: from + m.press.moreMs, begin: work === 'plan' ? () => scope.postMessage({ t: 'planning', job: m.job }) : undefined } }) }
                 };
                 if (work === 'plan') scope.postMessage({ t: 'planned', job: m.job, part: layPlan(input, hooks) });
                 else if (work === 'grow') scope.postMessage({ t: 'grew', job: m.job, answer: layGrowing(input, hooks) });

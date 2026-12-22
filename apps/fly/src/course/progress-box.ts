@@ -31,7 +31,12 @@ export interface NoRoomModel {
     /** the Scene size the action sets; null: the action builds another layout at this size */
     readonly to: number | null;
     readonly close: string;
+    /** lane fix3-m92-gen: more ways on, each a button of its own (the box of a press the time ended) */
+    readonly others?: readonly { readonly action: string; readonly go: BoxWay }[];
 }
+
+/** a way on besides the box's first: fly to a place that holds a course and build there, or a larger scene and the build */
+export type BoxWay = { readonly by: 'place'; readonly at: readonly [number, number, number] } | { readonly by: 'size'; readonly to: number };
 
 export type CourseBoxModel = ProgressBoxModel | NoRoomModel;
 
@@ -65,6 +70,22 @@ export function noRoomModel(size: number, to: number | null, t: Words): NoRoomMo
     };
 }
 
+/** Lane fix3-m92-gen: the time ended the search of a press, which is no proof that nothing fits: that is what is said, and what helps, each
+ *  as a button: press again, the nearest place known to hold a course, a larger scene (`to` null: no larger size helps). */
+export function noCourseInTimeModel(seconds: number, near: { readonly at: readonly [number, number, number]; readonly m: number } | null, to: number | null, t: Words): NoRoomModel {
+    return {
+        kind: 'noRoom',
+        text: t('course.gen.timeNone', { s: seconds }),
+        action: t('course.gen.noRoomAgain'),
+        to: null,
+        close: t('course.gen.close'),
+        others: [
+            ...(near ? [{ action: t('course.adapt.farGo', { m: near.m }), go: { by: 'place', at: near.at } as const }] : []),
+            ...(to !== null ? [{ action: t('course.gen.noRoomGrow', { to: sizeText(to) }), go: { by: 'size', to } as const }] : [])
+        ]
+    };
+}
+
 /** The line after a course appears: where its start gate is from the craft (flown m). */
 export function startLine(distanceM: number, gates: number, t: Words): string {
     const m = Math.round(distanceM);
@@ -77,6 +98,8 @@ export const START_LINE_MS = 8_000;
 export interface CourseBoxHandlers {
     readonly cancel: () => void;
     readonly grow: (to: number | null) => void;
+    /** a press of one of `others` */
+    readonly other?: (go: BoxWay) => void;
 }
 
 /** the elements of the progress state a tick writes into */
@@ -163,6 +186,10 @@ export class CourseBox {
                 h('button', { class: 'panel-x', type: 'button', 'aria-label': m.close, title: m.close, 'data-action': 'gen-noroom-x', onclick: close }, '×')),
             h('div', { class: 'gen-box-foot' },
                 h('button', { type: 'button', class: 'btn gen-box-btn', 'data-action': 'gen-noroom-close', onclick: close }, m.close),
+                ...(m.others ?? []).map((o) => h('button', { type: 'button', class: 'btn gen-box-btn', 'data-action': `gen-noroom-${o.go.by}`, onclick: () => {
+                    this.close();
+                    this.on.other?.(o.go);
+                } }, o.action)),
                 h('button', { type: 'button', class: 'btn primary gen-box-btn', 'data-action': 'gen-noroom-grow', onclick: () => {
                     this.close();
                     this.on.grow(m.to);

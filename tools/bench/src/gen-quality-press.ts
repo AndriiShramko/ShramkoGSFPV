@@ -8,26 +8,51 @@
 import { COUNT_MIN } from '@gsfpv/tracks';
 import type * as Tracks from '@gsfpv/tracks';
 import type { LayAnswer, PlanAnswer, PlanInput } from '@gsfpv/tracks';
-import { PRESS_LIMIT_MS, PRESS_WORK_MS } from '../../../apps/fly/src/course/progress';
+import { PRESS_LIMIT_MS, PRESS_MORE_MS, PRESS_WORK_MS } from '../../../apps/fly/src/course/progress';
 
 /** the press of a version of packages/tracks: a version before layPlan has layCourse alone */
-export type PressOf = Pick<typeof Tracks, 'layCourse'> & Partial<Pick<typeof Tracks, 'plainAsk' | 'layPlan' | 'layGrowing' | 'joinParts' | 'leastGates'>>;
+export type PressOf = Pick<typeof Tracks, 'layCourse'> & Partial<Pick<typeof Tracks, 'plainAsk' | 'layPlan' | 'layGrowing' | 'joinParts' | 'leastGates' | 'MORE_ROUNDS'>>;
 
-/** the answer of a press and the seconds the page would have waited for it */
-export function pressOnce(mod: PressOf, input: PlanInput, one: boolean, limitMs: number = PRESS_WORK_MS, now: () => number = () => performance.now()): { answer: LayAnswer; ms: number } {
-    const t0 = now();
+/** the answer of a press and the seconds the page would have waited for it. Lane fix3-m92-gen: a press without a course at the limit goes
+ *  on to `moreMs`, the first course of either part ends it (a version before it knows no `more` and refuses at the limit) */
+export function pressOnce(mod: PressOf, input: PlanInput, one: boolean, limitMs: number = PRESS_WORK_MS, now: () => number = () => performance.now(), moreMs: number = PRESS_MORE_MS): { answer: LayAnswer; ms: number } {
+    const t0 = now(), goesOn = mod.MORE_ROUNDS !== undefined;
     if (one || !mod.layPlan || !mod.layGrowing || !mod.joinParts || !mod.leastGates || !mod.plainAsk?.(input)) {
-        const answer = mod.layCourse(input, { deadline: { at: t0 + limitMs, now } });
+        const answer = mod.layCourse(input, { deadline: { at: t0 + limitMs, now, ...(goesOn ? { more: { at: t0 + moreMs } } : {}) } });
         return { answer, ms: now() - t0 };
     }
-    const plan = mod.layPlan(input, { deadline: { at: t0 + limitMs, now } }), planMs = now() - t0;
-    // the page ends the other worker when the planner's course is there; a planner past the page's watchdog has no say
-    const inTime = planMs <= limitMs + PRESS_LIMIT_MS - PRESS_WORK_MS;
+    const { layGrowing, joinParts } = mod, lastMs = limitMs + PRESS_LIMIT_MS - PRESS_WORK_MS;
+    let side: Side | null = null;
+    /** the grown part on a clock of its own: the ladder's answer, and past the limit the rounds' */
+    const beside = (): Side => {
+        const t1 = now();
+        let first: LayAnswer | null = null, firstMs = 0;
+        const last = layGrowing(input, { deadline: { at: t1 + limitMs, now, ...(goesOn ? { more: { at: t1 + moreMs } } : {}) }, onRounds: (a) => { first = a; firstMs = now() - t1; } }), ms = now() - t1;
+        return { first: first ?? last, firstMs: first ? firstMs : ms, last, ms };
+    };
+    // the planner at its limit with nothing: the other part is made now (the planner's clock stands meanwhile) and ends it where it has a course
+    let stood = 0, endMs = moreMs;
+    const begin = (): void => {
+        const t = now();
+        side = beside();
+        if (side.last.ok) endMs = Math.min(endMs, side.ms);
+        stood = now() - t;
+    };
+    const own = (): number => now() - stood;
+    const plan = mod.layPlan(input, { deadline: { at: t0 + limitMs, now: own, ...(goesOn ? { more: { get at() { return t0 + endMs; }, begin } } : {}) } }), planMs = own() - t0;
+    // the page ends the other worker when the planner's course is there; a planner past the page's watchdog has no say while there is another course
+    const inTime = planMs <= lastMs;
     if (inTime && plan.course && plan.course.track.gates.length >= mod.leastGates(input.request)) return { answer: { ...plan.course, tries: plan.tries }, ms: planMs };
-    const t1 = now();
-    const grown = mod.layGrowing(input, { deadline: { at: t1 + limitMs, now } }), grownMs = now() - t1;
-    return { answer: mod.joinParts(input.request, inTime ? plan : { ...plan, course: null }, grown)!, ms: Math.max(planMs, grownMs) };
+    const { first, firstMs, last, ms } = side ?? beside();
+    // the limit: joined as they are, a course of either ends the press; so does a refusal both looked to their end for
+    if (!goesOn || first.ok || (inTime && (plan.course || !(first.ok || first.timeOut || plan.timeOut)))) return { answer: joinParts(input.request, inTime ? plan : { ...plan, course: null }, first)!, ms: Math.max(Math.min(planMs, lastMs), firstMs) };
+    // past it: the first course of either
+    if (last.ok && (!plan.course || ms <= planMs)) return { answer: { ...last, tries: [...plan.tries, ...last.tries] }, ms: Math.max(ms, limitMs) };
+    return { answer: joinParts(input.request, plan, last.ok ? null : last)!, ms: plan.course ? planMs : Math.max(planMs, ms) };
 }
+
+/** the grown part of a press: the ladder's own answer, and the last one, with their ms */
+interface Side { readonly first: LayAnswer; readonly firstMs: number; readonly last: LayAnswer; readonly ms: number }
 
 /** a press of `mod` asked as the page asks it, its answer as planCourse gives one */
 export function pressPlan(mod: PressOf, one = false): (input: PlanInput) => PlanAnswer & { readonly seconds: number } {

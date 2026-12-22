@@ -21,6 +21,10 @@
 // map found a course, near places included, and such a course says so in its link ('.n').
 // What was laid is named by its own request (LaidCourse.request): the link and a room's guest lay the same course, whatever the
 // clock said here; a lap whose search the clock ended carries where it ended (CourseRequest.cut).
+//
+// Lane fix3-m92-gen: a press that has no course at its limit (FitDeadline.at) goes on to FitDeadline.more instead of refusing: the planner
+// is not ended while it has nothing, short searches go on beside it with other seeds (moreRounds), and the first course of either is the
+// answer. A refusal says whether the search was finished or the time ended it (`timeOut`): only the first is "nothing fits".
 import { flownStart } from './check';
 import { joinPart } from './bridge';
 import { addRoom, occupiedOf } from './extend';
@@ -63,6 +67,23 @@ const NEAR_LEAST_MS = 400;
 export const GROW_SHARE = 0.3;
 /** the share of a press's time the look further off has for itself while nothing was found (ESTIMATE; off the scan it has all of it) */
 export const FAR_SHARE = 0.15;
+/** A press that goes on looks for a course of COUNT_MIN gates in rounds: the drone's place and every near one, each round with a seed of its own.
+ *  MEASURED at 7a475d38's own start (Node, this computer): at the smallest distances such a search has a course in 31 of 88 tries of 1.2 s,
+ *  the ladder's own (12 gates, the level's distances) in 1 of 8 of 1.5 s */
+export const MORE_ROUNDS = 40;
+/** one round in so many is made with the asked distances instead */
+const WIDE_ROUND = 4;
+/** one search of a round takes at most this long, ms (ESTIMATE: three of its restarts on a machine three times as slow) */
+const ROUND_LOOK_MS = 4000;
+/** the rounds read the scan's map for this share of their time, then go without it (41 of 86 tries): as in the ladder the last resort */
+const MAP_ROUNDS_SHARE = 0.55;
+/** the first seed of the rounds: the ladder's own other searches (MORE_SEEDS) come before it */
+const ROUND_SEEDS = 11;
+/** the whole ladder is made once more when this share of the press's time is left before its limit (ESTIMATE) */
+const AGAIN_LEAST_SHARE = 0.15;
+/** one worker alone goes on in turn: the planner stands still at the limit while the rounds have this share of the time past it, then it goes on
+ *  from where it stood. MEASURED (m92-gen-tight.ts 'one', a machine twice as slow): with the planner first, 3 of 12 presses had no course */
+const ROUNDS_FIRST_SHARE = 0.8;
 /** Add here, no number asked: a part of the level's least gates is made larger until this share of the time (ESTIMATE) */
 const ADD_SHARE = 0.5;
 const seedOf = (seed: number, k: number): number => (seed + k * 7919) >>> 0;
@@ -107,8 +128,10 @@ export interface LaidCourse {
 export type LayAnswer =
     | (LaidCourse & { readonly tries: readonly LayTry[] })
     /** no course within NEAR_M; `near`: the nearest place of the scan that holds one (null: none found); `noJoin`: Add here, and
-     *  not even a small part by the kept course joins it (`near` is null: another place is no answer to that) */
-    | { readonly ok: false; readonly noJoin: boolean; readonly near: CourseAnchor | null; readonly nearM: number; readonly kind: ScanKind; readonly tries: readonly LayTry[] };
+     *  not even a small part by the kept course joins it (`near` is null: another place is no answer to that); `timeOut`: the time
+     *  ended the search, so this is no proof that nothing fits */
+    | { readonly ok: false; readonly noJoin: boolean; readonly near: CourseAnchor | null; readonly nearM: number; readonly kind: ScanKind; readonly tries: readonly LayTry[]; readonly timeOut?: true };
+export type LayRefusal = LayAnswer & { readonly ok: false };
 
 /** 'analyse' the scan, 'grow' the course at the drone, 'plan' the level's own lap: each at most once, in this order */
 export type LayStep = 'analyse' | 'grow' | 'plan';
@@ -118,7 +141,10 @@ export interface LayHooks {
     readonly onCourse?: (c: LaidCourse) => void;
     /** no course within reach so far, and the nearest place further off that holds one: what the page can say if the answer
      *  does not come in time */
-    readonly onFar?: (a: LayAnswer & { readonly ok: false }) => void;
+    readonly onFar?: (a: LayRefusal) => void;
+    /** layGrowing: the ladder ended without a course (`a`) and other searches follow, to `deadline.more` */
+    readonly onRounds?: (a: LayRefusal) => void;
+    /** `more`: how long the press goes on while it has no course */
     readonly deadline: FitDeadline;
 }
 
@@ -305,20 +331,26 @@ export function plainAsk(input: PlanInput): boolean {
 export interface PressPart {
     readonly course: LaidCourse | null;
     readonly tries: readonly LayTry[];
+    /** no course, and the time ended the search */
+    readonly timeOut?: true;
 }
 
 /** The planner's part of a press: the level's own lap or open course. Its searches are cut by the end of the press alone, never by
  *  shares of so short a time (FitDeadline.sharesOf): what the page laid with FIT_BUDGET_MS is laid here too, when it is ready. */
 export function layPlan(input: PlanInput, hooks: LayHooks, fit: Fit = beginFit(input, hooks)): PressPart {
     const { asked, a, askedGaps, bare, at, here, offScan, changeOf } = fit, { deadline } = hooks;
-    if (deadline.now() >= deadline.at) return { course: null, tries: [] };
+    if (deadline.now() >= (deadline.more ?? deadline).at) return { course: null, tries: [], timeOut: true };
     hooks.onStep?.('plan');
     if (offScan) return { course: null, tries: [] };
     const t0 = deadline.now();
+    let cut = false;
+    const onCut = (): void => { cut = true; };
+    /** an ask with distances has the shares of its own time (that of a press that goes on, when it may) */
+    const sharesOf = askedGaps ? deadline.more?.at : t0 + FIT_BUDGET_MS;
     const request: CourseRequest = askedGaps ? { ...bare, gaps: askedGaps } : bare;
-    const r = planCourse({ ...input, analysis: a, request }, { deadline: askedGaps ? deadline : { ...deadline, sharesOf: t0 + FIT_BUDGET_MS } });
+    const r = planCourse({ ...input, analysis: a, request }, { deadline: { ...deadline, ...(sharesOf === undefined ? {} : { sharesOf }), onCut } });
     const tries: LayTry[] = [{ how: 'plan', at, gaps: askedGaps, count: null, got: r.ok ? r.track.gates.length : r.reason, ms: Math.round(deadline.now() - t0) }];
-    if (!r.ok) return { course: null, tries };
+    if (!r.ok) return { course: null, tries, ...(cut ? { timeOut: true } : {}) };
     const gaps = askedGaps && !gapsHold(r.track, askedGaps) ? legsOf(r.track, input.transform) : askedGaps;
     const gate1 = asked.spread === 'compact' ? r.track.gates[0]!.pos : here.map((v, i) => (v - input.transform[i + 1]!) / input.transform[0]);
     return {
@@ -349,27 +381,49 @@ export function joinParts(asked: CourseRequest, plan: PressPart | null, grown: L
     if (pick === 'grown') return { ...g!, tries };
     // a planner's course under COUNT_MIN is laid only when there is nothing else anywhere, no place further off either
     if (lap && !(grown && !grown.ok && grown.near)) return { ...lap, tries };
-    return grown ? { ...grown, tries } : null;
+    if (!grown || grown.ok) return grown;
+    // nothing fits: only when both parts looked to their end
+    const { timeOut, ...none } = grown;
+    return { ...none, tries, ...(timeOut || !plan || plan.timeOut ? { timeOut: true } : {}) };
 }
 
 /** The course the pilot asks for now, fitted to the place (the file's head), by one worker alone. `input.request`: the level,
  *  spread and place, and the pilot's own distances and number of gates when set. A plain ask on a page with cores to spare is
  *  laid by two workers, layPlan and layGrowing, and joined by joinParts (apps/fly course/press-parts.ts). */
 export function layCourse(input: PlanInput, hooks: LayHooks): LayAnswer {
-    const { deadline } = hooks;
-    const fit = beginFit(input, hooks);
+    const { deadline } = hooks, { more, ...limit } = deadline;
+    const fit = beginFit(input, hooks), begun = deadline.now();
+    /** what the rounds made while the planner stood at the limit */
+    let rounds: LayAnswer | null = null;
+    /** the planner after the ladder; while there is no course it has the time past the limit too, the rounds first (ROUNDS_FIRST_SHARE) */
+    const planAfter = (g: LayAnswer): PressPart => {
+        if (g.ok || !more) return layPlan(input, { ...hooks, deadline: limit }, fit);
+        let end = more.at;
+        const begin = (): void => {
+            rounds = moreRounds(input, { ...hooks, deadline: { ...limit, more: { at: deadline.at + ROUNDS_FIRST_SHARE * (more.at - deadline.at) } } }, fit, g, deadline.at - begun);
+            if (rounds.ok) end = -Infinity;
+        };
+        return layPlan(input, { ...hooks, deadline: { ...limit, more: { get at() { return end; }, begin } } }, fit);
+    };
+    /** the course of the rounds; neither part has one and the time ended one of them: the time that is left goes back to the searches */
+    const goOn = (a: LayAnswer): LayAnswer => {
+        const r = rounds;
+        if (a.ok) return a;
+        if (r?.ok) return { ...r, tries: [...r.tries, ...a.tries.filter((t) => t.how === 'plan')] };
+        const none = r ? { ...a, tries: [...r.tries, ...a.tries.filter((t) => t.how === 'plan')] } : a;
+        return none.timeOut ? moreRounds(input, hooks, fit, none, deadline.at - begun, r ? 1 : 0) : none;
+    };
     if (plainAsk(input)) {
-        const now = deadline.now();
         hooks.onStep?.('grow');
-        const grown = growing(input, { ...hooks, deadline: { at: now + GROW_SHARE * (deadline.at - now), now: deadline.now } }, fit, false);
-        return joinParts(fit.asked, layPlan(input, hooks, fit), grown)!;
+        const grown = growing(input, { ...hooks, deadline: { at: begun + GROW_SHARE * (deadline.at - begun), now: deadline.now } }, fit, false);
+        return goOn(joinParts(fit.asked, planAfter(grown), grown)!);
     }
     hooks.onStep?.('grow');
     const g = growing(input, hooks, fit, fit.askedCount === null && !keepOf(input));
     // the planner's part of an ask with distances has the time that is left (a loop has its own number of gates)
-    if (keepOf(input) || fit.askedCount !== null) return g;
-    const plan = layPlan(input, hooks, fit), tries = [...g.tries, ...plan.tries], lap = plan.course;
-    if (!lap) return { ...g, tries };
+    if (keepOf(input) || fit.askedCount !== null) return goOn(g);
+    const plan = planAfter(g), tries = [...g.tries, ...plan.tries], lap = plan.course;
+    if (!lap) return goOn(g.ok ? { ...g, tries } : { ...g, tries, ...(plan.timeOut ? { timeOut: true } : {}) });
     const made = lap.track.gates.length;
     if (!g.ok) return made >= COUNT_MIN || !g.near ? { ...lap, tries } : { ...g, tries };
     // a lap that is not by the drone does not replace a course that is (a lap on the roof 30 m over the drone, no gate in sight)
@@ -384,21 +438,52 @@ export function lapBeats(lap: { readonly gates: number; readonly here: boolean }
     return lap.gates >= least && lap.gates >= grown.gates && (lap.here || !grown.here);
 }
 
-/** The grown part of a press alone: the ladder of the file's head, with the whole time of `hooks.deadline`. */
+/** The grown part of a press alone: the ladder of the file's head, with the whole time of `hooks.deadline`; without a course the
+ *  ladder again with other seeds beside the planner, which is still at work (`deadline.more`). */
 export function layGrowing(input: PlanInput, hooks: LayHooks, fit: Fit = beginFit(input, hooks)): LayAnswer {
+    const { deadline } = hooks, begun = deadline.now();
     hooks.onStep?.('grow');
-    return growing(input, hooks, fit, false);
+    const g = growing(input, hooks, fit, false);
+    if (g.ok || !deadline.more) return g;
+    hooks.onRounds?.(g);
+    return moreRounds(input, hooks, fit, g, deadline.at - begun);
 }
 
-/** the ladder; `planAfter`: the planner follows, so the looks for more gates leave it half of the time that is left */
-function growing(input: PlanInput, hooks: LayHooks, fit: Fit, planAfter: boolean): LayAnswer {
+/** A press whose ladder has no course goes on: with time left before its limit the whole ladder once more with another seed, then rounds of
+ *  short searches (growing's `rounds`) until one has a course or `deadline.more` is over. The first course found is the answer: the pilot
+ *  has waited long enough. `turn`: rounds made before, so none is made twice. */
+function moreRounds(input: PlanInput, hooks: LayHooks, fit: Fit, none: LayRefusal, limitMs: number, turn = 0): LayAnswer {
+    const { deadline } = hooks, { now } = deadline, end = deadline.more?.at ?? deadline.at;
+    let last = none;
+    if (now() >= end) return last;
+    for (const rounds of now() < deadline.at - AGAIN_LEAST_SHARE * limitMs ? [false, true] : [true]) {
+        const asked = { ...fit.asked, seed: seedOf(fit.asked.seed, ROUND_SEEDS + turn * MORE_ROUNDS) };
+        const g = growing(input, { ...hooks, deadline: { at: rounds ? end : deadline.at, now } }, { ...fit, asked }, false, rounds), tries = [...last.tries, ...g.tries];
+        if (g.ok) return { ...g, tries };
+        // a search that looked to its end is one, whatever the clock did to the others
+        const { timeOut: _timeOut, ...said } = last.near || !g.near ? last : g;
+        last = { ...said, tries, ...(last.timeOut && g.timeOut ? { timeOut: true } : {}) };
+    }
+    return last;
+}
+
+/** the ladder; `planAfter`: the planner follows, so the looks for more gates leave it half of the time that is left; `rounds`: no ladder but
+ *  its short searches for a course of COUNT_MIN gates, by the drone and at the near places, the seeds in turn (a press past its limit) */
+function growing(input: PlanInput, hooks: LayHooks, fit: Fit, planAfter: boolean, rounds = false): LayAnswer {
     const { deadline } = hooks, { asked, a, askedGaps, askedCount, bare, at, here, count, least, offScan, changeOf } = fit;
     const keep = keepOf(input);
     const w = worldOf(input, a);
     const openings = openingsOf(input, a), small = openings[openings.length - 1]!;
     const tries: LayTry[] = [];
-    const late = (): boolean => deadline.now() >= deadline.at;
-    const refuse = (near: Place | null): LayAnswer & { readonly ok: false } => ({ ok: false, noJoin: keep !== null, near: near ? near.p : null, nearM: near ? Math.round(near.away) : 0, kind: a.kind, tries });
+    /** the time ended a search: what was not found may still be there */
+    let timeOut = false;
+    const past = (end: number): boolean => {
+        const over = deadline.now() >= end;
+        timeOut ||= over;
+        return over;
+    };
+    const late = (): boolean => past(deadline.at);
+    const refuse = (near: Place | null): LayRefusal => ({ ok: false, noJoin: keep !== null, near: near ? near.p : null, nearM: near ? Math.round(near.away) : 0, kind: a.kind, tries, ...(timeOut ? { timeOut: true } : {}) });
     // the server keeps so many gates: a full course takes no part more
     if (keep && addRoom(keep) < COUNT_MIN) return refuse(null);
     const steps = gapSteps(askedGaps ?? levelGaps(asked.level, craftScaleOf(input.craftRadiusM || SMALLEST_DRONE_RADIUS_M)), 1.3 * small), last = steps[steps.length - 1]!;
@@ -417,7 +502,7 @@ function growing(input: PlanInput, hooks: LayHooks, fit: Fit, planAfter: boolean
     /** a course grown at a place with these distances, of COUNT_MIN gates or more; joined when a course is kept */
     const growAt = (p: CourseAnchor, gaps: CourseGaps, o: Look = {}): Laid | null => {
         const { restarts, seed = asked.seed, most = count, end = deadline.at, forbid = byMap } = o;
-        const t0 = deadline.now(), ended = (): boolean => deadline.now() >= end;
+        const t0 = deadline.now(), ended = (): boolean => past(end);
         const request = grownRequest(p, gaps, seed, most, forbid), w2: GrowWorld = { ...w, input: { ...input, request } };
         let g = growCourse(w2, request, COUNT_MIN, restarts, ended);
         // a smaller gate after fewer restarts than a link makes: its link may meet a course of the level's own gates first, so
@@ -449,6 +534,25 @@ function growing(input: PlanInput, hooks: LayHooks, fit: Fit, planAfter: boolean
         }
         return c.made >= least;
     };
+    const lastGate = keep ? w.taken[keep.gates.length - 1] ?? here : here, gapsNear = [...new Set([steps[0]!, last])];
+    /** what is left when no search found a course, or the best of them */
+    const answer = (far: Place | null): LayAnswer => {
+        const best = found();
+        if (!best) return refuse(far);
+        const { made: _made, ...c } = best;
+        return { ...c, tries };
+    };
+    if (rounds) {
+        const begun = deadline.now(), by = [at, ...[here, ...(keep ? [lastGate] : [])].flatMap((p) => placesAround(w, p, openings[0]!).filter((q) => q.d <= NEAR_M).map((q) => q.p))];
+        for (let k = 0; k < MORE_ROUNDS && !late(); k++) {
+            const forbid: Mode = mapped && deadline.now() < begun + MAP_ROUNDS_SHARE * (deadline.at - begun) ? 'mass' : 'none', g = k % WIDE_ROUND === WIDE_ROUND - 1 ? steps[0]! : last;
+            for (const p of by) {
+                if (late()) break;
+                if (take(growAt(p, g, { restarts: PLACE_RESTARTS, seed: seedOf(asked.seed, k), most: COUNT_MIN, forbid, end: Math.min(deadline.at, deadline.now() + ROUND_LOOK_MS) })) || found()) return answer(null);
+            }
+        }
+        return refuse(null);
+    }
     // while nothing was found the near places leave FAR_SHARE of the time to the look further off
     const begun = deadline.now(), shareEnd = (share: number): number => begun + share * (deadline.at - begun), nearEnd = (): number => (found() ? deadline.at : shareEnd(1 - FAR_SHARE));
     let done = false;
@@ -456,22 +560,21 @@ function growing(input: PlanInput, hooks: LayHooks, fit: Fit, planAfter: boolean
         done = take(growAt(at, g, { end: shareEnd(HERE_SHARES[i]!) }));
         // some gates but under the level's least: there is room here, the search was unlucky; others before the distances change
         for (let k = 1; g === steps[0] && k <= RETRY_SEEDS && top.best && !done && deadline.now() < shareEnd(HERE_SHARES[1]); k++) done = take(growAt(at, g, { seed: seedOf(asked.seed, k), end: shareEnd(HERE_SHARES[1]) }));
-        if (done || deadline.now() >= shareEnd(HERE_SHARES[HERE_SHARES.length - 1]!) || noWay) break;
+        if (done || noWay || past(shareEnd(HERE_SHARES[HERE_SHARES.length - 1]!))) break;
     }
     // nothing by the map: a course without it at the drone's place, so there is one whatever comes; a near place by the map goes before it
     if (mapped && !top.best && !noWay) for (const [i, g] of [...new Set([steps[0]!, last])].entries()) if (take(growAt(at, g, { end: shareEnd(HERE_SHARES[HERE_SHARES.length - 1]! + 0.04 * (i + 1)), forbid: 'none' })) || noWay) break;
-    const lastGate = keep ? w.taken[keep.gates.length - 1] ?? here : here;
     const places = done || late() ? [] : placesAround(w, here, openings[0]!);
     // Add here: beside the kept course's last gate is a near place too, wherever the drone is; tried after the four nearest the
     // drone (a part far from the kept course may find no way to it: in a low tight place over d752c7bd none of 20 did)
     if (keep && !done && !late()) places.splice(Math.min(4, places.length), 0, ...placesAround(w, lastGate, openings[0]!).slice(0, 4).map((q) => ({ ...q, d: Math.min(q.d, NEAR_M) })));
-    const nearby = places.filter((q) => q.d <= NEAR_M), gapsNear = [...new Set([steps[0]!, last])];
+    const nearby = places.filter((q) => q.d <= NEAR_M);
     /** every near place in turn, each search with its even part of the time that is left: none is left untried because another
      *  took it all, and a place without room (10 to 100 ms) leaves its part to the next */
     const lookNear = (forbid: Mode, until: () => number): void => {
         for (const [i, q] of nearby.entries()) for (const [j, g] of gapsNear.entries()) {
             const now = deadline.now(), left = (nearby.length - i) * gapsNear.length - j;
-            if (done || now >= until()) return;
+            if (done || past(until())) return;
             const joins = tries.length;
             done = take(growAt(q.p, g, { restarts: PLACE_RESTARTS, end: Math.min(until(), now + Math.max(NEAR_LEAST_MS, (until() - now) / left)), forbid }));
             // a part that found no way to the kept course here finds none with other distances either
@@ -493,8 +596,7 @@ function growing(input: PlanInput, hooks: LayHooks, fit: Fit, planAfter: boolean
     }
 
     // the number of gates asked (without one: the level's least) is not there yet: other searches at the same place with the
-    // same distances (one search of a wide open place ended at 14 of 20 where 24 have room), so "room here for n" is said
-    // after a real look; without the pilot's own number half of the time left stays for the level's lap. Add here without a number: a
+    // same distances (one search of a wide open place ended at 14 of 20 where 24 have room); without the pilot's own number half of the time left stays for the level's lap. Add here without a number: a
     // part of the least is there, the one as large as the site's own is looked for to ADD_SHARE of the time
     const short = found(), goal = askedCount !== null || keep ? count : least;
     if (short && short.made < goal) {
@@ -528,8 +630,5 @@ function growing(input: PlanInput, hooks: LayHooks, fit: Fit, planAfter: boolean
         const now = deadline.now(), end = planAfter ? now + (deadline.at - now) / 2 : deadline.at;
         for (let k = 1; k <= RETRY_SEEDS && !found() && deadline.now() < end; k++) take(growAt(at, steps[0]!, { seed: seedOf(asked.seed, k), end, forbid: 'none' }));
     }
-    const best = found();
-    if (!best) return refuse(far);
-    const { made: _made, ...c } = best;
-    return { ...c, tries };
+    return answer(far);
 }

@@ -11,6 +11,12 @@
 // request ('plain' cases): the planner's own link of it, opened in a second page with the whole 120 s. Where the site has its course
 // within the press's own time, the press's has no fewer gates but one, and no gates closer together. SCENE=39e63ce9 'site': that
 // scan at its own start, the three levels, by the mouse.
+// Lane fix3-m92-gen (the third review): SCENE=7a475d38, at its own start the planner needs longer than a press has. 'tight-*': a press ends with a
+// course within HARD_S; past its limit the same box says so on the screen, its percent never goes back and its text never stands still for
+// over 3 s; a course laid past the limit is the same from its link and for a room's guest. 'tight-esc': presses until one is still at work at 25 s,
+// then Escape: nothing comes after it, no course worker stays; it needs a slow machine (keep its cores busy), or 'tight-esc-held': the workers'
+// courses are withheld until the Escape. 'tight-hard': the workers' courses are withheld: at the hard end the box says that
+// none was found in the time, never that none fits, and its button builds. 'tight-one': a page with one core.
 // Usage: node tools/bench/scripts/m92-gen-accept.mjs <base with /en, or a release folder it serves itself> <out.json> [case,case...]
 // A case may be asked more than once: b-key#2. 's1' the reports' seven, 'fix' the review's, 'all' everything.
 // env: JOBS (pages at a time, default 3); RENDER=on draws (hold the GPU lock C:/dev/.gpu-lock); SHOT=<png> a picture of the first
@@ -40,6 +46,8 @@ const RENDER = process.env.RENDER === 'on';
 const SHOT = process.env.SHOT || '';
 const JOBS = Number(process.env.JOBS ?? 3);
 const LIMIT_S = 20;
+/** the hard end of a press that goes on, from the press (apps/fly progress.ts PRESS_HARD_MS), with the page's own moment to show it */
+const HARD_S = 62;
 /** the time a press gives its workers (apps/fly progress.ts PRESS_WORK_MS) */
 const WORK_S = 13;
 const WATCH_S = Number(process.env.WATCH_S ?? 45);
@@ -104,6 +112,11 @@ if (SCENE !== 'd752c7bd') {
     CASES['start-medium'] = { at: null, level: 'medium', gaps: [7, 17] };
     for (const level of ['beginner', 'medium', 'pro']) CASES[`site-${level}`] = { at: null, level, gaps: null, mouse: true, plain: true };
     // the scan's mass map comes 9 s late (a slow network; a press waits 7 s for it): the planner has had its time without it
+    for (const level of ['beginner', 'medium', 'pro']) CASES[`tight-${level}`] = { at: null, level, gaps: null, mouse: true, tight: true };
+    CASES['tight-esc'] = { ...CASES['tight-beginner'], escAt: 25 };
+    CASES['tight-esc-held'] = { ...CASES['tight-esc'], hold: true };
+    CASES['tight-hard'] = { ...CASES['tight-beginner'], hold: true };
+    CASES['tight-one'] = { ...CASES['tight-beginner'], cores: 1 };
     for (const level of ['beginner', 'medium', 'pro']) CASES[`late-${level}`] = { ...CASES[`site-${level}`], lateMs: 9000 };
 }
 // default: the S3 matrix; 's1': the S1 cases (the four reports); else a list
@@ -111,7 +124,7 @@ const wanted = !only ? Object.keys(CASES).filter((k) => !S1_CASES.includes(k) &&
 const strange = wanted.filter((n) => !CASES[n.split('#')[0]]);
 if (strange.length) { console.error(`no such case: ${strange.join(', ')}`); process.exit(2); }
 // the room's own words for a course (rooms/race.ts), read from the sources: the race itself is off in the page
-const race = wanted.some((n) => CASES[n.split('#')[0]].room) ? await (await import('tsx/esm/api')).tsImport('../../../apps/fly/src/rooms/race.ts', import.meta.url) : null;
+const race = wanted.some((n) => CASES[n.split('#')[0]].room || CASES[n.split('#')[0]].tight) ? await (await import('tsx/esm/api')).tsImport('../../../apps/fly/src/rooms/race.ts', import.meta.url) : null;
 const out = { probe: 'm92-gen-accept', base, scene: SCENE, live: !LOCAL, limitS: LIMIT_S, date: new Date().toISOString(), cases: [], blocked: [] };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -126,6 +139,7 @@ const READ = () => {
         poses: poses.map((q) => q.pos.map((v) => Math.round(v * 100) / 100)), request: c.request ?? null, plan: c.plan ?? null,
         dialog: !!document.querySelector('[data-testid=gen-dialog]'), count: !!document.querySelector('[data-testid=gen-count]'),
         box: txt('[data-testid="gen-noroom"]'), adapted: txt('[data-testid="gen-adapted"]') ?? (c.adapted || null),
+        note: txt('[data-testid="gen-progress-note"]'), pct: parseInt(txt('.gen-pct') ?? '', 10), said: txt('[data-testid="gen-progress"]'),
         editor: !!(c.editor && (typeof c.editor === 'function' ? c.editor() : c.editor))
     };
 };
@@ -198,7 +212,7 @@ async function runCase(name) {
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1.25 });
     try {
         // a page that stops answering (79a57eff ran out of memory in Add here) ends the case, never the probe's wait
-        const frozen = new Promise((_, no) => { bound = setTimeout(() => no(new Error(`the page stopped answering: no end after ${CASE_S} s`)), (CASE_S + (C.room ? 240 : 0)) * 1000); });
+        const frozen = new Promise((_, no) => { bound = setTimeout(() => no(new Error(`the page stopped answering: no end after ${CASE_S} s`)), (CASE_S + (C.room ? 240 : C.tight ? 700 : 0)) * 1000); });
         await Promise.race([frozen, (async () => {
         await ctx.route('**/*', (route) => {
             const r = route.request(), u = new URL(r.url());
@@ -227,12 +241,21 @@ async function runCase(name) {
             await p.waitForFunction(() => !!(window.__gsfpv.session && window.__gsfpv.session.collision), null, { timeout: LOAD_MS, polling: 250 });
             return p;
         };
+        if (C.cores) await ctx.addInitScript((n) => Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => n }), C.cores);
+        // a course worker's courses never reach the page while __withhold is set: the hard end, whatever the machine finds
+        if (C.hold) await ctx.addInitScript(() => {
+            window.__withhold = true;
+            const own = Object.getOwnPropertyDescriptor(Worker.prototype, 'onmessage');
+            const laid = (m) => m && ((m.t === 'planned' && m.part.course) || ((m.t === 'grew' || m.t === 'early') && m.answer.ok) || (m.t === 'track' && m.track));
+            Object.defineProperty(Worker.prototype, 'onmessage', { configurable: true, get() { return own.get.call(this); }, set(f) { own.set.call(this, f && ((e) => { if (!(window.__withhold && laid(e.data))) f.call(this, e); })); } });
+        });
         const page = await open(`${C.saved ? `&course=${SAVED}` : ''}&set.course.level=${C.level}`);
         res.size = await page.evaluate(() => { const t = window.__gsfpv.session.transform; return { s: t.s, t: [...t.t] }; });
         // the scene's own course (the author's default or the first saved one) settles before the drone goes to its place
         const s0 = await poll(page, C.saved ? 30000 : 1000, (s) => s.gates > 0 && !s.progress);
         res.shown = { gates: s0.gates, source: s0.source };
         await page.mouse.click(viewport.width / 2, viewport.height * 0.6);
+        if (C.tight) return await runTight(name, C, res, page, open);
         // the places are flown metres in the frame of report R-20261221-0002: carried into the page's own offset
         const off = [-36.425, -3.163, -3.751], k = res.size.s / 2.297, p = PLACES[C.at];
         const flownAt = (q) => q.map((v, i) => (v - off[i]) * k + res.size.t[i]);
@@ -393,6 +416,102 @@ async function runCase(name) {
     out.cases.push(res);
     writeFileSync(outFile, JSON.stringify(out, null, 1));
     console.log(`${name} ${res.pass ? 'PASS' : 'FAIL'} ${res.seconds ?? '-'} s gates ${res.gates ?? '-'} returns ${res.returns ?? '-'} ${JSON.stringify({ why: res.why, box: res.box, problem: res.problem, adapted: res.adapted, far: res.far, room: res.room, site: res.site, legs: C.plain ? res.legs : undefined, line: res.line && res.line.where, errors: res.errors }).slice(0, 620)}`);
+}
+
+/** the course workers of a page that still run (course/worker.ts; not the walls', not the map's reader) */
+const courseWorkers = (page) => page.workers().filter((w) => /\/worker-[\w-]+\.js/.test(w.url())).length;
+/** a press is made by the mouse, and watched until `end(s, seconds)`: what the box said on the way */
+async function pressTight(page, end) {
+    const before = await page.evaluate(READ);
+    await page.keyboard.press('Shift+KeyG');
+    await poll(page, 4000, (s) => s.dialog);
+    await click(page, 'gen-build');
+    const t0 = Date.now(), r = { back: 0, stillS: 0, note: null, noteAt: null };
+    let pct = 0, said = null, saidAt = t0;
+    for (;;) {
+        const s = await page.evaluate(READ), t = (Date.now() - t0) / 1000;
+        if (s.pct < pct) r.back++;
+        if (s.pct > pct) pct = s.pct;
+        if (s.said !== said) { said = s.said; saidAt = Date.now(); } else if (s.said) r.stillS = Math.max(r.stillS, (Date.now() - saidAt) / 1000);
+        if (s.note && !r.note) Object.assign(r, { note: s.note, noteAt: Math.round(t * 10) / 10, noteSeen: await page.evaluate(SEEN, s.note) });
+        const fresh = s.gates > 0 && !s.progress && JSON.stringify(s.poses) !== JSON.stringify(before.poses);
+        const over = fresh || (!s.progress && t > 1 && !!(s.box || s.problem));
+        if (over || end(s, t)) return { ...r, s, fresh, over, seconds: Math.round(t * 10) / 10, stillS: Math.round(r.stillS * 10) / 10 };
+        await sleep(200);
+    }
+}
+/** what every longer press is held to; `res.why` gets what is wrong */
+function judgeTight(res, r) {
+    if (r.back) res.why.push(`the percent went back ${r.back} times`);
+    if (r.stillS > 3) res.why.push(`the box stood still for ${r.stillS} s`);
+    if (r.seconds > 18 && !r.note) res.why.push('past its limit the box does not say that it goes on');
+    if (r.note && !r.noteSeen.seen) res.why.push(`the note is not on the screen: ${JSON.stringify(r.noteSeen)}`.slice(0, 200));
+    if (r.note && !/minute/.test(r.note)) res.why.push(`the note: ${r.note}`);
+}
+async function runTight(name, C, res, page, open) {
+    if (C.escAt) {
+        res.presses = [];
+        for (let i = 0; i < 14; i++) {
+            const r = await pressTight(page, (s, t) => t >= C.escAt);
+            res.presses.push({ seconds: r.seconds, gates: r.s.gates });
+            judgeTight(res, r);
+            if (r.over) { await sleep(500); continue; }
+            const before = JSON.stringify(r.s.poses);
+            res.running = courseWorkers(page);
+            // from here on a course that still came would reach the page
+            if (C.hold) await page.evaluate(() => { window.__withhold = false; });
+            await page.keyboard.press('Escape');
+            await sleep(3000);
+            res.left = courseWorkers(page);
+            const late = await poll(page, 40000, (s) => JSON.stringify(s.poses) !== before || !!s.progress || !!s.box);
+            Object.assign(res, { seconds: r.seconds, note: r.note, problem: late.problem, came: late.ms < 40000 });
+            if (!res.running) res.why.push('no course worker ran at Escape: the count proves nothing');
+            if (res.left) res.why.push(`${res.left} course workers stayed 3 s after Escape`);
+            if (res.came) res.why.push('something came after Escape');
+            if (late.problem !== 'cancelled') res.why.push(`the page says ${late.problem}`);
+            const again = await pressTight(page, (s, t) => t > HARD_S + 5);
+            res.again = { gates: again.s.gates, seconds: again.seconds };
+            if (!again.fresh) res.why.push('the next press laid no course');
+            return;
+        }
+        return void res.why.push(`no press ran for ${C.escAt} s`);
+    }
+    const r = await pressTight(page, (s, t) => t > HARD_S + 5);
+    Object.assign(res, { seconds: r.seconds, gates: r.s.gates, note: r.note, noteAt: r.noteAt, stillS: r.stillS, box: r.s.box, problem: r.s.problem, adapted: r.s.adapted, by: r.s.request?.generation, link: r.s.link, tries: r.s.plan?.tries?.length });
+    judgeTight(res, r);
+    if (r.seconds > HARD_S) res.why.push(`took over ${HARD_S} s`);
+    if (C.hold) {
+        if (r.fresh) return void res.why.push('a course came although the workers\' were withheld');
+        res.left = courseWorkers(page);
+        if (res.left) res.why.push(`${res.left} course workers stayed after the hard end`);
+        if (r.seconds < 55) res.why.push('the press ended before its hard end');
+        if (!/seconds/.test(r.s.box ?? '') || /fits/.test(r.s.box ?? '')) res.why.push(`the box: ${r.s.box}`);
+        res.boxSeen = await seen(page, 'No course was found here', 1500);
+        if (!res.boxSeen.seen) res.why.push('the box is not on the screen');
+        res.buttons = await page.locator('[data-testid=gen-noroom] button').allTextContents();
+        await page.evaluate(() => { window.__withhold = false; });
+        await page.locator('[data-action=gen-noroom-grow]').click({ timeout: 4000 });
+        const g = await poll(page, (HARD_S + 5) * 1000, (s) => (s.gates > 0 && !s.progress) || !!s.box);
+        res.again = { gates: g.gates, seconds: Math.round(g.ms / 100) / 10 };
+        if (!(g.gates >= 4)) res.why.push('the box\'s button laid no course');
+        return;
+    }
+    if (!r.fresh) return void res.why.push('no course on the screen');
+    if (r.s.gates < 4) res.why.push(`${r.s.gates} gates`);
+    if (r.seconds > LIMIT_S && !C.noMate) {
+        // laid past the limit: the very same course from its link, and at a room's guest
+        const same = async (p) => { const g = await poll(p, 180000, (x) => (x.gates > 0 && !x.progress) || x.problem || x.box); return JSON.stringify(g.poses) === JSON.stringify(r.s.poses); };
+        const id = race.courseFor({ on: r.s.on, source: r.s.source, track: r.s.track, seed: r.s.seed, request: r.s.request ?? undefined, ...(r.s.link !== undefined ? { link: r.s.link } : {}) }, [], 0), ref = race.parseCourse(id);
+        await page.close();
+        const byLink = await open(`&course=${r.s.link}`);
+        res.sameByLink = await same(byLink);
+        await byLink.close();
+        const guest = await open('&set.course.level=pro');
+        await sleep(1500);
+        if (ref) await guest.evaluate((c) => window.__gsfpv.course.adopt(c), race.adoptOf(ref));
+        res.sameAtGuest = !!ref && await same(guest);
+        if (!res.sameByLink || !res.sameAtGuest) res.why.push(`another course: by the link ${res.sameByLink}, at the guest ${res.sameAtGuest}`);
+    }
 }
 
 const queue = [...wanted];

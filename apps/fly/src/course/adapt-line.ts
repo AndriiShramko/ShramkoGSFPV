@@ -4,7 +4,7 @@ import type { CourseChange } from '@gsfpv/tracks';
 
 type Words = (key: string, vars?: Record<string, string | number>) => string;
 
-/** One line: each change in a short clause, then what to do for more. Example (en): "Asked 20 gates: room here for 10, built 10.
+/** One line: each change in a short clause, then what to do for more. Example (en): "Asked 20 gates: built 10.
  *  For more: another place or another scene." */
 export function adaptLine(c: CourseChange, t: Words): string {
     const parts: string[] = [];

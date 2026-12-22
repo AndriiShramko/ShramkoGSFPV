@@ -335,6 +335,22 @@ describe('gen4b B2: the course box', () => {
         });
     });
 
+    it('lane fix3-m92-gen, the time ended a press: each way on is a button of its own, pressed once', async () => {
+        await withPage((pb, doc) => {
+            const parent = doc.createElement('div') as unknown as HTMLElement;
+            const q = (sel: string) => (parent as unknown as { querySelector: (s: string) => { click: () => void } | null }).querySelector(sel);
+            const went: unknown[] = [];
+            const box = new pb.CourseBox(parent, { cancel: () => undefined, grow: (to) => went.push(to), other: (go) => went.push(go) });
+            const m = pb.noCourseInTimeModel(60, { at: [9, 9, 9], m: 80 }, 2, EN);
+            for (const by of ['grow', 'place', 'size']) {
+                box.show(m);
+                q(`[data-action=gen-noroom-${by}]`)!.click();
+                expect(box.model()).toBeNull();
+            }
+            expect(went).toEqual([null, { by: 'place', at: [9, 9, 9] }, { by: 'size', to: 2 }]);
+        });
+    });
+
     it('no room: a box with the larger size in one press, another layout when no size helps, a cross and Close', async () => {
         await withPage((pb, doc) => {
             const m = pb.noRoomModel(1, 4, EN);

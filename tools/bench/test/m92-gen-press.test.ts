@@ -171,7 +171,7 @@ describe('m92-gen S3: what was changed is said, and kept for a report', () => {
 
     it('one line in the pilot\'s language: every change, then what to do for more', async () => {
         const { adaptLine } = await import('../../../apps/fly/src/course/adapt-line');
-        expect(adaptLine({ gates: { asked: 20, made: 10 } }, t)).toBe('Asked 20 gates: room here for 10, built 10. For more: another place or another scene.');
+        expect(adaptLine({ gates: { asked: 20, made: 10 } }, t)).toBe('Asked 20 gates: built 10. For more: another place or another scene.');
         // the second review: "room here for 1 to 5 m" was said where a try had shown more room: the line names what stands there
         expect(adaptLine({ gaps: { asked: { minM: 10, maxM: 17 }, made: { minM: 1, maxM: 5 }, gates: 12 } }, t)).toBe('Asked 10 to 17 m between gates: a course of 12 gates fits here at 1 to 5 m, built so. For more: another place or another scene.');
         const all = { gates: { asked: 20, made: 6 }, gaps: { asked: { minM: 10, maxM: 17 }, made: { minM: 5, maxM: 9 }, gates: 11 }, movedM: 31, oneLap: true };

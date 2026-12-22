@@ -101,6 +101,11 @@ export const GROW_EST_MS = 3_000;
  *  machine too (COURSE_WARN_MS of them are the warning a flying pilot gets) */
 export const PRESS_WORK_MS = 13_000;
 export const PRESS_LIMIT_MS = 16_000;
+/** lane fix3-m92-gen: a press that has no course at PRESS_LIMIT_MS goes on instead of refusing: the planner and the search beside it have
+ *  this long from the press, and the page ends it at PRESS_HARD_MS whatever they do. MEASURED: the site's planner needs 19 to 48 s
+ *  at 7a475d38's own start on machines of 4 cores */
+export const PRESS_MORE_MS = 57_000;
+export const PRESS_HARD_MS = 60_000;
 /** lane fix-m92-gen: a press waits this long for the scan's mass map, then its course is laid without it (the read goes on for
  *  the next one): on a machine of 4 cores the read took up to 17 s of the press's 20 */
 export const PRESS_MAP_MS = 7_000;

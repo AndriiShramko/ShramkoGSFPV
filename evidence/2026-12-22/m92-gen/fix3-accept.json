@@ -1,0 +1,1672 @@
+{
+ "what": "page runs of the third fix on GitHub's machines (4 cores, no graphics card), tools/bench/scripts/m92-gen-accept.mjs, mouse and keys",
+ "runs": [
+  {
+   "run": "51140102029",
+   "commit": "c50a6833",
+   "what": "the head, machines as they are",
+   "jobs": [
+    {
+     "job": "esc",
+     "scene": "7a475d38",
+     "pass": false,
+     "cases": [
+      {
+       "name": "tight-esc#1",
+       "pass": false,
+       "why": [
+        "no press ran for 25 s"
+       ],
+       "presses": [
+        {
+         "seconds": 14.1,
+         "gates": 5
+        },
+        {
+         "seconds": 13.6,
+         "gates": 6
+        },
+        {
+         "seconds": 16,
+         "gates": 6
+        },
+        {
+         "seconds": 4.4,
+         "gates": 13
+        },
+        {
+         "seconds": 5.8,
+         "gates": 12
+        },
+        {
+         "seconds": 4.5,
+         "gates": 11
+        },
+        {
+         "seconds": 4.3,
+         "gates": 13
+        },
+        {
+         "seconds": 4.6,
+         "gates": 11
+        },
+        {
+         "seconds": 4.2,
+         "gates": 13
+        },
+        {
+         "seconds": 4.3,
+         "gates": 13
+        },
+        {
+         "seconds": 4.6,
+         "gates": 11
+        },
+        {
+         "seconds": 4.4,
+         "gates": 11
+        },
+        {
+         "seconds": 4.3,
+         "gates": 11
+        },
+        {
+         "seconds": 4.9,
+         "gates": 12
+        }
+       ]
+      },
+      {
+       "name": "tight-esc#2",
+       "pass": false,
+       "why": [
+        "no press ran for 25 s"
+       ],
+       "presses": [
+        {
+         "seconds": 13.9,
+         "gates": 5
+        },
+        {
+         "seconds": 15.3,
+         "gates": 5
+        },
+        {
+         "seconds": 4.6,
+         "gates": 12
+        },
+        {
+         "seconds": 6,
+         "gates": 12
+        },
+        {
+         "seconds": 4.3,
+         "gates": 13
+        },
+        {
+         "seconds": 4.6,
+         "gates": 11
+        },
+        {
+         "seconds": 8,
+         "gates": 13
+        },
+        {
+         "seconds": 4.9,
+         "gates": 12
+        },
+        {
+         "seconds": 5,
+         "gates": 11
+        },
+        {
+         "seconds": 5.3,
+         "gates": 12
+        },
+        {
+         "seconds": 5.5,
+         "gates": 11
+        },
+        {
+         "seconds": 4.7,
+         "gates": 12
+        },
+        {
+         "seconds": 4.9,
+         "gates": 11
+        },
+        {
+         "seconds": 4.8,
+         "gates": 11
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "job": "hard",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-hard#1",
+       "pass": true,
+       "seconds": 59.9,
+       "gates": 0,
+       "noteAt": 15.9,
+       "note": "This place is tight: it takes up to a minute. Key Esc stops it.",
+       "stillS": 0.8,
+       "box": "No course was found here in 60 seconds. Try again, fly to another place or make the scene larger.\u00d7CloseMake the scene x2 and buildTry another layout",
+       "problem": "time",
+       "by": 4,
+       "left": 0,
+       "again": {
+        "gates": 8,
+        "seconds": 14
+       },
+       "buttons": [
+        "\u00d7",
+        "Close",
+        "Make the scene x2 and build",
+        "Try another layout"
+       ]
+      },
+      {
+       "name": "tight-one#1",
+       "pass": true,
+       "seconds": 16.3,
+       "gates": 4,
+       "stillS": 1.2,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-one#2",
+       "pass": true,
+       "seconds": 14.3,
+       "gates": 4,
+       "stillS": 2.2,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-one#3",
+       "pass": true,
+       "seconds": 22,
+       "gates": 4,
+       "noteAt": 16,
+       "note": "This place is tight: it takes up to a minute. Key Esc stops it.",
+       "stillS": 2.2,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5,
+       "sameByLink": true,
+       "sameAtGuest": true
+      }
+     ]
+    },
+    {
+     "job": "s39",
+     "scene": "39e63ce9",
+     "pass": true,
+     "cases": [
+      {
+       "name": "site-beginner#1",
+       "pass": true,
+       "seconds": 6,
+       "gates": 11
+      },
+      {
+       "name": "site-beginner#2",
+       "pass": true,
+       "seconds": 6.6,
+       "gates": 11
+      },
+      {
+       "name": "site-medium",
+       "pass": true,
+       "seconds": 4.3,
+       "gates": 12
+      },
+      {
+       "name": "site-pro",
+       "pass": true,
+       "seconds": 3.8,
+       "gates": 14
+      }
+     ]
+    },
+    {
+     "job": "sd1",
+     "scene": "d10c5638",
+     "pass": true,
+     "cases": [
+      {
+       "name": "site-beginner#1",
+       "pass": true,
+       "seconds": 10.7,
+       "gates": 11
+      },
+      {
+       "name": "site-beginner#2",
+       "pass": true,
+       "seconds": 6.5,
+       "gates": 13
+      },
+      {
+       "name": "site-medium",
+       "pass": true,
+       "seconds": 4.2,
+       "gates": 8
+      },
+      {
+       "name": "site-pro",
+       "pass": true,
+       "seconds": 3.1,
+       "gates": 13
+      }
+     ]
+    },
+    {
+     "job": "placeb",
+     "scene": "d752c7bd",
+     "pass": true,
+     "cases": [
+      {
+       "name": "b-key#1",
+       "pass": true,
+       "seconds": 13.5,
+       "gates": 13
+      },
+      {
+       "name": "b-key#2",
+       "pass": true,
+       "seconds": 12.9,
+       "gates": 11
+      },
+      {
+       "name": "b-key#3",
+       "pass": true,
+       "seconds": 12.9,
+       "gates": 12
+      },
+      {
+       "name": "b-key#4",
+       "pass": true,
+       "seconds": 12.4,
+       "gates": 13
+      }
+     ]
+    },
+    {
+     "job": "t01",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#1",
+       "pass": true,
+       "seconds": 14.8,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#2",
+       "pass": true,
+       "seconds": 15.4,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#3",
+       "pass": true,
+       "seconds": 14.7,
+       "gates": 5,
+       "stillS": 0.8,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#4",
+       "pass": true,
+       "seconds": 14.8,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#5",
+       "pass": true,
+       "seconds": 13.8,
+       "gates": 5,
+       "stillS": 0.8,
+       "adapted": "Built 15 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#6",
+       "pass": true,
+       "seconds": 15.6,
+       "gates": 6,
+       "stillS": 0.8,
+       "adapted": "Built 20 m from the drone. For more: another place or another scene.",
+       "by": 5
+      }
+     ]
+    },
+    {
+     "job": "t02",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#7",
+       "pass": true,
+       "seconds": 14.1,
+       "gates": 7,
+       "stillS": 0.8,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#8",
+       "pass": true,
+       "seconds": 14.8,
+       "gates": 5,
+       "stillS": 0.8,
+       "adapted": "Built 18 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#9",
+       "pass": true,
+       "seconds": 14.3,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#10",
+       "pass": true,
+       "seconds": 13.7,
+       "gates": 5,
+       "stillS": 0.8,
+       "adapted": "Built 18 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#11",
+       "pass": true,
+       "seconds": 16.1,
+       "gates": 5,
+       "stillS": 0.8,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#12",
+       "pass": true,
+       "seconds": 15.6,
+       "gates": 6,
+       "stillS": 0.8,
+       "adapted": "Built 20 m from the drone. For more: another place or another scene.",
+       "by": 5
+      }
+     ]
+    },
+    {
+     "job": "t03",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#13",
+       "pass": true,
+       "seconds": 16.4,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. Built 18 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#14",
+       "pass": true,
+       "seconds": 14.5,
+       "gates": 5,
+       "stillS": 0.8,
+       "adapted": "Built 20 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#15",
+       "pass": true,
+       "seconds": 14.6,
+       "gates": 6,
+       "stillS": 0.8,
+       "adapted": "Built 20 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#16",
+       "pass": true,
+       "seconds": 15.4,
+       "gates": 5,
+       "stillS": 0.8,
+       "adapted": "Built 18 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#17",
+       "pass": true,
+       "seconds": 14.2,
+       "gates": 6,
+       "stillS": 0.8,
+       "adapted": "Built 20 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#18",
+       "pass": true,
+       "seconds": 14.4,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      }
+     ]
+    },
+    {
+     "job": "t04",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#19",
+       "pass": true,
+       "seconds": 16,
+       "gates": 5,
+       "stillS": 0.8,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#20",
+       "pass": true,
+       "seconds": 13.7,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#21",
+       "pass": true,
+       "seconds": 14.4,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#22",
+       "pass": true,
+       "seconds": 14.3,
+       "gates": 5,
+       "stillS": 0.8,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#23",
+       "pass": true,
+       "seconds": 13.4,
+       "gates": 5,
+       "stillS": 0.8,
+       "adapted": "Built 18 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#24",
+       "pass": true,
+       "seconds": 14.3,
+       "gates": 6,
+       "stillS": 0.8,
+       "by": 5
+      }
+     ]
+    },
+    {
+     "job": "t05",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#25",
+       "pass": true,
+       "seconds": 11.3,
+       "gates": 13,
+       "stillS": 0.8,
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#26",
+       "pass": true,
+       "seconds": 13.5,
+       "gates": 6,
+       "stillS": 0.8,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#27",
+       "pass": true,
+       "seconds": 13.5,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#28",
+       "pass": true,
+       "seconds": 13.4,
+       "gates": 11,
+       "stillS": 0.8,
+       "adapted": "Built 18 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#29",
+       "pass": true,
+       "seconds": 13.3,
+       "gates": 5,
+       "stillS": 0.8,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#30",
+       "pass": true,
+       "seconds": 13.8,
+       "gates": 5,
+       "stillS": 0.8,
+       "by": 5
+      }
+     ]
+    },
+    {
+     "job": "t06",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#31",
+       "pass": true,
+       "seconds": 14.5,
+       "gates": 5,
+       "stillS": 0.8,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#32",
+       "pass": true,
+       "seconds": 13.6,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#33",
+       "pass": true,
+       "seconds": 15.6,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#34",
+       "pass": true,
+       "seconds": 14.9,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#35",
+       "pass": true,
+       "seconds": 16,
+       "gates": 5,
+       "stillS": 0.8,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#36",
+       "pass": true,
+       "seconds": 14.5,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      }
+     ]
+    },
+    {
+     "job": "t07",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#37",
+       "pass": true,
+       "seconds": 10.9,
+       "gates": 12,
+       "stillS": 0.8,
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#38",
+       "pass": true,
+       "seconds": 14.6,
+       "gates": 5,
+       "stillS": 0.8,
+       "adapted": "Built 15 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#39",
+       "pass": true,
+       "seconds": 13.7,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#40",
+       "pass": true,
+       "seconds": 13.6,
+       "gates": 6,
+       "stillS": 0.8,
+       "adapted": "Built 15 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#41",
+       "pass": true,
+       "seconds": 13.8,
+       "gates": 7,
+       "stillS": 0.8,
+       "adapted": "Built 18 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#42",
+       "pass": true,
+       "seconds": 13.9,
+       "gates": 7,
+       "stillS": 0.8,
+       "adapted": "Built 15 m from the drone. For more: another place or another scene.",
+       "by": 5
+      }
+     ]
+    },
+    {
+     "job": "t08",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#43",
+       "pass": true,
+       "seconds": 14.6,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#44",
+       "pass": true,
+       "seconds": 13.6,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#45",
+       "pass": true,
+       "seconds": 14.1,
+       "gates": 6,
+       "stillS": 0.8,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#46",
+       "pass": true,
+       "seconds": 16.5,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#47",
+       "pass": true,
+       "seconds": 13.7,
+       "gates": 7,
+       "stillS": 0.8,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#48",
+       "pass": true,
+       "seconds": 16.4,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "run": "51147763562",
+   "commit": "0a553f2d",
+   "what": "the head (only the probe changed); jobs esc* and slow* with four busy loops on the four cores",
+   "jobs": [
+    {
+     "job": "esc1",
+     "scene": "7a475d38",
+     "pass": false,
+     "cases": [
+      {
+       "name": "tight-esc#1",
+       "pass": false,
+       "why": [
+        "no press ran for 25 s"
+       ],
+       "presses": [
+        {
+         "seconds": 17.3,
+         "gates": 4
+        },
+        {
+         "seconds": 9.9,
+         "gates": 11
+        },
+        {
+         "seconds": 16,
+         "gates": 4
+        },
+        {
+         "seconds": 8.5,
+         "gates": 13
+        },
+        {
+         "seconds": 10.7,
+         "gates": 12
+        },
+        {
+         "seconds": 8.5,
+         "gates": 11
+        },
+        {
+         "seconds": 8.9,
+         "gates": 12
+        },
+        {
+         "seconds": 7.3,
+         "gates": 11
+        },
+        {
+         "seconds": 9,
+         "gates": 12
+        },
+        {
+         "seconds": 8.4,
+         "gates": 13
+        },
+        {
+         "seconds": 8.8,
+         "gates": 12
+        },
+        {
+         "seconds": 8.9,
+         "gates": 13
+        },
+        {
+         "seconds": 6.4,
+         "gates": 11
+        },
+        {
+         "seconds": 7.5,
+         "gates": 11
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "job": "esc2",
+     "scene": "7a475d38",
+     "pass": false,
+     "cases": [
+      {
+       "name": "tight-esc#2",
+       "pass": false,
+       "why": [
+        "no press ran for 25 s"
+       ],
+       "presses": [
+        {
+         "seconds": 14.5,
+         "gates": 4
+        },
+        {
+         "seconds": 14.5,
+         "gates": 4
+        },
+        {
+         "seconds": 16.2,
+         "gates": 5
+        },
+        {
+         "seconds": 5.5,
+         "gates": 13
+        },
+        {
+         "seconds": 6.4,
+         "gates": 11
+        },
+        {
+         "seconds": 6.7,
+         "gates": 12
+        },
+        {
+         "seconds": 11.6,
+         "gates": 12
+        },
+        {
+         "seconds": 6.4,
+         "gates": 12
+        },
+        {
+         "seconds": 5.7,
+         "gates": 13
+        },
+        {
+         "seconds": 7.5,
+         "gates": 12
+        },
+        {
+         "seconds": 7.7,
+         "gates": 11
+        },
+        {
+         "seconds": 7.3,
+         "gates": 12
+        },
+        {
+         "seconds": 5.8,
+         "gates": 13
+        },
+        {
+         "seconds": 7.3,
+         "gates": 13
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "job": "held",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-esc-held#1",
+       "pass": true,
+       "seconds": 25.2,
+       "note": "This place is tight: it takes up to a minute. Key Esc stops it.",
+       "problem": "cancelled",
+       "presses": [
+        {
+         "seconds": 25.2,
+         "gates": 0
+        }
+       ],
+       "running": 3,
+       "left": 0,
+       "came": false,
+       "again": {
+        "gates": 7,
+        "seconds": 14.4
+       }
+      },
+      {
+       "name": "tight-esc-held#2",
+       "pass": true,
+       "seconds": 25.2,
+       "note": "This place is tight: it takes up to a minute. Key Esc stops it.",
+       "problem": "cancelled",
+       "presses": [
+        {
+         "seconds": 25.2,
+         "gates": 0
+        }
+       ],
+       "running": 2,
+       "left": 0,
+       "came": false,
+       "again": {
+        "gates": 5,
+        "seconds": 13.6
+       }
+      }
+     ]
+    },
+    {
+     "job": "slow1",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#1",
+       "pass": true,
+       "seconds": 27,
+       "gates": 4,
+       "noteAt": 15.8,
+       "note": "This place is tight: it takes up to a minute. Key Esc stops it.",
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5,
+       "sameByLink": true,
+       "sameAtGuest": true
+      },
+      {
+       "name": "tight-beginner#2",
+       "pass": true,
+       "seconds": 16.5,
+       "gates": 5,
+       "stillS": 0.9,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#3",
+       "pass": true,
+       "seconds": 14.7,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. Built 15 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#4",
+       "pass": true,
+       "seconds": 16.3,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      }
+     ]
+    },
+    {
+     "job": "slow2",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#5",
+       "pass": true,
+       "seconds": 16.9,
+       "gates": 4,
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#6",
+       "pass": true,
+       "seconds": 26.8,
+       "gates": 4,
+       "noteAt": 15.9,
+       "note": "This place is tight: it takes up to a minute. Key Esc stops it.",
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. Built 18 m from the drone. For more: another place or another scene.",
+       "by": 5,
+       "sameByLink": true,
+       "sameAtGuest": true
+      },
+      {
+       "name": "tight-beginner#7",
+       "pass": true,
+       "seconds": 15.2,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#8",
+       "pass": true,
+       "seconds": 14.8,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      }
+     ]
+    },
+    {
+     "job": "slow3",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#9",
+       "pass": true,
+       "seconds": 16.4,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#10",
+       "pass": true,
+       "seconds": 14.1,
+       "gates": 4,
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#11",
+       "pass": true,
+       "seconds": 17.9,
+       "gates": 4,
+       "noteAt": 15.9,
+       "note": "This place is tight: it takes up to a minute. Key Esc stops it.",
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. Built 15 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#12",
+       "pass": true,
+       "seconds": 19.3,
+       "gates": 4,
+       "noteAt": 15.8,
+       "note": "This place is tight: it takes up to a minute. Key Esc stops it.",
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      }
+     ]
+    },
+    {
+     "job": "slow4",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#13",
+       "pass": true,
+       "seconds": 14.7,
+       "gates": 4,
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#14",
+       "pass": true,
+       "seconds": 14.2,
+       "gates": 4,
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. Built 18 m from the drone. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#15",
+       "pass": true,
+       "seconds": 16.4,
+       "gates": 4,
+       "stillS": 1.1,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#16",
+       "pass": true,
+       "seconds": 21.4,
+       "gates": 4,
+       "noteAt": 15.8,
+       "note": "This place is tight: it takes up to a minute. Key Esc stops it.",
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5,
+       "sameByLink": true,
+       "sameAtGuest": true
+      }
+     ]
+    },
+    {
+     "job": "slow5",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#17",
+       "pass": true,
+       "seconds": 18.7,
+       "gates": 4,
+       "noteAt": 15.9,
+       "note": "This place is tight: it takes up to a minute. Key Esc stops it.",
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#18",
+       "pass": true,
+       "seconds": 17.2,
+       "gates": 4,
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#19",
+       "pass": true,
+       "seconds": 14.2,
+       "gates": 4,
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#20",
+       "pass": true,
+       "seconds": 21.6,
+       "gates": 4,
+       "noteAt": 15.9,
+       "note": "This place is tight: it takes up to a minute. Key Esc stops it.",
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5,
+       "sameByLink": true,
+       "sameAtGuest": true
+      }
+     ]
+    },
+    {
+     "job": "slow6",
+     "scene": "7a475d38",
+     "pass": true,
+     "cases": [
+      {
+       "name": "tight-beginner#21",
+       "pass": true,
+       "seconds": 17.4,
+       "gates": 4,
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#22",
+       "pass": true,
+       "seconds": 21.2,
+       "gates": 4,
+       "noteAt": 15.9,
+       "note": "This place is tight: it takes up to a minute. Key Esc stops it.",
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. Built 18 m from the drone. For more: another place or another scene.",
+       "by": 5,
+       "sameByLink": true,
+       "sameAtGuest": true
+      },
+      {
+       "name": "tight-beginner#23",
+       "pass": true,
+       "seconds": 15.5,
+       "gates": 5,
+       "stillS": 0.8,
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#24",
+       "pass": true,
+       "seconds": 16.6,
+       "gates": 4,
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: built 4. For more: another place or another scene.",
+       "by": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "run": "51147832552",
+   "commit": "8ad338bd",
+   "what": "control: this probe on c20c2d35; jobs slow* with four busy loops",
+   "jobs": [
+    {
+     "job": "held",
+     "scene": "7a475d38",
+     "pass": false,
+     "cases": [
+      {
+       "name": "tight-esc-held#1",
+       "pass": false,
+       "why": [
+        "no press ran for 25 s"
+       ],
+       "presses": [
+        {
+         "seconds": 16,
+         "gates": 0
+        },
+        {
+         "seconds": 15.9,
+         "gates": 0
+        },
+        {
+         "seconds": 15.9,
+         "gates": 0
+        },
+        {
+         "seconds": 15.9,
+         "gates": 0
+        },
+        {
+         "seconds": 15.9,
+         "gates": 0
+        },
+        {
+         "seconds": 15.9,
+         "gates": 0
+        },
+        {
+         "seconds": 15.9,
+         "gates": 0
+        },
+        {
+         "seconds": 15.9,
+         "gates": 0
+        },
+        {
+         "seconds": 15.9,
+         "gates": 0
+        },
+        {
+         "seconds": 15.9,
+         "gates": 0
+        },
+        {
+         "seconds": 15.9,
+         "gates": 0
+        },
+        {
+         "seconds": 15.9,
+         "gates": 0
+        },
+        {
+         "seconds": 15.9,
+         "gates": 0
+        },
+        {
+         "seconds": 16,
+         "gates": 0
+        }
+       ]
+      },
+      {
+       "name": "tight-hard#1",
+       "pass": false,
+       "why": [
+        "the press ended before its hard end",
+        "the box: null",
+        "the box is not on the screen",
+        "locator.click: Timeout 4000ms exceeded.\nCall log:\n  - waiting for locator('[data-action=gen-noroom-grow]')\n"
+       ],
+       "seconds": 16,
+       "gates": 0,
+       "stillS": 0.9,
+       "problem": "timeout",
+       "by": 4,
+       "left": 0
+      }
+     ]
+    },
+    {
+     "job": "slow1",
+     "scene": "7a475d38",
+     "pass": false,
+     "cases": [
+      {
+       "name": "tight-beginner#1",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 15.4,
+       "gates": 0,
+       "stillS": 0.8,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#2",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 16,
+       "gates": 0,
+       "stillS": 0.9,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#3",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 15.9,
+       "gates": 0,
+       "stillS": 0.9,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#4",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 15.5,
+       "gates": 0,
+       "stillS": 0.9,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      }
+     ]
+    },
+    {
+     "job": "slow2",
+     "scene": "7a475d38",
+     "pass": false,
+     "cases": [
+      {
+       "name": "tight-beginner#5",
+       "pass": true,
+       "seconds": 16.2,
+       "gates": 4,
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: room here for 4, built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#6",
+       "pass": true,
+       "seconds": 16.7,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: room here for 4, built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#7",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 14,
+       "gates": 0,
+       "stillS": 0.9,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#8",
+       "pass": true,
+       "seconds": 16.3,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: room here for 4, built 4. For more: another place or another scene.",
+       "by": 5
+      }
+     ]
+    },
+    {
+     "job": "slow3",
+     "scene": "7a475d38",
+     "pass": false,
+     "cases": [
+      {
+       "name": "tight-beginner#9",
+       "pass": true,
+       "seconds": 14.3,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: room here for 4, built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#10",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 15.9,
+       "gates": 0,
+       "stillS": 0.9,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#11",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 15.4,
+       "gates": 0,
+       "stillS": 0.9,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#12",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 15.9,
+       "gates": 0,
+       "stillS": 1,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      }
+     ]
+    },
+    {
+     "job": "slow4",
+     "scene": "7a475d38",
+     "pass": false,
+     "cases": [
+      {
+       "name": "tight-beginner#13",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 15.9,
+       "gates": 0,
+       "stillS": 1,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#14",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 15,
+       "gates": 0,
+       "stillS": 0.8,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#15",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 16,
+       "gates": 0,
+       "stillS": 0.8,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#16",
+       "pass": true,
+       "seconds": 16.7,
+       "gates": 4,
+       "stillS": 0.9,
+       "adapted": "Asked 11 gates: room here for 4, built 4. For more: another place or another scene.",
+       "by": 5
+      }
+     ]
+    },
+    {
+     "job": "slow5",
+     "scene": "7a475d38",
+     "pass": false,
+     "cases": [
+      {
+       "name": "tight-beginner#17",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 13.9,
+       "gates": 0,
+       "stillS": 0.9,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#18",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 15.9,
+       "gates": 0,
+       "stillS": 0.9,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#19",
+       "pass": true,
+       "seconds": 17.1,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: room here for 4, built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#20",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 15.9,
+       "gates": 0,
+       "stillS": 0.9,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      }
+     ]
+    },
+    {
+     "job": "slow6",
+     "scene": "7a475d38",
+     "pass": false,
+     "cases": [
+      {
+       "name": "tight-beginner#21",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 15.6,
+       "gates": 0,
+       "stillS": 0.9,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#22",
+       "pass": true,
+       "seconds": 15.6,
+       "gates": 4,
+       "stillS": 0.8,
+       "adapted": "Asked 11 gates: room here for 4, built 4. For more: another place or another scene.",
+       "by": 5
+      },
+      {
+       "name": "tight-beginner#23",
+       "pass": false,
+       "why": [
+        "no course on the screen"
+       ],
+       "seconds": 14.3,
+       "gates": 0,
+       "stillS": 0.9,
+       "box": "No gate your drone passes fits at Scene size x1.\u00d7CloseMake the scene x2 and build",
+       "problem": "no room",
+       "by": 4
+      },
+      {
+       "name": "tight-beginner#24",
+       "pass": true,
+       "seconds": 16.8,
+       "gates": 5,
+       "stillS": 0.9,
+       "by": 5
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "what": "gen-quality --set quick --against ref:79a57eff: a press of the third fix held to what the site lays; the rows of 79a57eff are those of the second fix (same source), its times too",
+ "commit": "0a553f2d",
+ "exit": 0,
+ "breaks": [
+  {
+   "scan": "887f27aa",
+   "version": "press",
+   "level": "medium",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "add",
+   "number": "gate1ToAnchorM",
+   "value": 23.02,
+   "limit": 10
+  },
+  {
+   "scan": "887f27aa",
+   "version": "press",
+   "level": "pro",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "add",
+   "number": "gate1ToAnchorM",
+   "value": 26.01,
+   "limit": 10
+  },
+  {
+   "scan": "887f27aa",
+   "version": "ref:79a57eff",
+   "level": "beginner",
+   "spread": "wide",
+   "seed": 1,
+   "anchor": "add",
+   "number": "seconds",
+   "value": 120.28,
+   "limit": 120
+  }
+ ],
+ "against": {
+  "base": [
+   "ref:79a57eff"
+  ],
+  "withinS": 13,
+  "levels": [
+   {
+    "of": "beginner",
+    "asks": 5,
+    "courses": 5,
+    "baseCourses": 5,
+    "gates": 54,
+    "baseGates": 48,
+    "poorGates": 0,
+    "basePoorGates": 0,
+    "fewer": 0,
+    "seconds": 13.12,
+    "baseSeconds": 24.24
+   },
+   {
+    "of": "medium",
+    "asks": 8,
+    "courses": 8,
+    "baseCourses": 8,
+    "gates": 87,
+    "baseGates": 85,
+    "poorGates": 0,
+    "basePoorGates": 0,
+    "fewer": 0,
+    "seconds": 23.35,
+    "baseSeconds": 36.8
+   },
+   {
+    "of": "pro",
+    "asks": 9,
+    "courses": 9,
+    "baseCourses": 9,
+    "gates": 142,
+    "baseGates": 124,
+    "poorGates": 0,
+    "basePoorGates": 0,
+    "fewer": 0,
+    "seconds": 30.58,
+    "baseSeconds": 49.08
+   }
+  ],
+  "cells": [
+   {
+    "of": "eb5f51dc beginner",
+    "asks": 5,
+    "courses": 5,
+    "baseCourses": 5,
+    "gates": 54,
+    "baseGates": 48,
+    "poorGates": 0,
+    "basePoorGates": 0,
+    "fewer": 0,
+    "seconds": 13.12,
+    "baseSeconds": 24.24
+   },
+   {
+    "of": "eb5f51dc medium",
+    "asks": 6,
+    "courses": 6,
+    "baseCourses": 6,
+    "gates": 70,
+    "baseGates": 68,
+    "poorGates": 0,
+    "basePoorGates": 0,
+    "fewer": 0,
+    "seconds": 12.11,
+    "baseSeconds": 14.45
+   },
+   {
+    "of": "eb5f51dc pro",
+    "asks": 6,
+    "courses": 6,
+    "baseCourses": 6,
+    "gates": 100,
+    "baseGates": 82,
+    "poorGates": 0,
+    "basePoorGates": 0,
+    "fewer": 0,
+    "seconds": 18.06,
+    "baseSeconds": 27.030000000000005
+   },
+   {
+    "of": "887f27aa medium",
+    "asks": 2,
+    "courses": 2,
+    "baseCourses": 2,
+    "gates": 17,
+    "baseGates": 17,
+    "poorGates": 0,
+    "basePoorGates": 0,
+    "fewer": 0,
+    "seconds": 11.24,
+    "baseSeconds": 22.35
+   },
+   {
+    "of": "887f27aa pro",
+    "asks": 3,
+    "courses": 3,
+    "baseCourses": 3,
+    "gates": 42,
+    "baseGates": 42,
+    "poorGates": 0,
+    "basePoorGates": 0,
+    "fewer": 0,
+    "seconds": 12.52,
+    "baseSeconds": 22.05
+   }
+  ],
+  "breaks": []
+ }
+}

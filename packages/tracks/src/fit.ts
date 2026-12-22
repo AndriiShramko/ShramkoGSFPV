@@ -76,6 +76,11 @@ export interface FitDeadline {
     readonly now: () => number;
     /** lane m92-gen: planCourse cuts its parts' shares from this later end (absent: from `at`); every part still ends by `at` */
     readonly sharesOf?: number;
+    /** lane fix3-m92-gen: planCourse goes on past `at` to `more.at` while it has no course in hand; `begin` is called once,
+     *  when it does (it may take its time and change `at`) */
+    readonly more?: { readonly at: number; readonly begin?: () => void };
+    /** lane fix3-m92-gen: called when the clock ends a part of planCourse's search: an answer without a course is then no proof that none fits */
+    readonly onCut?: () => void;
 }
 
 /** The plan's params at `scale`: lengths times scale, the free space a gate takes times scale cubed. */

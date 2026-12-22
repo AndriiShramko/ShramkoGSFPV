@@ -1,0 +1,605 @@
+{
+ "what": "plain presses at the own start of scan 7a475d38, beginner, in Node (tools/bench/scripts/m92-gen-tight.ts, READ=1); clock: how many times as fast as this computer",
+ "presses": [
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 15485863,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 20.7,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 30971726,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 16.5,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 46457589,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 15.1,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 61943452,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 19.0,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 77429315,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 13.3,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 92915178,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 19.4,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 108401041,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 13.8,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 123886904,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 21.8,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 139372767,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 14.8,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 154858630,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 23.3,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 170344493,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 19.3,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 185830356,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 15.6,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 15485863,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 22.2,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 30971726,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 22.0,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 46457589,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 17.5,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 61943452,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 34.4,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 77429315,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 15.6,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 92915178,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 20.6,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 108401041,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 15.6,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 123886904,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 31.4,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 139372767,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 22.7,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 154858630,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 25.1,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 170344493,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 22.8,
+   "link": "same"
+  },
+  {
+   "workers": "one",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 185830356,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 16.4,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 15485863,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 17.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 30971726,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 16.4,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 46457589,
+   "gates": 5,
+   "by": "grow",
+   "seconds": 16.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 61943452,
+   "gates": 5,
+   "by": "grow",
+   "seconds": 14.9,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 77429315,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 14.9,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 92915178,
+   "gates": 5,
+   "by": "grow",
+   "seconds": 16.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 108401041,
+   "gates": 5,
+   "by": "grow",
+   "seconds": 15.3,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 123886904,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 14.3,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 139372767,
+   "gates": 5,
+   "by": "grow",
+   "seconds": 13.5,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 154858630,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 14.6,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 170344493,
+   "gates": 6,
+   "by": "grow",
+   "seconds": 14.1,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 1.0,
+   "seed": 185830356,
+   "gates": 5,
+   "by": "grow",
+   "seconds": 15.6,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 15485863,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 21.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 30971726,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 19.8,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 46457589,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 13.9,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 61943452,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 16.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 77429315,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 16.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 92915178,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 20.8,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 108401041,
+   "gates": 5,
+   "by": "grow",
+   "seconds": 16.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 123886904,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 30.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 139372767,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 17.2,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 154858630,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 16.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 170344493,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 18.3,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 2.0,
+   "seed": 185830356,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 15.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 3.0,
+   "seed": 15485863,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 47.4,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 3.0,
+   "seed": 30971726,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 32.4,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 3.0,
+   "seed": 46457589,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 14.9,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 3.0,
+   "seed": 61943452,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 16.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 3.0,
+   "seed": 77429315,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 28.9,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 3.0,
+   "seed": 92915178,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 23.3,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 3.0,
+   "seed": 108401041,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 16.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 3.0,
+   "seed": 123886904,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 38.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 3.0,
+   "seed": 139372767,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 18.0,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 3.0,
+   "seed": 154858630,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 27.3,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 3.0,
+   "seed": 170344493,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 24.5,
+   "link": "same"
+  },
+  {
+   "workers": "two",
+   "level": "beginner",
+   "clock": 3.0,
+   "seed": 185830356,
+   "gates": 4,
+   "by": "grow",
+   "seconds": 13.8,
+   "link": "same"
+  }
+ ]
+}

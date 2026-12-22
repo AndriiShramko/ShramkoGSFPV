@@ -586,6 +586,9 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
      *  time before the deadline, so the last step, 'no map', always runs: on 70b50d42's poor anchor the first share walked
      *  the whole opening ladder to the 120 s deadline and the pilot got a refusal); after the ladder, the request's own */
     let stepAt = hooks.deadline?.at ?? Infinity;
+    /** the present part's own share of the time, and (lane fix3-m92-gen) whether the plan goes on past the deadline: FitDeadline.more, only
+     *  while no course is in hand */
+    let partAt = Infinity, longer = false;
     const begun = hooks.deadline ? hooks.deadline.now() : 0;
     /** lane m92-gen: the end the parts' shares are cut from: a press's planner has the shares of the page's whole budget and is ended
      *  by the press, so what is ready by then is the very course the whole budget lays (a share of 13 s ended laps of 5 s) */
@@ -595,9 +598,20 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     const replay = request.cut;
     const cut: number[] = [];
     let part = 0, looks = 0;
-    const late = (): boolean => {
-        const over = replay ? looks >= (replay[part] ?? CUT_NEVER) : !!hooks.deadline && hooks.deadline.now() + longest >= stepAt;
-        if (over && cut[part] === undefined) cut[part] = looks;
+    /** `has`: the caller has a course in hand that it answers with when the time is over */
+    const late = (has = false): boolean => {
+        const d = hooks.deadline;
+        let t = replay || !d ? 0 : d.now() + longest;
+        if (!replay && !longer && d?.more && !has && !best && t >= d.at) {
+            longer = true;
+            d.more.begin?.();
+            t = d.now() + longest;
+        }
+        const over = replay ? looks >= (replay[part] ?? CUT_NEVER) : !!d && t >= (has || best || !d.more ? stepAt : Math.min(partAt, d.more.at));
+        if (over && cut[part] === undefined) {
+            cut[part] = looks;
+            d?.onCut?.();
+        }
         looks++;
         return over;
     };
@@ -605,6 +619,7 @@ export function planCourse(input: PlanInput, hooks: PlanHooks = {}): PlanAnswer 
     const nextPart = (at: number): void => {
         cut[part] ??= CUT_NEVER;
         stepAt = Math.min(at, hooks.deadline?.at ?? Infinity);
+        partAt = at;
         part++;
         looks = 0;
     };
@@ -1411,7 +1426,7 @@ export function wallWithinReach(walls: VoxelCollision, q: Vec3, reachM: number):
 
 /** `known`: the compact course of the same link when the caller has laid it already (null: none placed); a 'whole scene'
  *  ask then does not lay it again (routeOverScan after a failed compact ask spent the page's time twice on 7a475d38) */
-export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, late: () => boolean, ground: RouteGround = routeGround(input, a), known?: { track: TrackFile; opening: number; spanM: number } | null, open = false): { track: TrackFile; opening: number; spanM: number } | null {
+export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, isLate: (has?: boolean) => boolean, ground: RouteGround = routeGround(input, a), known?: { track: TrackFile; opening: number; spanM: number } | null, open = false): { track: TrackFile; opening: number; spanM: number } | null {
     const { walls, transform, request } = input;
     const { anchor, filter } = ground;
     const level = request.level;
@@ -1437,6 +1452,9 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
     const gapRange = units.map((u) => (u && gaps ? gapScales(u.gates, open, gaps, gapSlackM(transform)) : null));
     let floorM = 0;
     let compact: { track: TrackFile; opening: number; spanM: number } | null = null;
+    let spare: SizedCourse | null = null;
+    /** the time is over; a lap in hand (notSmaller's) is the answer then */
+    const late = (has = false): boolean => isLate(has || !!(compact || spare));
     if (wide && !gaps) {
         compact = known !== undefined ? known : layByRoute({ ...input, request: { ...request, spread: 'compact', anyQuality: false } }, a, craftR, late, ground);
         const least = Math.min(...spans.filter((x) => x > 0));
@@ -1485,7 +1503,6 @@ export function layByRoute(input: PlanInput, a: ScanAnalysis, craftR: number, la
     // the next candidate, size, opening and the far laps are tried, and the spare is the answer only where none holds (so
     // never a refusal where a course came). At x1 the leaves stand lower than the smallest gate: no rule there (the audit's).
     const plantsAbove = a.kind === 'plants' && Math.abs(transform[0] - 1) > 1e-6;
-    let spare: SizedCourse | null = null;
     /** the clearance a size is laid with (shrunkLimits: it shrinks only under TINY_SCALE) */
     const needAt = (z: RouteSize): number => Math.max(z.kind === 'scale' ? shrunkLimits(limits, z.s).clearanceM : limits.clearanceM, 0);
     /** an anchored ask's far laps, one entry an opening (each keeps its opening's free space), tried after every near pass */
@@ -1680,7 +1697,7 @@ export function notSmallerThan<C extends { spanM: number }, W extends { spanM: n
 
 /** The compact ask of `input` laid over the whole scan (layByRoute of the same link as 'whole scene'), its version letters
  *  the asked ones; null when no loop fits there either. */
-export function routeOverScan(input: PlanInput, a: ScanAnalysis, craftR: number, late: () => boolean, ground: RouteGround = routeGround(input, a)): { track: TrackFile; opening: number; spanM: number } | null {
+export function routeOverScan(input: PlanInput, a: ScanAnalysis, craftR: number, late: (has?: boolean) => boolean, ground: RouteGround = routeGround(input, a)): { track: TrackFile; opening: number; spanM: number } | null {
     const asked = input.request;
     const wide: CourseRequest = { ...asked, spread: 'wide' };
     // called after the compact ask placed nothing: that compact course is not laid again inside the wide ask
