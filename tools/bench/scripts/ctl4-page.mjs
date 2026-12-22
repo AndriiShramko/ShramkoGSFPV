@@ -173,7 +173,7 @@ async function one(C, name) {
                 if (res.left) why.push(`${res.left} course workers 3 s after the new scene came`);
                 if (s.said) {
                     why.push(`the progress box is on the new scene: ${s.said.slice(0, 120)}`);
-                    await page.locator('[data-action=gen-progress-cancel]').click({ timeout: 4000 }).catch(() => why.push('no Cancel')); await sleep(1000); res.afterCancel = (await page.evaluate(READ)).said; if (res.afterCancel) why.push('its Cancel does nothing');
+                    const at = await page.evaluate(() => { const b = document.querySelector('[data-action=gen-progress-cancel]'), r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, e = document.elementFromPoint(x, y); b.addEventListener('click', () => { window.__cancelHit = true; }, { once: true }); return { x, y, top: e === b || b.contains(e) ? 'Cancel' : `${e?.tagName}.${e?.className}` }; }); await page.mouse.click(at.x, at.y); await sleep(1000); res.cancelTop = at.top; res.cancelHit = await page.evaluate(() => !!window.__cancelHit); res.afterCancel = (await page.evaluate(READ)).said; if (res.afterCancel) why.push('its Cancel does nothing');
                     const end = await poll(page, 60000, (x) => !x.said); res.boxGoneAfterS = end.s.said ? null : Math.round(end.ms / 100) / 10; if (end.s.said) why.push('the box is still there a minute later'); res.leftLater = workers(page);
                 }
                 const b2 = await page.evaluate(READ), t2 = await ask(page), again = await watch(page, b2, t2, 70); res.again = { gates: again.s.gates, s: again.seconds }; if (!again.fresh) why.push('the next press laid no course');
@@ -205,8 +205,8 @@ for (const spec of specs) {
     for (let n = 0; n < Number(C.n ?? 1); n++) {
         const r = await one(C, `${C.do}-${++i}`); all.push(r); if (!r.pass) bad++;
         writeFileSync(join(outDir, 'cases.json'), JSON.stringify(all, null, 1));
-        const { name, pass, why, seconds, gates, note, noteAt, still, box, line, by, byLink, atGuest, running, left, cpuBefore, cpuAfter, again, to, said, afterCancel, boxGoneAfterS, after, noteLies, boxLies, plan, lineLies } = r;
-        console.log(`${pass ? 'PASS' : 'FAIL'} ${name} ${spec} ${seconds}s g${gates} by${by} ${JSON.stringify({ why, note, noteAt, still, box, line, lineLies, plan, byLink, atGuest, running, left, cpuBefore, cpuAfter, again, to, said, afterCancel, boxGoneAfterS, after, noteRect: noteLies?.rect, boxLies })}`.slice(0, 1500));
+        const { name, pass, why, seconds, gates, note, noteAt, still, box, line, by, byLink, atGuest, running, left, cpuBefore, cpuAfter, again, to, said, afterCancel, boxGoneAfterS, cancelTop, cancelHit, leftLater, after, noteLies, boxLies, plan, lineLies } = r;
+        console.log(`${pass ? 'PASS' : 'FAIL'} ${name} ${spec} ${seconds}s g${gates} by${by} ${JSON.stringify({ why, note, noteAt, still, box, line, lineLies, plan, byLink, atGuest, running, left, cpuBefore, cpuAfter, again, to, said, afterCancel, boxGoneAfterS, cancelTop, cancelHit, leftLater, after, noteRect: noteLies?.rect, boxLies })}`.slice(0, 1500));
     }
 }
 console.log(`PASSED ${all.length - bad} of ${all.length}`);

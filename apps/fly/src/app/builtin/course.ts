@@ -1749,6 +1749,7 @@ export const course: Feature = {
                 closeList = null;
                 ctx.resume('panel');
             }
+            endJob();
             job++;
             // course5 review CV-3, CV-4: a 'no course fits' size belongs to the scene it was said in
             resizeTo = null;
