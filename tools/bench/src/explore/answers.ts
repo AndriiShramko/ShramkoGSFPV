@@ -40,7 +40,9 @@ export const LINES = Object.freeze({
     toggle: /^(No course is saved for this scene yet|The course is on its way|The list of this scene's courses is on its way|Building a course in the free space)/,
     edit: /^The course is on its way/,
     /** m93-fix: Pause over the course editor */
-    pause: /no flight to pause/
+    pause: /no flight to pause/,
+    /** key M where the flight mode is not the pilot's to choose: the game keys, or a switch of the radio */
+    mode: /^(The game keys fly in angle mode|Your radio's switch )/
 });
 
 /** The button's or key's own window opens; pressed again it closes. */
@@ -79,7 +81,7 @@ const EFFECTS: readonly (readonly [RegExp, Effect])[] = [
     [/^key:Digit9$|^action=pause\.rooms$/, window_(/^rooms-panel/)],
     [/^key:(Shift\+)?Bracket(Left|Right)$|^action=scale-(up|down)$/, sized],
     // the button of the flight mode says the mode; so does a pilot's screen reader
-    [/^key:KeyM$/, { told: (a, b) => yes(modeSaid(a) !== modeSaid(b)) }],
+    [/^key:KeyM$/, { line: LINES.mode, told: (a, b) => yes(modeSaid(a) !== modeSaid(b) || says(a, b, LINES.mode)) }],
     [/^key:KeyR$/, {
         skip: (a) => (far(a.s) === null || far(a.s)! < 1.5 ? 'the drone stands at the start already' : null),
         told: (a, b) => yes(far(b.s) !== null && far(b.s)! < Math.min(1, far(a.s)!))
@@ -105,6 +107,8 @@ const EFFECTS: readonly (readonly [RegExp, Effect])[] = [
         told: (a, b) => yes(b.s.editor?.selected !== a.s.editor?.selected || edSaid(a, b))
     }],
     [/^bar=(delete|duplicate)$|^top=(undo|redo)$|^add-click$/, gatesChange],
+    // the shape is in no pose of the course: the editor says it, also when the gate has it already ('same')
+    [/^bar=(ring|square|dive|cube)$/, { told: (a, b) => (edSaid(a, b) ? 'yes' : a.s.editor?.said ? { why: 'the editor said the same line before the press' } : 'no') }],
     [/^top=fly$/, { told: (a, b) => yes(b.s.editor?.flying !== a.s.editor?.flying || asks(a, b) || edSaid(a, b)) }],
     [/^top=exit$/, { told: (a, b) => yes(!b.s.editor?.open || b.s.editor.flying !== a.s.editor?.flying || asks(a, b)) }],
     [/^top=save$/, { told: (a, b) => yes(edSaid(a, b) || asks(a, b) || newMessages(a, b).length > 0 || (b.s.text && !a.s.text) || b.s.saved !== a.s.saved) }],

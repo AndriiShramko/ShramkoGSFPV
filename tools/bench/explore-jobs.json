@@ -9,6 +9,6 @@
   {"name": "paths-explore-full-8", "run": "bash tools/bench/scripts/explore-cloud.sh --gate full --focus start --seeds 5001-5010"},
   {"name": "paths-explore-full-9", "run": "bash tools/bench/scripts/explore-cloud.sh --gate full --focus start --seeds 5011-5020"},
   {"name": "paths-block", "run": "bash tools/bench/scripts/explore-cloud.sh --paths B1,B2,B3,B4,B5,B6,M1 --times 3"},
-  {"name": "paths-rest", "run": "bash tools/bench/scripts/explore-cloud.sh --paths M2,M2b,M3,M4,M5,M6,M6b,M7,M8,M8b,M8c,N1,N3,N5,N6,N7 --times 2"},
+  {"name": "paths-rest", "run": "bash tools/bench/scripts/explore-cloud.sh --paths M2,M2b,M3,M4,M5,M6,M6b,M7,M8,M8b,M8c,N1,N3,N5,N5b,N5c,N5d,N6,N7 --times 2"},
   {"name": "paths-presses", "run": "bash tools/bench/scripts/explore-cloud.sh --paths --list src/explore/presses.json --times 2 && bash tools/bench/scripts/explore-readonly.sh"}
 ]

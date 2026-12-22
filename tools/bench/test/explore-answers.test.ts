@@ -73,6 +73,24 @@ describe('a press with a known effect', () => {
         expect(en['course.edit.coming']).toMatch(LINES.edit);
         expect(en['course.off']).not.toMatch(LINES.toggle);
     });
+    it('key M: the mode changes, or a line says who sets it (the game keys do in the walks)', () => {
+        const chip = (m: string): string[] => [`span.mc-mode|mc-mode|,,,,,|${m}|`];
+        expect(told('key:KeyM', at({}, null, chip('ANGLE')), at({}, null, chip('HORIZON')))).toBe('yes');
+        expect(told('key:KeyM', at({}, null, chip('ANGLE')), at({}, null, chip('ANGLE')))).toBe('no');
+        const texts = (p: string): Record<string, string> => JSON.parse(readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8'));
+        const en = { ...texts('packages/i18n/locales/fly/play/en.json'), ...texts('packages/i18n/locales/fly/mode/en.json') };
+        for (const k of ['play.game.angleOnly', 'mode.radioDecides']) {
+            expect(en[k], k).toMatch(LINES.mode);
+            expect(told('key:KeyM', at({}, null, chip('ANGLE')), at({ messages: [en[k]!] }, null, chip('ANGLE')))).toBe('yes');
+        }
+        expect(told('key:KeyM', at(), at({ messages: ['Something else'] }))).toBe('no');
+    });
+    it('a shape of the gate bar: the editor says it (seed 4020 of run 51123914864: cube was called dead)', () => {
+        const ed = (said: string): Partial<PageState> => ({ kind: 'editor', editor: { open: true, flying: false, selected: 0, changed: true, said, eye: null } });
+        expect(told('bar=cube', at(ed('Gate 1 of 15: ring, 0.8 m')), at(ed('Shape changed. Gate 1 of 15: cube, 0.8 m')))).toBe('yes');
+        expect(told('bar=cube', at(ed('')), at(ed('')))).toBe('no');
+        expect(told('bar=cube', at(ed('It is a cube already')), at(ed('It is a cube already')))).toMatchObject({ why: expect.any(String) });
+    });
     it('a button of the top row: its own window, not another one', () => {
         expect(told('action=pause', at({ kind: 'form', windows: ['feedback'] }), at({ kind: 'form', windows: ['feedback'] }))).toBe('no');
         expect(told('action=pause', at(), at({ windows: ['settings'] }))).toBe('no');

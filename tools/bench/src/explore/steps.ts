@@ -21,6 +21,8 @@ export interface Walk {
     fault(inv: string, code: string, detail: Record<string, unknown>): void;
     /** a press the walker cannot judge: named and counted in the walk's result, never taken for a pass */
     notJudged(what: string, why: string): void;
+    /** what a press was answered with, for the log of --verbose */
+    answered(what: string, by: string): void;
     /** judged after the walk, when its own browser is closed; a fault found there belongs to the step that asked */
     later(check: () => Promise<void>): void;
     /** the scene's browser data in a second browser (only inside `later`): the course a link shows there (scan frame), or why none */
@@ -51,11 +53,12 @@ export async function until(p: Page, ms: number, ok: (s: PageState) => boolean, 
 /** The scan's walls come first: they are being built and their box says so, or this machine cannot build them (no WebGPU, one line says it). */
 const noWallsYet = (s: PageState): boolean => s.wallsBusy || (SOFTWARE && s.problem === 'walls not built');
 
-/** A click with the mouse where the button is; false when it is not on the page. Something over it is a fault. */
+/** A click with the mouse where the button is in sight; false when it is not on the page or a window has come over the whole of it (a click
+ *  there would press the window: Share's own cross once passed for the answer of Share). Anything else over it is a fault. */
 async function click(w: Walk, name: string, times = 1): Promise<boolean> {
     const at = await w.page.evaluate((n) => window.__walk.at(n), name);
-    if (!at) return false;
-    if (at.covered && !at.window) w.fault('I3', `covered:${name}`, { over: at.hit });
+    if (!at || (at.covered && at.window)) return false;
+    if (at.covered) w.fault('I3', `covered:${name}`, { over: at.hit });
     await w.page.mouse.move(at.x, at.y);
     await w.page.mouse.click(at.x, at.y, { clickCount: times });
     return true;
@@ -81,6 +84,14 @@ async function atRest(w: Walk): Promise<Seen> {
     return a;
 }
 
+/** What changed of all that a known effect is read from, in one line. */
+function brief(a: Seen, b: Seen): string {
+    const of = (x: Seen): Record<string, unknown> => ({ kind: x.s.kind, windows: x.s.windows.join('+'), on: x.s.on, course: x.s.id, size: x.s.size, making: !!x.s.progress, editor: x.s.editor?.open, flying: x.s.editor?.flying, said: x.s.editor?.said, selected: x.s.editor?.selected, own: x.own?.shown && x.own.state });
+    const [p, q] = [of(a), of(b)];
+    const line = b.s.messages.filter((m) => !a.s.messages.includes(m)).map((m) => `'${m.slice(0, 60)}'`);
+    return [...Object.keys(p).filter((k) => p[k] !== q[k]).map((k) => `${k} ${p[k]} -> ${q[k]}`), ...line].join(', ').slice(0, 220);
+}
+
 /**
  * I3: a key or a button must do something. A press with a known effect is judged by that effect; any other by what it brings, against an
  * equal wait without a press just before (answers.ts). `what`: a button by its name, or 'key:KeyP'.
@@ -101,7 +112,7 @@ async function pressed(w: Walk, what: string, press: () => Promise<unknown>, cod
             const b = await seen(w).catch(() => null);
             if (!b || b.s.kind === 'loading') return w.notJudged(what, 'the page loads another scene');
             const told = effect.told(a, b);
-            if (told === 'yes') return;
+            if (told === 'yes') return w.answered(what, brief(a, b));
             if (told !== 'no') return w.notJudged(what, told.why);
             if (b.s.kind === 'crash') return w.notJudged(what, 'the drone crashed meanwhile');
             if (Date.now() - t0 < most) { await sleep(80); continue; }
@@ -115,8 +126,9 @@ async function pressed(w: Walk, what: string, press: () => Promise<unknown>, cod
         await sleep(500);
         return w.notJudged(what, blind);
     }
-    // the equal wait: what comes and goes in it by itself is no answer afterwards
-    const samples = [(await seen(w)).look];
+    // the equal wait, from a page at rest (the tail of an opening is no noise of the page): what comes and goes in it by itself is no
+    // answer afterwards
+    const samples = [(await atRest(w)).look];
     for (const t0 = Date.now(); Date.now() - t0 < limit; await sleep(250)) samples.push((await seen(w)).look);
     const a = await seen(w);
     samples.push(a.look);
@@ -129,7 +141,8 @@ async function pressed(w: Walk, what: string, press: () => Promise<unknown>, cod
         const b = await seen(w).catch(() => null);
         if (!b || b.s.kind === 'loading') return; // the page is loading another scene: that is an answer
         if (b.s.kind === 'crash') return w.notJudged(what, 'the drone crashed meanwhile');
-        if (came(a.look, b.look, noise).length) return;
+        const new_ = came(a.look, b.look, noise);
+        if (new_.length) return w.answered(what, new_.slice(0, 3).join(' ').slice(0, 160));
         await sleep(80);
     }
     if (chosen) return w.notJudged(what, 'chosen already');

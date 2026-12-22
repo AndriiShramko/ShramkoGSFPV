@@ -254,6 +254,7 @@ async function walk(w: Worker, seed: number, scene: string, given: Step[] | null
     const ground: Walk = {
         page, base, readOnly: READ_ONLY, scenes: SCENES, scene, sizes, fault: add,
         notJudged: (what, why) => { const k = `${what}: ${why}`; res.notJudged[k] = (res.notJudged[k] ?? 0) + 1; },
+        answered: (what, by) => { if (has('verbose')) log(`    ${what} answered: ${by}`); },
         settle: () => settle(page),
         openScene: async (id) => {
             await page.goto(`${base}/fly/?scene=${id}&${PARAMS}`, { waitUntil: 'load', timeout: 60_000 });

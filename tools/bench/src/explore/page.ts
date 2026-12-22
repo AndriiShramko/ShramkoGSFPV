@@ -88,7 +88,7 @@ export function install(readOnly = false): void {
         const c = s.course ?? {};
         out.push(`@url|${location.href}`, `@full|${!!document.fullscreenElement}`, `@paused|${s.session?.paused}`, `@spawn|${r(s.session?.spawn)}`, `@size|${s.session?.transform?.s}`,
             `@eye|${r(c.editor?.view?.eye)}|${r(c.editor?.view?.look)}`, `@course|${c.on}${c.seed}${c.gates}${c.track?.id}${c.editor?.selected}`, `@pose|${JSON.stringify(c.editor?.pose ?? null)}`,
-            `@scan|${JSON.stringify(scan())}`, `@drone|${r(drone()?.pos)}`, `@store|${JSON.stringify({ ...localStorage })}`);
+            `@scan|${JSON.stringify(scan())}`, `@said|${c.editor?.said ?? ''}`, `@drone|${r(drone()?.pos)}`, `@store|${JSON.stringify({ ...localStorage })}`);
         return out;
     };
     const scan = (): Pose[] | null => {
@@ -124,7 +124,19 @@ export function install(readOnly = false): void {
      *  making one speaks to the room's server, and a real pilot may sit there */
     const NO = /export|import|folder|download|bake|walls-clear|cinema|rec-|record|fullscreen|scene|open-link|share=|flyBySound|sonic|lesson|video|radio|language|reload|messages?-send|library/i;
     const never = (name: string): boolean => NO.test(name) || (readOnly && /rooms-/.test(name));
-    const behind = (e: HTMLElement): boolean => { const b = e.getBoundingClientRect(); return under(e, document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)); };
+    /** where a pilot presses a button: its middle, or where it looks out from under a window that lies over its middle */
+    const spot = (e: HTMLElement): { x: number; y: number; top: HTMLElement | null } => {
+        const b = e.getBoundingClientRect();
+        const to = (k: number, m: number): { x: number; y: number; top: HTMLElement | null } => {
+            const [x, y] = [b.left + b.width * k, b.top + b.height * m];
+            return { x, y, top: document.elementFromPoint(x, y) as HTMLElement | null };
+        };
+        const mid = to(0.5, 0.5);
+        if (!under(e, mid.top)) return mid;
+        for (const k of [0.15, 0.85, 0.5]) for (const m of [0.5, 0.2, 0.8]) { const p = to(k, m); if (p.top && e.contains(p.top)) return p; }
+        return mid;
+    };
+    const behind = (e: HTMLElement): boolean => under(e, spot(e).top);
     const pressable = (off: boolean): string[] => [...new Set(all('button, summary, [role=button]').filter((e) => !!(e as HTMLButtonElement).disabled === off && !behind(e) && !e.closest('a[href]') && !never(nameOf(e))).map(nameOf))];
     /** the button a press is about (`mark`), so that `own` tells of the same one afterwards */
     let marked: { e: HTMLElement; name: string; one: boolean } | null = null;
@@ -173,14 +185,12 @@ export function install(readOnly = false): void {
         buttons: (): string[] => pressable(false),
         /** those in sight that cannot be pressed: the page shows them switched off, the walker cannot judge them */
         off: (): string[] => pressable(true),
-        /** the middle of a button by its name (scrolled into view), and what lies there */
+        /** the place to press a button by its name (scrolled into view), and what lies there */
         at(name: string): { x: number; y: number; hit: string | null; covered: boolean; window: boolean } | null {
             const e = all('button, summary, [role=button], input, textarea, select').find((x) => nameOf(x) === name && !(x as HTMLButtonElement).disabled);
             if (!e) return null;
             e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-            const b = e.getBoundingClientRect();
-            const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
-            const top = document.elementFromPoint(x, y) as HTMLElement | null;
+            const { x, y, top } = spot(e);
             return { x, y, window: under(e, top), hit: top ? nameOf((top.closest('button, summary, input, textarea, label') as HTMLElement) ?? top) : null, covered: !!top && !e.contains(top) && !top.contains(e) };
         },
         /** the window's own cross, as a pilot closes it when Escape does nothing: the last one opened */
