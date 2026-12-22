@@ -437,7 +437,92 @@ async function topb() {
     await c.close();
 }
 
-const CASES = { ...Object.fromEntries(Object.keys(ways).map((k) => [k, making(k)])), stand, win, away, pad, topf, tope, topb };
+// ------------------------------------------------------------------ the top row again, every click told: what the system's click hit
+const LISTEN = () => {
+    if (window.__hits) return;
+    window.__hits = [];
+    window.__at = null;
+    addEventListener('mousemove', (e) => { window.__at = { sx: e.screenX, sy: e.screenY, cx: e.clientX, cy: e.clientY }; }, true);
+    addEventListener('click', (e) => { const n = e.target instanceof Element ? e.target : null; window.__hits.push(`${(n?.closest('[data-action]')?.dataset.action) ?? n?.className ?? n?.tagName} @${Math.round(e.clientX)},${Math.round(e.clientY)} detail ${e.detail}`); }, true);
+};
+/** the cursor over the button for certain: the offset comes from a movement the page has just heard; null: covered, with what covers it */
+async function aim(c, id) {
+    await c.eval(LISTEN);
+    const b = (await c.eval(ROW)).find((y) => y.id === id);
+    if (!b) return { why: 'gone' };
+    if (!b.at) return { why: 'covered', by: await c.eval((q) => { const r = document.querySelector(`[data-r2="${q}"]`).getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return `${(e?.closest('.panel, .screen') ?? e)?.className} over ${Math.round(r.left)},${Math.round(r.top)} view ${innerWidth}x${innerHeight}`; }, id) };
+    for (let i = 0; i < 6; i++) {
+        const px = 300 + i * 9, py = 700;
+        x('mousemove', px, py);
+        let at = null;
+        for (let k = 0; k < 20 && !(at && at.sx === px && at.sy === py); k++) { await sleep(60); at = await c.eval(() => window.__at); }
+        if (!at || at.sx !== px) continue;
+        const now = (await c.eval(ROW)).find((y) => y.id === id);
+        if (!now?.at) return { why: 'covered now' };
+        const to = [Math.round(now.at[0] + at.sx - at.cx), Math.round(now.at[1] + at.sy - at.cy)];
+        x('mousemove', ...to); await sleep(200);
+        const over = await c.eval(() => { const a = window.__at; return document.elementFromPoint(a.cx, a.cy)?.closest('[data-r2]')?.dataset.r2 ?? null; });
+        if (over === id) return { to, moved: Math.round(now.at[0] - b.at[0]), old: await c.eval(() => window.__off ?? null), real: [at.sx - at.cx, at.sy - at.cy] };
+    }
+    return { why: 'the page heard no movement', lock: (await c.look()).lock };
+}
+async function told(c, id) {
+    const a = await aim(c, id);
+    if (a.why) return { ...a, lock: (await c.look()).lock, windows: (await c.look()).windows };
+    const n = await c.eval(() => window.__hits.length);
+    x('click', 1); await sleep(1100);
+    const s = await sig(c);
+    return { hit: await c.eval((k) => window.__hits.slice(k), n), windows: s.windows, full: s.full, lock: s.lock, paused: s.paused, moved: a.moved, old: a.old, real: a.real };
+}
+const isMenu = (w) => w.length === 1 && w[0].includes('pause-menu');
+async function toMenu(c) {
+    await down(c, (y) => y.windows.length === 0 && !y.paused && !y.full);
+    if (!(await c.look()).lock) await c.capture();
+    await sleep(1300);
+    await press('Escape'); await sleep(1100);
+    return isMenu((await c.look()).windows);
+}
+async function topm() {
+    const part = 'topm', c = await start(part);
+    if (!c) return;
+    for (const [id, own] of [['messages-open', 'messages'], ['open-feedback', 'feedback']]) for (let r = 1; r <= 2; r++) {
+        if (!check(part, `${id} ${r}: the pause menu is open`, await toMenu(c), brief(await c.look()))) continue;
+        const one = await told(c, id), two = await told(c, id);
+        check(part, `${id} ${r}: beside the pause menu the first press opens its window`, (one.windows ?? []).some((w) => w.includes(own)), { one, show: 1 });
+        check(part, `${id} ${r}: the second press closes that window alone, the menu is there`, isMenu(two.windows ?? []), { two, show: 1 });
+    }
+    await c.close();
+}
+async function topx() {
+    const part = 'topx', c = await start(part, 0, false);
+    for (let r = 1; r <= 2; r++) {
+        await c.go(URL0);
+        const one = await told(c, 'fullscreen-toggle'), two = await told(c, 'fullscreen-toggle');
+        check(part, `full screen in flight ${r}: the first press goes full screen`, one.full === true, { one, show: 1 });
+        check(part, `full screen in flight ${r}: the second leaves it`, two.full === false && two.windows.length === 0, { two, show: 1 });
+        if (check(part, `full screen ${r}: the pause menu is open`, await toMenu(c), brief(await c.look()))) {
+            const a = await told(c, 'fullscreen-toggle'), b = await told(c, 'fullscreen-toggle');
+            check(part, `full screen from the pause menu ${r}: the first press goes full screen, the menu stays`, a.full === true && isMenu(a.windows), { a, show: 1 });
+            check(part, `full screen from the pause menu ${r}: the second leaves it, the menu stays`, b.full === false && isMenu(b.windows ?? []), { b, show: 1 });
+        }
+    }
+    await c.close();
+}
+async function tops() {
+    const part = 'tops', c = await start(part, 0, false);
+    for (const id of ['open-settings', 'open-controls', 'pause']) {
+        await c.go(URL0);
+        const one = await told(c, id), two = await told(c, id);
+        check(part, `${id} in flight: the first press opens one window`, one.windows?.length === 1, { one, show: 1 });
+        check(part, `${id} in flight: the second closes it, or its window lies over the button`, two.windows?.length === 0 || /covered/.test(two.why ?? ''), { two, show: 1 });
+        if (!check(part, `${id}: the pause menu is open`, await toMenu(c), brief(await c.look()))) continue;
+        const a = await told(c, id), b = await told(c, id);
+        note(`${id} from the pause menu: ${JSON.stringify([a, b])}`);
+    }
+    await c.close();
+}
+
+const CASES = { topm, topx, tops, ...Object.fromEntries(Object.keys(ways).map((k) => [k, making(k)])), stand, win, away, pad, topf, tope, topb };
 const kids = [];
 try {
     const data = mkdtempSync(join(env.TEMP_DIR ?? tmpdir(), 'r2-m93-'));
