@@ -456,7 +456,8 @@ export const ACTS: Record<string, (w: Walk, st: Step, s: PageState) => Promise<b
         await sleep(250);
         await typeText(w, st.field as string | null);
     },
-    typeMore: async (w, st) => {
+    typeMore: async (w, st, s) => {
+        if (!s.windows.length) return false; // no window to type into: W A S D then fly the drone, as they should
         await typeText(w, (st.field as string | null) ?? null);
     },
     send: async (w, _st, s) => {

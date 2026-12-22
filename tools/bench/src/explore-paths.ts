@@ -13,7 +13,7 @@
 //   npx tsx src/explore-paths.ts --build <dist> --gate full                   paths-explore-full: seeds 1-60 on a local API
 // A gate replays each fault it met (--confirm <most faults replayed>) and is red only for those that come again and are not in
 // src/explore/known.json (or --known 'name|name'); its last line is one JSON verdict (rules.ts verdict).
-// Options: --steps 15-30, --pages 2, --scenes a,b, --minutes <cap of the hunt>, --out <folder>, --budget <replays a shrink may use>.
+// Options: --max-loads <pages of a site opened at most>, --steps 15-30, --pages 2, --scenes a,b, --minutes <cap of the hunt>, --out <folder>, --budget <replays a shrink may use>.
 // The local mode needs a data copy (scripts/explore-data.mjs) in .cache/m93/live; each worker walks on a copy of its own, set
 // back before every walk, so a walk never meets the courses another one saved.
 // WALK_SOFTWARE=1, or a GitHub machine: no graphics card, the pages draw on the processor and long frames (I9) are not judged.
@@ -88,8 +88,9 @@ interface Found extends Fault { step: number; name: string }
 interface Result { seed: number; scene: string; steps: Step[]; faults: Found[]; done: number; ms: number }
 interface FaultFile { name: string; seed: number; scene: string; steps: Step[]; fault: Found; build: string; shrunk?: { runs: number; done: boolean; replays: string } }
 
-/** pages of the simulator opened so far: a site under test is told how often it was asked */
+/** pages of the simulator opened so far: a site under test is told how often it was asked, and after --max-loads no walk begins */
 let loads = 0;
+const MAX_LOADS = Number(opt('max-loads', '100000'));
 const live = new Set<ChildProcess>();
 process.on('exit', () => { for (const k of live) k.kill(); });
 for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => process.exit(2));
@@ -126,7 +127,7 @@ function resetData(data: string): void {
 const pick = pickBrowser({ expected: chromium.executablePath() });
 // The pages run on the graphics card, never on Chrome's own renderer: one page with render=off takes 0.15 of a core on the card and
 // 4.95 on the processor (measured 2026-12-22), and two of those took the owner's computer from him.
-const launchFor = (w: Worker): Record<string, unknown> => ({ ...pick.launch, headless: true, args: [...((pick.launch as { args?: string[] }).args ?? []), ...(SOFTWARE ? ['--use-angle=swiftshader', '--use-webgpu-adapter=swiftshader', '--enable-unsafe-webgpu', '--enable-unsafe-swiftshader'] : []), ...w.map] });
+const launchFor = (w: Worker): Record<string, unknown> => ({ ...pick.launch, headless: true, args: [...((pick.launch as { args?: string[] }).args ?? []), ...(SOFTWARE ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []), ...w.map] });
 const VIEW = { viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25 };
 let copies = 0;
 
@@ -164,6 +165,8 @@ async function openBrowser(w: Worker, scene: string): Promise<{ ctx: BrowserCont
     const ctx = await launch(w, dir);
     await ctx.addInitScript('globalThis.__name = (f) => f;'); // tsx names the functions it sends into the page
     await ctx.addInitScript(install);
+    // the processor's WebGPU copies no canvas: a course was half laid and the editor never opened. The page's own WebGL2 way has no such gap
+    if (SOFTWARE) await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined, configurable: true }); });
     await ctx.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname) || READ_ONLY, (route) => {
         const r = route.request();
         if (!['GET', 'HEAD', 'OPTIONS'].includes(r.method()) || /google-analytics|googletagmanager|doubleclick/.test(r.url())) return route.abort();
@@ -367,7 +370,7 @@ async function hunt(workers: Worker[]): Promise<{ results: Result[]; files: Map<
     const files = new Map<string, string>();
     const counts = new Map<string, number>();
     await Promise.all(workers.map(async (w) => {
-        for (let seed = seeds.shift(); seed !== undefined && Date.now() < until_; seed = seeds.shift()) {
+        for (let seed = seeds.shift(); seed !== undefined && Date.now() < until_ && loads < MAX_LOADS; seed = seeds.shift()) {
             const r0 = rng(seed ^ 0x5eed);
             const scene = weighted(r0(), SCENES.map((x) => [x, sceneWeight(x)] as const));
             const count = STEPS[0] + Math.floor(r0() * (STEPS[1] - STEPS[0] + 1));
@@ -422,6 +425,7 @@ async function confirm(workers: Worker[], results: Result[], most: number): Prom
             const r = first.get(name)!;
             const steps = r.steps.slice(0, r.faults.find((f) => f.name === name)!.step + 1);
             let seen = false;
+            if (loads >= MAX_LOADS) return; // not replayed: it stays a fault
             for (let i = 0; i < 2 && !seen; i++) seen = (await walk(w, r.seed, r.scene, steps, 0)).faults.some((f) => f.name === name);
             again.set(name, seen);
             log(`${seen ? 'came again' : 'did not come again'}: ${name} (seed ${r.seed}, ${steps.length} steps)`);
@@ -485,8 +489,9 @@ try {
         await Promise.all(workers.map(async (w) => {
             for (let t = queue.shift(); t; t = queue.shift()) {
                 const { x, other } = t;
+                // 'a|b': either name (a page out of memory stands or ends);
                 // a name with no step at its end stands for every fault that begins so (I8:reload-count and I8:reload-moved are one)
-                const it = (n: string): boolean => (x.name.includes('@') || x.name.startsWith('I1:') ? n === x.name : n.startsWith(x.name));
+                const it = (n: string): boolean => x.name.split('|').some((q) => (q.includes('@') || q.startsWith('I1:') ? n === q : n.startsWith(q)));
                 const r = await walk(w, 9000, x.scene, x.steps.map((q) => ({ ...q })), 0);
                 if (r.faults.some((f) => it(f.name))) t.again++;
                 t.done += r.done;
