@@ -4,33 +4,58 @@
 // (and the number of gates, where the page has the field) and presses the main button; or in the course editor Add here at
 // another place. A case PASSES when a new course is on the screen within LIMIT_S (20 s) of the press and, when it is not what
 // was asked, one line says what was changed; the progress line never returns to a step it has left.
-// Usage: node tools/bench/scripts/m92-gen-accept.mjs <base with /en> <out.json> [case,case...]
+// Lane fix-m92-gen (the review of 58caa18b): the line is read on the SCREEN (its element has a size, nothing lies over it, none of
+// it is cut, 16 px), in the course editor too; no press ends with fewer gates than it had found; off the scan the box offers to
+// fly to the nearest place and its button lays a course there; a room's guest lays the host's course gate by gate (cases 'fix').
+// Usage: node tools/bench/scripts/m92-gen-accept.mjs <base with /en, or a release folder it serves itself> <out.json> [case,case...]
+// A case may be asked more than once: b-key#2. 's1' the reports' seven, 'fix' the review's, 'all' everything.
 // env: JOBS (pages at a time, default 3); RENDER=on draws (hold the GPU lock C:/dev/.gpu-lock); SHOT=<png> a picture of the first
 // case; WATCH_S how long a case is watched (default 45: a page before this lane is given time to show its circle);
-// SCENE and FIXTURES for another scan. Read only: every request that is not GET, HEAD or OPTIONS is aborted and listed, no
+// SCENE and FIXTURES (or CACHE, the folder of the page probes on GitHub's machines) for another scan; PORT of its own server. Read only: every request that is not GET, HEAD or OPTIONS is aborted and listed, no
 // save button is pressed. On localhost /api/tracks is answered from .cache/m92 (live's own list and files, read by GET).
 import { createRequire } from 'node:module';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { pickBrowser } from '../src/chrome.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const [base, outFile, only] = process.argv.slice(2);
-if (!base || !outFile) { console.error('usage: m92-gen-accept.mjs <base with /en> <out.json> [cases]'); process.exit(2); }
+const [where, outFile, only] = process.argv.slice(2);
+if (!where || !outFile) { console.error('usage: m92-gen-accept.mjs <base with /en | release folder> <out.json> [cases]'); process.exit(2); }
+let server = null, base = where;
+if (!/^https?:/.test(where)) {
+    if (!statSync(where).isDirectory()) throw new Error(`no release folder: ${where}`);
+    const port = Number(process.env.PORT ?? 8790);
+    server = spawn(process.execPath, [fileURLToPath(new URL('./serve-csp.mjs', import.meta.url)), where, String(port)], { stdio: 'ignore' });
+    process.on('exit', () => server.kill());
+    base = `http://localhost:${port}/en`;
+    for (let i = 0; i < 60 && !(await fetch(`${base}/fly/`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 500));
+}
 const RENDER = process.env.RENDER === 'on';
 const SHOT = process.env.SHOT || '';
 const JOBS = Number(process.env.JOBS ?? 3);
 const LIMIT_S = 20;
 const WATCH_S = Number(process.env.WATCH_S ?? 45);
 /** a case's hard end: the load, the course that was there, the watch */
-const CASE_S = 150 + WATCH_S;
+/** the page's load, the walls' (slower on a machine without a graphics card) */
+const LOAD_MS = Number(process.env.LOAD_MS ?? 60000);
+const CASE_S = Number(process.env.CASE_S ?? 150 + WATCH_S);
 const SCENE = process.env.SCENE || 'd752c7bd';
-const FIX = process.env.FIXTURES || '.cache/m92';
+const FIX = process.env.FIXTURES || process.env.CACHE || '.cache/m92';
+/** the scan's saved courses and their list as the API answers them, from the fixtures (<id>.json or <id>.v<n>.json) */
+const TRACKS = new Map((existsSync(FIX) ? readdirSync(FIX) : []).flatMap((f) => { const m = /^([0-9a-f]{8}-[0-9a-f]{8})(?:\.v1)?\.json$/.exec(f); return m && f.startsWith(SCENE) ? [[m[1], JSON.parse(readFileSync(`${FIX}/${f}`, 'utf8'))]] : []; }));
+const LIST = existsSync(`${FIX}/list.json`) ? JSON.parse(readFileSync(`${FIX}/list.json`, 'utf8')) : {
+    v: 1, sort: 'top', page: 1, pages: 1,
+    tracks: [...TRACKS].map(([id, c]) => ({ id, version: 1, title: c.title ?? id, gates: c.gates.length, lengthM: 250, created: c.created, edited: null, creator: { kind: 'generator', name: null }, editor: null, parent: null, origin: null, up: 0, down: 0, broken: 0 }))
+};
 const LOCAL = /localhost|127\.0\.0\.1/.test(base);
 
 /** flown places (scene size 2.297): two by the saved courses' first gates, four in the scan's own open air (m92-gen-fit.ts) */
 const PLACES = {
-    savedA: [-16.9, 6.7, 19.9], savedB: [-14.2, 6.2, 23.2], open1: [128.3, 33.8, -90.8], open2: [31.8, -17.6, 88.4], open3: [-30.2, -18.5, -90.8], open4: [-23.3, 50.8, 143.5]
+    savedA: [-16.9, 6.7, 19.9], savedB: [-14.2, 6.2, 23.2], open1: [128.3, 33.8, -90.8], open2: [31.8, -17.6, 88.4], open3: [-30.2, -18.5, -90.8], open4: [-23.3, 50.8, 143.5],
+    // the review's: a hard high place, two off the scan, two for the editor
+    b: [-23.3, 27.8, 109], out150: [220, 40, 20], out: [420, 40, 20], f: [-64.7, 2.6, -28.8], g: [128.3, 28.3, 19.4]
 };
 /** the first course another author saved here (his reports' address carried a course) */
 const SAVED = 'd752c7bd-ca576231';
@@ -46,7 +71,7 @@ const CASES = {
 };
 /** S3, the lane's acceptance: at each of the six places the key and the dialog's main button with the level's own, three
  *  distances and 20 gates asked; the editor's Add here of a generated course at three other places over the saved course */
-for (const at of Object.keys(PLACES)) {
+for (const at of ['savedA', 'savedB', 'open1', 'open2', 'open3', 'open4']) {
     CASES[`${at}-key`] = { at, level: 'beginner', gaps: null, enter: true };
     CASES[`${at}-10-17`] = { at, level: 'pro', gaps: [10, 17] };
     CASES[`${at}-7-17`] = { at, level: 'medium', gaps: [7, 17] };
@@ -54,6 +79,17 @@ for (const at of Object.keys(PLACES)) {
     CASES[`${at}-20g`] = { at, level: 'medium', gaps: [10, 17], count: 20 };
 }
 for (const at of ['open1', 'open4', 'savedB']) CASES[`${at}-add`] = { at, level: 'medium', gaps: null, saved: true, add: true, editor: true };
+/** the review of 58caa18b: finding 1 (b), 2 (the editor's line, on a small view too), 3 (off the scan), 4 (a room's guest) */
+CASES['b-key'] = { at: 'b', level: 'beginner', gaps: null, enter: true };
+for (const at of ['out150', 'out']) CASES[`${at}-key`] = { at, level: 'beginner', gaps: null, enter: true, far: true };
+for (const at of ['f', 'g']) CASES[`${at}-edadd`] = { at, level: 'medium', gaps: null, saved: true, add: true, editor: true };
+CASES['g-edadd-low'] = { ...CASES['g-edadd'], view: [844, 390] };
+CASES['room-key'] = { at: 'savedA', level: 'beginner', gaps: null, enter: true, room: true };
+CASES['room-b'] = { at: 'b', level: 'beginner', gaps: null, enter: true, room: true };
+CASES['room-10-17'] = { at: 'savedA', level: 'pro', gaps: [10, 17], room: true };
+CASES['room-20g'] = { at: 'open1', level: 'medium', gaps: [10, 17], count: 20, room: true };
+CASES['room-add'] = { at: 'open1', first: 'savedA', level: 'medium', gaps: null, add: true, room: true };
+const FIX_CASES = ['b-key', 'out150-key', 'out-key', 'f-edadd', 'g-edadd', 'g-edadd-low', 'room-key', 'room-b', 'room-10-17', 'room-20g', 'room-add'];
 const S1_CASES = ['gaps-pro', 'circle-saved', 'add-saved', 'circle-level', 'add-other', 'high-air', 'no-level'];
 /** another scan (SCENE, FIXTURES): where the drone starts, at the scene's own size */
 if (SCENE !== 'd752c7bd') {
@@ -62,7 +98,11 @@ if (SCENE !== 'd752c7bd') {
     CASES['start-medium'] = { at: null, level: 'medium', gaps: [7, 17] };
 }
 // default: the S3 matrix; 's1': the S1 cases (the four reports); else a list
-const wanted = !only ? Object.keys(CASES).filter((k) => !S1_CASES.includes(k)) : only === 's1' ? S1_CASES : only.split(',');
+const wanted = !only ? Object.keys(CASES).filter((k) => !S1_CASES.includes(k) && !FIX_CASES.includes(k)) : only === 's1' ? S1_CASES : only === 'fix' ? FIX_CASES : only === 'all' ? Object.keys(CASES) : only.split(',');
+const strange = wanted.filter((n) => !CASES[n.split('#')[0]]);
+if (strange.length) { console.error(`no such case: ${strange.join(', ')}`); process.exit(2); }
+// the room's own words for a course (rooms/race.ts), read from the sources: the race itself is off in the page
+const race = wanted.some((n) => CASES[n.split('#')[0]].room) ? await (await import('tsx/esm/api')).tsImport('../../../apps/fly/src/rooms/race.ts', import.meta.url) : null;
 const out = { probe: 'm92-gen-accept', base, scene: SCENE, live: !LOCAL, limitS: LIMIT_S, date: new Date().toISOString(), cases: [], blocked: [] };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -72,6 +112,7 @@ const READ = () => {
     try { poses = c.gatePoses ? c.gatePoses() : []; } catch { poses = []; }
     const txt = (q) => { const e = document.querySelector(q); return e && !e.hidden ? (e.textContent || '').replace(/\s+/g, ' ').trim() : null; };
     return {
+        on: !!c.on, track: c.track ? { id: c.track.id, version: c.track.version } : null, link: c.link,
         gates: c.gates || 0, drawn: c.drawn || 0, seed: c.seed ?? null, id: c.id ?? null, source: c.source ?? null, progress: c.progress ?? null, problem: c.problem ?? null,
         poses: poses.map((q) => q.pos.map((v) => Math.round(v * 100) / 100)), request: c.request ?? null, plan: c.plan ?? null,
         dialog: !!document.querySelector('[data-testid=gen-dialog]'), count: !!document.querySelector('[data-testid=gen-count]'),
@@ -85,10 +126,35 @@ const HOLD = (p) => {
     d.p = p;
     if (d.on) return true;
     const prev = s.runner.onStep;
-    s.runner.onStep = (sim) => { prev?.(sim); const st = sim.s; st[0] = d.p[0]; st[1] = d.p[1]; st[2] = d.p[2]; st[3] = st[4] = st[5] = 0; st[6] = 1; st[7] = st[8] = st[9] = 0; };
+    s.runner.onStep = (sim) => { prev?.(sim); const st = sim.s; if (!d.p) return; st[0] = d.p[0]; st[1] = d.p[1]; st[2] = d.p[2]; st[3] = st[4] = st[5] = 0; st[6] = 1; st[7] = st[8] = st[9] = 0; };
     d.on = true;
     return true;
 };
+/** a text as a person sees it: the element that holds it has a size, lies on the screen whole, nothing covers it, none of it is cut */
+const SEEN = (text) => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
+    const all = [];
+    for (let e = w.currentNode; e; e = w.nextNode()) if ((e.textContent || '').replace(/\s+/g, ' ').includes(text) && ![...e.children].some((c) => (c.textContent || '').replace(/\s+/g, ' ').includes(text))) all.push(e);
+    const rows = all.map((e) => {
+        const r = e.getBoundingClientRect(), css = getComputedStyle(e), was = e.style.pointerEvents;
+        // a line that lets the mouse through is asked as if it did not
+        e.style.pointerEvents = 'auto';
+        const at = [[0.5, 0.5], [0.05, 0.2], [0.95, 0.2], [0.05, 0.8], [0.6, 0.8]].map(([x, y]) => document.elementFromPoint(r.left + x * r.width, r.top + y * r.height));
+        e.style.pointerEvents = was;
+        const over = at.filter((h) => !h || !(h === e || e.contains(h))).map((h) => (h ? `${h.tagName}.${h.className}` : 'nothing'));
+        return { where: String(e.className).slice(0, 60), w: Math.round(r.width), h: Math.round(r.height), px: parseFloat(css.fontSize), over, cut: css.overflow !== 'visible' && e.scrollHeight > e.clientHeight + 1, inside: r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, visible: css.visibility !== 'hidden' && Number(css.opacity) > 0.5 };
+    });
+    const good = rows.find((x) => x.inside && x.visible && !x.over.length && !x.cut && x.px >= 16);
+    return { seen: !!good, ...(good ?? rows[0] ?? { where: 'no element holds it' }) };
+};
+async function seen(page, text, ms) {
+    const t0 = Date.now();
+    for (;;) {
+        const r = await page.evaluate(SEEN, text);
+        if (r.seen || Date.now() - t0 > ms) return r;
+        await sleep(200);
+    }
+}
 /** the step a progress line names, without its times: 'finding the free space' */
 const stepOf = (line) => (line ? line.replace(/^[^:]*:\s*/, '').split(',')[0].replace(/\d+/g, '#').trim() : null);
 
@@ -118,11 +184,12 @@ const type = async (page, id, v) => {
 async function runCase(name) {
     let bound = null;
     const browser = await chromium.launch({ ...pickBrowser({ expected: chromium.executablePath() }).launch, headless: true });
-    const C = CASES[name], res = { name, ...C, pass: false, why: [], errors: [] };
-    const ctx = await browser.newContext({ viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25 });
+    const C = CASES[name.split('#')[0]], res = { name, ...C, pass: false, why: [], errors: [] };
+    const viewport = { width: C.view?.[0] ?? 1536, height: C.view?.[1] ?? 730 };
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1.25 });
     try {
         // a page that stops answering (79a57eff ran out of memory in Add here) ends the case, never the probe's wait
-        const frozen = new Promise((_, no) => { bound = setTimeout(() => no(new Error(`the page stopped answering: no end after ${CASE_S} s`)), CASE_S * 1000); });
+        const frozen = new Promise((_, no) => { bound = setTimeout(() => no(new Error(`the page stopped answering: no end after ${CASE_S} s`)), (CASE_S + (C.room ? 240 : 0)) * 1000); });
         await Promise.race([frozen, (async () => {
         await ctx.route('**/*', (route) => {
             const r = route.request(), u = new URL(r.url());
@@ -130,27 +197,44 @@ async function runCase(name) {
                 out.blocked.push(`${r.method()} ${u.pathname}`.slice(0, 100));
                 return route.abort();
             }
-            if (LOCAL && u.pathname === '/api/tracks') return route.fulfill({ json: u.searchParams.get('scene') === SCENE && existsSync(`${FIX}/list.json`) ? JSON.parse(readFileSync(`${FIX}/list.json`, 'utf8')) : { v: 1, sort: 'top', page: 1, pages: 1, tracks: [] } });
+            if (LOCAL && u.pathname === '/api/tracks') return route.fulfill({ json: u.searchParams.get('scene') === SCENE ? LIST : { v: 1, sort: 'top', page: 1, pages: 1, tracks: [] } });
             const m = LOCAL ? /^\/api\/tracks\/([0-9a-z-]+)\/v\d+$/.exec(u.pathname) : null;
-            if (m && existsSync(`${FIX}/${m[1]}.json`)) return route.fulfill({ json: JSON.parse(readFileSync(`${FIX}/${m[1]}.json`, 'utf8')) });
+            if (m && TRACKS.has(m[1])) return route.fulfill({ json: TRACKS.get(m[1]) });
+            if (LOCAL && u.pathname === '/api/catalog' && existsSync(`${FIX}/catalog.json`)) return route.fulfill({ contentType: 'application/json', body: readFileSync(`${FIX}/catalog.json`, 'utf8') });
             return route.continue();
         });
-        const page = await ctx.newPage();
-        page.on('pageerror', (e) => res.errors.push(String(e.message).slice(0, 160)));
-        await page.goto(`${base}/fly/?scene=${SCENE}&nowarn=1&set.input.howToFly=false&set.input.play=easy${C.at ? '&sz=2.297' : ''}${C.saved ? `&course=${SAVED}` : ''}&set.course.level=${C.level}${RENDER ? '' : '&render=off'}`, { waitUntil: 'load', timeout: 60000 });
-        await page.waitForFunction(() => ['ready', 'error'].includes(window.__gsfpv && window.__gsfpv.status), null, { timeout: 60000, polling: 250 });
-        if (await page.waitForSelector('.screen.radio [data-action=radio-keyboard]', { timeout: 4000 }).then(() => true, () => false)) await page.locator('[data-action=radio-keyboard]').click();
-        await page.waitForFunction(() => !!(window.__gsfpv.session && window.__gsfpv.session.collision), null, { timeout: 60000, polling: 250 });
+        const open = async (query) => {
+            const p = await ctx.newPage();
+            p.on('pageerror', (e) => res.errors.push(String(e.message).slice(0, 160)));
+            await p.goto(`${base}/fly/?scene=${SCENE}&nowarn=1&set.input.howToFly=false&set.input.play=easy${C.at ? '&sz=2.297' : ''}${query}${RENDER ? '' : '&render=off'}`, { waitUntil: 'load', timeout: LOAD_MS });
+            await p.waitForFunction(() => ['ready', 'error'].includes(window.__gsfpv && window.__gsfpv.status), null, { timeout: LOAD_MS, polling: 250 });
+            if (await p.waitForSelector('.screen.radio [data-action=radio-keyboard]', { timeout: 4000 }).then(() => true, () => false)) await p.locator('[data-action=radio-keyboard]').click();
+            await p.waitForFunction(() => !!(window.__gsfpv.session && window.__gsfpv.session.collision), null, { timeout: LOAD_MS, polling: 250 });
+            return p;
+        };
+        const page = await open(`${C.saved ? `&course=${SAVED}` : ''}&set.course.level=${C.level}`);
         res.size = await page.evaluate(() => { const t = window.__gsfpv.session.transform; return { s: t.s, t: [...t.t] }; });
         // the scene's own course (the author's default or the first saved one) settles before the drone goes to its place
         const s0 = await poll(page, C.saved ? 30000 : 1000, (s) => s.gates > 0 && !s.progress);
         res.shown = { gates: s0.gates, source: s0.source };
-        await page.mouse.click(768, 440);
+        await page.mouse.click(viewport.width / 2, viewport.height * 0.6);
         // the places are flown metres in the frame of report R-20261221-0002: carried into the page's own offset
         const off = [-36.425, -3.163, -3.751], k = res.size.s / 2.297, p = PLACES[C.at];
-        if (p) await page.evaluate(HOLD, p.map((v, i) => (v - off[i]) * k + res.size.t[i]));
+        const flownAt = (q) => q.map((v, i) => (v - off[i]) * k + res.size.t[i]);
+        if (C.first) {
+            // the pilot's own first course, laid by the key at another place (Add here is asked over it)
+            await page.evaluate(HOLD, flownAt(PLACES[C.first]));
+            await sleep(600);
+            await page.keyboard.press('Shift+KeyG');
+            await poll(page, 4000, (s) => s.dialog);
+            await page.keyboard.press('Enter');
+            const f = await poll(page, 25000, (s) => s.gates > 0 && !s.progress);
+            res.first = { gates: f.gates, link: f.link };
+            await sleep(1500);
+        }
+        if (p) await page.evaluate(HOLD, flownAt(p));
         await sleep(600);
-        if (C.add && s0.gates === 0) res.why.push('no course to add to');
+        if (C.add && s0.gates === 0 && !res.first?.gates) res.why.push('no course to add to');
         if (C.editor) {
             await page.keyboard.press('Shift+KeyB');
             await sleep(1500);
@@ -179,14 +263,49 @@ async function runCase(name) {
             const st = stepOf(s.progress);
             if (st && steps[steps.length - 1] !== st) steps.push(st);
             const fresh = s.gates > 0 && !s.progress && JSON.stringify(s.poses) !== JSON.stringify(before.poses);
+            if (fresh) res.seenAt = Date.now() - t0;
             if (fresh || (s.box && s.box !== before.box) || (s.problem && s.problem !== before.problem) || Date.now() - t0 > WATCH_S * 1000) { res.course = fresh; break; }
             await sleep(200);
         }
         res.seconds = Math.round((Date.now() - t0) / 100) / 10;
         res.steps = steps;
         res.returns = steps.length - new Set(steps).size;
-        Object.assign(res, { gates: s.gates, before: before.gates, box: s.box, problem: s.problem, adapted: s.adapted, request: s.request, plan: s.plan && { ok: s.plan.ok, reason: s.plan.reason ?? null, changed: s.plan.changed ?? null } });
-        if (!res.course) res.why.push('no course on the screen');
+        Object.assign(res, { gates: s.gates, before: before.gates, box: s.box, problem: s.problem, adapted: s.adapted, request: s.request, plan: s.plan && { ok: s.plan.ok, reason: s.plan.reason ?? null, changed: s.plan.changed ?? null, near: s.plan.near ?? null } });
+        // read at once, before anything else: the line as it stands on the screen
+        if (res.course && s.adapted) {
+            res.line = await seen(page, s.adapted, 3000);
+            if (!res.line.seen) res.why.push(`the line is not on the screen: ${JSON.stringify(res.line)}`.slice(0, 260));
+            else if (SHOT && name === wanted[0]) await page.screenshot({ path: SHOT });
+            if (res.line.seen && C.editor) {
+                // the pilot's hand is on the mouse already: a click into the scene does not take the line away unread
+                await page.mouse.click(viewport.width * 0.4, viewport.height * 0.8);
+                await sleep(4500);
+                if (!(await page.evaluate(SEEN, s.adapted)).seen) res.why.push('the editor\'s line went away unread');
+            }
+        }
+        if (C.far) {
+            // no course can stand here: the box says how far the nearest place is, and its one button flies there and builds
+            const near = s.plan && s.plan.near;
+            res.far = { near: near ?? null, nearM: s.plan && s.plan.nearM };
+            if (res.course) res.why.push('a course off the scan');
+            else if (!near) res.why.push('no offer to fly to a place with room');
+            else {
+                const box = await seen(page, String(s.plan.nearM), 1500);
+                if (!box.seen) res.why.push(`the offer is not on the screen: ${JSON.stringify(box)}`.slice(0, 200));
+                // the drone is let go: the button places it
+                await page.evaluate(() => { window.__hold.p = null; });
+                const t1 = Date.now();
+                await page.locator('[data-action=gen-noroom-grow]').click({ timeout: 4000 });
+                const g = await poll(page, 40000, (x) => (x.gates > 0 && !x.progress && x.poses.length > 0) || (x.box && Date.now() - t1 > 2000 && !x.progress));
+                Object.assign(res.far, { gates: g.gates, seconds: Math.round((Date.now() - t1) / 100) / 10, box: g.box, adapted: g.adapted });
+                if (!(g.gates >= 4)) res.why.push('the button laid no course there');
+                if (res.far.seconds > LIMIT_S) res.why.push(`the button took over ${LIMIT_S} s`);
+            }
+        } else if (!res.course) res.why.push('no course on the screen');
+        // no press ends with fewer gates than it had found, nor under the least of a course
+        const found = Math.max(0, ...((s.plan && s.plan.tries) || []).map((x) => (x.how === 'grow' && Number(x.got)) || 0));
+        if (res.course && !C.add && s.gates < Math.max(4, found)) res.why.push(`${s.gates} gates where ${found} were found`);
+        if (s.plan && s.plan.tries) res.tries = s.plan.tries.map((x) => `${x.how} ${x.gaps ? `${x.gaps.minM}-${x.gaps.maxM}` : ''} ${x.got} ${x.ms}ms`);
         if (res.seconds > LIMIT_S) res.why.push(`took over ${LIMIT_S} s`);
         if (res.returns > 0) res.why.push(`the progress line went back ${res.returns} times`);
         if (C.count && !res.countField) res.why.push('no field for the number of gates');
@@ -208,7 +327,26 @@ async function runCase(name) {
         // Add here keeps every gate the course had
         const has = new Set(s.poses.map((q) => q.join()));
         if (res.course && C.add && !before.poses.every((q) => has.has(q.join()))) res.why.push('a kept gate moved');
-        if (SHOT && name === wanted[0]) await page.screenshot({ path: SHOT });
+        if (SHOT && name === wanted[0] && !res.line) await page.screenshot({ path: SHOT });
+        if (C.room && res.course) {
+            // what the room is told of the host's course (rooms/race.ts on the page's own hook) and what a guest's page builds of it
+            const id = race.courseFor({ on: s.on, source: s.source, track: s.track, seed: s.seed, request: s.request ?? undefined, ...(s.link !== undefined ? { link: s.link } : {}) }, [], 0);
+            const ref = race.parseCourse(id);
+            res.room = { id, link: s.link ?? null, host: s.gates };
+            // a course no room id can name (longer than the room service takes) is not given another one's
+            if (C.add && s.link && s.link.length > 64) { if (ref && ref.kind === 'request') res.why.push('a room names a part for the whole course'); }
+            else if (!ref) res.why.push(`the guest's page knows no course ${id}`);
+            else {
+                await page.close();
+                const guest = await open(`&set.course.level=${C.level === 'pro' ? 'medium' : 'pro'}`);
+                await sleep(1500);
+                await guest.evaluate((c) => window.__gsfpv.course.adopt(c), race.adoptOf(ref));
+                const g = await poll(guest, 180000, (x) => (x.gates > 0 && !x.progress && x.gates >= s.gates) || x.problem || x.box);
+                res.room.guest = g.gates;
+                res.room.same = JSON.stringify(g.poses) === JSON.stringify(s.poses);
+                if (!res.room.same) res.why.push(`the guest has another course: ${g.gates} gates, the host ${s.gates} (${g.problem ?? g.box ?? ''})`);
+            }
+        }
         })()]);
     } catch (e) {
         res.why.push(String((e && e.message) || e).slice(0, 200));
@@ -219,12 +357,12 @@ async function runCase(name) {
     res.pass = res.why.length === 0;
     out.cases.push(res);
     writeFileSync(outFile, JSON.stringify(out, null, 1));
-    console.log(`${name} ${res.pass ? 'PASS' : 'FAIL'} ${res.seconds ?? '-'} s gates ${res.gates ?? '-'} returns ${res.returns ?? '-'} ${JSON.stringify({ why: res.why, box: res.box, problem: res.problem, adapted: res.adapted, shown: res.shown, errors: res.errors }).slice(0, 420)}`);
+    console.log(`${name} ${res.pass ? 'PASS' : 'FAIL'} ${res.seconds ?? '-'} s gates ${res.gates ?? '-'} returns ${res.returns ?? '-'} ${JSON.stringify({ why: res.why, box: res.box, problem: res.problem, adapted: res.adapted, far: res.far, room: res.room, line: res.line && res.line.where, errors: res.errors }).slice(0, 620)}`);
 }
 
 const queue = [...wanted];
 await Promise.all(Array.from({ length: JOBS }, async () => { for (let n = queue.shift(); n; n = queue.shift()) await runCase(n); }));
 out.pass = out.cases.length === wanted.length && out.cases.every((c) => c.pass);
 writeFileSync(outFile, JSON.stringify(out, null, 1));
-console.log(JSON.stringify({ pass: out.pass, passed: out.cases.filter((c) => c.pass).length, of: wanted.length }));
+console.log(JSON.stringify({ base, pass: out.pass, passed: out.cases.filter((c) => c.pass).length, of: wanted.length }));
 process.exit(out.pass ? 0 : 1);
