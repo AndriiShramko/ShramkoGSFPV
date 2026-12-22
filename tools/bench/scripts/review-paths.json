@@ -1,0 +1,7 @@
+{
+ "about": "Review of lane m93-paths. R1: does read-only mode let a room's WebSocket out? R2: a course saved, the control that a POST is seen when it is allowed.",
+ "paths": [
+  {"id": "R1", "name": "X:none", "scene": "eb5f51dc", "note": "key 9, Join of a listed room", "steps": [{"op": "hotkey", "key": "Digit9"}, {"op": "press", "button": "action=rooms-join"}]},
+  {"id": "R2", "name": "X:none", "scene": "eb5f51dc", "note": "Shift+G, beginner, Save", "steps": [{"op": "generate", "by": "Shift+KeyG", "level": "beginner", "where": "here", "gaps": null, "count": null}, {"op": "save"}]}
+ ]
+}
