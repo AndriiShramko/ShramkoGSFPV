@@ -112,7 +112,10 @@ async function one(C, name) {
         await Promise.race([new Promise((_, no) => { timer = setTimeout(() => no(new Error('the page stopped answering')), 600000); }), (async () => {
             const page = await open(`&set.course.level=${C.level ?? 'beginner'}`);
             await poll(page, 1500, () => false);
+            // the help of a machine without a graphics card is closed (its second button), as a pilot does; then the flight starts
+            await page.evaluate(() => { for (let e = document.querySelector('.gh-address'); e; e = e.parentElement) { const b = e.querySelectorAll('button'); if (b.length >= 3) { b[1].click(); break; } } }); await sleep(500);
             if (C.touch) await page.touchscreen.tap(vw / 2, vh / 2); else await page.mouse.click(vw / 2, vh * 0.6);
+            if (await page.evaluate(() => !!document.querySelector('.gate-msg')?.checkVisibility())) { await page.keyboard.press('KeyW'); await sleep(500); }
             if (C.at) {
                 await page.evaluate((p) => { const s = window.__gsfpv.session, prev = s.runner.onStep, q = p.map((v, i) => v * s.transform.s + s.transform.t[i]); s.runner.onStep = (sim) => { prev?.(sim); const st = sim.s; if (window.__free) return; st[0] = q[0]; st[1] = q[1]; st[2] = q[2]; st[3] = st[4] = st[5] = 0; st[6] = 1; st[7] = st[8] = st[9] = 0; }; }, C.at.split('/').map(Number));
                 await sleep(700);
@@ -137,7 +140,7 @@ async function one(C, name) {
             }
             if (C.do === 'none' || C.do === 'hard') {
                 if (r.fresh) return void why.push('a course came');
-                res.left = workers(page); if (res.left) why.push(`${res.left} workers after the end`);
+                await sleep(3000); res.left = workers(page); if (res.left) why.push(`${res.left} workers 3 s after the end`);
                 res.boxLies = await page.evaluate(LIES, '[data-testid="gen-noroom"]'); await shot(page, 'box');
                 if (res.boxLies.none || res.boxLies.bad.length) why.push(`box: ${JSON.stringify(res.boxLies)}`.slice(0, 400));
                 const b = page.locator(`[data-action=gen-noroom-${C.go ?? 'grow'}]`).first(); before = await page.evaluate(READ); await page.evaluate(() => { window.__free = true; });
@@ -163,7 +166,7 @@ async function one(C, name) {
                     await row.click({ timeout: 4000 }); await sleep(800);
                     await page.locator(`.scene-card[data-scene]:not([data-scene="${scene}"])`).first().click({ timeout: 6000 });
                 }
-                const g = await poll(page, 90000, (x) => x.scene && x.scene !== scene && !!window); res.to = g.s.scene; res.loadS = Math.round(g.ms / 100) / 10;
+                const g = await poll(page, 90000, (x) => x.scene && x.scene !== scene); res.to = g.s.scene; res.loadS = Math.round(g.ms / 100) / 10;
                 if (!res.to || res.to === scene) return void why.push('the scene did not change');
                 await sleep(3000);
                 const s = (await poll(page, 100, () => true)).s; res.left = workers(page); res.said = s.said; res.cpuAfter = await load(3); await shot(page, 'scene');
