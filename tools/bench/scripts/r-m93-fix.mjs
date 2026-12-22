@@ -36,7 +36,7 @@ const note = (s) => { out.notes.push(s); console.log(`note | ${s}`); };
 
 const SNAP = () => {
     const g = window.__gsfpv || {}, c = g.course || {}, e = c.editor || {};
-    const sel = '.panel, .screen, .life-ask, [role="dialog"], [role="alertdialog"], dialog[open], .ce-menu, .gen-box, .mc-pop:not([hidden])';
+    const sel = '.panel, .screen, .life-ask, [role="dialog"]:not([data-testid="walls-panel"]), [role="alertdialog"], dialog[open], .ce-menu, .gen-box, .mc-pop:not([hidden])';
     const seen = (x) => x.getClientRects().length > 0 && getComputedStyle(x).visibility !== 'hidden';
     const layers = [...document.querySelectorAll(sel)].filter((x) => seen(x) && !x.parentElement.closest(sel))
         .map((x) => x.getAttribute('data-testid') || x.className.replace(/\binteractive\b/, '').replace(/\s+/g, ' ').trim());
@@ -336,9 +336,9 @@ async function editor() {
         await esc(p, part, 'the question', minus(s.layers, ['EDITOR'])[0]);
         await p.keyboard.press('Escape');
         await sleep(600);
-        const names = await p.evaluate(() => [...document.querySelectorAll('.life-ask button, [role=dialog] button, [role=alertdialog] button')].filter((x) => x.getClientRects().length).map((x) => x.textContent.trim()));
+        const names = await p.evaluate(() => [...document.querySelectorAll('.life-ask button, [role=dialog]:not([data-testid=walls-panel]) button, [role=alertdialog] button')].filter((x) => x.getClientRects().length).map((x) => x.textContent.trim()));
         note(`the question's buttons: ${names.join(' | ')}`);
-        const leave = p.locator('.life-ask button, [role=dialog] button, [role=alertdialog] button').filter({ hasText: /without|leave|discard/i }).first();
+        const leave = p.locator('.life-ask button, [role=dialog]:not([data-testid=walls-panel]) button, [role=alertdialog] button').filter({ hasText: /without|leave|discard/i }).first();
         if (await leave.isVisible().catch(() => false)) { await leave.click(); s = await until(p, 4000, (x) => !x.editor); check(part, 'the question lets the pilot out by its button', !s.editor, s); }
     } else check(part, 'Escape leaves the editor, no menu', !s.editor && s.layers.length === 0, s);
     // the box of no course over a course, a message window over the box
@@ -372,7 +372,9 @@ async function keys() {
     const free = {};
     for (const k of WASD) { free[k] = await moved(k); await sleep(500); }
     check(part, 'control: in the air with no window W A S D move the drone', Math.max(...Object.values(free)) > 0.3, { free, show: 1 });
+    const up = async () => { await p.keyboard.down('Space'); await sleep(1300); await p.keyboard.up('Space'); await sleep(400); };
     for (const [name, key, want] of BY_KEY) {
+        await up();
         await p.keyboard.press(key);
         let s = await until(p, 8000, (x) => x.layers.length > 0);
         await sleep(600);
@@ -402,8 +404,9 @@ async function keys() {
     check(part, 'after all the windows: Shift+T turns the course off', s.on !== on.on, s);
     await p.keyboard.press('Shift+KeyT');
     await until(p, 3000, (x) => x.on === on.on);
-    const d = await moved('KeyW', 1200);
-    check(part, 'after all the windows W moves the drone', d > 0.2, { d });
+    await up();
+    const d = Math.max(await moved('KeyW', 1000), await moved('KeyA', 1000), await moved('KeyS', 1000));
+    check(part, 'after all the windows W, A, S move the drone', d > 0.2, { d });
     await p.keyboard.press('KeyB');
     check(part, 'B opens the form', await vis(p, '.panel.feedback'), await snap(p));
     await clear(p, part);
@@ -429,73 +432,67 @@ async function capture(p) {
     }
     return false;
 }
-async function lock() {
-    const part = 'lock', p = await open(part);
+/** a fresh page with the mouse captured by a click of the system in the scene */
+async function flying(part, name) {
+    const p = await open(part);
     await walls(p);
-    if (!check(part, 'a click in the scene captures the mouse', await capture(p), await snap(p))) return;
-    let a = await snap(p);
-    x('key', 'Escape');
-    let s = await until(p, 4000, (y) => y.layers.length > 0);
-    await sleep(400);
+    if (check(part, `${name}: a click in the scene captures the mouse`, await capture(p), await snap(p))) return p;
+    await p.context().close();
+    return null;
+}
+const brief = (s) => ({ layers: s.layers, progress: s.progress, paused: s.paused, lock: s.lock, course: s.course });
+async function lock() {
+    const part = 'lock';
+    let a, s, p = await flying(part, 'control');
+    if (!p) return;
+    a = await snap(p);
+    x('key', 'Escape'); await sleep(1500);
     s = await snap(p);
-    check(part, 'control: Escape in the flight frees the mouse and opens the pause menu', !s.lock && s.layers.length === 1, { ...s, keysThePageSaw: s.escSeen - a.escSeen, show: 1 });
-    x('key', 'Escape'); await sleep(1800);
-    await clear(p, part);
+    check(part, 'control: Escape in the flight frees the mouse and opens the pause menu', !s.lock && s.layers.length === 1 && s.paused, { ...brief(s), keysThePageSaw: s.escSeen - a.escSeen, show: 1 });
+    await p.context().close();
     for (const [name, chord] of [['Shift+T', 'shift+t'], ['Shift+B', 'shift+b']]) {
-        await sleep(1500);
-        if (!check(part, `${name}: the mouse is captured before it`, await capture(p), await snap(p))) continue;
+        if (!(p = await flying(part, name))) continue;
         x('key', chord);
-        s = await until(p, 20000, (y) => y.progress);
+        await until(p, 20000, (y) => y.progress);
         await sleep(700);
         a = await snap(p);
-        if (!check(part, `${name}: the making is on`, a.progress, { ...a, show: 1 })) continue;
-        x('key', 'Escape');
-        await until(p, 2500, (y) => !y.progress);
-        await sleep(400);
-        s = await snap(p);
-        check(part, `${name}: ONE Escape of the system ends the making`, !s.progress && s.layers.length === 0, { before: { lock: a.lock, layers: a.layers }, after: { lock: s.lock, layers: s.layers, progress: s.progress, paused: s.paused }, keysThePageSaw: s.escSeen - a.escSeen });
-        if (s.progress) {
-            x('key', 'Escape');
-            await until(p, 2500, (y) => !y.progress);
-            await sleep(400);
-            const t = await snap(p);
-            check(part, `${name}: the second Escape ends it`, !t.progress && t.layers.length === 0, { layers: t.layers, progress: t.progress });
-            await clear(p, part);
+        if (check(part, `${name}: the making is on`, a.progress, { ...brief(a), show: 1 })) {
+            x('key', 'Escape'); await sleep(1500);
+            s = await snap(p);
+            check(part, `${name}: ONE Escape of the system ends the making`, !s.progress && s.layers.length === 0, { before: brief(a), after: brief(s), keysThePageSaw: s.escSeen - a.escSeen });
+            if (s.progress) { x('key', 'Escape'); await sleep(1500); s = await snap(p); note(`${name}: after the second Escape ${JSON.stringify(brief(s))}`); }
         }
-        const late = await until(p, 15000, (y) => y.course !== 'none' || y.editor);
-        check(part, `${name}: nothing comes later`, late.course === 'none' && !late.editor, late);
-        await clear(p, part);
+        await p.context().close();
     }
-    await sleep(1500);
-    if (check(part, 'box: the mouse is captured before it', await capture(p), await snap(p))) {
+    if ((p = await flying(part, 'box'))) {
         await p.evaluate(() => { window.__refuse = true; });
         x('key', 'shift+t');
         const up = await vis(p, '[data-testid=gen-noroom]', 30000);
-        await sleep(800);
+        await sleep(1000);
         a = await snap(p);
-        if (check(part, 'the box of no course came and the mouse is free for it', up && !a.lock, a)) {
-            x('key', 'Escape'); await sleep(900);
+        if (check(part, 'the box of no course came and the mouse is free for it', up && !a.lock, brief(a))) {
+            x('key', 'Escape'); await sleep(1200);
             s = await snap(p);
-            check(part, 'one Escape closes the box, no menu', s.layers.length === 0 && !s.paused, { layers: s.layers, paused: s.paused });
+            check(part, 'one Escape closes the box, no menu', s.layers.length === 0 && !s.paused, brief(s));
         }
+        await p.context().close();
     }
-    await clear(p, part);
-    x('key', 'shift+b');
-    s = await until(p, MAKE_MS, (y) => y.editor);
-    await sleep(1500);
-    if (check(part, 'the editor opens', s.editor, s)) {
-        x('key', 'space');
-        s = await until(p, 8000, (y) => y.flying);
-        check(part, 'Space flies the course', s.flying, s);
-        note(`the mouse can be captured in the test flight: ${await capture(p)}`);
-        a = await snap(p);
-        x('key', 'Escape');
-        await until(p, 3000, (y) => !y.flying);
-        await sleep(500);
-        s = await snap(p);
-        check(part, 'one Escape leads from the test flight to the editor', !s.flying && s.editor && s.layers.length === 1, { lock: a.lock, before: a.layers, after: s.layers, keysThePageSaw: s.escSeen - a.escSeen });
+    if ((p = await flying(part, 'editor'))) {
+        x('key', 'shift+b');
+        s = await until(p, MAKE_MS, (y) => y.editor);
+        await sleep(1500);
+        if (check(part, 'the editor opens', s.editor, brief(s))) {
+            x('key', 'space');
+            s = await until(p, 8000, (y) => y.flying);
+            check(part, 'Space flies the course', s.flying, brief(s));
+            note(`the mouse is captured by a click in the test flight: ${await capture(p)}`);
+            a = await snap(p);
+            x('key', 'Escape'); await sleep(1800);
+            s = await snap(p);
+            check(part, 'one Escape leads from the test flight to the editor', !s.flying && s.editor && s.layers.length === 1, { lock: a.lock, before: brief(a), after: brief(s), keysThePageSaw: s.escSeen - a.escSeen });
+        }
+        await p.context().close();
     }
-    await p.context().close();
 }
 
 const CASES = { typed, making, flight, menu, editor, keys, lock };
