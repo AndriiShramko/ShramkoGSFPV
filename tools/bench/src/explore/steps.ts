@@ -118,7 +118,7 @@ async function pressed(w: Walk, what: string, press: () => Promise<unknown>, cod
             if (Date.now() - t0 < most) { await sleep(80); continue; }
             if (effect.line && a.s.messages.some((m) => effect.line!.test(m))) return w.notJudged(what, 'the line that answers stood there already');
             if (/course|Key[TGB]$/.test(what) && noWallsYet(b.s)) return w.notJudged(what, 'the scan has no walls yet');
-            return w.fault('I3', code, { waitedMs: most, judged: 'its own effect', before: a.own, after: b.own, windows: b.s.windows, on: [a.s.on, b.s.on], messages: b.s.messages, said: b.s.editor?.said });
+            return w.fault('I3', code, { waitedMs: most, judged: 'its own effect', ev: await w.page.evaluate(() => (window as any).__ev.slice(-9)), before: a.own, after: b.own, windows: b.s.windows, on: [a.s.on, b.s.on], messages: b.s.messages, said: b.s.editor?.said });
         }
     }
     if (blind) {
