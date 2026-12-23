@@ -41,7 +41,8 @@ const proxy = createServer(async (req, res) => {
             if (m === '500json' && !isBin) return say(500, { 'content-type': 'text/html' }, '<html>500</html>');
             if (m === '500bin' && isBin) return say(500, { 'content-type': 'text/html' }, '<html>500</html>');
             if (m === 'html' && !isBin) return say(200, { 'content-type': 'text/html' }, '<html>a page</html>');
-            const f = await upstream(path);
+            // 'hang' answers for any scan with the files of PUB (the next scan's own walls are not published)
+            const f = await upstream(m === 'hang' ? path.replace(/^\/walls\/[^/]+\/v\d+/, `/walls/${PUB}/v1`) : path);
             if (f.status !== 200) return say(f.status, {}, '');
             const etag = `"${createHash('sha1').update(f.body).digest('hex').slice(0, 12)}"`;
             if (req.headers['if-none-match'] === etag) return say(304, { etag }, undefined);
@@ -84,6 +85,7 @@ const fresh = async (init) => {
             if (m === 'short') return route.fulfill({ status: 200, headers: cors, body: Buffer.alloc(4000) });
             if (m === 'hold') { ctx.cdn.held.push(u.pathname); await new Promise((ok) => { ctx.cdn.free = ok; }); }
         }
+        if (ctx.cdn.noWalls && u.origin === CDN && u.pathname.endsWith('.voxel.json')) return route.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*' }, body: '' });
         return route.continue().catch(() => undefined);
     });
     ctx.on('response', (r) => { const u = new URL(r.url()); if (u.origin === CDN && /\.voxel\.(bin|json)$/.test(u.pathname) && r.request().method() === 'GET') cdn.push([u.pathname.split('/').slice(-3).join('/'), r.status()]); });
@@ -221,6 +223,28 @@ const ALL = {
         });
         const p = await open(c, PUB), a = await until(p, () => !!window.__gsfpv?.session?.collision, 90000), one = await p.evaluate(READ);
         done('hidden', a && one.walls && once(state.log), { a, one, log: take(), errors: c.errors });
+        await c.ctx.close();
+    },
+    // key N, the next scan's walls come from this site and hang: Cancel ends the download; the scan list opens; Escape loads the scan back
+    async cancel() {
+        const c = await fresh(), p = await open(c, SHIP);
+        const a = await until(p, READY, 90000);
+        await answer(p);
+        await p.mouse.click(683, 420);
+        await sleep(500);
+        take();
+        c.ctx.cdn.noWalls = true; state.mode = 'hang';
+        await p.keyboard.press('KeyN');
+        for (let i = 0; i < 150 && !state.log.some((r) => r.path.endsWith('.bin')); i++) await sleep(100);
+        await sleep(1500);
+        const during = await p.evaluate(READ), before = state.log.map((r) => ({ ...r }));
+        await p.locator('[data-action=load-cancel]').click();
+        await sleep(1500);
+        const log = take(), after = await p.evaluate(READ), list = await p.locator('.scene-error').count();
+        c.ctx.cdn.noWalls = false; state.mode = 'ok';
+        await p.keyboard.press('Escape');
+        const back = await until(p, READY, 60000), end = await p.evaluate(READ);
+        done('cancel', a && before.some((r) => r.path.endsWith('.bin') && !r.cut) && log.filter((r) => r.path.endsWith('.bin')).every((r) => r.cut) && after.switch?.state === 'cancelled' && back && end.scene === SHIP && end.walls && c.errors.length === 0, { a, during, before, log, after, list, back, end, errors: c.errors });
         await c.ctx.close();
     },
     // key N, the next scan's walls held: Cancel; and key N again during the load
