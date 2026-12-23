@@ -105,6 +105,10 @@ try {
         return route.continue().catch(() => null);
     });
     const page = await ctx.newPage();
+const zz = async (tag) => { try { const s = await page.evaluate(() => { const v = (x) => x.className + '#' + (x.dataset.testid || x.id || '') + (x.offsetParent ? '' : '(hid)'); const a = document.activeElement; const m = document.querySelector('.pause-menu'); const b = m && m.getBoundingClientRect(); return { t: Math.round(performance.now()), now: Date.now() % 1e6, active: a && a.tagName + '.' + a.className, lock: !!document.pointerLockElement, panels: Array.from(document.querySelectorAll('.panel, dialog, [role=dialog], .screen, .msg, [class*=wait]')).map(v).slice(0, 14), menu: b && [b.x, b.y, b.width, b.height].map(Math.round), status: window.__gsfpv?.status, hook: !!window.__gsfpv, long: (window.__long || []).splice(0).filter((x) => x[1] > 150) }; }); console.log('ZZ', tag, JSON.stringify(s)); } catch (e) { console.log('ZZ', tag, String(e).slice(0, 200)); } };
+await page.addInitScript(() => { window.__long = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__long.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ entryTypes: ['longtask'] }); });
+page.on('framenavigated', (f) => { if (f === page.mainFrame()) console.log('ZZ navigated', Date.now() % 1e6, f.url()); });
+page.on('crash', () => console.log('ZZ crash'));
     page.on('pageerror', (e) => out.errors.push(String(e.message).slice(0, 200)));
     const state = () => page.evaluate(STATE);
     const until = async (ok, ms = WAIT_MS, every = 200) => {
@@ -297,7 +301,10 @@ try {
     const item = page.locator('[data-action="pause.feedback"]').first();
     if (!(await item.isVisible().catch(() => false))) await click('[data-action="menu-more"]', 3000);
     let why = null;
+    await zz('menu up'); await page.screenshot({ path: outPath + '.menu.png' }).catch(() => 0);
+    const more = setInterval(() => void zz('while'), 500);
     const byMenu = await item.click({ timeout: 5000 }).then(() => true, (e) => { why = String(e.message || e).slice(0, 700); return false; });
+    clearInterval(more); await zz('after'); await page.screenshot({ path: outPath + '.after.png' }).catch(() => 0);
     step('menu: the pause menu opens the form', byMenu && (await there(FORM)), why ? { why } : {});
     await page.locator(TEXT).click({ timeout: 5000 }).catch(() => null);
     await write('menu', FIRST);
