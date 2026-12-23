@@ -24,6 +24,10 @@ await page.addInitScript(() => {
     new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__long.push([Math.round(e.startTime / 1000), Math.round(e.duration)]); }).observe({ entryTypes: ['longtask'] });
 });
 await page.goto(url, { waitUntil: 'commit' });
+const press = async (sel, wait) => { const ok = await page.waitForSelector(sel, { timeout: wait }).then(() => true, () => false); if (ok) await page.click(sel, { timeout: 20000 }).catch((e) => console.log(at(), 'click', sel, String(e.message).slice(0, 100))); console.log(at(), 'press', sel, ok); };
+await press('button.level-answer', 60000);
+await press('[data-action="consent-decline"]', 5000);
+await press('.screen.radio [data-action="radio-keyboard"]', 15000);
 for (let i = 0; i < 130; i++) {
     const s = await Promise.race([
         page.evaluate(() => { const h = window.__gsfpv, c = h?.course; let load = null; try { load = JSON.stringify(h?.loading?.() ?? h?.loading ?? null)?.slice(0, 160); } catch { load = 'err'; }
@@ -32,7 +36,7 @@ for (let i = 0; i < 130; i++) {
     ]).catch((e) => String(e).slice(0, 120));
     const top = execSync("ps -eo pcpu,etimes,args --sort=-pcpu | grep -v 'ps -eo' | sed -n 2,4p | sed -E 's/ --(type=[a-z-]+).*/ \\1/; s/[^ ]*chrom[^ ]*/chrome/' | cut -c1-60 | tr '\\n' ';'").toString();
     console.log(at(), typeof s === 'string' ? s : JSON.stringify(s), 'open', open.size, [...open.keys()].map((r) => r.url().slice(-40)).slice(0, 3).join(' '), '|', top);
-    if (s.gates || (typeof s === 'object' && s.status === 'ready' && i > 40)) break;
+    if (s.gates) break;
     if (i === 12) await Promise.race([page.screenshot({ path: out + '.png' }).catch(() => 0), new Promise((r) => setTimeout(r, 20000))]);
     await new Promise((r) => setTimeout(r, 5000));
 }
