@@ -135,7 +135,7 @@ describe('the report inside the limits of the API', () => {
         expect(nginx).toMatch(/location = \/api\/report \{[^}]*\{[^}]*\}[^}]*client_max_body_size 512k;/);
         expect(d.WIRE_MAX_BYTES + 8 * 1024).toBeLessThan(512 * 1024);
         expect(d.UNPACKED_MAX_BYTES + 8 * 1024).toBeLessThan(2 * 1024 * 1024);
-        expect(readFileSync(new URL('../../../apps/fly/src/app/diagnostics.ts', import.meta.url), 'utf8')).toMatch(/DIAG_ITEMS = \[[^\]]*'trail'\]/);
+        expect(readFileSync(new URL('../../../apps/fly/src/app/diagnostics.ts', import.meta.url), 'utf8')).toMatch(/DIAG_ITEMS = \[[^\]]*'trail', 'generator'\]/);
     });
 
     it('sends a full trail of 15 minutes with a flight log and a picture whole', async () => {

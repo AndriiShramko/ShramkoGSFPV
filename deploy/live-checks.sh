@@ -692,6 +692,18 @@ run m92-start env PAGES=1 CASE_MS=600000 node scripts/m92-start-accept.mjs "$SIT
 # typed while the editor opens behind the form, then START dragged and flown on the link's, a loaded and a generated course, the
 # form again by the menu and by the button, closed without sending.
 run int4-c20-path node scripts/int4-c20-path.mjs "$SITE" "$OUT/int4-c20-path.json"
+# Train 7 car 21 (the owner's message 93: walk the pilots' paths, find what does not work before they meet it), all four read-only:
+# every request but GET, HEAD and OPTIONS stays in the probe's browser, nothing is saved, shared or sent; render off, no GPU lock.
+# m93-fix: Escape ends every making (Shift+B, Shift+T, the box's 'Build with the level's distances') and nothing comes later, the
+# typed distances are kept, no hotkey acts behind an open window, one Escape a window, every cross in sight, Space flies in the editor.
+run m93-fix env RUNS=1 node scripts/m93-fix-accept.mjs "$SITE" "$OUT/m93-fix.json"
+# m92-gen-accept: the seven presses of the pilots' reports on d752c7bd: a course within 20 s of each, a line where it was fitted.
+run m92-gen-accept env JOBS=1 node scripts/m92-gen-accept.mjs "$SITE/en" "$OUT/m92-gen-accept.json" s1
+# m94-save: Save pressed on a course of three parts, the request kept in the browser: the course in it is one the server takes; and
+# another level picked in the pause menu over a saved course makes a course of that level.
+run m94-save env SITE="$SITE" node scripts/m94-save-accept.mjs - "$OUT/m94-save.json" sent:d752c7bd:10-17:3,sent:70b50d42:12-13:3,level:now
+# paths-explore-quick: the path walker (docs/course-flows.md), eight walks of 12 steps, at most 20 page loads; about 12 minutes.
+run paths-explore-quick npx tsx src/explore-paths.ts --site "$SITE" --gate quick --pages 1 --max-loads 20 --out "$OUT/paths-explore-quick"
 # Train 5 car 14 (the pilot's path of fix-editor-bar by the MOUSE at 1536x730 x1.25): the pointer locked by a click in the
 # scene of 70b50d42, Shift+B opens the course editor, then a mouse click on Motor sound, Full screen, Messages, Share and
 # the editor's Exit: each click lands on that very button and the page answers. Read-only (every request but GET, HEAD
@@ -730,9 +742,11 @@ run p-start-server-routes startroutes
 # in the same shared chunk; v1516-admin-copy 17/17 and p-start-server-accept LIVE_COPY 12/12 ran on that very dist first.
 # Car 20 moved the pin to its build a9beefc0 (evidence/2026-12-22/int4-car20/dist-admin.sha256): one text of the report form
 # sits in the same shared chunk; no file of apps/fly/src/admin changed; p-start-server-accept (the admin's own steps) 12/12.
+# Car 21 moved the pin to its build 57a93e36 (evidence/2026-12-22/int4-car21/dist-admin.sha256): the texts of the generator and of
+# the report form sit in the same shared chunk; no file of apps/fly/src/admin changed.
 adminfile() {
   local want got
-  want=$(cut -d' ' -f1 "$REPO/evidence/2026-12-22/int4-car20/dist-admin.sha256")
+  want=$(cut -d' ' -f1 "$REPO/evidence/2026-12-22/int4-car21/dist-admin.sha256")
   got=$(curl -s -m 30 "$SITE/admin/" | sha256sum | cut -d' ' -f1)
   echo "admin/index.html sha256 live $got, checked $want"
   [ -n "$want" ] && [ "$got" = "$want" ]

@@ -1,0 +1,7 @@
+{
+ "about": "What a walk on a site that is only read must not send: a room joined, a course saved. Walked by scripts/explore-readonly.sh with a server in front of the site that notes what comes through.",
+ "paths": [
+  {"id": "R1", "name": "X:none", "scene": "eb5f51dc", "note": "key 9, Join of a listed room", "steps": [{"op": "hotkey", "key": "Digit9"}, {"op": "press", "button": "action=rooms-join"}]},
+  {"id": "R2", "name": "X:none", "scene": "eb5f51dc", "note": "Shift+G, beginner, Save", "steps": [{"op": "generate", "by": "Shift+KeyG", "level": "beginner", "where": "here", "gaps": null, "count": null}, {"op": "save"}]}
+ ]
+}

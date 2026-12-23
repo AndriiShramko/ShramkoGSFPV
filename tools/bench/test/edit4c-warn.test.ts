@@ -109,7 +109,7 @@ describe('edit4c C1w: the words and the box', () => {
     it('review: key Esc closes the open question first, then adding, only then the editor; Add answers the question', async () => {
         // read through the module object: on the old code the names are absent and the expectations fail (no import error)
         const w = (await import('../../../apps/fly/src/course/editor/warn')) as Record<string, unknown>;
-        const escTarget = w.escTarget as ((asking: boolean, adding: boolean) => string) | undefined;
+        const escTarget = w.escTarget as ((asking: boolean, adding: boolean, saveAsk?: boolean) => string) | undefined;
         const addClosesQuestion = w.addClosesQuestion as ((arming: boolean, asking: boolean) => boolean) | undefined;
         expect(typeof escTarget).toBe('function');
         expect(typeof addClosesQuestion).toBe('function');
@@ -117,12 +117,15 @@ describe('edit4c C1w: the words and the box', () => {
         expect(escTarget!(true, true)).toBe('question');
         expect(escTarget!(false, true)).toBe('adding');
         expect(escTarget!(false, false)).toBe('editor');
+        // car 21: the save question of a course with warnings goes first, at the first press
+        for (const [q, a] of [[true, true], [true, false], [false, true], [false, false]] as const) expect(escTarget!(q, a, true)).toBe('save');
         expect(addClosesQuestion!(true, true)).toBe(true);
         expect(addClosesQuestion!(false, true)).toBe(false);
         expect(addClosesQuestion!(true, false)).toBe(false);
         // the page uses them: Esc's order in the edit view's keydown and the Add list's arming
         const src = readFileSync(new URL('../../../apps/fly/src/app/builtin/course.ts', import.meta.url), 'utf8');
-        expect(src).toMatch(/escTarget\(\(warnBar\?\.asking\(\) \?\? null\) !== null, !!view\?\.adding\)/);
+        expect(src).toMatch(/escTarget\(\(warnBar\?\.asking\(\) \?\? null\) !== null, !!view\?\.adding, panel\.offering\(\)\)/);
+        expect(src).toMatch(/if \(escAt === 'save'\) \{[^}]*panel\.closeOffer\(\);/);
         expect(src).toMatch(/if \(addClosesQuestion\(on, \(warnBar\?\.asking\(\) \?\? null\) !== null\)\) warnBar\?\.dismiss\(\);/);
     });
 });

@@ -13,6 +13,7 @@ function fakeUi() {
     const row = { offsetParent: {}, getBoundingClientRect: () => ({ left: 892, right: 1520, top: 38, bottom: 82, width: 628, height: 44 }) };
     const note = { hidden: true, offsetParent: null as object | null, offsetWidth: 0 };
     const ui = {
+        addEventListener: () => undefined, // lane m93-fix: the row's mouse clicks give the focus back
         querySelector: (sel: string) => (sel.includes('top-actions') ? row : sel.includes('hud-note') ? note : null),
         querySelectorAll: () => [row, note],
         getBoundingClientRect: () => ({ left: 0, top: 0, right: 1536, bottom: 730, width: 1536, height: 730 }),

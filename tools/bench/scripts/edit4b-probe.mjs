@@ -145,8 +145,14 @@ try {
     await sleep(1500);
     // the test flight ends by itself only on the pilot's word: a drone still armed is put back by Back to editing
     if (op.v.open && op.v.mode === 'fly') await press('[data-top="fly"]', 1200);
-    // no graphics card (.github/workflows/pages.yml): the page's note about it takes the clicks meant for the floor; Got it, as a pilot
-    if (env.NO_CARD === '1') { await page.waitForSelector('[data-action="gpu-hint-ok"]', { timeout: 8000, state: 'visible' }).catch(() => null); await press('[data-action="gpu-hint-ok"]', 400); }
+    // no graphics card (.github/workflows/pages.yml): the page's note about it takes the clicks meant for the floor; Got it, as a pilot,
+    // until it is gone: the strip it stands in can still move, and one press beside it left it over the floor (4 of 12 after car 20).
+    // Since lane m94-save the edit view hides it: then there is nothing to press
+    if (env.NO_CARD === '1') {
+        const ok = '[data-action="gpu-hint-ok"]';
+        await page.waitForSelector(ok, { timeout: 8000, state: 'visible' }).catch(() => null);
+        for (res.noticePresses = 0; res.noticePresses < 6 && await page.locator(ok).first().isVisible().catch(() => false); res.noticePresses++) await press(ok, 400);
+    }
 
     // 1 open: numbers in the hook and the same on screen
     let s = await until(snap, (x) => x.open && x.mode === 'edit' && shownNumbers(x.b?.numbers).length > 0, 4000);

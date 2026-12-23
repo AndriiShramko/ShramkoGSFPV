@@ -65,22 +65,25 @@ describe('m90-gen S3: the distance between gates in the Generate dialog', () => 
         expect(fitGaps({ minM: 10, maxM: 20 }, floor)).toEqual({ gaps: { minM: 10, maxM: 20 }, fixed: [] });
         expect(fitGaps({ minM: 1, maxM: 20 }, floor)).toEqual({ gaps: { minM: floor, maxM: 20 }, fixed: ['floor'] });
         expect(fitGaps({ minM: 10, maxM: 90 }, floor)).toEqual({ gaps: { minM: 10, maxM: GAPS_MAX_M }, fixed: ['top'] });
-        expect(fitGaps({ minM: 30, maxM: 20 }, floor)).toEqual({ gaps: { minM: 30, maxM: 31 }, fixed: ['order'] });
-        expect(fitGaps({ minM: 70, maxM: 80 }, floor).gaps).toEqual({ minM: 59, maxM: 60 });
+        // lane m92-gen: 'from 30 to 30' is an ask too (the owner's message 92: any min <= max)
+        expect(fitGaps({ minM: 30, maxM: 20 }, floor)).toEqual({ gaps: { minM: 30, maxM: 30 }, fixed: ['order'] });
+        expect(fitGaps({ minM: 70, maxM: 80 }, floor).gaps).toEqual({ minM: 60, maxM: 60 });
         expect(fitGaps({ minM: 8.4, maxM: NaN }, floor)).toEqual({ gaps: { minM: 8, maxM: 60 }, fixed: ['round'] });
         for (const a of [{ minM: -5, maxM: 0 }, { minM: 99, maxM: 3 }, { minM: 12, maxM: 12 }]) expect(gapsValid(fitGaps(a, floor).gaps)).toBe(true);
         const s: DialogState = { ...base, level: 'beginner' };
         const r = typedGaps(s, { minM: 2, maxM: 90 });
-        expect(r).toEqual({ gaps: { minM: floor, maxM: 60 }, gapsFix: ['floor', 'top'] });
+        expect(r).toEqual({ gaps: { minM: floor, maxM: 60 }, gapsTyped: { minM: 2, maxM: 90 } });
         const row = gapsRow({ ...s, ...r }, t);
-        expect(row.fixed).toBe(`Corrected to ${floor} to 60 m: from is at least ${floor} m (the gate and a margin), to is at most 60 m and at least 1 m more than from`);
+        // lane m93-fix (M4): each value the page changed is named, with why
+        expect(row.fixed).toBe(`'from' is now ${floor} m: a gate with a safe margin needs at least that. 'to' is now 60 m: that is the greatest distance`);
         expect(gapsRow({ ...s, gaps: r.gaps }, t).fixed).toBeNull();
     });
 
     it('the setting course.gaps remembers the pilot\'s values; Reset (the store\'s reset) returns null, the level\'s', () => {
         expect(SCHEMA.byId.get('course.gaps')).toMatchObject({ type: 'json', kind: 'gaps', default: null, scope: 'global' });
         expect(validateCourseGaps({ minM: 8, maxM: 20 })).toEqual({ minM: 8, maxM: 20 });
-        for (const bad of [null, 5, { minM: 0, maxM: 20 }, { minM: 8, maxM: 61 }, { minM: 8, maxM: 8 }, { minM: 8.5, maxM: 20 }]) expect(validateCourseGaps(bad)).toBeNull();
+        for (const bad of [null, 5, { minM: 0, maxM: 20 }, { minM: 8, maxM: 61 }, { minM: 9, maxM: 8 }, { minM: 8.5, maxM: 20 }]) expect(validateCourseGaps(bad)).toBeNull();
+        expect(validateCourseGaps({ minM: 8, maxM: 8 })).toEqual({ minM: 8, maxM: 8 });
         const backend = new MemoryBackend();
         const a = mkStore(backend);
         expect(a.get('course.gaps')).toBeNull();
@@ -92,7 +95,7 @@ describe('m90-gen S3: the distance between gates in the Generate dialog', () => 
     });
 
     it('the texts are in en, es, pl and ru, the same keys', () => {
-        const keys = ['course.gen.gapsTitle', 'course.gen.gapsFrom', 'course.gen.gapsTo', 'course.gen.gapsUnit', 'course.gen.gapsReset', 'course.gen.gapsResetTip', 'course.gen.gapsFixed', 'set.course.gaps', 'set.course.gaps.help'];
+        const keys = ['course.gen.gapsTitle', 'course.gen.gapsFrom', 'course.gen.gapsTo', 'course.gen.gapsUnit', 'course.gen.gapsReset', 'course.gen.gapsResetTip', 'course.gen.gapsNow.floor', 'course.gen.gapsNow.top', 'course.gen.gapsNow.order', 'course.gen.gapsNow.whole', 'course.gen.gapsNow.empty', 'set.course.gaps', 'set.course.gaps.help'];
         for (const d of [en, es, pl, ru] as Record<string, string>[]) for (const k of keys) expect(d[k], k).toBeTruthy();
     });
 
@@ -112,7 +115,8 @@ describe('m90-gen S3: the distance between gates in the Generate dialog', () => 
             const d = new GenerateDialog(parent, t, { pick: (p) => picks.push(p), build: (r) => built.push(r), cancel: () => undefined });
             type El = { value: string; hidden: boolean; textContent: string; click: () => void; listeners: { type: string; fn: (e: unknown) => void }[] };
             const q = (sel: string): El => (parent as unknown as { querySelector: (s: string) => El }).querySelector(sel);
-            const change = (el: El): void => { for (const l of el.listeners.filter((x) => x.type === 'change')) l.fn({ target: el }); };
+            // the field is left, and the focus goes to no field (lane m93-fix: the pair is judged then, not on a field's change)
+            const change = (el: El): void => { for (const l of el.listeners.filter((x) => x.type === 'focusout')) l.fn({ target: el, relatedTarget: null }); };
             d.open({ ...base, level: 'beginner' });
             expect(q('[data-testid=gen-gaps]')).not.toBeNull();
             expect([q('[data-testid=gen-gap-min]').value, q('[data-testid=gen-gap-max]').value]).toEqual([String(levelGaps('beginner').minM), String(levelGaps('beginner').maxM)]);

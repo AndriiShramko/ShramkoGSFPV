@@ -309,6 +309,9 @@ async function flight() {
         await page.locator(`[data-testid=fb-kind-${k}]`).click();
         await typeAll(page, part, `tab ${k}`, FORM);
     }
+    // what he wrote is kept (lane m93-fix): the form comes again on the tab he left, with his text
+    await page.locator('[data-testid=fb-kind-bug]').click();
+    const wrote = await page.locator('[data-testid=fb-message]').inputValue();
     await closeByEscape(page, part, 'top button', FORM);
 
     // 2 key B in the air, the pointer locked and W held
@@ -329,7 +332,7 @@ async function flight() {
     await page.keyboard.up('w');
     const st = await page.evaluate(() => ({ lock: !!document.pointerLockElement, text: document.querySelector('[data-testid=fb-message]')?.value ?? null, focus: document.activeElement?.getAttribute('data-testid') ?? null }));
     check(part, 'key B in the air opens the form, the pointer is free, the drone holds with W down', open && lock && !st.lock && leaks(s0, s1).length === 0, { lock, ...st, leaks: leaks(s0, s1) });
-    check(part, 'key B: the text field has the focus and no b in it', st.focus === 'fb-message' && st.text === '', st);
+    check(part, 'key B: the text field has the focus, holds what he wrote before and no b', wrote.length > 0 && st.focus === 'fb-message' && st.text === wrote, { ...st, wrote });
     await formFields(page, part, 'key B', { holdMs: 2000 });
     await offField(page, part, 'key B');
     await closeByEscape(page, part, 'key B', FORM);

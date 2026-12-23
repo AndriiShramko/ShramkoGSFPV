@@ -49,7 +49,9 @@ describe('m90-gen: the pilot\'s distances between gates in the request and the l
         const add = courseLinkId({ ...base, gaps: { minM: 15, maxM: 40 } }).slice(3);
         const l = parseCourseLink(`g4.9ix.mc.84.14.-72.m2_${add}`);
         expect(l?.kind === 'request' ? l.adds[0]!.gaps : null).toEqual({ minM: 15, maxM: 40 });
-        for (const bad of ['d0-20', 'd20-20', 'd8-61', 'd30-12']) expect(parseCourseLink(`g4.9ix.mc.84.14.-72.m2.${bad}`)).toBeNull();
+        for (const bad of ['d0-20', 'd8-61', 'd30-12']) expect(parseCourseLink(`g4.9ix.mc.84.14.-72.m2.${bad}`)).toBeNull();
+        // lane m92-gen: 'from 20 to 20' is an ask too
+        expect(parseCourseLink('g4.9ix.mc.84.14.-72.m2.d20-20')).not.toBeNull();
         expect(gapsValid({ minM: 8, maxM: 9 })).toBe(true);
         expect(gapsValid({ minM: 8.5, maxM: 20 })).toBe(false);
     });

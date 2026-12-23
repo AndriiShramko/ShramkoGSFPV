@@ -1,0 +1,13 @@
+{
+ "about": "Direct presses: each must be named (I3) on a build where that key or button is dead, and is clean on a good one. The control of the judge 'a press does something' (answers.ts). bash tools/bench/scripts/explore-cloud.sh --paths --list src/explore/presses.json --times 3",
+ "paths": [
+  {"id": "T1", "name": "I3:nothing:Shift+T@toggle", "scene": "eb5f51dc", "note": "Shift+T, no course shown", "steps": [{"op": "toggle"}]},
+  {"id": "T2", "name": "I3:nothing:Shift+T@toggle", "scene": "eb5f51dc", "note": "a course, Shift+T at once", "steps": [{"op": "load", "n": 0}, {"op": "toggle"}]},
+  {"id": "T3", "name": "I3:nothing:Shift+T@toggle", "scene": "eb5f51dc", "note": "a course, 12 s later Shift+T", "steps": [{"op": "load", "n": 0}, {"op": "look"}, {"op": "hold", "key": "KeyQ", "ms": 12000, "arm": false}, {"op": "toggle"}]},
+  {"id": "K1", "name": "I3:nothing:KeyK@hotkey", "scene": "eb5f51dc", "note": "key K, the list of keys", "steps": [{"op": "hotkey", "key": "KeyK"}]},
+  {"id": "S1", "name": "I3:nothing:action=sound-toggle@press", "scene": "eb5f51dc", "note": "the speaker in the top row", "steps": [{"op": "press", "button": "action=sound-toggle"}]},
+  {"id": "C1", "name": "I3:nothing:action=course-switch@press", "scene": "eb5f51dc", "note": "a course, its button in the top row", "steps": [{"op": "load", "n": 0}, {"op": "press", "button": "action=course-switch"}]},
+  {"id": "KM", "name": "I3:nothing:KeyM@hotkey", "scene": "eb5f51dc", "note": "key M with the game keys: a line says why not", "steps": [{"op": "hotkey", "key": "KeyM"}]},
+  {"id": "Q1", "name": "I3:nothing:bar=cube@press", "scene": "eb5f51dc", "note": "a course made here, the editor, the cube of the gate bar", "steps": [{"op": "generate", "by": "Shift+KeyG", "level": "beginner", "where": "here", "gaps": null, "count": null}, {"op": "edit", "by": "key"}, {"op": "press", "button": "bar=cube"}]}
+ ]
+}

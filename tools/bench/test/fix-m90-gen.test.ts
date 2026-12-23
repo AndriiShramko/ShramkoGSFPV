@@ -275,7 +275,8 @@ describe('fix-m90-gen 5: request.ts fitGaps names a rounded input as rounded', (
         const { fitGaps } = await import('../../../packages/tracks/src/request');
         expect(fitGaps({ minM: 10.6, maxM: 20 }, 5)).toEqual({ gaps: { minM: 11, maxM: 20 }, fixed: ['round'] });
         expect(fitGaps({ minM: 10, maxM: 19.4 }, 5)).toEqual({ gaps: { minM: 10, maxM: 19 }, fixed: ['round'] });
-        expect(fitGaps({ minM: 30, maxM: 20 }, 5)).toEqual({ gaps: { minM: 30, maxM: 31 }, fixed: ['order'] });
-        expect(fitGaps({ minM: 12.2, maxM: 12.4 }, 5)).toEqual({ gaps: { minM: 12, maxM: 13 }, fixed: ['round', 'order'] });
+        // lane m92-gen: from = to is an ask too
+        expect(fitGaps({ minM: 30, maxM: 20 }, 5)).toEqual({ gaps: { minM: 30, maxM: 30 }, fixed: ['order'] });
+        expect(fitGaps({ minM: 12.2, maxM: 12.4 }, 5)).toEqual({ gaps: { minM: 12, maxM: 12 }, fixed: ['round'] });
     });
 });

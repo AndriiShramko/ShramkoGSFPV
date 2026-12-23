@@ -47,7 +47,7 @@ const expectAtStart = (at: { pos: readonly number[]; yawDeg: number }, track: Tr
     expect(s.before).toBeLessThanOrEqual(2.5);
     expect(s.off).toBeLessThan(1);
 };
-const fake = (spawn: readonly number[]) => ({ spawn, spawnFrom: 'course' as const, collision: walls, placed: 0, placeAtStart(p: { pos: readonly number[]; yawDeg: number }): void { this.spawn = [...p.pos, p.yawDeg]; this.placed++; } });
+const fake = (spawn: readonly number[]) => ({ spawn, spawnFrom: 'course' as const, collision: walls, offStartDeg: 0, placed: 0, placeAtStart(p: { pos: readonly number[]; yawDeg: number }): void { this.spawn = [...p.pos, p.yawDeg]; this.placed++; } });
 const asPose = (s: readonly number[]) => ({ pos: s.slice(0, 3), yawDeg: s[3]! });
 const start = (t: TrackFile): CourseStart => courseStart(t, T, 'pro', R, walls)!;
 

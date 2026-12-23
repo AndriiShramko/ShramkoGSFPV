@@ -216,6 +216,7 @@ describe('Escape (ui/panel-head.ts closeTop)', () => {
  */
 const LISTENERS: Record<string, string> = {
     'app/builtin/course.ts': 'rule',
+    'app/escape.ts': 'rule',
     'app/builtin/play.ts': 'reads only: a reminder that goes away',
     'app/builtin/sound.ts': 'reads only: the first key starts the sound',
     'app/builtin/summary.ts': 'rule',

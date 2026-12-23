@@ -8,6 +8,8 @@
 //
 //   npx tsx src/gen-quality.ts --set quick|full [--versions head,ref:<sha>,old,dir:<path>] [--scans a,b] [--out DIR]
 //       [--temp DIR] [--no-ledger] [--hang-ms 150000] [--date YYYY-MM-DD] [--report-only] [--eye [--eye-port 7620]]
+//   npx tsx src/gen-quality.ts --set quick|full --against ref:<site's sha>[,press:<sha>] [--versions press] --no-ledger
+//       (what a press lays held to what the site lays, ask by ask: gen-quality-against.ts; it alone decides the exit code)
 //   npx tsx src/gen-quality.ts --note "<scan> <text>"          (appends a finding to the ledger)
 //   npx tsx src/gen-quality.ts --set full --calibrate        (lane w1-forbid: the generator's mass map against the judge's
 //       ranks per forbid share, <out>/calibrate.json; no planning)
@@ -22,6 +24,7 @@ import type { VoxelCollision, VoxelMetadata } from '@gsfpv/collision';
 import { compileParams } from '@gsfpv/sim-core';
 // the head generator and the page's path: what the page lays and shows (the judge below never reads them)
 import { ROUTE_GENERATION, analyzeScan, coursePath, courseStartPose, densityFromJson, frameRadiusOf, massAt as genMassAt, planCourse, routeGround } from '@gsfpv/tracks';
+import * as tracks from '@gsfpv/tracks';
 import type { CourseGeneration, CourseLevel, CourseSpread, SceneTransform, TrackFile } from '@gsfpv/tracks';
 import { loadScene, sceneSettings } from './scenes';
 import { REPO } from './evidence';
@@ -34,6 +37,9 @@ import { doneKeys, pool, runChild } from './job-runner';
 import type { Density } from './splat-rank';
 import { levelChecks, measureRoute } from './route-measure';
 import { hereCells, hereKey, hereSeeds, judgeHereCells } from './gen-quality-here';
+import { pressPlan } from './gen-quality-press';
+import { againstText, judgeAgainst } from './gen-quality-against';
+import { PRESS_WORK_MS } from '../../../apps/fly/src/course/progress';
 import type { HereCell, HereRow } from './gen-quality-here';
 
 function arg(name: string): string | null {
@@ -82,7 +88,7 @@ async function openWalls(id: string): Promise<Walls> {
 
 /** a version of the generator: 'head' the work tree, 'ref:<sha>' packages/tracks of a commit, 'old' the 2026-11-16 flow
  *  (efd17add), 'dir:<path>' a scratch copy holding packages/tracks/src (a negative control) */
-interface Version { name: string; file: string; src: string | null; flow: 'plan' | 'old' }
+interface Version { name: string; file: string; src: string | null; flow: 'plan' | 'old'; /** asked as a pilot's press (gen-quality-press.ts), not as planCourse; 'one': by one worker alone */ press?: boolean | 'one' }
 
 /** packages/tracks of a commit as a scratch copy under the temp folder (git show per file: the repository is only read);
  *  its node_modules holds one junction a dependency, to the work tree's package (Node's ESM resolver does not follow a
@@ -111,6 +117,10 @@ function extractTracks(sha: string, cache: string): string {
 
 function resolveVersion(v: string, cache: string): Version {
     if (v === 'head') return { name: 'head', file: 'head', src: null, flow: 'plan' };
+    // lane fix-m92-gen: a pilot's press (layCourse within the page's limit), what the page really lays
+    if (v === 'press') return { name: 'press', file: 'press', src: null, flow: 'plan', press: true };
+    if (v === 'press-one') return { name: v, file: v, src: null, flow: 'plan', press: 'one' };
+    if (v.startsWith('press:')) return { ...resolveVersion(`ref:${v.slice(6)}`, cache), name: v, file: v.replace(':', '-'), press: true };
     if (v === 'old') return { name: 'old', file: 'old', src: join(extractTracks(OLD_SHA, cache), 'packages/tracks/src/index.ts'), flow: 'old' };
     if (v.startsWith('ref:')) {
         const root = extractTracks(v.slice(4), cache);
@@ -129,7 +139,7 @@ function resolveVersion(v: string, cache: string): Version {
         if (!existsSync(src)) throw new Error(`no control ${name} (${readdirSync(dirname(src)).join(', ')})`);
         return { name: v, file: `control-${name}`, src, flow: 'plan' };
     }
-    throw new Error(`unknown version ${v} (head, old, ref:<sha>, dir:<path>, control:<name>)`);
+    throw new Error(`unknown version ${v} (head, press, press-one, press:<sha>, old, ref:<sha>, dir:<path>, control:<name>)`);
 }
 
 // ------------------------------------------------------------------------------------------------------- the child
@@ -197,7 +207,7 @@ async function child(jobsFile: string): Promise<void> {
     if (J.jobs.every((j) => done.has(j.key))) return;
     const w = await openWalls(J.scan);
     const mod = J.version.src ? await import(pathToFileURL(J.version.src).href) : null;
-    const plan: PlanFn = (mod?.planCourse ?? planCourse) as PlanFn;
+    const plan: PlanFn = (J.version.press ? pressPlan((mod ?? tracks) as typeof tracks, J.version.press === 'one') : mod?.planCourse ?? planCourse) as PlanFn;
     const density = J.density ? densityFromJson((JSON.parse(readFileSync(J.density, 'utf8')) as { density: Parameters<typeof densityFromJson>[0] }).density) : null;
     // the Here sweep: the anchor the generator grows a course from (anchorOf at the map's first step), once a place
     const grounds = new Map<string, V3 | null>();
@@ -229,10 +239,13 @@ async function child(jobsFile: string): Promise<void> {
             console.log(`BEGIN ${j.key}`);
         }
         const t0 = performance.now();
+        /** a press says itself how long the page would have waited (two workers) */
+        let waited: number | null = null;
         const deadline = { at: t0 + PAGE_DEADLINE_MS, now: () => performance.now() };
         if (J.version.flow === 'plan' && j.anchor === 'add' && !kept) note = 'no base course at the spawn';
         else if (J.version.flow === 'plan') {
             const r = ask(j.at, kept, deadline);
+            waited = (r as { seconds?: number }).seconds ?? null;
             if (r.ok) { track = r.track as TrackFile; note = r.shrunk ? 'shrunk' : ''; start = r.start ?? null; planClosed = r.stats?.closed; } else { reason = (r as { reason?: string }).reason ?? 'no-room'; note = `${reason} fit ${String(r.fitSize)}`; }
             if (track && kept) { const old = new Set(kept.gates.map((g) => JSON.stringify(g.pos))); fresh = track.gates.flatMap((g, i) => (old.has(JSON.stringify(g.pos)) ? [] : [i])); }
         } else {
@@ -248,7 +261,7 @@ async function child(jobsFile: string): Promise<void> {
             track = got.track;
             note = got.track ? (got.short ? 'short' : '') : 'refused';
         }
-        const seconds = r2((performance.now() - t0) / 1000);
+        const seconds = waited ?? r2((performance.now() - t0) / 1000);
         const gates = gatesOf(track);
         const closed = !!track && (track.laps ?? 1) > 1;
         const st = straightHits(w.walls, gates, closed);
@@ -333,7 +346,8 @@ async function parent(): Promise<void> {
         rotated = rotatingScan(cataloguePool(), set.scans, new Date(`${date}T12:00:00Z`));
         if (rotated) ids = [...ids, rotated];
     }
-    const versions = (arg('--versions') ?? 'head').split(',').map((v) => resolveVersion(v, cache));
+    const against = arg('--against')?.split(',') ?? null;
+    const versions = [...new Set([...(arg('--versions') ?? (against ? 'press' : 'head')).split(','), ...(against ?? [])])].map((v) => resolveVersion(v, cache));
     const preset = JSON.parse(readFileSync(join(REPO, 'packages/sim-core/presets/pavo20pro-3s.json'), 'utf8'));
     const craftR = compileParams(preset).boundRadius; // the page's default drone (apps/fly/src/presets.ts DEFAULT_PRESET)
 
@@ -408,6 +422,8 @@ async function parent(): Promise<void> {
     const otherBreaks: Record<string, Record<string, number>> = {};
     const ledgerOld = existsSync(LEDGER) ? parseLedger(readFileSync(LEDGER, 'utf8')) : [];
     const ledgerNew: RunLine[] = [];
+    /** every course by its version's name (--against) */
+    const byVersion = new Map<string, CourseNumbers[]>();
     for (const s of scans) {
         const drawn: Record<string, Drawn[]> = {};
         for (const v of versions) {
@@ -438,7 +454,7 @@ async function parent(): Promise<void> {
                     gatesInWalls: Number(r.gatesIn ?? 0), legsInWallsPath: Number(r.legsPath ?? 0), legsInWallsStraight: Number(r.legsStraight ?? 0),
                     seconds: Number(r.seconds ?? 0), anchorRank, gate1: first ?? null,
                     laidBy: (r.laidBy as CourseNumbers['laidBy']) ?? null, levelChecks: (r.checks as CourseNumbers['levelChecks']) ?? null,
-                    reason: (r.reason as string | undefined) ?? null, at: j.at,
+                    reason: (r.reason as string | undefined) ?? null, at: j.at, ...(j.anchor === 'add' && r.ok ? { added: fresh.length } : {}),
                     // lane fix-gen4: the dialog's Here of generation 4 (plan.ts hereBoundOf) is judged from the place asked
                     here: (J.generation ?? ROUTE_GENERATION) >= 4 && j.spread === 'compact' && j.anchor !== 'add'
                 };
@@ -450,6 +466,7 @@ async function parent(): Promise<void> {
             }
             if (deciding.includes(v.name)) breaks.push(...vBreaks);
             else for (const b of vBreaks) { const o = (otherBreaks[v.name] ??= {}); o[`${b.scan} ${b.number}`] = (o[`${b.scan} ${b.number}`] ?? 0) + 1; }
+            byVersion.set(v.name, [...(byVersion.get(v.name) ?? []), ...cs]);
             const numbers = scanNumbers(cs, vBreaks.length);
             const line: RunLine = { kind: 'run', date, commit, set: setName, scan: s.id, version: v.name, numbers, verdict: vBreaks.length ? 'fail' : 'pass' };
             const change = compareRun(numbers, lastRun(ledgerOld, s.id, setName, v.name));
@@ -465,7 +482,7 @@ async function parent(): Promise<void> {
     // spawn, the good and the poor anchor, every level, the seeds the live check met (iviw32 laid gate 1 41.51 m away);
     // --no-here leaves it out (a trial of one case)
     let here: (HereCell & { version: string })[] = [];
-    if (!process.argv.includes('--no-here') && !arg('--anchors')) {
+    if (!against && !process.argv.includes('--no-here') && !arg('--anchors')) {
         here = await hereRun(scans, versions, craftR, cache, outDir, hangMs, hereSeeds(0, HERE_LIVE_SEEDS), 6);
         for (const b of judgeHereCells(here, th)) {
             if (deciding.includes(b.version)) breaks.push(b);
@@ -473,12 +490,14 @@ async function parent(): Promise<void> {
         }
         for (const c of here) console.log(`${c.scan} ${c.version} Here ${c.level}: ${c.courses} courses, far ${c.far}, worst gate 1 ${c.worstM} m, refused ${c.refused}, lost ${c.lost}`);
     }
-    const exit = breaks.length ? 1 : 0;
+    // lane fix2-m92-gen: the press held to the site's planner; the thresholds' breaks are then only told
+    const held = against ? judgeAgainst(byVersion.get(versions[0]!.name) ?? [], byVersion.get(resolveVersion(against[0]!, cache).name) ?? [], against[1] ? byVersion.get(resolveVersion(against[1], cache).name) ?? [] : [], PRESS_WORK_MS / 1000) : null;
+    const exit = (held ? held.breaks : breaks).length ? 1 : 0;
     const summary = {
         what: 'gen-quality: courses of the generator judged against the splats (tools/bench/gen-quality/thresholds.json); breaks = every threshold a course of head breaks',
         set: setName, date, commit, versions: versions.map((v) => v.name), rotated, wallMinutes: wallMin,
         scans: scans.map((s) => ({ id: s.id, name: setFile.names[s.id] ?? null, splats: s.d.splats, lod: s.d.level, tileM: r2(s.d.tileM), frame: s.d.frame, anchors: s.rec })),
-        perScan, here, exit, breaks, otherVersionsBreaks: otherBreaks
+        perScan, here, exit, breaks, otherVersionsBreaks: otherBreaks, ...(held ? { against: { base: against, withinS: PRESS_WORK_MS / 1000, ...held } } : {})
     };
     writeFileSync(join(outDir, 'summary.json'), JSON.stringify(summary, null, 1));
     if (!process.argv.includes('--no-ledger') && !arg('--anchors')) {
@@ -488,6 +507,11 @@ async function parent(): Promise<void> {
     const byNumber: Record<string, number> = {};
     for (const b of breaks) byNumber[`${b.scan} ${b.number}`] = (byNumber[`${b.scan} ${b.number}`] ?? 0) + 1;
     console.log(`GEN-QUALITY ${setName} ${exit ? 'FAIL' : 'PASS'}: ${deciding.join('+')} breaks ${breaks.length} ${JSON.stringify(byNumber)}; other versions ${JSON.stringify(otherBreaks)}; ${wallMin} min; ${outDir}${process.argv.includes('--no-ledger') ? '' : `; ledger +${ledgerNew.length}`}`);
+    if (held) {
+        console.log(`${againstText(held.cells)}\n${againstText(held.levels)}`);
+        for (const b of held.breaks) console.log(`WORSE ${b}`);
+        console.log(`GEN-QUALITY AGAINST ${against!.join(' floor ')} ${exit ? 'FAIL' : 'PASS'}: ${versions[0]!.name}, ${held.breaks.length} breaks, ${held.levels.reduce((n, c) => n + c.asks, 0)} asks the base ended within ${PRESS_WORK_MS / 1000} s`);
+    }
     process.exitCode = exit;
     if (process.argv.includes('--eye')) await eye(scans.map((s) => s.id), outDir, Number(arg('--eye-port') ?? 7620));
 }

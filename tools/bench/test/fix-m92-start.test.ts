@@ -173,7 +173,7 @@ describe('a course on and Fly by Sound: the start of sound mode is its own', () 
     });
 });
 
-const fake = (spawn: readonly number[], spawnFrom: SpawnFrom = 'course') => ({ spawn, spawnFrom, collision: null, placed: 0, placeAtStart(q: { pos: readonly number[]; yawDeg: number }): void { this.spawn = [...q.pos, q.yawDeg]; this.spawnFrom = 'course'; this.placed++; } });
+const fake = (spawn: readonly number[], spawnFrom: SpawnFrom = 'course') => ({ spawn, spawnFrom, collision: null, offStartDeg: 0, placed: 0, placeAtStart(q: { pos: readonly number[]; yawDeg: number }): void { this.spawn = [...q.pos, q.yawDeg]; this.spawnFrom = 'course'; this.placed++; } });
 const what = (drone: readonly number[], from: 'editor' | 'flight' = 'flight'): StartWhat => ({ course: 'c', source: 'server', from, drone });
 
 describe('the guard with the motors on', () => {

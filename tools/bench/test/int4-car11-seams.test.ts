@@ -187,7 +187,7 @@ describe('car 11 seam: the editor\'s Generate with Add here keeps the gates (w1-
         expect(regenStart(before, true, true, 'generated', 1)).toBeNull();
         expect(regenStart(before, false, true, 'generated', 1)?.before).toBe(before);
         expect(COURSE_TS).toMatch(/waitInEditor\(regenStart\(ed \? trackNow\(\) : null, add, busy,/);
-        expect(COURSE_TS).toMatch(/build: \(r, add\) => \{/);
+        expect(COURSE_TS).toMatch(/build: \(r, add, said\) => \{/);
     });
 });
 

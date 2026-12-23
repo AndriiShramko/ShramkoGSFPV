@@ -18,7 +18,8 @@ const BINDINGS = KEYMAP.filter((b) => b.status === 'shipped' && !b.flying && b.k
 
 function setup() {
     const page = { form: false };
-    const r = new KeyRouter({ fieldWindow: () => page.form });
+    // the form is a window over the flight too (lane m93-fix, app/key-owner.ts hotkeysTaken)
+    const r = new KeyRouter({ fieldWindow: () => page.form, windowOver: () => page.form });
     const ran: string[] = [];
     for (const b of KEYMAP) if (b.status === 'shipped' && !b.flying) r.on(b.action, () => { ran.push(b.action); });
     const keysInTrail = (): string[] => trail.report().events.filter((e) => e.k === 'key').map((e) => e.n);
@@ -74,6 +75,7 @@ describe('the pause menu is no form (found by m92-start-accept on the merge: Shi
 describe('the sections of a report', () => {
     it('are registered by one call each, no module writes a field of the report by itself', () => {
         expect(src('app/builtin/course.ts')).toContain("trail.section('start', () => starts.view())");
+        expect(src('app/builtin/course.ts')).toContain("trail.section('generator', generatorRecord)");
         expect(src('app/diagnostics.ts')).not.toMatch(/^\s*(start|generator)\s*:/m);
         expect(src('app/diagnostics.ts')).toContain('...sections,');
     });

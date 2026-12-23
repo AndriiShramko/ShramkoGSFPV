@@ -296,8 +296,9 @@ try {
     await menuUp();
     const item = page.locator('[data-action="pause.feedback"]').first();
     if (!(await item.isVisible().catch(() => false))) await click('[data-action="menu-more"]', 3000);
-    const byMenu = await item.click({ timeout: 5000 }).then(() => true, () => false);
-    step('menu: the pause menu opens the form', byMenu && (await there(FORM)));
+    let why = null;
+    const byMenu = await item.click({ timeout: 5000 }).then(() => true, (e) => { why = String(e.message || e).slice(0, 700); return false; });
+    step('menu: the pause menu opens the form', byMenu && (await there(FORM)), why ? { why } : {});
     await page.locator(TEXT).click({ timeout: 5000 }).catch(() => null);
     await write('menu', FIRST);
     await closeForm('menu');
