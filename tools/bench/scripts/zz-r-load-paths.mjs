@@ -247,6 +247,30 @@ const ALL = {
         done('cancel', a && before.some((r) => r.path.endsWith('.bin') && !r.cut) && log.filter((r) => r.path.endsWith('.bin')).every((r) => r.cut) && after.switch?.state === 'cancelled' && back && end.scene === SHIP && end.walls && c.errors.length === 0, { a, during, before, log, after, list, back, end, errors: c.errors });
         await c.ctx.close();
     },
+    // key N, Shift+G while the next scan's walls hang, Cancel, Escape: does the kept press open the course window in the old scan?
+    async kept() {
+        const c = await fresh(), p = await open(c, SHIP);
+        const a = await until(p, READY, 90000);
+        await answer(p);
+        await p.mouse.click(683, 420);
+        await sleep(500);
+        take();
+        c.ctx.cdn.noWalls = true; state.mode = 'hang';
+        await p.keyboard.press('KeyN');
+        for (let i = 0; i < 150 && !state.log.some((r) => r.path.endsWith('.bin')); i++) await sleep(100);
+        await p.keyboard.press('Shift+KeyG');
+        await sleep(1000);
+        const line = await p.evaluate(() => [...document.querySelectorAll('.msg')].map((m) => m.textContent.slice(0, 90)));
+        await p.locator('[data-action=load-cancel]').click();
+        await sleep(1000);
+        c.ctx.cdn.noWalls = false; state.mode = 'ok';
+        await p.keyboard.press('Escape');
+        const back = await until(p, READY, 60000);
+        await sleep(2500);
+        const dialog = await p.evaluate(() => !!window.__gsfpv.course.dialog?.()), end = await p.evaluate(READ);
+        done('kept', a && back && !dialog && c.errors.length === 0, { a, line, back, dialog, end, errors: c.errors });
+        await c.ctx.close();
+    },
     // key N, the next scan's walls held: Cancel; and key N again during the load
     async next() {
         for (const act of ['cancel', 'again']) {
