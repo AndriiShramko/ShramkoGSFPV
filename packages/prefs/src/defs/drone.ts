@@ -11,7 +11,7 @@ import type { SettingDef } from '../schema';
  * picker's order: the whoops, then (v0.8, docs/research/drones-v08.md) a 5-inch freestyle quad, a
  * 5-inch race quad and an X8 cinelifter carrying a cinema camera.
  */
-export const DRONE_IDS: readonly string[] = ['pavo20pro-3s', 'pavo20pro2-3s', 'pavo20pro2-4s', 'pavopico-2s', 'meteor65pro-1s', 'air65-1s', 'air65champ-1s', 'air65iichamp-1s', 'nazgulf5v3-6s', 'machr5sport-6s', 'taurusx8-komodo-6s'];
+export const DRONE_IDS: readonly string[] = ['pavo20pro-3s', 'pavo20pro2-3s', 'pavo20pro2-4s', 'pavopico-2s', 'meteor65pro-1s', 'air65-1s', 'air65champ-1s', 'air65iichamp-1s', 'nazgulf5v3-6s', 'machr5sport-6s', 'chimera7prov2-6s', 'taurusx8-komodo-6s'];
 
 /**
  * The camera loads of the cinelifter (v0.9 lane D, docs/research/drone-models.md section 4): the RED KOMODO 6K rig the

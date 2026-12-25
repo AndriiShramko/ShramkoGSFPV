@@ -9,6 +9,7 @@ import air65champ1s from '@gsfpv/sim-core/presets/air65champ-1s.json';
 import air65iichamp1s from '@gsfpv/sim-core/presets/air65iichamp-1s.json';
 import nazgulf5v36s from '@gsfpv/sim-core/presets/nazgulf5v3-6s.json';
 import machr5sport6s from '@gsfpv/sim-core/presets/machr5sport-6s.json';
+import chimera7prov26s from '@gsfpv/sim-core/presets/chimera7prov2-6s.json';
 import taurusx8komodo6s from '@gsfpv/sim-core/presets/taurusx8-komodo-6s.json';
 
 export const DEFAULT_PRESET = 'pavo20pro-3s';
@@ -24,5 +25,6 @@ export const PRESETS: Record<string, PresetJson> = {
     'air65iichamp-1s': air65iichamp1s as PresetJson,
     'nazgulf5v3-6s': nazgulf5v36s as PresetJson,
     'machr5sport-6s': machr5sport6s as PresetJson,
+    'chimera7prov2-6s': chimera7prov26s as PresetJson,
     'taurusx8-komodo-6s': taurusx8komodo6s as PresetJson
 };
