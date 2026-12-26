@@ -8,6 +8,7 @@ import { askPersistence, eraseEverything, forgetAllLinks, readPersisted, storage
 import { h } from '../dom';
 import { t } from '../../i18n';
 import { downloadJson, importPreviewParts, readJsonFile } from './file-io';
+import { movesPart } from './to-moves';
 
 export interface DataHost {
     store: PrefsStore;
@@ -126,6 +127,7 @@ export function dataSection(host: DataHost): { el: HTMLElement; refresh(): void 
         status,
         h('div', { class: 'data-row' }, exportBtn, importBtn, fileInput),
         preview,
+        movesPart(store),
         resetAll,
         erase);
     drawStatus();
