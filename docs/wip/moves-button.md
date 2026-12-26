@@ -5,7 +5,7 @@ The pilot's own drone, rates, camera and radios go to the owner's game Shramko M
 ## Status
 
 - [x] The button (`apps/fly/src/ui/settings/to-moves.ts`, placed by `ui/settings/data.ts`), texts in en, es, pl, ru (`locales/fly/prefs`), tests (`tools/bench/test/to-moves.test.ts`)
-- [ ] Tried in a browser and read by the game's own reader (below)
+- [x] Tried on a local release build in the headless shell (software drawing, the game's address answered by a stub): the button pressed with the mouse, the clipboard read; and with the clipboard refused, in Russian. Both texts went through the game's own reader (`living/client`, branch wide f50b7a9): drone, rates, camera angle and the radio taken, nothing bent, the flight models of 11 drones equal to the simulator's
 
 ## What it does
 
