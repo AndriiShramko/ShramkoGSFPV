@@ -61,7 +61,7 @@ Each menu has two files: `<name>-panel.webp` is the menu itself with a little of
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="crash.webp"><img src="crash-panel.webp" alt="Crash"></a><br><sub><b>Crash</b> — With automatic respawn off, or after Enter: the impact speed, the wreck with debris, then rewind 5 s, back to the start, a 10-second replay, the flight log or another scene. <a href="crash.webp">Whole screen</a>.</sub></td>
-<td width="50%" valign="top"><a href="rec-bar.webp"><img src="rec-bar-panel.webp" alt="Recording"></a><br><sub><b>Recording</b> — F9 records 60 fps video of Andrii's scans; Auto records every flight into the folder you choose, and the bar says what was saved where. <a href="rec-bar.webp">Whole screen</a>.</sub></td>
+<td width="50%" valign="top"><a href="rec-bar.webp"><img src="rec-bar-panel.webp" alt="Recording"></a><br><sub><b>Recording</b> — F9 records 60 fps video of any scan; Auto records every flight into the folder you choose, and the bar says what was saved where. <a href="rec-bar.webp">Whole screen</a>.</sub></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="video-export.webp"><img src="video-export-panel.webp" alt="Video from the flight log"></a><br><sub><b>Video from the flight log</b> — The flight rendered again from its log as 60 fps video at 1080p, 1440p or 4K, frame by frame; Cancel leaves no file. <a href="video-export.webp">Whole screen</a>.</sub></td>

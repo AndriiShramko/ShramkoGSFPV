@@ -17,8 +17,8 @@ export const replays: Feature = {
                     play: () => { ctx.resume('panel'); playSaved(session, l); },
                     exportCsv: () => exportTrajectory(session, 'csv'),
                     exportJson: () => exportTrajectory(session, 'json'),
-                    // "Save as video" (F.3): the export holds its own pause before the panel's goes
-                    video: ctx.scene.meta && videoExportOf(ctx) ? () => {
+                    // "Save as video" (F.3), on every scan (D36): the export holds its own pause before the panel's goes
+                    video: videoExportOf(ctx) ? () => {
                         const lives = l.flight.lives.map((x) => lifeOf(x));
                         void videoExportOf(ctx)!({ lives, toTick: l.endTick });
                         ctx.resume('panel');

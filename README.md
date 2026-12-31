@@ -40,7 +40,7 @@ Real screenshots of the live simulator, taken on 2 October 2026 by [`tools/bench
 <td width="50%" valign="top"><a href="docs/screenshots/scene-size.webp"><img src="docs/screenshots/scene-size-panel.webp" alt="Scene size"></a><br><sub><b>Scene size</b> — [ and ] scale the scan around the drone from 0.25× to 100×: fix a scan not in true metres, or shrink yourself and fly a room like a city. Kept for each scan; the walls' block size follows.</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="docs/screenshots/rec-bar.webp"><img src="docs/screenshots/rec-bar-panel.webp" alt="Recording"></a><br><sub><b>Recording</b> — F9 records 60 fps video of Andrii's scans; Auto records every flight into the folder you choose, and the bar says what was saved where.</sub></td>
+<td width="50%" valign="top"><a href="docs/screenshots/rec-bar.webp"><img src="docs/screenshots/rec-bar-panel.webp" alt="Recording"></a><br><sub><b>Recording</b> — F9 records 60 fps video of any scan; Auto records every flight into the folder you choose, and the bar says what was saved where.</sub></td>
 <td width="50%" valign="top"><a href="docs/screenshots/video-export.webp"><img src="docs/screenshots/video-export-panel.webp" alt="Video from the flight log"></a><br><sub><b>Video from the flight log</b> — The flight rendered again from its log as 60 fps video at 1080p, 1440p or 4K, frame by frame; Cancel leaves no file.</sub></td>
 </tr>
 <tr>
@@ -115,9 +115,9 @@ Status on 2 October 2026. **Live** means you can use it on https://gsfpv.flyreel
 | Camera, view & video | Stable frame ↔ detail slider; quality steps down by itself when frames drop (`d-governor.json`) | Live |
 | Camera, view & video | HUD on or off; F3 shows frame times | Live |
 | Camera, view & video | Reduced motion: a calmer crash camera (not tested yet) | Live |
-| Camera, view & video | Cinema mode: full detail and MP4 recording on the showcase scans (`d-cinema.json`) | Live |
-| Camera, view & video | Recording at 60 fps with `F9` on Andrii's scans, a blinking red dot with the time while it records (`v05-ux.json`, W4), or auto-record every flight into a folder you choose (`v03-rec-R1-live-w41.json`: 60.0 Hz, 0.7 % repeated frames; the browser's own folder picker was not driven by a bench) | Live |
-| Camera, view & video | Video from the flight log on Andrii's scans, from the summary panel or the replays: 60 fps at 1080p, 1440p or 4K (`v03-export-E1.json`) | Live |
+| Camera, view & video | Cinema mode: full detail and MP4 recording on any scan (`d-cinema.json`) | Live |
+| Camera, view & video | Recording at 60 fps with `F9` on any scan, a blinking red dot with the time while it records (`v05-ux.json`, W4), or auto-record every flight into a folder you choose (`v03-rec-R1-live-w41.json`: 60.0 Hz, 0.7 % repeated frames; the browser's own folder picker was not driven by a bench) | Live |
+| Camera, view & video | Video from the flight log on any scan, from the summary panel or the replays: 60 fps at 1080p, 1440p or 4K (`v03-export-E1.json`) | Live |
 | Camera, view & video | Simulator in English, Spanish, Polish or Russian | Live |
 | Scenes & SuperSplat | Any public SuperSplat scene in the current format, by link or id, re-published versions (v2, v3…) too; scenes in SuperSplat's older PLY format do not open yet | Live |
 | Scenes & SuperSplat | Tabs: Andrii's scans, Recent, Favourites; filters for walls, type and flown | Live |
@@ -260,7 +260,7 @@ superspl.at link or id ──► CDN: settings.json, lod-meta.json, scene.voxel.
 - **Gravity:** Earth, Moon, Mars, zero-g or your own value, with an honest "same motors" mode and a "keep thrust-to-weight" mode. Measured on the live site: disarmed drops on Earth (9.59 m/s² for 9.81) and the Moon (1.617 m/s² for 1.62) (`b-fly-b16.json`). That check has no real negative control yet: its control is a fixed flag in the harness, not a run that could fail. Mars, zero-g, a custom value and the "keep thrust-to-weight" mode are **not tested yet** in the app (zero-g is checked only in the Node core: angular momentum is conserved, `a4-physics.json`).
 - **Replays:** only stick inputs are stored; the flight is recomputed bit-exactly (`b-fly-b15.json`).
 - **Walls for scans published without them:** one click builds collision in the browser with SuperSplat's own tool and defaults (`@playcanvas/splat-transform`, 5 cm voxels). On a 2.1 M-Gaussian scan it takes about 25 s and the result is **byte-for-byte identical** to the command-line tool; scans above 4 M Gaussians are refused with the numbers (`c-bake.json`, which has no negative control of its own; 0 penetrations in 50,000 passes on the baked walls, with a control, `c-a5-baked.json`).
-- **Cinema mode:** finest level of detail, automatic quality off, and a WebCodecs recorder (H.264 MP4) for the showcase scans, with the scene's credit burned into the picture (`d-cinema.json`: a 6 s, 179-frame test recording; the credit strip was checked on one frame, not frame by frame).
+- **Cinema mode:** finest level of detail, automatic quality off, and a WebCodecs recorder (H.264 MP4) for any scan, with the scene's credit burned into the picture (`d-cinema.json`: a 6 s, 179-frame test recording; the credit strip was checked on one frame, not frame by frame).
 - **Quality governor:** when frames start missing the display's refresh, render scale and splat budget step down, and come back when the GPU has room again. Measured: render scale 1 → 0.5 under load and back to 1 (`d-governor.json`); the splat-budget step is **not measured yet**.
 - **Your Betaflight settings:** paste `diff` or `diff all` from the Betaflight CLI (4.3–4.5, 2025.12) and the simulated drone gets your rates, PID and throttle curve; anything the simulator does not use is listed, anything ambiguous is refused with the reason. Checked on the live site for rates and PID with a 4.5.1 and a 4.4.3 diff written in the firmware's exact print format but with made-up values (`d-bf-diff-import.json`); the throttle curve, 4.3 and 2025.12 are covered by unit tests only, and diffs from real flight controllers are **not tested yet**.
 - **Trajectory export:** CSV or JSON at 100 samples per second, straight from the flight model. The CSV was checked on a 12.6 s flight (1,256 rows): the 125 positions sampled every 0.1 s equal the flight recomputed from the input log exactly, and a one-row shift is caught (`d-trajectory-export.json`); the JSON export is **not tested yet**.
@@ -286,7 +286,7 @@ Have an EdgeTX radio? A short test report is the most useful contribution right 
 New to FPV? The [glossary](docs/glossary.md) explains the words used here and in the simulator.
 
 **How can I fly an FPV drone through a 3D Gaussian Splatting scan?**
-Open https://gsfpv.flyreelstudio.eu, pick one of the showcase scans or paste any public SuperSplat link, connect your radio, gamepad or touch sticks, arm and fly. No install, no account. A scan won't open? [What each message means and what to do](docs/scene-errors.md).
+Open https://gsfpv.flyreelstudio.eu, pick one of the showcase scans or paste any public SuperSplat link, connect your radio, gamepad or touch sticks, arm and fly. No install, no account. A scan won't open? [What each message means and what to do](docs/scene-errors.md). Want a video of your flight? [Record a flight and share a scan](docs/record-and-share.md).
 
 **Is there a free FPV simulator that runs in the browser?**
 Yes — ShramkoGSFPV is free and MIT-licensed. It needs WebGPU, so desktop Chrome or Edge works best.
