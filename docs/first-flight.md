@@ -39,4 +39,5 @@ The HUD is the text drawn over the picture. It shows whether the motors run (`AR
 ## Next steps
 
 - Every setting with its default and range: [settings catalogue](settings.md).
+- Keep the flight as a video or share the scan: [record a flight and share a scan](record-and-share.md).
 - Flying with an EdgeTX radio, a gamepad or a touch screen: [Radios and devices](../README.md#radios-and-devices).

@@ -161,10 +161,10 @@ Everything you can change in [ShramkoGSFPV](https://gsfpv.flyreelstudio.eu), the
 | Setting | What it does | Default | Range or options | Scope | Key |
 |---|---|---|---|---|---|
 | **Frame rate**<br>`recording.fps` | 60 fps by default, at a constant frame rate (what DaVinci and Premiere expect). | 60 fps | 30 fps · 60 fps | global |  |
-| **Video size**<br>`recording.resolution` | Up to this height, never larger than the picture on screen. | 1080p | 1080p · 1440p · 4K (2160p) · As on screen | global |  |
+| **Video size**<br>`recording.resolution` | The height of the video, also when the picture on screen is smaller. | 1080p | 1080p · 1440p · 4K (2160p) · As on screen | global |  |
 | **Auto-record**<br>`recording.auto` | Starts when you arm, stops 3 s after you disarm, into the last chosen folder. | Off |  | global |  |
 | **New file every** (advanced)<br>`recording.splitMin` | A long flight is split into files: if the tab crashes, only the last part is lost. | 10 min | 1–30 min | global |  |
-| **Whose scan it is**<br>`recording.authorNotice` | The first video of a scan outside the showcase shows one line on the recording bar: whose scan it is, its licence, and that the video is yours to use and to credit. | On |  | global |  |
+| **Whose scan it is**<br>`recording.authorNotice` | The first video of a scan outside the showcase shows one line over the picture: whose scan it is, its licence, and that the video is yours to use and to credit. | On |  | global |  |
 
 ## Keyboard shortcuts
 
