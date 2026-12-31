@@ -164,7 +164,7 @@ describe('scene library: what a listing knew of a scene (v0.7 D1: credit a scan 
         expect(L.factsOf(d, 'ffff0000')).toEqual({});
     });
 
-    it('control: appended at the end like a star (toggleFavourite), a full history drops the facts at once', () => {
+    it('control: a raw append and slice (without the library cap) drops the facts at once', () => {
         let d = emptyLibrary();
         for (let i = 0; i < HISTORY_CAP; i++) d = open(d, `s${i}`, 1000 + i);
         const appended = { ...d, history: [...d.history, { id: 'ab12cd34', version: 1, lastFlown: 0, flights: 0, airtimeS: 0, hasCollision: null, ...facts }].slice(0, HISTORY_CAP) };
