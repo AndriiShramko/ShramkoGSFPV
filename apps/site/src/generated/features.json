@@ -4195,7 +4195,7 @@
       {
        "id": "recording.authorNotice",
        "label": "De qui\u00e9n es el escaneo",
-       "help": "El primer v\u00eddeo de un escaneo fuera del escaparate muestra una l\u00ednea sobre la imagen: de qui\u00e9n es el escaneo, su licencia, y que el v\u00eddeo es tuyo para usarlo citando al autor.",
+       "help": "El primer v\u00eddeo de un escaneo fuera del escaparate muestra una l\u00ednea encima de la imagen: de qui\u00e9n es el escaneo, su licencia, y que el v\u00eddeo es tuyo para usarlo citando al autor.",
        "type": "bool",
        "default": "Activado",
        "range": "",
