@@ -2,65 +2,63 @@
 
 Record 60 fps video while you fly, render a video from a finished flight log, or share a scan with a picture of your view.
 
+**If the browser keeps the video, press Save file before you close the tab or start another recording. After that the simulator has no button that brings the video back.**
+
 ## Start and stop a recording
 
-You can start or stop a recording in three ways:
+1. Open [the simulator](https://gsfpv.flyreelstudio.eu), pick a scan and let it load.
+2. Start in any of these ways: press `F9`, press **● REC** on the recording bar, or pause (`Esc` or `P`) and choose **Start recording** in the menu (in a short menu it is under **More**).
+3. Stop with `F9`, **■ Stop** (it shows the time), the blinking red dot at the top, or **● Recording … — stop** in the menu.
 
-1. Press **`F9`**.
-2. On the recording bar, press **● REC** to start, then press **■ Stop** (or the blinking red recording dot) to stop.
-3. Open the pause menu (`Esc` or `P`) and choose **Start recording** / **● Recording — stop** (**Record / stop**).
+The recording bar is hidden while you fly: in the air use `F9` or the red dot.
 
-To record every flight automatically, switch on **Auto** on the recording bar (or **Auto-record** under **Settings → Recording**, off by default). Auto-record starts when you arm and stops 3 s after you disarm, saving into the last chosen folder.
+For auto-record, press **Auto** on the bar (or turn on **Auto-record** in Settings, under **Recording**). It is off by default. It starts when you arm and stops 3 s after you disarm, into the last chosen folder.
 
-If your browser cannot encode video, the bar shows: *This browser cannot encode video.*
+If you see **This browser cannot encode video.**, you cannot record in that browser.
 
 ## Where the file goes
 
-- **Chrome or Edge on a computer:** Choose a folder once with **Choose a folder** (**Settings → Recording → Folder** or the recording bar). Videos are then saved directly to that folder without asking every time (*Saved … s to {name}*). You can switch folders with **Choose another folder** or remove the saved choice with **Forget this folder**. If the browser asks for folder access again, press **Allow saving to {name}**.
-- **Other browsers (or with no folder chosen):** The browser keeps the video in memory (*Saved … s in the browser*). Press **Save file** before you close the tab — closing the tab beforehand loses the video.
-- **2-minute limit in memory:** When the browser keeps the video in memory, recording stops automatically at 2 minutes (*Stopped at 2 min: this browser keeps the video in memory.*).
+- **Chrome or Edge on a computer:** press **Choose a folder** on the recording bar once. Videos then go there without asking every time. If you see **Allow saving to** and the folder's name, press it. To change the folder, press **Folder:** and its name, then **Choose another folder** or **Forget this folder**.
+- **Otherwise:** the browser keeps the video. After you stop, press **Save file** before you close the tab or start another recording.
 
-## Frame rate, video size and splitting long flights
+If the browser can keep the video only in memory, recording stops at 2 minutes and says **Stopped at 2 min: this browser keeps the video in memory.**
 
-Adjust recording defaults under **Settings → Recording**:
+## Frame rate, size and long flights
 
-- **Frame rate:** **60 fps** (default) or **30 fps**, recorded at a constant frame rate (what DaVinci and Premiere expect).
-- **Video size:** **1080p** (default), **1440p**, **4K (2160p)** or **As on screen**. Output is capped at the chosen height and is never larger than the picture on screen.
-- **New file every:** **10 min** by default (**1–30 min**). A long flight is split into separate files so that if the tab crashes, only the last part is lost.
+In Settings, under **Recording** (if a row is missing, press **Show all settings**):
 
-Recording and video export always draw in **Sorted** mode, and the on-screen crosshair is never drawn into videos.
+- **Frame rate:** 60 fps (the default) or 30 fps, recorded at a constant frame rate (what DaVinci and Premiere expect).
+- **Video size:** 1080p (the default), 1440p, 4K (2160p) or **As on screen**. The number is the height of the video, also when the picture on screen is smaller; **As on screen** keeps the size of the picture you fly.
+- **New file every:** 1–30 minutes, 10 by default. A long flight is split into files, so if the tab crashes, only the last part is lost.
+
+Recording and video export always draw in **Sorted (classic)** mode, and the on-screen crosshair is never drawn into videos.
 
 ## Save a flight as video after landing
 
-You can render a finished flight from its flight log at 60 fps without recording live:
+1. Pause with `Esc` or `P`.
+2. Find **Save this flight as video (60 fps)**. It covers the flight since your last start or respawn.
+3. In the list beside it, choose the size: 1080p, 1440p or 4K (2160p).
+4. Press **Save video** and wait. The bar counts the frames. The export waits while the tab is hidden. **Cancel** leaves no file.
+5. If the browser kept the video, press **Save file**. The 2 minute limit for video kept in memory applies here too.
 
-1. Open the pause summary panel (`Esc` or `P`) or your replays and choose **Save this flight as video (60 fps)**.
-2. Pick **Video size** (**1080p**, **1440p** or **4K**) and press **Save video**.
-3. Wait while the simulator renders frame by frame (*Frame {k} of {n}*). Keep the tab visible — rendering pauses while the tab is hidden (*paused while this tab is hidden*).
-4. Press **Cancel** at any time to stop without saving a file (*Video not saved: cancelled.*).
+Very short flights (*This flight is too short for a video.*) or flights recorded on a different scan (*This flight was flown on another scan.*) cannot be exported.
 
-When finished, the dialog reports the exported frame count at 60 fps (and notes if any frames were saved before the scan finished loading for their view). Very short flights (*This flight is too short for a video.*) or flights recorded on a different scan (*This flight was flown on another scan.*) cannot be exported.
+## Share the link, the picture or the video
 
-## Share a scene or a flight
+1. While flying, press **Share** at the top or `L`, or choose **Share this scene** in the pause menu.
+2. Wait for your link. It opens a page with the picture of your view, which leads on to the simulator with the same scan. Pick where to post it, or press **Copy link**. If your browser shows **Share…**, it opens your device's share sheet.
+3. To keep the picture of your view, press **Save picture**.
 
-1. Press **`L`** or choose **Share this scene** (or **Share**, **Share this crash** / **Share your flight** after flying).
-2. Wait for **Making your picture and link…** to finish. You get a share link to the scene page (`/s/<id>`) and a picture of your current view.
-3. Choose how to share:
-   - **Copy link** to copy the share link (*Link copied*), or **Copy the plain link** when sharing a course without a picture (save the course in the course editor first if you want it included in the link).
-   - **Save picture** to download the image of your view, or **Share…** to use your device's share sheet.
-   - For recorded flights, use **Share video…**, **Save video**, or **Save part {k} of {n}** for split recordings (if the recording is no longer in the tab, record the flight again).
-4. If the picture link cannot be generated right away, the share buttons still share the scene's page and you can still press **Save picture**.
+If the picture link cannot be made, the buttons still share the scene's page and you can still press **Save picture**. If you fly a course, **Copy the plain link** copies a link that opens the flight with the course at once, without the picture.
 
-### Sharing to Instagram
+After a recording, press **Share your flight**. Use **Share video…** if your browser shows it, or **Save video** (for a split recording, **Save part** for each part).
 
-Instagram has no share link. Pressing **Instagram** downloads the picture or video and copies the caption to your clipboard (*Saved, and the caption is copied: open Instagram, post the file and paste the caption.*). Open Instagram, upload the saved file and paste the caption.
+**Instagram** has no share link. It needs a file: press **Instagram** to save the video or the picture and copy the caption. Then open Instagram, post the file and paste the caption. If there is only a caption, fly the scene and share it from the flight to get a picture.
 
-If you open the Instagram button from outside a flight, only the caption is copied — fly the scene and share from the flight so a picture is included.
+## Whose scan it is
 
-## Whose scan it is (crediting the author)
+A scan on SuperSplat belongs to its author. The first video of a scan outside the showcase shows one line over the picture that names the author and the licence when they are known, and says:
 
-Scans loaded from SuperSplat belong to their authors. With **Settings → Recording → Whose scan it is** switched on (default), your first video of a scan outside the showcase displays a one-line notice on the recording bar with the scan's author and licence (or notes that it belongs to its author on SuperSplat):
+> The video is yours, and so is the responsibility for how you use it: credit the author when you post it.
 
-> Scan by {author} ({license}). The video is yours, and so is the responsibility for how you use it: credit the author when you post it.
-
-The video you record is yours to use, and you are responsible for crediting the scan's author and respecting its licence when you post it. Press **Don't show again** on the notice (or turn off **Whose scan it is** in Settings) if you do not want to see the reminder again.
+**Don't show again** hides the line; **Whose scan it is** in Settings switches it back on. The scan's credit is also written into every frame of the video.
