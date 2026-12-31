@@ -3,7 +3,8 @@
 // For each drone: `view-<id>` the picker's "View in 3D" of its card draws that drone, every part of its legend is named, and the
 // stage is saved as <id>.png for somebody to look at (a picture is judged by eye, not here). `fly-<id>`: "Fly" on its card makes
 // it the flown drone, Space held for a second climbs, and the pack's voltage on the screen sags without a jump. Name a drone that
-// is live already beside the new one: what both do is the place's doing, not the new drone's.
+// is live already beside the new one: what both do is the place's doing, not the new drone's. The scan is an open one (the square
+// before Wroclaw's cathedral): the default scan has a ceiling 0.3 m over its start.
 // Read-only on any site: every request but GET, HEAD and OPTIONS is aborted. A new throwaway browser context, render off.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -31,7 +32,7 @@ try {
         out.blocked.push(`${r.request().method()} ${r.request().url().slice(0, 120)}`);
         return r.abort();
     });
-    await page.goto(`${base}/fly/?scene=39e63ce9&nowarn=1&render=off`, { waitUntil: 'load' });
+    await page.goto(`${base}/fly/?scene=70b50d42&nowarn=1&render=off`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__gsfpv?.status === 'ready', null, { timeout: 120000 });
     if (await page.waitForSelector('[data-action=consent-decline]', { timeout: 4000 }).then(() => true, () => false)) await page.locator('[data-action=consent-decline]').click();
     if (await page.waitForSelector('.screen.radio [data-action=radio-keyboard]', { timeout: 3000 }).then(() => true, () => false)) await page.locator('[data-action=radio-keyboard]').click();
@@ -71,7 +72,7 @@ try {
         const jump = held.slice(2).reduce((m, x, i) => Math.max(m, Math.abs(x.v - held[i + 1].v)), 0);
         const low = Math.min(...seen.map((x) => x.v));
         const climb = Math.max(...seen.map((x) => x.alt)) - start.alt;
-        ok(`fly-${id}`, flown && held.length > 3 && climb > 0.5 && !seen.some((x) => x.crashed) && low > 0 && jump < JUMP_V, { flown, start, climb: +climb.toFixed(1), low, jump: +jump.toFixed(2), seen: seen.map((x) => [x.t - seen[0].t, x.v, x.alt, x.thr, x.armed ? 1 : 0, x.crashed ? 1 : 0]) });
+        ok(`fly-${id}`, flown && held.length > 3 && climb > 2 && !seen.some((x) => x.crashed) && low > 0 && jump < JUMP_V, { flown, start, climb: +climb.toFixed(1), low, jump: +jump.toFixed(2), seen: seen.map((x) => [x.t - seen[0].t, x.v, x.alt, x.thr, x.armed ? 1 : 0, x.crashed ? 1 : 0]) });
         await page.keyboard.press('KeyR');
         await page.waitForTimeout(1500);
     }

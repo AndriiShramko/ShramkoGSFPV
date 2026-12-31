@@ -3,7 +3,7 @@
 Release after #62: the 7-inch quad (Arrkkkk, #55), favourites that keep their title (mdabydeen, #60), and the /sound/ page's words about who has tried it.
 
 - [x] /{en,es,pl,ru}/sound/: "not tried with NVDA or JAWS" and "blind from birth have not tried it" were no longer true. A fully blind tester using JAWS tried the mode on 2026-11-20 (the fixes are 8e65a181, 2026-11-27); not tried again since, never with NVDA. No name, not "the first", not "works with JAWS".
-- [ ] The new drone's 3D picture, looked at: `tools/bench/scripts/drone-picture.mjs`, next to two drones that are live.
+- [x] The new drone's 3D picture, looked at (`tools/bench/scripts/drone-picture.mjs`, next to two drones that are live): its pack hung over the camera and hid the antennas; the open-X body grows with a long pack now (`family-open-x.ts`).
 - [ ] The release list on the merge commit, then the live checks.
 
 Not in it: raised thrust-to-weight breaks the battery model of nine drones (#65).
