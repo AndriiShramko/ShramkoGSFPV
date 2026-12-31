@@ -98,7 +98,7 @@ export function openX(b: Build): Model {
     const ants = b.equipment.antennas;
     for (let i = 0; i < ants; i++) {
         const x = ants === 1 ? 0 : (i === 0 ? -10 : 10);
-        antenna(k, at(I, { at: [x, topY + plateT, bodyL / 2 + 1], rot: [0, 0, 0] }), racer ? 52 : Math.max(60, p.h + 20));
+        antenna(k, at(I, { at: [x, topY + plateT, bodyL / 2 + 1], rot: [0, 0, 0] }), racer ? 52 : longPack ? p.h + 20 : 60);
     }
 
     // pins

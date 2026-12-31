@@ -1149,7 +1149,7 @@
     },
     "now": {
       "title": "What works today and what does not yet",
-      "tested": "What has been tested: sighted FPV pilots, the author and his friends, have flown with their eyes closed and passed corridors and obstacles by sound alone. It works. In November 2026 a fully blind tester using JAWS tried the mode, and we fixed what got in the way. We need more blind pilots to try it: their feedback is how we find the problems and make orientation by sound better. We listen to every report and turn it into fixes.",
+      "tested": "What has been tested: sighted FPV pilots, the author and his friends, have flown with their eyes closed and passed corridors and obstacles by sound alone. It works. In November 2026 a fully blind tester using JAWS tried the mode, and we fixed the two things they reported. We need more blind pilots to try it: their feedback is how we find the problems and make orientation by sound better. We listen to every report and turn it into fixes.",
       "worksTitle": "Works today",
       "works": ["33 lessons with a voice and a short fast path, and the sound cues.", "Sound in any scan: the Backslash key turns Fly by Sound on in the middle of a flight, and Shift+G builds a course of gates there. The hum leads you from gate to gate, and the voice says the time of each lap.", "Flying with others: outside a sound lesson, the 9 key opens “Fly with others” and joins the open room on your scan. Who joins and who leaves is said aloud.", "A keyboard, a gamepad or a radio.", "Recording your flight together with your voice, sending it to the author, a short survey.", "A link to a lesson with your sound settings (the L key).", "English, Spanish, Polish and Russian."],
       "notYetTitle": "Not yet",
@@ -1185,7 +1185,7 @@
       },
       "press": {
         "title": "For journalists and bloggers",
-        "text": "The story: FPV drone pilots fly through corridors and obstacles with their eyes closed, finding their way by sound alone, in a free open-source simulator. The next step is flights by blind pilots and their feedback. There are two goals: blind people at international FPV competitions, and a phone app that turns the camera's image into a sound map. The simulator is the test bench where this translation of image into sound is checked and improved together with blind people. The author answers questions by e-mail or on a call: English, Polish, Russian."
+        "text": "The story: FPV drone pilots fly through corridors and obstacles with their eyes closed, finding their way by sound alone, in a free open-source simulator. The next step is flights by more blind pilots and their feedback. There are two goals: blind people at international FPV competitions, and a phone app that turns the camera's image into a sound map. The simulator is the test bench where this translation of image into sound is checked and improved together with blind people. The author answers questions by e-mail or on a call: English, Polish, Russian."
       },
       "support": {
         "title": "For those who can support it",

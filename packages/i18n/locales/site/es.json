@@ -1149,7 +1149,7 @@
     },
     "now": {
       "title": "Qué funciona ya y qué todavía no",
-      "tested": "Lo que ya se ha probado: pilotos FPV que ven, el autor y sus amigos, han volado con los ojos cerrados y han superado pasillos y obstáculos solo de oído. Funciona. En noviembre de 2026 lo probó una persona totalmente ciega que usa JAWS, y corregimos lo que le estorbaba. Necesitamos que más pilotos ciegos lo prueben: con sus comentarios encontramos los problemas y mejoramos la orientación por sonido. Escuchamos cada comentario y lo convertimos en mejoras.",
+      "tested": "Lo que ya se ha probado: pilotos FPV que ven, el autor y sus amigos, han volado con los ojos cerrados y han superado pasillos y obstáculos solo de oído. Funciona. En noviembre de 2026 lo probó una persona totalmente ciega que usa JAWS, y corregimos las dos cosas que nos señaló. Necesitamos que más pilotos ciegos lo prueben: con sus comentarios encontramos los problemas y mejoramos la orientación por sonido. Escuchamos cada comentario y lo convertimos en mejoras.",
       "worksTitle": "Funciona hoy",
       "works": ["33 lecciones con voz y un camino rápido corto, y las indicaciones sonoras.", "Sonido en cualquier escaneo: la tecla barra invertida (Backslash) activa Fly by Sound en pleno vuelo, y Shift+G crea allí un circuito de puertas. El zumbido te lleva de puerta en puerta y la voz dice el tiempo de cada vuelta.", "Volar con otros: fuera de una lección de sonido, la tecla 9 abre «Volar con otros» y te lleva a la sala abierta de tu escaneo. Se dice en voz alta quién entra y quién sale.", "Teclado, mando o radio.", "Grabar tu vuelo junto con tu voz, enviarlo al autor y una breve encuesta.", "Un enlace a una lección con tu configuración de sonido (tecla L).", "Inglés, español, polaco y ruso."],
       "notYetTitle": "Todavía no",
@@ -1185,7 +1185,7 @@
       },
       "press": {
         "title": "Para periodistas y blogueros",
-        "text": "La noticia: pilotos de drones FPV recorren pasillos y obstáculos con los ojos cerrados, orientándose solo por el sonido, en un simulador gratuito de código abierto. El siguiente paso son los vuelos de pilotos ciegos y sus comentarios. Hay dos objetivos: personas ciegas en competiciones internacionales de FPV y una aplicación para el teléfono que convierte la imagen de la cámara en un mapa sonoro. El simulador es el banco de pruebas donde esta conversión de imagen en sonido se comprueba y se mejora junto con personas ciegas. El autor responde a tus preguntas por correo o en una llamada: en inglés, polaco o ruso."
+        "text": "La noticia: pilotos de drones FPV recorren pasillos y obstáculos con los ojos cerrados, orientándose solo por el sonido, en un simulador gratuito de código abierto. El siguiente paso son los vuelos de más pilotos ciegos y sus comentarios. Hay dos objetivos: personas ciegas en competiciones internacionales de FPV y una aplicación para el teléfono que convierte la imagen de la cámara en un mapa sonoro. El simulador es el banco de pruebas donde esta conversión de imagen en sonido se comprueba y se mejora junto con personas ciegas. El autor responde a tus preguntas por correo o en una llamada: en inglés, polaco o ruso."
       },
       "support": {
         "title": "Para quien pueda apoyar",

@@ -1065,7 +1065,7 @@
     "eyebrow": "Lot na słuch",
     "h1": "Lataj dronem FPV na słuch",
     "lead": "Darmowy tryb symulatora ShramkoGSFPV, w którym lata się na słuch. Powstał z myślą o osobach niewidomych i słabowidzących, ale może go wypróbować każdy pilot. Wzrok nie jest potrzebny: słuchawki, klawiatura, pad albo aparatura, a aplikacja sama mówi.",
-    "status": "To eksperyment w pierwszym etapie. Widzący piloci FPV latali już w nim z zamkniętymi oczami, wyłącznie na słuch. Cel, do którego zmierzamy: osoba bez wzroku uczy się latać dronem FPV na słuch, szybko i pewnie, i startuje w zawodach. Potrzebujemy, żeby spróbowało go więcej niewidomych pilotów i powiedziało nam, co poprawić.",
+    "status": "To eksperyment w pierwszym etapie. Widzący piloci FPV latali już w nim z zamkniętymi oczami, wyłącznie na słuch. Cel, do którego zmierzamy: osoba bez wzroku uczy się latać dronem FPV na słuch, szybko i pewnie, i startuje w zawodach. Szukamy kolejnych niewidomych pilotów, którzy wypróbują ten tryb i powiedzą nam, co poprawić.",
     "toc": {
       "label": "Na tej stronie"
     },
@@ -1149,7 +1149,7 @@
     },
     "now": {
       "title": "Co już działa, a czego jeszcze nie ma",
-      "tested": "Co już sprawdziliśmy: widzący piloci FPV, autor i jego znajomi, latali z zamkniętymi oczami i przelatywali korytarze i przeszkody wyłącznie na słuch. To działa. W listopadzie 2026 tryb wypróbowała całkowicie niewidoma osoba korzystająca z JAWS, a my poprawiliśmy to, co jej przeszkadzało. Potrzebujemy, żeby spróbowało go więcej niewidomych pilotów: dzięki ich opiniom znajdujemy problemy i poprawiamy orientację na słuch. Wysłuchamy każdej opinii i wprowadzimy poprawki.",
+      "tested": "Co już sprawdziliśmy: widzący piloci FPV, autor i jego znajomi, latali z zamkniętymi oczami i przelatywali korytarze i przeszkody wyłącznie na słuch. To działa. W listopadzie 2026 tryb wypróbowała całkowicie niewidoma osoba korzystająca z JAWS, a my poprawiliśmy dwie rzeczy, które zgłosiła. Szukamy kolejnych niewidomych pilotów: dzięki ich opiniom znajdujemy problemy i poprawiamy orientację na słuch. Wysłuchamy każdej opinii i wprowadzimy poprawki.",
       "worksTitle": "Działa już dziś",
       "works": ["33 lekcje z głosem, krótka szybka ścieżka i podpowiedzi dźwiękowe.", "Dźwięk w każdym skanie: klawisz ukośnik wsteczny (Backslash) włącza lot na słuch w trakcie lotu, a Shift+G buduje tam trasę z bramek. Buczenie prowadzi od bramki do bramki, a głos podaje czas każdego okrążenia.", "Lot z innymi: poza lekcją dźwiękową klawisz 9 otwiera „Lot z innymi” i przenosi do otwartego pokoju na Twoim skanie. Aplikacja mówi na głos, kto dołącza i kto wychodzi.", "Klawiatura, pad albo aparatura.", "Nagranie lotu razem z Twoim głosem, wysłanie go autorowi, krótka ankieta.", "Link do lekcji z Twoimi ustawieniami dźwięku (klawisz L).", "Angielski, hiszpański, polski i rosyjski."],
       "notYetTitle": "Jeszcze nie ma",
@@ -1185,7 +1185,7 @@
       },
       "press": {
         "title": "Dla dziennikarzy i blogerów",
-        "text": "O czym jest ta historia: piloci dronów FPV przelatują korytarze i przeszkody z zamkniętymi oczami, orientując się wyłącznie na słuch, w darmowym symulatorze z otwartym kodem. Następny krok: loty niewidomych pilotów i ich opinie. Cele są dwa: udział osób niewidomych w międzynarodowych zawodach FPV i aplikacja na telefon, która zamienia obraz z kamery w mapę dźwiękową. Symulator jest stanowiskiem testowym, na którym tę zamianę obrazu na dźwięk sprawdzamy i ulepszamy razem z osobami niewidomymi. Autor odpowie na pytania mailowo albo w rozmowie: po angielsku, polsku lub rosyjsku."
+        "text": "O czym jest ta historia: piloci dronów FPV przelatują korytarze i przeszkody z zamkniętymi oczami, orientując się wyłącznie na słuch, w darmowym symulatorze z otwartym kodem. Następny krok: loty kolejnych niewidomych pilotów i ich opinie. Cele są dwa: udział osób niewidomych w międzynarodowych zawodach FPV i aplikacja na telefon, która zamienia obraz z kamery w mapę dźwiękową. Symulator jest stanowiskiem testowym, na którym tę zamianę obrazu na dźwięk sprawdzamy i ulepszamy razem z osobami niewidomymi. Autor odpowie na pytania mailowo albo w rozmowie: po angielsku, polsku lub rosyjsku."
       },
       "support": {
         "title": "Dla tych, którzy mogą wesprzeć",
