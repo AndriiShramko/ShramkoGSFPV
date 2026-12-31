@@ -42,7 +42,7 @@
   "set.ui.menuLevel.opt.sim": "Pilot symulatorów",
   "set.ui.menuLevel.opt.expert": "Wszystko",
   "set.drone.current": "Dron",
-  "set.drone.current.help": "Jeden z presetów: whoopy klasy BetaFPV, 5-calowy quad freestyle i wyścigowy, cinelifter X8 z kamerą kinową; każda liczba na jego karcie mówi, skąd pochodzi. Każdy dron ma własne ustawienia.",
+  "set.drone.current.help": "Jeden z presetów: whoopy klasy BetaFPV, 5-calowy quad freestyle i wyścigowy, 7-calowy quad dalekiego zasięgu, cinelifter X8 z kamerą kinową; każda liczba na jego karcie mówi, skąd pochodzi. Każdy dron ma własne ustawienia.",
   "set.physics.gravity": "Grawitacja",
   "set.physics.gravity.help": "Ziemia 9,81, Księżyc 1,62, Mars 3,72, zero g albo dowolna wartość pomiędzy.",
   "set.physics.gravityMode": "Ciąg w innych światach",

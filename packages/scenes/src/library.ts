@@ -55,9 +55,24 @@ function entry(id: string): LibraryEntry {
     return { id, version: 1, lastFlown: 0, flights: 0, airtimeS: 0, hasCollision: null };
 }
 
-/** Newest first, one entry per id, at most HISTORY_CAP. */
-function capped(h: LibraryEntry[]): LibraryEntry[] {
-    return h.slice(0, HISTORY_CAP);
+/**
+ * At most HISTORY_CAP entries, in order. Evicts from the end, skipping favourite entries while a
+ * non-favourite remains; if every entry is a favourite it still drops the oldest to stay at the cap.
+ * The scene opened last stays too, wherever it stands: Continue and its flight count live on that entry.
+ * The first entry (the newest) always stays, so callers that add a new entry put it at the front.
+ */
+function capped(h: LibraryEntry[], favourites: readonly string[]): LibraryEntry[] {
+    if (h.length <= HISTORY_CAP) return h;
+    let last: LibraryEntry | null = null;
+    for (const e of h) if (e.lastFlown > 0 && (!last || e.lastFlown > last.lastFlown)) last = e;
+    const out = h.slice();
+    // the oldest non-favourites first; when only favourites are left, the oldest of those
+    for (const spared of [new Set(favourites), new Set<string>()]) {
+        for (let i = out.length - 1; i > 0 && out.length > HISTORY_CAP; i--) {
+            if (out[i] !== last && !spared.has(out[i].id)) out.splice(i, 1);
+        }
+    }
+    return out;
 }
 
 /** A scene opened (loaded and on screen): first in the history; a failure noted before is cleared. */
@@ -68,7 +83,7 @@ export function recordOpen(d: SceneLibraryData, e: Pick<LibraryEntry, 'id' | 've
     if (e.title) next.title = e.title;
     delete next.failedAt;
     delete next.failCode;
-    return { ...d, history: capped([next, ...d.history.filter((x) => x.id !== e.id)]) };
+    return { ...d, history: capped([next, ...d.history.filter((x) => x.id !== e.id)], d.favourites) };
 }
 
 /** A flight in a scene (the first arm): its count and airtime grow; a scene not in the history is not added. */
@@ -96,7 +111,7 @@ export function toggleFavourite(d: SceneLibraryData, id: string, meta: Favourite
         if (meta.title) e.title = meta.title;
         if (typeof meta.hasCollision === 'boolean') e.hasCollision = meta.hasCollision;
         if (meta.version && meta.version > e.version) e.version = meta.version;
-        history = old ? d.history.map((x) => (x.id === id ? e : x)) : capped([...d.history, e]);
+        history = old ? d.history.map((x) => (x.id === id ? e : x)) : capped([e, ...d.history], favourites);
     } else if (old && old.lastFlown === 0 && old.failedAt === undefined) {
         history = d.history.filter((x) => x.id !== id);
     }
@@ -120,7 +135,7 @@ export function rememberFacts(d: SceneLibraryData, id: string, f: SceneFacts): S
     if (f.title) e.title = f.title;
     if (f.author) e.author = f.author;
     if (f.license) e.license = f.license;
-    return { ...d, history: old ? d.history.map((x) => (x.id === id ? e : x)) : capped([e, ...d.history]) };
+    return { ...d, history: old ? d.history.map((x) => (x.id === id ? e : x)) : capped([e, ...d.history], d.favourites) };
 }
 
 /** What the library knows of a scene's title, author and licence (rememberFacts, a star, an open); empty when nothing. */
@@ -239,7 +254,7 @@ export function recordFailure(d: SceneLibraryData, id: string, code: string, now
     const old = d.history.find((x) => x.id === id);
     if (old) return { ...d, history: d.history.map((x) => (x.id === id ? { ...x, failedAt: now, failCode: code } : x)) };
     // never opened here: at the end of the history, so it does not become "the last scene"
-    return { ...d, history: capped([...d.history, { ...entry(id), failedAt: now, failCode: code }]) };
+    return { ...d, history: capped([...d.history, { ...entry(id), failedAt: now, failCode: code }], d.favourites) };
 }
 
 /** Failed to load less than FAILED_SKIP_MS ago. */
@@ -274,8 +289,8 @@ export function mergeLibraries(a: SceneLibraryData, b: SceneLibraryData): SceneL
         if (fail && fail.failedAt! > m.lastFlown) { m.failedAt = fail.failedAt; m.failCode = fail.failCode; } else { delete m.failedAt; delete m.failCode; }
         byId.set(e.id, m);
     }
-    const history = capped([...byId.values()].sort((x, y) => y.lastFlown - x.lastFlown));
     const favourites = [...a.favourites, ...b.favourites.filter((f) => !a.favourites.includes(f))];
+    const history = capped([...byId.values()].sort((x, y) => y.lastFlown - x.lastFlown), favourites);
     const versions: Record<string, number> = { ...b.versions };
     for (const [id, v] of Object.entries(a.versions)) versions[id] = Math.max(v, versions[id] ?? 0);
     return { v: 1, history, favourites: [...new Set(favourites)], filter: { ...a.filter }, versions };
