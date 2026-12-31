@@ -227,7 +227,7 @@ export function validLibraryEntry(v: unknown): LibraryEntry | null {
 /**
  * Newest first by lastFlown, one entry per id, at most HISTORY_CAP. Evicts from the end,
  * skipping favourites while a non-favourite remains; if every entry is a favourite it still
- * drops the oldest to stay at the cap. The scan flown last stays too, wherever it stands.
+ * drops the oldest to stay at the cap. The first entry, the scan flown last, always stays.
  */
 export function sortHistory(h: readonly LibraryEntry[], favourites: readonly string[] = []): LibraryEntry[] {
     const seen = new Set<string>();
@@ -238,16 +238,13 @@ export function sortHistory(h: readonly LibraryEntry[], favourites: readonly str
         all.push(e);
     }
     if (all.length <= HISTORY_CAP) return all;
-    let last: LibraryEntry | null = null;
-    for (const e of all) if (e.lastFlown > 0 && (!last || e.lastFlown > last.lastFlown)) last = e;
-    const out = all.slice();
     // the oldest non-favourites first; when only favourites are left, the oldest of those
     for (const spared of [new Set(favourites), new Set<string>()]) {
-        for (let i = out.length - 1; i > 0 && out.length > HISTORY_CAP; i--) {
-            if (out[i] !== last && !spared.has(out[i].id)) out.splice(i, 1);
+        for (let i = all.length - 1; i > 0 && all.length > HISTORY_CAP; i--) {
+            if (!spared.has(all[i].id)) all.splice(i, 1);
         }
     }
-    return out;
+    return all;
 }
 
 function validVersions(v: unknown, dropped?: DroppedKeys): Record<string, number> {
