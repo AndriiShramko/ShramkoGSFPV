@@ -1065,7 +1065,7 @@
     "eyebrow": "Fly by Sound",
     "h1": "Pilota un dron FPV de oído",
     "lead": "Un modo gratuito del simulador ShramkoGSFPV en el que se vuela de oído. Está pensado para personas ciegas o con baja visión, y cualquier piloto puede probarlo. No hace falta ver: auriculares, teclado, mando o radio, y la aplicación habla por sí sola.",
-    "status": "Es un experimento en su primera etapa. Pilotos FPV que ven ya han volado en él con los ojos cerrados, solo de oído. El objetivo hacia el que vamos: que una persona sin vista aprenda a pilotar un dron FPV de oído, rápido y con seguridad, y compita en carreras. Los pilotos ciegos de nacimiento nos mostrarán qué mejorar, por eso necesitamos personas que lo prueben y tus comentarios.",
+    "status": "Es un experimento en su primera etapa. Pilotos FPV que ven ya han volado en él con los ojos cerrados, solo de oído. El objetivo hacia el que vamos: que una persona sin vista aprenda a pilotar un dron FPV de oído, rápido y con seguridad, y compita en carreras. Necesitamos que más pilotos ciegos lo prueben y nos digan qué mejorar.",
     "toc": {
       "label": "En esta página"
     },
@@ -1149,11 +1149,11 @@
     },
     "now": {
       "title": "Qué funciona ya y qué todavía no",
-      "tested": "Lo que ya se ha probado: pilotos FPV que ven, el autor y sus amigos, han volado con los ojos cerrados y han superado pasillos y obstáculos solo de oído. Funciona. Lo que aún no ha pasado: ningún piloto ciego de nacimiento lo ha probado todavía. Sus comentarios son lo que necesitamos para encontrar los problemas y mejorar la orientación por sonido. Escuchamos cada comentario y lo convertimos en mejoras.",
+      "tested": "Lo que ya se ha probado: pilotos FPV que ven, el autor y sus amigos, han volado con los ojos cerrados y han superado pasillos y obstáculos solo de oído. Funciona. En noviembre de 2026 lo probó una persona totalmente ciega que usa JAWS, y corregimos lo que le estorbaba. Necesitamos que más pilotos ciegos lo prueben: con sus comentarios encontramos los problemas y mejoramos la orientación por sonido. Escuchamos cada comentario y lo convertimos en mejoras.",
       "worksTitle": "Funciona hoy",
       "works": ["33 lecciones con voz y un camino rápido corto, y las indicaciones sonoras.", "Sonido en cualquier escaneo: la tecla barra invertida (Backslash) activa Fly by Sound en pleno vuelo, y Shift+G crea allí un circuito de puertas. El zumbido te lleva de puerta en puerta y la voz dice el tiempo de cada vuelta.", "Volar con otros: fuera de una lección de sonido, la tecla 9 abre «Volar con otros» y te lleva a la sala abierta de tu escaneo. Se dice en voz alta quién entra y quién sale.", "Teclado, mando o radio.", "Grabar tu vuelo junto con tu voz, enviarlo al autor y una breve encuesta.", "Un enlace a una lección con tu configuración de sonido (tecla L).", "Inglés, español, polaco y ruso."],
       "notYetTitle": "Todavía no",
-      "notYet": ["El modo no se ha probado en la práctica con NVDA ni con JAWS.", "No se ha probado en teléfonos ni tabletas; por ahora hace falta un ordenador.", "Ningún hablante nativo ha escuchado todavía las frases en español, polaco y ruso."],
+      "notYet": ["El modo aún no se ha probado con NVDA. Con JAWS se probó una sola vez, en noviembre de 2026, antes de las últimas correcciones.", "No se ha probado en teléfonos ni tabletas; por ahora hace falta un ordenador.", "Ningún hablante nativo ha escuchado todavía las frases en español, polaco y ruso."],
       "goal": "Hacia dónde va. Hay dos objetivos. El primero: que las personas ciegas puedan participar en competiciones internacionales como pilotos FPV. El segundo: una aplicación para el teléfono. La cámara ve el entorno, la aplicación lo analiza y crea un mapa sonoro, y una persona ciega camina con auriculares orientándose por el sonido. Los dos se prueban primero aquí, en el simulador: es más sencillo y permite que muchas personas ciegas participen en analizar y mejorar cómo se convierte una imagen en sonido."
     },
     "test": {

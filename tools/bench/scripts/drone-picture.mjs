@@ -1,0 +1,79 @@
+// A drone's own page picture and first climb, for a drone that is new in the picker (docs/wip/c31-people.md).
+//   node scripts/drone-picture.mjs <site/en> <out folder> <drone id>[,<drone id>...]
+// For each drone: `view-<id>` the picker's "View in 3D" of its card draws that drone, every part of its legend is named, and the
+// stage is saved as <id>.png for somebody to look at (a picture is judged by eye, not here). For the last one also `fly`: "Fly"
+// on its card makes it the flown drone, Space climbs, and the pack's voltage on the screen sags without a jump.
+// Read-only on any site: every request but GET, HEAD and OPTIONS is aborted. A new throwaway browser context, render off.
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pickBrowser, describeBrowser } from '../src/chrome.mjs';
+const require = createRequire(fileURLToPath(new URL('../package.json', import.meta.url)));
+const { chromium } = require('playwright');
+
+const [base = 'http://localhost:7560/en', outDir = 'drone-picture', list = 'chimera7prov2-6s'] = process.argv.slice(2);
+const ids = list.split(',').filter(Boolean);
+const JUMP_V = 2; // volts between two looks 50 ms apart; the preset's first numbers swung by more than 40 V
+mkdirSync(outDir, { recursive: true });
+const pick = pickBrowser({ expected: chromium.executablePath() });
+const browser = await chromium.launch({ ...pick.launch, headless: true });
+const out = { what: 'drone-picture', base, ids, browser: describeBrowser(pick), steps: {}, pageErrors: [], blocked: [] };
+let failed = 0;
+const ok = (name, pass, data) => { out.steps[name] = { pass: !!pass, ...data }; if (!pass) failed++; console.log(name, pass ? 'PASS' : 'FAIL', JSON.stringify(data).slice(0, 900)); };
+
+try {
+    const page = await (await browser.newContext({ viewport: { width: 1536, height: 900 }, deviceScaleFactor: 1.25 })).newPage();
+    page.on('pageerror', (e) => out.pageErrors.push(String(e.message).slice(0, 160)));
+    await page.route('**/*', (r) => {
+        if (['GET', 'HEAD', 'OPTIONS'].includes(r.request().method())) return r.continue();
+        out.blocked.push(`${r.request().method()} ${r.request().url().slice(0, 120)}`);
+        return r.abort();
+    });
+    await page.goto(`${base}/fly/?scene=39e63ce9&nowarn=1&render=off`, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.__gsfpv?.status === 'ready', null, { timeout: 120000 });
+    if (await page.waitForSelector('[data-action=consent-decline]', { timeout: 4000 }).then(() => true, () => false)) await page.locator('[data-action=consent-decline]').click();
+    if (await page.waitForSelector('.screen.radio [data-action=radio-keyboard]', { timeout: 3000 }).then(() => true, () => false)) await page.locator('[data-action=radio-keyboard]').click();
+    await page.waitForTimeout(3000);
+    await page.keyboard.press('Escape');
+    await page.locator('[data-action="pause.drone"]').click({ timeout: 45000 });
+    const slot = page.locator('[data-testid="drone-stage-slot"]');
+    await slot.locator('.d3-view').waitFor({ timeout: 30000 });
+
+    for (const id of ids) {
+        const card = page.locator(`.drone-card[data-preset="${id}"]`);
+        const words = (await card.innerText({ timeout: 10000 })).replace(/\s+/g, ' ').slice(0, 400);
+        await card.locator('[data-action="drone-view3d"]').click({ timeout: 15000 });
+        const drawn = await page.waitForFunction((d) => window.__gsfpvDrones3d?.infos().some((i) => i.drone === d && i.ready && !i.unavailable), id, { timeout: 90000 }).then(() => true, () => false);
+        await page.waitForTimeout(4000);
+        const info = await page.evaluate((d) => { const i = window.__gsfpvDrones3d?.infos().find((x) => x.drone === d); return i ? { rows: i.rows.length, none: i.rows.filter((r) => r.none).map((r) => r.id), tally: i.tally } : null; }, id);
+        const legend = await slot.locator('.d3-row').allInnerTexts();
+        await slot.scrollIntoViewIfNeeded();
+        await slot.screenshot({ path: join(outDir, `${id}.png`), timeout: 60000 });
+        ok(`view-${id}`, drawn && !!info && info.rows > 3 && legend.length > 3 && legend.every((x) => x.trim().length > 2), { drawn, words, info, legend: legend.map((x) => x.replace(/\s+/g, ' ').slice(0, 160)) });
+    }
+
+    const last = ids[ids.length - 1];
+    await page.locator(`.drone-card[data-preset="${last}"] [data-action="drone-pick"]`).click({ timeout: 15000 });
+    const flown = await page.waitForFunction((d) => window.__gsfpv?.session?.presetId === d && !document.querySelector('.screen.drones'), last, { timeout: 60000 }).then(() => true, () => false);
+    await page.waitForTimeout(1500);
+    if (await page.locator('[data-action="pause.continue"]').isVisible().catch(() => false)) await page.locator('[data-action="pause.continue"]').click();
+    const look = () => page.evaluate(() => { const h = window.__gsfpv.session.hud(); return { v: +h.volts.toFixed(2), alt: +h.altitude.toFixed(2), armed: h.armed, crashed: h.crashed }; });
+    const start = await look();
+    await page.keyboard.down('Space');
+    const seen = [];
+    for (let i = 0; i < 60; i++) { seen.push(await look()); await page.waitForTimeout(50); }
+    await page.keyboard.up('Space');
+    const jump = seen.slice(1).reduce((m, x, i) => Math.max(m, Math.abs(x.v - seen[i].v)), 0);
+    const low = Math.min(...seen.map((x) => x.v));
+    const climb = seen[seen.length - 1].alt - start.alt;
+    ok('fly', flown && seen.some((x) => x.armed) && !seen.some((x) => x.crashed) && climb > 2 && low > 10 && jump < JUMP_V, { flown, start, climb: +climb.toFixed(1), low, jump: +jump.toFixed(2), volts: seen.filter((_, i) => i % 6 === 0).map((x) => x.v) });
+} catch (e) {
+    ok('run', false, { error: String(e.message).slice(0, 500) });
+}
+if (out.pageErrors.length) ok('pageErrors', false, { errors: out.pageErrors.slice(0, 5) });
+out.pass = failed === 0;
+writeFileSync(join(outDir, 'drone-picture.json'), JSON.stringify(out, null, 2));
+console.log(JSON.stringify({ pass: out.pass, failed }));
+await browser.close();
+process.exit(failed ? 1 : 0);
