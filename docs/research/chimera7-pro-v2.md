@@ -39,10 +39,11 @@ what the drone is for. Its mass, 1621 - 725 = 896 g, matches a 6S2P pack of 2170
 | Inertia roll-pitch / yaw | 6.0e-3 / 1.04e-2 kg m^2 | sum of parts: four 60.7 g motors + 8 g props as points at 163.5 mm, four 25 g arms as rods from 30 mm, 350 g of plates and electronics, the pack as a 130 x 45 x 45 mm box 30 mm above the centre; roll 5.5e-3, pitch 6.7e-3 (the pack lies along the roll axis), the preset takes the mean |
 | Motor lag tau | 22 ms (14-35) | J / (Kt^2/R + 2 Q0/w0): J = 2.0e-5 kg m^2, Kt = 60 / (2 pi 1250), R = 65.46 mOhm, hover 405 g per motor at about 9500 rpm (Ct 0.1): about 20 ms |
 | Rotor inertia | 2.0e-5 kg m^2 | 8 g prop x 0.2 x R^2 + a bell of about 25 g at 15 mm |
-| kappa | 0.015 m | Cq/Ct about 0.08 x 0.19 m |
+| kappa | 0.0133 m | Cq/Ct about 0.07 x 0.19 m, the ratio the cinelifter's 8x4 tri-blade has; checked against the motor bench by the hover current (section 4) |
 | Rotor drag | 0.50 1/s | momentum theory sqrt(g rho A / m) = 0.91 1/s x 0.55 (Faessler et al. 2018) |
-| Drag area horizontal / vertical | 260 / 2500 cm^2 | the vertical one sets the top speed to about 127 km/h and keeps the full-throttle climb (36 m/s) below the 5-inch quad's (42 m/s) |
-| Pack, resistance per cell | 6S 8000 mAh, 10 mOhm | 21700 cells of 15-20 mOhm, two in parallel, wiring and XT60 |
+| Drag area horizontal / vertical | 260 / 1000 cm^2 | the vertical one sets the top speed to about 128 km/h and keeps the full-throttle climb (33 m/s) below the 5-inch quad's (42 m/s) |
+| Pack, resistance per cell | 6S 8000 mAh, 6 mOhm | high-drain 21700 cells of 10-12 mOhm, two in parallel, wiring and XT60. The model has an upper limit here: from about 8 mOhm its pack voltage no longer settles at full throttle (see below) |
+| Collision spheres | 141 mm off the centre on each axis, 70 mm radius | reaches the prop tips: 163.5 / sqrt 2 + 95 - 70 mm |
 | Rates, PID, throttle | Betaflight defaults | long-range pilots fly their own (paste `diff all`) |
 | Camera uptilt | 20 deg | less than freestyle; long-range cruising |
 | Crash threshold | 4 m/s | twice the 5-inch quad's mass on similar arms |
@@ -51,17 +52,21 @@ what the drone is for. Its mass, 1621 - 725 = 896 g, matches a 6S2P pack of 2170
 
 Measured on this preset, against the 5-inch freestyle preset in brackets:
 
-- Hover throttle 19 % on a full pack (25 %). Lower than the 5-inch quad although the TWR is lower: the TWR is
-  defined at the loaded full-throttle voltage, and the Li-ion pack sags more at full throttle, so at hover there is
-  more voltage per unit of TWR.
-- Hover current 9.0 A, **45 min** on 85 % of 8000 mAh. The motor bench interpolated to hover thrust (about 3 A per
-  motor, 12 A) gives about **34 min**; the model's current comes from kappa and the loaded rpm, as on every preset,
-  and was left (the same kind of gap the racer has, `drones-v08.md`). The test band is 30-50 min.
-- Climb 36 m/s after 8 s of full throttle (42); top speed about 127 km/h (150).
-- Acro roll step with Betaflight's default PID: 1.3 % overshoot, no ringing, t63 17 ms (15 ms).
-- Angle mode: 60.2 deg on roll and 60.4 deg on pitch with an 80 ms thumb, no crossing, 0.2 deg past level. With a
-  slow 200 ms thumb on pitch the peak is 2.2 % over the limit, just outside the +-2 % band the crossing count uses:
-  the same happens on both 5-inch presets (2.3 % and 2.2 %), so it belongs to the model, not to this preset.
+- Hover throttle 29 % on a full pack (25 %).
+- Hover current 11.3 A, **36 min** on 85 % of 8000 mAh. The motor bench interpolated to hover thrust (about 3 A per
+  motor, 12 A) gives about **34 min**. The test band is 30-50 min.
+- Climb 33 m/s after 8 s of full throttle (42); top speed about 128 km/h (150).
+- Full throttle: the pack sags from 25.2 V to 18.7 V and stays there, about 180 A at the peak.
+- Acro roll step with Betaflight's default PID: 1.5 % overshoot, no ringing, t63 22 ms (15 ms).
+- Angle mode: 60.3 deg on roll and 60.6 deg on pitch with an 80 ms thumb, no crossing, 0.3 deg past level. With a
+  slow 200 ms thumb the peak is 2.3 % over the limit on roll and 2.7 % on pitch, just outside the +-2 % band the
+  crossing count uses. Both 5-inch presets do nearly the same (1.8-1.9 % and 2.2-2.3 %), so it belongs to the model.
+
+The first version of this preset had 10 mOhm per cell and kappa 0.015. With those the model asks for about 200 A at full
+throttle, and the voltage, which each step takes from the step before, swung between +25 V and -18 V from one millisecond
+to the next: the thrust came out near 14 times the weight, and the drag area of 2500 cm^2 had been fitted to that. The end
+speeds looked right, so no test saw it. `packages/sim-core/test/presets-voltage.test.ts` now flies every preset at full
+throttle and looks at the voltage itself.
 
 ## 5. Not checked
 

@@ -1,7 +1,7 @@
 // The scene library cap keeps a favourite's entry (title, walls, version) alive when the history
 // reaches 100. Each case has a negative control that shows what was lost before the fix.
 import { describe, expect, it } from 'vitest';
-import { library as L, emptyLibrary, HISTORY_CAP, pickerList, favouriteEntries, DEFAULT_FILTER } from '../src/index';
+import { library as L, emptyLibrary, HISTORY_CAP, pickerList, favouriteEntries, lastScene, DEFAULT_FILTER } from '../src/index';
 import type { CuratedCard, SceneLibraryData } from '../src/index';
 
 const CURATED: readonly CuratedCard[] = [{ id: '39e63ce9', title: 'Modlinek Villa', collision: true, kind: 'interior' }];
@@ -40,6 +40,16 @@ describe('scene library: favourites survive a full history', () => {
         expect(d.history.some((e) => e.id === 'newfav')).toBe(true);
         expect(d.history.some((e) => e.id === 'fav0')).toBe(false);
         expect(d.favourites[0]).toBe('newfav');
+    });
+
+    it('99 favourites and one scene opened last: a new star keeps that scene, Continue still offers it', () => {
+        let d = open(emptyLibrary(), 'villa', 5000);
+        for (let i = 0; i < HISTORY_CAP - 1; i++) d = L.toggleFavourite(d, `fav${i}`, { title: `Old ${i}` }).data;
+        expect(d.history.length).toBe(HISTORY_CAP);
+        d = L.toggleFavourite(d, 'newfav', { title: 'New mill' }).data;
+        expect(d.history.length).toBe(HISTORY_CAP);
+        expect(lastScene(d)?.id).toBe('villa');
+        expect(d.history.some((e) => e.id === 'newfav')).toBe(true);
     });
 
     it('control: with no favourites, opening a scene still drops the oldest history entry', () => {

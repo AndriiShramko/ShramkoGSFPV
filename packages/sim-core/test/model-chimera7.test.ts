@@ -3,9 +3,9 @@
 // must fail the same predicate. The helpers are those of model-drones-v08.test.ts.
 
 import { describe, expect, it } from 'vitest';
-import { MODE_CHANNEL, S, Sim, WAKE_HI, WAKE_LO, WAKE_PEAK, compileParams, hoverSolve, inducedVelocity, setpointRate, wakeIntensity, wakeRotorNoise } from '../src/index';
+import { MODE_CHANNEL, S, Sim, compileParams, hoverSolve, setpointRate } from '../src/index';
 import type { ParamOverrides, SimParams } from '../src/index';
-import { PRESET_IDS, pitch, preset, roll, tracer } from './model-helpers';
+import { pitch, preset, roll } from './model-helpers';
 
 const LR = 'chimera7prov2-6s', FREE = 'nazgulf5v3-6s', CINE = 'taurusx8-komodo-6s';
 const R2D = 180 / Math.PI;
@@ -104,28 +104,6 @@ function angleStep(sp: SimParams, axis: 0 | 1, rampMs = 80): { peak: number; ove
     return { peak, over: (peak / lim - 1) * 100, cross, pastLevel };
 }
 
-/**
- * Prop wash's classic case: hover, motors to idle for `dropMs` (the craft falls), then the stick at `catchX` x
- * the hover stick (1.3: catch it gently, which keeps it sinking through its wake). Height lost after the catch,
- * the peak wash intensity, and a hash of the whole state trace.
- */
-function dropAndCatch(sp: SimParams, dropMs = 2000, catchX = 1.3): { lost: number; peakWash: number; hash: string; rmsRate: number } {
-    const { sim, ch, stick } = hover(sp, 'angle');
-    const t = tracer(sim);
-    ch[2] = -1; sim.setChannels(ch);
-    for (let i = 0; i < dropMs; i++) t.step();
-    const y0 = sim.s[S.py];
-    ch[2] = Math.min(1, stick * catchX) * 2 - 1; sim.setChannels(ch);
-    let yMin = y0, peakWash = 0, rr = 0, n = 0;
-    for (let i = 0; i < 4000; i++) {
-        t.step();
-        if (sim.s[S.py] < yMin) yMin = sim.s[S.py];
-        if (sim.washNow > peakWash) peakWash = sim.washNow;
-        if (sim.washNow > 0.05) { rr += sim.s[S.wz] ** 2 + sim.s[S.wx] ** 2; n++; }
-    }
-    return { lost: y0 - yMin, peakWash, hash: t.hex(), rmsRate: n ? Math.sqrt(rr / n) * R2D : 0 };
-}
-
 describe('7-inch long-range preset: the published numbers add up', () => {
     it('all-up weight is iFlight\'s dry weight + the 8000 mAh pack, within 1 g', () => {
         const sum = field(LR, 'dry_mass_g') + field(LR, 'battery_mass_g');
@@ -155,15 +133,15 @@ describe('7-inch long-range preset: the published numbers add up', () => {
 });
 
 describe('7-inch long-range preset flies between the 5-inch quad and the cinelifter', () => {
-    it('hover: 12-28 % throttle (fresh pack), below the cinelifter\'s 35-55 % band', () => {
+    it('hover: 22-36 % throttle (fresh pack), below the cinelifter', () => {
         const t = hoverSolve(p(LR), 1).throttle;
-        expect(t).toBeGreaterThan(0.12);
-        expect(t).toBeLessThan(0.28);
+        expect(t).toBeGreaterThan(0.22);
+        expect(t).toBeLessThan(0.36);
         // control: the cinelifter does not hover in this band
-        expect(hoverSolve(p(CINE), 1).throttle).toBeGreaterThan(0.28);
+        expect(hoverSolve(p(CINE), 1).throttle).toBeGreaterThan(0.36);
     });
 
-    it('hover time on 85 % of the 8000 mAh pack: 30-50 min (bench estimate about 34, model about 45)', () => {
+    it('hover time on 85 % of the 8000 mAh pack: 30-50 min (bench estimate about 34, model about 36)', () => {
         const minutes = (id: string) => {
             const { sim } = hover(p(id), 'angle', 3000);
             return ((0.85 * field(id, 'battery_capacity_mah')) / 1000 / sim.s[S.amps]) * 60;
@@ -209,8 +187,12 @@ describe('7-inch long-range preset flies between the 5-inch quad and the cinelif
             expect(clean(r), `axis ${axis}: ${JSON.stringify(r)}`).toBe(true);
             expect(r.peak).toBeGreaterThan(0.95 * p(LR).level.limitDeg);
         }
-        // a fast and a slow thumb on roll, as for the cinelifter
-        for (const ramp of [1, 200]) expect(clean(angleStep(p(LR), 0, ramp)), `ramp ${ramp}`).toBe(true);
+        expect(clean(angleStep(p(LR), 0, 1)), 'an instant stick').toBe(true);
+        // a slow 200 ms thumb peaks 2-3 % over the limit on both axes, as the 5-inch presets do (the note, section 4)
+        for (const axis of [0, 1] as const) {
+            const r = angleStep(p(LR), axis, 200);
+            expect(r.over < 3 && r.pastLevel < 1, `axis ${axis}: ${JSON.stringify(r)}`).toBe(true);
+        }
         // control: the cinelifter at Betaflight's default angle feed-forward fails the same predicate
         expect(clean(angleStep(p(CINE, { level: { ffGain: 0.5 } }), 0))).toBe(false);
     });

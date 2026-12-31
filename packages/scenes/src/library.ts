@@ -58,18 +58,21 @@ function entry(id: string): LibraryEntry {
 /**
  * At most HISTORY_CAP entries, in order. Evicts from the end, skipping favourite entries while a
  * non-favourite remains; if every entry is a favourite it still drops the oldest to stay at the cap.
+ * The scene opened last stays too, wherever it stands: Continue and its flight count live on that entry.
  * The first entry (the newest) always stays, so callers that add a new entry put it at the front.
  */
 function capped(h: LibraryEntry[], favourites: readonly string[]): LibraryEntry[] {
-    let over = h.length - HISTORY_CAP;
-    if (over <= 0) return h;
-    const fav = new Set(favourites);
-    const kept: LibraryEntry[] = [];
-    for (let i = h.length - 1; i >= 0; i--) {
-        if (over > 0 && i > 0 && !fav.has(h[i].id)) over--;
-        else kept.push(h[i]);
+    if (h.length <= HISTORY_CAP) return h;
+    let last: LibraryEntry | null = null;
+    for (const e of h) if (e.lastFlown > 0 && (!last || e.lastFlown > last.lastFlown)) last = e;
+    const out = h.slice();
+    // the oldest non-favourites first; when only favourites are left, the oldest of those
+    for (const spared of [new Set(favourites), new Set<string>()]) {
+        for (let i = out.length - 1; i > 0 && out.length > HISTORY_CAP; i--) {
+            if (out[i] !== last && !spared.has(out[i].id)) out.splice(i, 1);
+        }
     }
-    return kept.reverse().slice(0, HISTORY_CAP);
+    return out;
 }
 
 /** A scene opened (loaded and on screen): first in the history; a failure noted before is cleared. */
