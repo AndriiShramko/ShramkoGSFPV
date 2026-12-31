@@ -42,6 +42,7 @@ describe('picker tabs', () => {
     it('the returned function removes only its own tab, and a second call does no harm', () => {
         const remove = add(tab('gone', 40));
         add(tab('stays', 50));
+        expect(ids()).toEqual(['gone', 'stays']); // there before it is taken away (#61, DivyashreeR008)
         remove();
         expect(ids()).toEqual(['stays']);
         remove();
