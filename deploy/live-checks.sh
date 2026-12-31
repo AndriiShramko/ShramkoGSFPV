@@ -770,9 +770,12 @@ run p-start-server-routes startroutes
 # same two bundle names, no file of apps/fly/src/admin changed.
 # The button "Fly in Million Moves" moved the pin to its build 5a399400 (evidence/2026-12-26/moves-button/dist-admin.sha256): its texts, the
 # same two bundle names, no file of apps/fly/src/admin changed.
+# Car 31 moved the pin to its build 15fea190 (evidence/2026-12-31/c31-people/dist-admin.sha256): the drone setting's help text and the
+# favourites of packages/scenes/src/library.ts sit in the same shared chunk; the admin's own bundle is the live one byte for byte but for
+# the names of its imports, and it calls nothing of library.ts.
 adminfile() {
   local want got
-  want=$(cut -d' ' -f1 "$REPO/evidence/2026-12-26/moves-button/dist-admin.sha256")
+  want=$(cut -d' ' -f1 "$REPO/evidence/2026-12-31/c31-people/dist-admin.sha256")
   got=$(curl -s -m 30 "$SITE/admin/" | sha256sum | cut -d' ' -f1)
   echo "admin/index.html sha256 live $got, checked $want"
   [ -n "$want" ] && [ "$got" = "$want" ]
