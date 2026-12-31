@@ -20,7 +20,10 @@ export function openX(b: Build): Model {
     const arm0 = racer ? 12 : 17, arm1 = racer ? 10 : 14;
     const stackH = racer ? 17 : 21;
     const plateT = racer ? 2.2 : 3;
-    const bodyW = racer ? 32 : 42, bodyL = racer ? 64 : 80;
+    // a long-range pack is longer than a 5-inch body: the body grows with it, or the pack hangs over the camera and hides the antennas
+    const p = b.pack;
+    const longPack = !racer && p.l > 90;
+    const bodyW = racer ? 32 : 42, bodyL = racer ? 64 : longPack ? p.l + 8 : 80;
 
     // bottom plate: four arms from the middle, and the body plate over them
     for (const [sx, sz] of CORNERS) k.add('arm', 'carbon', extrudeOutline(barOutline(sx * 8, sz * 8, sx * a, sz * a, arm0, arm1), 0, armT));
@@ -40,9 +43,8 @@ export function openX(b: Build): Model {
     k.add('top-plate', 'carbon', roundedBox(bodyW, plateT, bodyL + 6, { radius: 1.2, seg: 2 }), at(I, { at: [0, topY + plateT / 2, 3] }));
 
     // the pack on a pad, two straps, the connector at the rear
-    const p = b.pack;
     const packY = topY + plateT + 1.6 + p.h / 2;
-    const packZ = racer ? 5 : 4;
+    const packZ = racer ? 5 : longPack ? 1.5 : 4;
     k.add('pad', 'rubber', roundedBox(p.w * 0.8, 1.6, p.l * 0.7, { radius: 0.5, seg: 1 }), at(I, { at: [0, topY + plateT + 0.8, packZ] }));
     const PK = at(I, { at: [0, packY, packZ] });
     pack(k, PK, p, b.equipment.battery.connector);
@@ -96,7 +98,7 @@ export function openX(b: Build): Model {
     const ants = b.equipment.antennas;
     for (let i = 0; i < ants; i++) {
         const x = ants === 1 ? 0 : (i === 0 ? -10 : 10);
-        antenna(k, at(I, { at: [x, topY + plateT, bodyL / 2 + 1], rot: [0, 0, 0] }), racer ? 52 : 60);
+        antenna(k, at(I, { at: [x, topY + plateT, bodyL / 2 + 1], rot: [0, 0, 0] }), racer ? 52 : longPack ? p.h + 20 : 60);
     }
 
     // pins
