@@ -44,4 +44,4 @@ The reader found a format it cannot handle, such as a newer SOG version, or foun
 
 > Something went wrong: {msg}
 
-The simulator has no specific message for this failure. The text in place of `{msg}` is the detail it received. Include that text if you [report the problem](warnings.md).
+The simulator has no specific message for this failure. The text in place of `{msg}` is the detail it received. Include that text if you [report the problem](https://github.com/AndriiShramko/ShramkoGSFPV/issues/new).
