@@ -132,7 +132,8 @@ export function mergeCollection<K extends CollectionId>(k: K, cur: Collections[K
             }
             const versions = { ...a.versions };
             for (const [id, v] of Object.entries(b.versions)) versions[id] = Math.max(v, own(versions, id) ?? 1);
-            return clone({ v: 1, history: sortHistory([...byId.values()]), favourites: [...a.favourites, ...b.favourites.filter((f) => !a.favourites.includes(f))], filter: b.filter, versions }) as Collections[K];
+            const favourites = [...a.favourites, ...b.favourites.filter((f) => !a.favourites.includes(f))];
+            return clone({ v: 1, history: sortHistory([...byId.values()], favourites), favourites, filter: b.filter, versions }) as Collections[K];
         }
         case 'stats': {
             const a = cur as Collections['stats'], b = inc as Collections['stats'];

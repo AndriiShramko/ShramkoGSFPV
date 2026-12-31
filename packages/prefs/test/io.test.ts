@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MemoryBackend, SCHEMA_VERSION, canonicalJson, exportFileName } from '../src';
+import { MemoryBackend, SCHEMA_VERSION, canonicalJson, exportFileName, migrateLegacy } from '../src';
 import type { PrefsFile, PrefsStore } from '../src';
 import { T0, mkStore } from './helpers';
 
@@ -193,6 +193,92 @@ describe('export and import (A.4)', () => {
         const text = canonicalJson(s.exportFile());
         expect(s.collection('sceneLibrary').history).toHaveLength(100);
         expect(text.length).toBeLessThan(100 * 1024);
+    });
+});
+
+describe('history cap keeps favourites', () => {
+    const flown = (i: number) => ({
+        id: `s${i.toString().padStart(3, '0')}`,
+        version: 1,
+        title: `Scan ${i}`,
+        lastFlown: 1000 + i,
+        flights: 1,
+        airtimeS: 10,
+        hasCollision: true
+    });
+    const starred = {
+        id: 'ab12cd34',
+        version: 3,
+        title: 'Old mill',
+        lastFlown: 0,
+        flights: 0,
+        airtimeS: 0,
+        hasCollision: false
+    };
+
+    it('merge keeps a starred never-flown scan and drops the oldest non-favourite', () => {
+        const here = mkStore();
+        here.updateCollection('sceneLibrary', (d) => { d.history = Array.from({ length: 100 }, (_, i) => flown(i)); });
+        const there = mkStore();
+        there.updateCollection('sceneLibrary', (d) => {
+            d.history = [starred];
+            d.favourites = [starred.id];
+        });
+        const r = here.importFile(there.exportFile(), 'merge');
+        expect(r.ok).toBe(true);
+        const lib = here.collection('sceneLibrary');
+        expect(lib.history).toHaveLength(100);
+        expect(lib.favourites).toContain(starred.id);
+        expect(lib.history.find((e) => e.id === starred.id)).toEqual(starred);
+        expect(lib.history.some((e) => e.id === 's000')).toBe(false);
+        expect(lib.history.some((e) => e.id === 's099')).toBe(true);
+        expect(lib.history[0].id).toBe('s099');
+    });
+
+    it('control: the same never-flown scan without a star is still dropped on merge', () => {
+        const here = mkStore();
+        here.updateCollection('sceneLibrary', (d) => { d.history = Array.from({ length: 100 }, (_, i) => flown(i)); });
+        const there = mkStore();
+        there.updateCollection('sceneLibrary', (d) => { d.history = [starred]; });
+        here.importFile(there.exportFile(), 'merge');
+        const lib = here.collection('sceneLibrary');
+        expect(lib.history).toHaveLength(100);
+        expect(lib.history.some((e) => e.id === starred.id)).toBe(false);
+        expect(lib.history.some((e) => e.id === 's000')).toBe(true);
+    });
+
+    it('a stored document repairs a full history without dropping its star', () => {
+        const file = mkStore().exportFile();
+        file.collections.sceneLibrary = {
+            v: 1,
+            history: [starred, ...Array.from({ length: 100 }, (_, i) => flown(i))],
+            favourites: [starred.id],
+            filter: { collisionOnly: true, kind: 'all', flown: 'all', maxMb: null },
+            versions: {}
+        };
+        const s = mkStore(new MemoryBackend(JSON.stringify(file)));
+        const lib = s.collection('sceneLibrary');
+        expect(lib.history).toHaveLength(100);
+        expect(lib.history.find((e) => e.id === starred.id)).toEqual(starred);
+        expect(lib.history.some((e) => e.id === 's000')).toBe(false);
+        expect(lib.history.some((e) => e.id === 's099')).toBe(true);
+    });
+
+    it('legacy migration keeps a starred never-flown scan when history is full', () => {
+        const m = migrateLegacy((k) => ({
+            'gsfpv.history.v1': JSON.stringify([starred, ...Array.from({ length: 100 }, (_, i) => flown(i))]),
+            'gsfpv.favourites.v1': JSON.stringify([starred.id])
+        })[k] ?? null);
+        const lib = m.doc.collections.sceneLibrary;
+        expect(lib.history).toHaveLength(100);
+        expect(lib.history.find((e) => e.id === starred.id)).toEqual(expect.objectContaining({
+            id: starred.id,
+            title: starred.title,
+            lastFlown: 0,
+            hasCollision: false
+        }));
+        expect(lib.history.some((e) => e.id === 's000')).toBe(false);
+        expect(lib.history.some((e) => e.id === 's099')).toBe(true);
     });
 });
 
