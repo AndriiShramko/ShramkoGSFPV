@@ -92,7 +92,9 @@ const IFLIGHT = {
     mach: 'https://fpv24.com/en/iflight/iflight-mach-r5-sport-6s-race-drone-copter-fpv-pnp',
     taurus: 'https://shop.iflight.com/Taurus-X8-V3-O3-HD-Cinelifter-BNF-Pro1973',
     xing2207: 'https://www.getfpv.com/iflight-xing2-2207-motor-w-logos-1750kv.html',
-    xing3110: 'https://rcdrone.top/pl/products/iflight-xing2-3110-fpv-motor'
+    xing3110: 'https://rcdrone.top/pl/products/iflight-xing2-3110-fpv-motor',
+    chimera7: 'https://shop.iflight.com/Chimera7-Pro-V2-6S-O4-HD-Pro2259',
+    xing2809: 'https://shop.iflight.com/XING2-2809-FPV-Motor-Unibell-Pro1673'
 };
 
 const pavo20Pro = (name: string, ref: string, motor: string): Equipment => ({
@@ -172,6 +174,15 @@ export const EQUIPMENT: Readonly<Record<string, Equipment>> = {
         battery: { connector: 'XT60', mount: 'top', basis: 'typical' },
         video: { kind: 'analog', name: 'FPV camera (model not named)', vtx: 'BLITZ Force VTX 600 mW', tilt: [30, 40], records: false, basis: 'typical', vtxBasis: 'maker', ref: IFLIGHT.mach },
         antennas: 1
+    },
+    'chimera7prov2-6s': {
+        family: 'open-x',
+        frame: { name: 'Chimera7 Pro V2', geometry: 'x', materials: ['carbon'], style: 'freestyle', basis: 'maker', ref: IFLIGHT.chimera7 },
+        motor: { name: 'XING2 2809', stator: [28, 9], can: [35.33, 21.7], canBasis: 'listing', basis: 'maker', ref: IFLIGHT.xing2809 },
+        prop: { name: 'HQ 7.5 x 3.7 x 3', blades: 3, pitchRatio: 3.7 / 7.5, basis: 'maker', ref: IFLIGHT.chimera7 },
+        battery: { connector: 'XT60', mount: 'top', basis: 'maker', ref: IFLIGHT.chimera7 },
+        video: { kind: 'dji-o4-pro', name: 'DJI O4 Air Unit Pro', records: true, basis: 'maker', ref: IFLIGHT.chimera7 },
+        antennas: 2
     },
     'taurusx8-komodo-6s': {
         family: 'x8',
