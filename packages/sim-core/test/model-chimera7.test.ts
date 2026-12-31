@@ -191,7 +191,7 @@ describe('7-inch long-range preset flies between the 5-inch quad and the cinelif
         // a slow 200 ms thumb peaks 2-3 % over the limit on both axes, as the 5-inch presets do (the note, section 4)
         for (const axis of [0, 1] as const) {
             const r = angleStep(p(LR), axis, 200);
-            expect(r.over < 3 && r.pastLevel < 1, `axis ${axis}: ${JSON.stringify(r)}`).toBe(true);
+            expect(r.over < 3 && r.cross <= 1 && r.pastLevel < 1, `axis ${axis}: ${JSON.stringify(r)}`).toBe(true);
         }
         // control: the cinelifter at Betaflight's default angle feed-forward fails the same predicate
         expect(clean(angleStep(p(CINE, { level: { ffGain: 0.5 } }), 0))).toBe(false);

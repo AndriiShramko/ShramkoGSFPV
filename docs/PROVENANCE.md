@@ -44,6 +44,8 @@ Every preset number carries its own `source` (`manufacturer`, `measured:<who>`, 
 
 **v0.8 presets** (`nazgulf5v3-6s`, `machr5sport-6s`, `taurusx8-komodo-6s`): weights, geometry, motors, props and packs from iFlight's published specifications (the RED Komodo 6K body weight from its rental and dealer listings); thrust-to-weight, inertia, motor lag, drag and the cinelifter's PID and angle feed-forward are estimates, each derivation written out with its sources in [`research/drones-v08.md`](research/drones-v08.md).
 
+**The 7-inch long-range preset** (`chimera7prov2-6s`, by Arrkkkk): weights, geometry, motors, props and the take-off pack from iFlight's listings, thrust from iFlight's motor bench; inertia, motor lag, torque, pack resistance and drag are estimates, written out in [`research/chimera7-pro-v2.md`](research/chimera7-pro-v2.md).
+
 **Prop wash** (`packages/sim-core/src/wake.ts`, v0.8): our own model from textbook momentum theory (induced velocity `sqrt(T / (2 rho A))`, the vortex-ring band of axial descent between about 0.25 and 2 induced velocities). No code or table from another simulator. Its turbulence uses the seeded noise of `wind.ts` (murmur3's 32-bit finaliser constants, public domain).
 
 ## Scenes
