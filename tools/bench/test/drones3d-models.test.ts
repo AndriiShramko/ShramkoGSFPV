@@ -224,3 +224,18 @@ describe('the cinelifter\'s camera', () => {
         for (const other of DRONE_IDS.filter((x) => x !== id)) expect(buildFor(preset(other)).payload).toBeNull();
     });
 });
+
+describe('an open X with its pack on top', () => {
+    /** what a pilot looks for: the camera in front of the pack, the antennas behind it and above it */
+    const clear = (m: Model): boolean => {
+        const of = (name: string) => boundsOf(merge(m.parts.filter((p) => p.name === name).map((p) => p.mesh)));
+        const packed = of('pack'), cage = of('cage'), whip = of('antenna-whip');
+        return packed.min[2] - cage.min[2] > 15 && whip.max[2] > packed.max[2] && whip.max[1] > packed.max[1] + 10;
+    };
+    it('shows its camera and its antennas, also with a long-range pack', () => {
+        for (const id of ['nazgulf5v3-6s', 'chimera7prov2-6s']) expect(clear(modelOf(buildFor(preset(id)))), id).toBe(true);
+        // control: the same 8000 mAh pack on a body that does not grow (a racer's) lies over the camera
+        const b = buildFor(preset('chimera7prov2-6s'));
+        expect(clear(modelOf({ ...b, equipment: { ...b.equipment, frame: { ...b.equipment.frame, style: 'racer' } } }))).toBe(false);
+    });
+});

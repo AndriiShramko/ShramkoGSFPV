@@ -119,6 +119,8 @@ preset's own assumption (2000 g load), the lens is `typical` (a compact RF/EF pr
 - Pack size is computed, not looked up: volume = energy / 0.30 Wh per cm^3 (the density of a racing pack, 6S 1400 mAh:
   31 Wh -> 104 cm^3, close to the usual 75 x 35 x 40 mm), with the proportions of the class (a tall narrow pack for the
   whoops, a long flat one for the 5-inch, a block for the X8). Marked `typical`; no pack dimension is shown as a number.
+  The body of an open X grows with a pack longer than 90 mm (the 7-inch long-range quad): on the 5-inch body of 80 mm it
+  hung over the camera and hid the antennas.
 
 ## 4. The cinelifter payload choice
 

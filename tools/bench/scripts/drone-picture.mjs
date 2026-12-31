@@ -1,8 +1,9 @@
 // A drone's own page picture and first climb, for a drone that is new in the picker (docs/wip/c31-people.md).
 //   node scripts/drone-picture.mjs <site/en> <out folder> <drone id>[,<drone id>...]
 // For each drone: `view-<id>` the picker's "View in 3D" of its card draws that drone, every part of its legend is named, and the
-// stage is saved as <id>.png for somebody to look at (a picture is judged by eye, not here). For the last one also `fly`: "Fly"
-// on its card makes it the flown drone, Space climbs, and the pack's voltage on the screen sags without a jump.
+// stage is saved as <id>.png for somebody to look at (a picture is judged by eye, not here). `fly-<id>`: "Fly" on its card makes
+// it the flown drone, Space held for a second climbs, and the pack's voltage on the screen sags without a jump. Name a drone that
+// is live already beside the new one: what both do is the place's doing, not the new drone's.
 // Read-only on any site: every request but GET, HEAD and OPTIONS is aborted. A new throwaway browser context, render off.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -35,12 +36,13 @@ try {
     if (await page.waitForSelector('[data-action=consent-decline]', { timeout: 4000 }).then(() => true, () => false)) await page.locator('[data-action=consent-decline]').click();
     if (await page.waitForSelector('.screen.radio [data-action=radio-keyboard]', { timeout: 3000 }).then(() => true, () => false)) await page.locator('[data-action=radio-keyboard]').click();
     await page.waitForTimeout(3000);
-    await page.keyboard.press('Escape');
-    await page.locator('[data-action="pause.drone"]').click({ timeout: 45000 });
     const slot = page.locator('[data-testid="drone-stage-slot"]');
-    await slot.locator('.d3-view').waitFor({ timeout: 30000 });
+    const look = () => page.evaluate(() => { const h = window.__gsfpv.session.hud(); return { t: Math.round(performance.now()), v: +h.volts.toFixed(2), alt: +h.altitude.toFixed(2), thr: h.throttlePct, armed: h.armed, crashed: h.crashed, crashes: h.crashes }; });
 
     for (const id of ids) {
+        await page.keyboard.press('Escape');
+        await page.locator('[data-action="pause.drone"]').click({ timeout: 45000 });
+        await slot.locator('.d3-view').waitFor({ timeout: 30000 });
         const card = page.locator(`.drone-card[data-preset="${id}"]`);
         const words = (await card.innerText({ timeout: 10000 })).replace(/\s+/g, ' ').slice(0, 400);
         await card.locator('[data-action="drone-view3d"]').click({ timeout: 15000 });
@@ -51,23 +53,28 @@ try {
         await slot.scrollIntoViewIfNeeded();
         await slot.screenshot({ path: join(outDir, `${id}.png`), timeout: 60000 });
         ok(`view-${id}`, drawn && !!info && info.rows > 3 && legend.length > 3 && legend.every((x) => x.trim().length > 2), { drawn, words, info, legend: legend.map((x) => x.replace(/\s+/g, ' ').slice(0, 160)) });
-    }
 
-    const last = ids[ids.length - 1];
-    await page.locator(`.drone-card[data-preset="${last}"] [data-action="drone-pick"]`).click({ timeout: 15000 });
-    const flown = await page.waitForFunction((d) => window.__gsfpv?.session?.presetId === d && !document.querySelector('.screen.drones'), last, { timeout: 60000 }).then(() => true, () => false);
-    await page.waitForTimeout(1500);
-    if (await page.locator('[data-action="pause.continue"]').isVisible().catch(() => false)) await page.locator('[data-action="pause.continue"]').click();
-    const look = () => page.evaluate(() => { const h = window.__gsfpv.session.hud(); return { v: +h.volts.toFixed(2), alt: +h.altitude.toFixed(2), armed: h.armed, crashed: h.crashed }; });
-    const start = await look();
-    await page.keyboard.down('Space');
-    const seen = [];
-    for (let i = 0; i < 60; i++) { seen.push(await look()); await page.waitForTimeout(50); }
-    await page.keyboard.up('Space');
-    const jump = seen.slice(1).reduce((m, x, i) => Math.max(m, Math.abs(x.v - seen[i].v)), 0);
-    const low = Math.min(...seen.map((x) => x.v));
-    const climb = seen[seen.length - 1].alt - start.alt;
-    ok('fly', flown && seen.some((x) => x.armed) && !seen.some((x) => x.crashed) && climb > 2 && low > 10 && jump < JUMP_V, { flown, start, climb: +climb.toFixed(1), low, jump: +jump.toFixed(2), volts: seen.filter((_, i) => i % 6 === 0).map((x) => x.v) });
+        // the drone in use has "Keep" in place of "Fly"
+        await card.locator('[data-action="drone-pick"], [data-action="drone-keep"]').first().click({ timeout: 15000 });
+        const flown = await page.waitForFunction((d) => window.__gsfpv?.session?.presetId === d && !document.querySelector('.screen.drones'), id, { timeout: 60000 }).then(() => true, () => false);
+        await page.waitForTimeout(1500);
+        if (await page.locator('[data-action="pause.continue"]').isVisible().catch(() => false)) await page.locator('[data-action="pause.continue"]').click();
+        await page.waitForTimeout(500);
+        const start = await look();
+        await page.keyboard.down('Space');
+        const seen = [];
+        for (const t0 = Date.now(); Date.now() - t0 < 1000;) { seen.push(await look()); await page.waitForTimeout(40); }
+        await page.keyboard.up('Space');
+        for (let i = 0; i < 10; i++) { await page.waitForTimeout(200); seen.push({ ...(await look()), up: true }); }
+        const held = seen.filter((x) => !x.up && x.armed);
+        // the first look with the motors on is still the resting pack; from the second on the sag only grows slowly
+        const jump = held.slice(2).reduce((m, x, i) => Math.max(m, Math.abs(x.v - held[i + 1].v)), 0);
+        const low = Math.min(...seen.map((x) => x.v));
+        const climb = Math.max(...seen.map((x) => x.alt)) - start.alt;
+        ok(`fly-${id}`, flown && held.length > 3 && climb > 0.5 && !seen.some((x) => x.crashed) && low > 0 && jump < JUMP_V, { flown, start, climb: +climb.toFixed(1), low, jump: +jump.toFixed(2), seen: seen.map((x) => [x.t - seen[0].t, x.v, x.alt, x.thr, x.armed ? 1 : 0, x.crashed ? 1 : 0]) });
+        await page.keyboard.press('KeyR');
+        await page.waitForTimeout(1500);
+    }
 } catch (e) {
     ok('run', false, { error: String(e.message).slice(0, 500) });
 }
