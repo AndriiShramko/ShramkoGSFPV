@@ -46,6 +46,7 @@ declare module '../test-hook' {
 /** What a share from this flight sends: the scene flown now and how it is drawn, the picture of the view, and the place's extras. */
 export function flightShareRequest(ctx: FlightContext, entry: ShareEntry, extra: Pick<ShareRequest, 'speed' | 'video'> = {}): ShareRequest {
     const scene = sceneCredit(ctx);
+    const credit = creditText(scene);
     return {
         entry,
         scene,
@@ -61,7 +62,7 @@ export function flightShareRequest(ctx: FlightContext, entry: ShareEntry, extra:
             hook: t('share.hook'),
             tagline: t('share.tagline'),
             cta: `${t('share.cta')} →`,
-            credit: t('share.scanBy', { credit: creditText(scene) })
+            credit: credit && t('share.scanBy', { credit })
         }, maxBytes)
     };
 }

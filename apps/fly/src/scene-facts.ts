@@ -7,6 +7,9 @@
 // (@gsfpv/scenes rememberSceneFacts). A pasted link knows only the id: the credit is then the scan's
 // address on SuperSplat, which is where its author and licence are.
 //
+// A lesson world of Fly by Sound (id lesson-...) is built by the simulator: nobody's scan, no page on
+// SuperSplat, so no credit and no notice.
+//
 // Pure: no DOM, no clock (tools/bench/test/flight-ux.test.ts runs it in Node).
 import type { SceneFacts } from '@gsfpv/scenes';
 
@@ -14,6 +17,17 @@ import type { SceneFacts } from '@gsfpv/scenes';
 export const BRAND = 'ShramkoGSFPV';
 /** The site's host, the way into the simulator from a picture or a video. */
 export const SITE_HOST = 'gsfpv.flyreelstudio.eu';
+
+/**
+ * Every built-in scene id starts with this; a SuperSplat id is hex, so the two never meet. It is here and not
+ * with the worlds (sonic/lesson-world.ts), so the page knows such an id without loading the sound package.
+ */
+export const LESSON_SCENE_PREFIX = 'lesson-';
+
+/** A scene id of a built-in lesson world (never a scan). */
+export function isLessonScene(sceneId: string): boolean {
+    return sceneId.startsWith(LESSON_SCENE_PREFIX);
+}
 
 /** What the page knows of the scan flown or shown. */
 export interface SceneCredit {
@@ -49,16 +63,17 @@ export function sceneSource(id: string): string {
 
 /**
  * "Title — Author, Licence" with what is known; without an author the scan's SuperSplat address
- * stands in for it (that page names the author and the licence).
+ * stands in for it (that page names the author and the licence). null: a lesson world, which has no scan to credit.
  */
-export function creditText(c: SceneCredit): string {
+export function creditText(c: SceneCredit): string | null {
+    if (isLessonScene(c.id)) return null;
     const who = c.author ? [c.author, c.license].filter(Boolean).join(', ') : sceneSource(c.id);
     return c.title ? `${c.title} — ${who}` : who;
 }
 
-/** The line burned into every frame of every video (D34, D36): the scan's credit, the product, the site. */
+/** The line burned into every frame of every video (D34, D36): the scan's credit (none for a lesson world), the product, the site. */
 export function videoCredit(c: SceneCredit): string {
-    return `${creditText(c)} · ${BRAND} · ${SITE_HOST}`;
+    return [creditText(c), BRAND, SITE_HOST].filter((s) => s !== null).join(' · ');
 }
 
 /** The author notice's text: its i18n key and the values it names. */
@@ -68,10 +83,10 @@ export interface NoticeText { key: 'rec.notice' | 'rec.notice.author' | 'rec.not
  * The one line a recording of a scan outside the owner's catalogue starts with (item 2): shown the
  * first time such a scan is recorded in this page (`shownFor` holds the scans it was shown for),
  * never while the pilot has turned it off (`enabled`: recording.authorNotice), never for a catalogue
- * scan (its authors agreed). null: nothing to show.
+ * scan (its authors agreed) or a lesson world (nobody scanned it). null: nothing to show.
  */
 export function authorNotice(c: SceneCredit, o: { enabled: boolean; shownFor: ReadonlySet<string> }): NoticeText | null {
-    if (c.inCatalogue || !o.enabled || o.shownFor.has(c.id)) return null;
+    if (isLessonScene(c.id) || c.inCatalogue || !o.enabled || o.shownFor.has(c.id)) return null;
     if (c.author && c.license) return { key: 'rec.notice', vars: { author: c.author, license: c.license } };
     if (c.author) return { key: 'rec.notice.author', vars: { author: c.author } };
     return { key: 'rec.notice.unknown', vars: {} };
