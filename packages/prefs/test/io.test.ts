@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MemoryBackend, SCHEMA_VERSION, canonicalJson, exportFileName } from '../src';
+import { MemoryBackend, SCHEMA_VERSION, canonicalJson, exportFileName, migrateLegacy } from '../src';
 import type { PrefsFile, PrefsStore } from '../src';
 import { T0, mkStore } from './helpers';
 
@@ -193,6 +193,72 @@ describe('export and import (A.4)', () => {
         const text = canonicalJson(s.exportFile());
         expect(s.collection('sceneLibrary').history).toHaveLength(100);
         expect(text.length).toBeLessThan(100 * 1024);
+    });
+});
+
+describe('history cap keeps favourites', () => {
+    const flown = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `s${`${i}`.padStart(3, '0')}`, version: 1, title: `Scan ${i}`, lastFlown: 1000 + i, flights: 1, airtimeS: 10, hasCollision: true }));
+    const starred = { id: 'ab12cd34', version: 3, title: 'Old mill', lastFlown: 0, flights: 0, airtimeS: 0, hasCollision: false };
+    const has = (h: readonly { id: string }[], id: string) => h.some((e) => e.id === id);
+
+    const starKept = (h: readonly { id: string }[], star = starred) => {
+        expect(h).toHaveLength(100);
+        expect(h.find((e) => e.id === star.id)).toEqual(star);
+        expect(has(h, 's000')).toBe(false);
+        expect(h[0].id).toBe('s099');
+    };
+
+    const merged = (favourites: string[]) => {
+        const here = mkStore(), there = mkStore();
+        here.updateCollection('sceneLibrary', (d) => { d.history = flown(100); });
+        there.updateCollection('sceneLibrary', (d) => { d.history = [starred]; d.favourites = favourites; });
+        expect(here.importFile(there.exportFile(), 'merge').ok).toBe(true);
+        return here.collection('sceneLibrary');
+    };
+    const readBack = (history: (typeof starred)[], favourites: string[]) => {
+        const file = mkStore().exportFile();
+        file.collections.sceneLibrary = { ...file.collections.sceneLibrary, history, favourites };
+        return mkStore(new MemoryBackend(JSON.stringify(file))).collection('sceneLibrary').history;
+    };
+
+    it('merge keeps a starred never-flown scan and drops the oldest non-favourite', () => {
+        const { history, favourites } = merged([starred.id]);
+        expect(favourites).toContain(starred.id);
+        starKept(history);
+    });
+
+    it('control: the same never-flown scan without a star is still dropped on merge', () => {
+        const { history } = merged([]);
+        expect(history).toHaveLength(100);
+        expect(has(history, starred.id)).toBe(false);
+        expect(has(history, 's000')).toBe(true);
+    });
+
+    it('a stored document repairs a full history without dropping its star', () => {
+        starKept(readBack([starred, ...flown(100)], [starred.id]));
+    });
+
+    it('more than 100 favourites: oldest leave', () => {
+        const all = [starred, ...flown(101)];
+        const h = readBack(all, all.map((e) => e.id));
+        expect(h).toHaveLength(100);
+        expect(h[0].id).toBe('s100');
+        expect(h[99].id).toBe('s001');
+    });
+
+    it('the scan flown last stays when every other entry is a favourite', () => {
+        const h = readBack(flown(101), flown(100).map((e) => e.id));
+        expect(h).toHaveLength(100);
+        expect(h[0].id).toBe('s100');
+        expect(has(h, 's000')).toBe(false);
+    });
+
+    it('legacy migration keeps a starred never-flown scan when history is full', () => {
+        const bag: Record<string, string> = {
+            'gsfpv.history.v1': JSON.stringify([starred, ...flown(100)]),
+            'gsfpv.favourites.v1': JSON.stringify([starred.id])
+        };
+        starKept(migrateLegacy((k) => bag[k] ?? null).doc.collections.sceneLibrary.history, { ...starred, version: 1 });
     });
 });
 

@@ -224,16 +224,27 @@ export function validLibraryEntry(v: unknown): LibraryEntry | null {
     return e;
 }
 
-/** Newest first by lastFlown, one entry per id, at most HISTORY_CAP. */
-export function sortHistory(h: readonly LibraryEntry[]): LibraryEntry[] {
+/**
+ * Newest first by lastFlown, one entry per id, at most HISTORY_CAP. Evicts from the end,
+ * skipping favourites while a non-favourite remains; if every entry is a favourite it still
+ * drops the oldest to stay at the cap. The first entry, the scan flown last, always stays.
+ */
+export function sortHistory(h: readonly LibraryEntry[], favourites: readonly string[] = []): LibraryEntry[] {
     const seen = new Set<string>();
-    const out: LibraryEntry[] = [];
+    const all: LibraryEntry[] = [];
     for (const e of [...h].sort((a, b) => b.lastFlown - a.lastFlown)) {
         if (seen.has(e.id)) continue;
         seen.add(e.id);
-        out.push(e);
+        all.push(e);
     }
-    return out.slice(0, HISTORY_CAP);
+    if (all.length <= HISTORY_CAP) return all;
+    // the oldest non-favourites first; when only favourites are left, the oldest of those
+    for (const spared of [new Set(favourites), new Set<string>()]) {
+        for (let i = all.length - 1; i > 0 && all.length > HISTORY_CAP; i--) {
+            if (!spared.has(all[i].id)) all.splice(i, 1);
+        }
+    }
+    return all;
 }
 
 function validVersions(v: unknown, dropped?: DroppedKeys): Record<string, number> {
@@ -317,8 +328,8 @@ export function validateCollection<K extends CollectionId>(k: K, v: unknown, dro
                 dropped?.push(`${path}.${field}.${i}`);
                 return false;
             });
-            const history = sortHistory(ids(Array.isArray(o.history) ? o.history : [], 'history', (e) => obj(e)?.id).map(validLibraryEntry).filter((e): e is LibraryEntry => e !== null));
             const favourites = [...new Set(ids(Array.isArray(o.favourites) ? o.favourites : [], 'favourites', (f) => f).filter(str))];
+            const history = sortHistory(ids(Array.isArray(o.history) ? o.history : [], 'history', (e) => obj(e)?.id).map(validLibraryEntry).filter((e): e is LibraryEntry => e !== null), favourites);
             return { v: 1, history, favourites, filter: validFilter(o.filter), versions: validVersions(o.versions, dropped) } as Collections[K];
         }
         case 'stats': {

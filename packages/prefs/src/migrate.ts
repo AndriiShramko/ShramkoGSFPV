@@ -211,22 +211,22 @@ function fromLegacy(bag: LegacyBag, o: MigrateOptions, note: MigrationNote): Pre
     }
     doc.collections.sceneLibrary.versions = versions;
 
-    const hist = json(bag, K.history, note);
-    if (hist !== undefined) {
-        if (Array.isArray(hist)) {
-            // a v0.2 entry has no version or airtime: the version comes from the versions list
-            const entries = hist.map((h) => validLibraryEntry(h && typeof h === 'object' ? { ...h, version: versions[(h as { id?: string }).id ?? ''] ?? 1 } : h)).filter((e): e is LibraryEntry => e !== null);
-            doc.collections.sceneLibrary.history = sortHistory(entries);
-            note.moved.push(K.history);
-        } else note.ignored.push({ key: K.history, why: 'not a list' });
-    }
-
     const fav = json(bag, K.favourites, note);
     if (fav !== undefined) {
         if (Array.isArray(fav)) {
             doc.collections.sceneLibrary.favourites = [...new Set(fav.filter((x): x is string => typeof x === 'string' && x.length > 0))];
             note.moved.push(K.favourites);
         } else note.ignored.push({ key: K.favourites, why: 'not a list' });
+    }
+
+    const hist = json(bag, K.history, note);
+    if (hist !== undefined) {
+        if (Array.isArray(hist)) {
+            // a v0.2 entry has no version or airtime: the version comes from the versions list
+            const entries = hist.map((h) => validLibraryEntry(h && typeof h === 'object' ? { ...h, version: versions[(h as { id?: string }).id ?? ''] ?? 1 } : h)).filter((e): e is LibraryEntry => e !== null);
+            doc.collections.sceneLibrary.history = sortHistory(entries, doc.collections.sceneLibrary.favourites);
+            note.moved.push(K.history);
+        } else note.ignored.push({ key: K.history, why: 'not a list' });
     }
 
     const filt = json(bag, K.filter, note);
