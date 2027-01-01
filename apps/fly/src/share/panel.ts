@@ -191,7 +191,7 @@ export function openSharePanel(host: ShareHost, req: ShareRequest): { close(): v
             targets.append(h('a', { class: 'btn', 'data-share': s.id, href: targetHref(s.href, url, text, title), target: '_blank', rel: 'noopener' }, s.label));
         }
         targets.append(h('button', { type: 'button', class: 'btn', 'data-action': 'share-instagram', onclick: () => void (async () => {
-            const caption = instagramCaption({ text, url, credit: t('share.scanBy', { credit }), tags: t('share.tags') });
+            const caption = instagramCaption({ text, url, credit: credit && t('share.scanBy', { credit }), tags: t('share.tags') });
             await copyText(caption);
             if (videos.length) for (const v of videos) download(v.href, v.file.name);
             else if (picture) download(picture, `shramkogsfpv-${req.scene.id}.jpg`);
@@ -248,7 +248,7 @@ export function openSharePanel(host: ShareHost, req: ShareRequest): { close(): v
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     // render: how the scene is drawn, so /s/<id> opens the same deep link (apps/api/server.py fly_link);
                     // lane m87-share: the course and the scene transform go into the record, so /s/<id> opens the course too
-                    body: JSON.stringify(shareApiBody({ image: picture, sceneId: req.scene.id, title: req.scene.title, credit, locale, drawing, shared, course: req.course, transform }))
+                    body: JSON.stringify(shareApiBody({ image: picture, sceneId: req.scene.id, title: req.scene.title, credit: credit ?? '', locale, drawing, shared, course: req.course, transform }))
                 });
                 const j = (await r.json()) as { ok?: boolean; url?: string; id?: string };
                 if (!r.ok || !j.ok || !j.url) throw new Error(`share ${r.status}`);

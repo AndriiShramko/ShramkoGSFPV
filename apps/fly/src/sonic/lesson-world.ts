@@ -21,10 +21,11 @@ import type { AnalyticVoxelCollision } from '@gsfpv/collision';
 import type { ParamOverrides } from '@gsfpv/sim-core';
 import type { ResolvedScene } from '@gsfpv/scenes';
 import type { BuiltinWorld } from '../session';
+import { LESSON_SCENE_PREFIX, isLessonScene } from '../scene-facts';
 import { SKY, toSrgb } from './look';
 
-/** Every built-in scene id starts with this; a SuperSplat id is hex, so the two never meet. */
-export const LESSON_SCENE_PREFIX = 'lesson-';
+export { LESSON_SCENE_PREFIX, isLessonScene };
+
 /** The flight rules of every lesson world (BuiltinWorld.overrides): the bump of a game (M41-19). */
 export const LESSON_FLIGHT: Readonly<ParamOverrides> = Object.freeze({ bump: 'slide' });
 /** The clear colour of a lesson world, sRGB: the look's sky (look.ts SKY, v0.13 M41-23), which its fog fades into too. */
@@ -37,11 +38,6 @@ const LESSON_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 export function lessonSceneId(lessonId: string): string {
     if (!LESSON_ID.test(lessonId)) throw new RangeError(`not a lesson id: ${JSON.stringify(lessonId)}`);
     return `${LESSON_SCENE_PREFIX}${lessonId}`;
-}
-
-/** A scene id of a built-in lesson world (never a scan). */
-export function isLessonScene(sceneId: string): boolean {
-    return sceneId.startsWith(LESSON_SCENE_PREFIX);
 }
 
 /** A lesson world, built once: what sound reads, the walls the flight model flies, and the session's option. */

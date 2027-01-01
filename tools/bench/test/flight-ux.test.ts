@@ -37,6 +37,7 @@ import { copyText } from '../../../apps/fly/src/share/clipboard';
 import type { ClipboardEnv } from '../../../apps/fly/src/share/clipboard';
 import { authorNotice, creditFacts, creditText, videoCredit } from '../../../apps/fly/src/scene-facts';
 import type { SceneCredit } from '../../../apps/fly/src/scene-facts';
+import { lessonSceneId } from '../../../apps/fly/src/sonic/lesson-world';
 import { Recording } from '../../../apps/fly/src/app/builtin/recording';
 import { CROSSHAIR_CSS, crosshairSpec, crosshairSvg } from '../../../apps/fly/src/crosshair';
 import type { CrosshairSpec } from '../../../apps/fly/src/crosshair';
@@ -331,6 +332,15 @@ describe('recording works on every scan (the owner\'s item 2, D36)', () => {
         expect(creditText(creditFacts('beef0003', undefined, { title: 'Barn' }))).toBe('Barn — superspl.at/scene/beef0003');
         // the catalogue's facts win over what a listing showed
         expect(creditFacts('ab12cd34', CATALOGUE, { author: 'someone else' }).author).toBe('Owner Scans');
+    });
+
+    it('a lesson world of Fly by Sound is nobody\'s scan: its video names only the product and the site, and no author notice comes', () => {
+        const lesson = creditFacts(lessonSceneId('first-sounds'), undefined);
+        expect(creditText(lesson)).toBeNull();
+        expect(videoCredit(lesson)).toBe('ShramkoGSFPV · gsfpv.flyreelstudio.eu');
+        expect(authorNotice(lesson, { enabled: true, shownFor: new Set() })).toBeNull();
+        // a name the page may know for it makes it no scan either
+        expect(videoCredit({ ...lesson, title: 'First sounds' })).toBe('ShramkoGSFPV · gsfpv.flyreelstudio.eu');
     });
 
     it('the author notice: once per scan outside the catalogue, never after "Don\'t show again", never for the catalogue', () => {
