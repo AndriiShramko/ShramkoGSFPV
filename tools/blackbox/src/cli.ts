@@ -20,21 +20,100 @@ import { renderReport } from './report';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PRESETS = join(HERE, '..', '..', '..', 'packages', 'sim-core', 'presets');
+const USAGE = 'usage: cli.ts info|decode|compare|fit <log> [...]  (see the header of this file)';
 
-function arg(name: string): string | undefined {
-    const i = process.argv.indexOf(`--${name}`);
-    return i >= 0 ? process.argv[i + 1] : undefined;
+const COMMAND_OPTIONS: Record<string, readonly string[]> = {
+    info: [],
+    decode: ['index', 'out'],
+    compare: ['index', 'gps'],
+    fit: ['index', 'preset', 'mass', 'json'],
+};
+
+interface CliArgs {
+    positionals: string[];
+    options: Map<string, string>;
 }
 
-function load(path: string): DecodedLog[] {
-    return decodeBlackbox(new Uint8Array(readFileSync(path)));
+function fail(message: string): never {
+    console.error(message);
+    process.exit(1);
 }
 
-function pick(logs: DecodedLog[]): DecodedLog[] {
-    const i = arg('index');
-    if (i === undefined) return logs;
-    const l = logs[Number(i) - 1];
-    if (!l) throw new Error(`log ${i} not in the file (it has ${logs.length})`);
+function parseArgs(cmd: string, args: string[]): CliArgs {
+    const allowed = COMMAND_OPTIONS[cmd]!;
+    const positionals: string[] = [];
+    const options = new Map<string, string>();
+    for (let i = 0; i < args.length; i++) {
+        const token = args[i]!;
+        if (!token.startsWith('--')) {
+            positionals.push(token);
+            continue;
+        }
+        const name = token.slice(2);
+        if (!allowed.includes(name)) fail(`unknown option ${token}`);
+        const value = args[i + 1];
+        if (value === undefined || value === '' || value.startsWith('--')) fail(`option ${token} needs a value`);
+        options.set(name, value);
+        i++;
+    }
+    return { positionals, options };
+}
+
+function parseIndex(raw: string | undefined): number | undefined {
+    if (raw === undefined) return undefined;
+    if (!/^[1-9]\d*$/.test(raw)) fail(`--index needs a positive whole number, got ${raw}`);
+    return Number(raw);
+}
+
+function parseMass(raw: string | undefined): number | undefined {
+    if (raw === undefined) return undefined;
+    const mass = Number(raw);
+    if (!Number.isFinite(mass) || mass <= 0) fail(`--mass must be a number above 0, got ${raw}`);
+    return mass;
+}
+
+function readLog(path: string): DecodedLog[] {
+    let bytes: Uint8Array;
+    try {
+        bytes = new Uint8Array(readFileSync(path));
+    } catch {
+        fail(`cannot read log file ${path}`);
+    }
+    const logs = decodeBlackbox(bytes);
+    if (logs.length === 0) fail(`no blackbox log in ${path}`);
+    return logs;
+}
+
+function readText(path: string, what: string): string {
+    try {
+        return readFileSync(path, 'utf8');
+    } catch {
+        return fail(`cannot read ${what} ${path}`);
+    }
+}
+
+function writeText(path: string, text: string, what: string): void {
+    try {
+        writeFileSync(path, text);
+    } catch {
+        fail(`cannot write ${what} ${path}`);
+    }
+}
+
+function readPreset(id: string | undefined): PresetJson | undefined {
+    if (id === undefined) return undefined;
+    const path = join(PRESETS, `${id}.json`);
+    try {
+        return JSON.parse(readFileSync(path, 'utf8')) as PresetJson;
+    } catch {
+        return fail(`unknown preset ${id}`);
+    }
+}
+
+function pick(logs: DecodedLog[], index: number | undefined): DecodedLog[] {
+    if (index === undefined) return logs;
+    const l = logs[index - 1];
+    if (!l) fail(`log ${index} not in the file (it has ${logs.length})`);
     return [l];
 }
 
@@ -49,13 +128,22 @@ export function toCsv(log: DecodedLog): string {
 }
 
 function main(): void {
-    const [cmd, file, second] = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && !(i > 0 && all[i - 1].startsWith('--')));
-    if (!cmd || !file) {
-        console.log('usage: cli.ts info|decode|compare|fit <log> [...]  (see the header of this file)');
+    const args = process.argv.slice(2);
+    if (args.length === 0) {
+        console.log(USAGE);
         process.exit(2);
     }
-    const logs = load(file);
+    const [cmd, ...rest] = args;
+    if (!Object.hasOwn(COMMAND_OPTIONS, cmd)) fail(`unknown command ${cmd}`);
+    const { positionals, options } = parseArgs(cmd, rest);
+    const [file, second] = positionals;
+    if (!file) {
+        console.log(USAGE);
+        process.exit(2);
+    }
+    const index = parseIndex(options.get('index'));
     if (cmd === 'info') {
+        const logs = readLog(file);
         for (const l of logs) {
             const s = l.stats;
             console.log(`log ${l.index}: ${l.sys.firmware} | ${l.main.length} main frames (I ${s.frames.I}, P ${s.frames.P}), S ${s.frames.S}, G ${s.frames.G}, E ${s.frames.E} | corrupt ${s.corrupt}, rejected ${s.rejectedMain}, clean end ${s.cleanEnd}`);
@@ -63,28 +151,30 @@ function main(): void {
         return;
     }
     if (cmd === 'decode') {
-        for (const l of pick(logs)) {
-            const out = arg('out') ?? file.replace(/\.[^.]+$/, `.${String(l.index).padStart(2, '0')}.gsfpv.csv`);
-            writeFileSync(out, toCsv(l));
-            console.log(`log ${l.index} -> ${out} (${l.main.length} rows)`);
+        const out = options.get('out');
+        const logs = pick(readLog(file), index);
+        for (const l of logs) {
+            const target = out ?? file.replace(/\.[^.]+$/, `.${String(l.index).padStart(2, '0')}.gsfpv.csv`);
+            writeText(target, toCsv(l), 'CSV');
+            console.log(`log ${l.index} -> ${target} (${l.main.length} rows)`);
         }
         return;
     }
     if (cmd === 'compare') {
-        if (!second) throw new Error('compare needs the official CSV');
-        const l = pick(logs)[0];
-        const res = compareWithOfficialCsv(l, readFileSync(second, 'utf8'));
-        const gpsFile = arg('gps');
-        const gps = gpsFile ? compareGpsWithOfficialCsv(l, readFileSync(gpsFile, 'utf8')) : null;
+        if (!second) fail('compare needs the official CSV');
+        const l = pick(readLog(file), index)[0]!;
+        const res = compareWithOfficialCsv(l, readText(second, 'official CSV'));
+        const gpsFile = options.get('gps');
+        const gps = gpsFile ? compareGpsWithOfficialCsv(l, readText(gpsFile, 'GPS CSV')) : null;
         console.log(JSON.stringify({ log: l.index, firmware: l.sys.firmware, stats: l.stats, main: res, gps }, null, 1));
         return;
     }
     if (cmd === 'fit') {
-        const presetId = arg('preset');
-        const preset = presetId ? (JSON.parse(readFileSync(join(PRESETS, `${presetId}.json`), 'utf8')) as PresetJson) : undefined;
-        const massG = arg('mass') ? Number(arg('mass')) : undefined;
+        const preset = readPreset(options.get('preset'));
+        const massG = parseMass(options.get('mass'));
+        const logs = pick(readLog(file), index);
         const reports = [];
-        for (const l of pick(logs)) {
+        for (const l of logs) {
             const sig = extractSignals(l);
             if (sig.n < 1000) {
                 console.log(`log ${l.index}: ${sig.n} frames, too short to fit`);
@@ -99,11 +189,16 @@ function main(): void {
             }
             console.log('');
         }
-        const json = arg('json');
-        if (json) writeFileSync(json, JSON.stringify(reports, null, 1) + '\n');
+        const json = options.get('json');
+        if (json) writeText(json, JSON.stringify(reports, null, 1) + '\n', 'JSON report');
         return;
     }
-    throw new Error(`unknown command ${cmd}`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+    try {
+        main();
+    } catch (err) {
+        fail(err instanceof Error && err.message ? err.message.split('\n')[0]! : String(err));
+    }
+}
